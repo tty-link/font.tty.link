@@ -1,4 +1,4 @@
-/* 폰꾸란? — 다섯 장의 목차와 한 벌의 여덟 칸 */
+/* 폰꾸란? — 여섯 장의 목차와 한 벌의 여덟 칸 */
 html {scroll-behavior:auto}
 .k-maker {
   --world-paper: #ffe7b4;
@@ -125,9 +125,8 @@ html {scroll-behavior:auto}
 @media (max-width:720px) {
   .k-maker {--ab-stuck:85px}
   .k-fontbar-inner {flex-direction:column; gap:.2rem; padding-bottom:.35rem}
-  .ab-topics {width:100%; justify-content:space-between; gap:.2rem}
+  .ab-topics {width:100%; justify-content:space-between; gap:.15rem}
   .ab-topics a {min-height:42px; font-size:.86rem; flex:1}
-  .ab-topics a:last-child {flex:1.45}
   .k-fontbar-sets button {min-height:38px}
   .k-hero-aside {padding:.8rem; border-radius:14px}
   .k-cells-title {font-size:.85rem}
@@ -146,4 +145,104 @@ html {scroll-behavior:auto}
   .k-maker-pad-actions button {font-size:.78rem; padding:.6rem .44rem}
   .k-maker-canvas {max-inline-size:min(260px, 38svh)}
   .k-maker-pad-side .k-note {font-size:.82rem}
+}
+
+/* 같은 그림을 검은 한글 윤곽으로 미리 보고 파일을 만든다. */
+.ab-answer-file {justify-self:start}
+.k-try-actions [data-maker-export] {background:transparent; color:inherit; box-shadow:inset 0 0 0 1px currentColor}
+.k-try-actions {flex-wrap:wrap}
+.k-answer [data-answer-file] {margin-block:.25rem}
+.ab-files {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0, min(49%, 35.5rem));
+  background:#fffaf4;
+  border:1px solid var(--k-line);
+  border-radius:18px;
+  overflow:hidden;
+}
+.ab-proof {
+  display:grid;
+  place-items:center;
+  padding:clamp(1.6rem,4vw,4rem);
+  background:radial-gradient(at 80% 25%,var(--world-soft),transparent 68%), var(--world-paper);
+}
+.ab-sheet {
+  position:relative;
+  width:100%;
+  min-width:0;
+  padding:clamp(1rem,2.5vw,2rem);
+  background:#fff;
+  border:1px solid #0002;
+  border-radius:3px;
+  box-shadow:0 12px 0 -4px #f3f0e9,0 22px 0 -10px #fffcf9,0 20px 32px -8px #0003;
+}
+.ab-sheet-title,.ab-sheet-end {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:.45rem;
+  color:var(--k-ink-2);
+  font-size:.88rem;
+  font-weight:700;
+}
+.ab-sheet-title {border-bottom:2px solid var(--k-ink); padding-bottom:.75rem}
+.ab-sheet-title > span:last-child {font-size:.75rem; color:var(--k-muted)}
+.ab-sheet [data-file-host] {
+  display:block;
+  min-block-size:1.45em;
+  padding-block:clamp(1.5rem,4vw,3.7rem);
+  max-width:100%;
+  white-space:pre-wrap;
+  text-align:center;
+}
+.ab-sheet-end {border-top:1px solid var(--k-line);padding-top:.85rem}
+.ab-sheet-end span {
+  color:var(--k-red);
+  border:2px solid;
+  border-radius:25%;
+  font:bold 1.1rem/1.4 var(--k-sans);
+  padding:0 .25rem;
+  transform:rotate(-9deg);
+}
+.ab-output {align-self:center; padding:clamp(1rem,3vw,2.35rem)}
+.ab-output code {white-space:nowrap}
+.ab-output h3 {margin:0; font-size:clamp(1.25rem,2vw,1.6rem); letter-spacing:-.04em}
+.ab-output p {margin:.65rem 0; color:var(--k-ink-2)}
+.ab-output [data-font-files] {margin:1.5rem 0 1rem;max-width:510px}
+.ab-output .ab-file-note {margin-bottom:0; font-size:.9rem; color:#615951}
+.ab-file-ways {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1rem,4vw,4rem); margin-top:2.25rem}
+.ab-file-ways h3 {margin:0; letter-spacing:-.035em}
+.ab-file-ways p {color:var(--k-ink-2); margin:.4rem 0 .55rem}
+.ab-file-ways a {font-weight:640;font-size:.9rem}
+@media (max-width:1000px) {
+  .k-fontbar-inner:has([data-maker-extra]) {flex-direction:column;gap:.2rem;padding-bottom:.35rem}
+}
+@media (max-width:810px) {
+  .ab-files,.ab-file-ways {grid-template-columns:minmax(0,1fr)}
+  .ab-output {max-width:38rem;justify-self:center;width:100%}
+  .ab-sheet {max-width:32rem}
+  .ab-topics {gap:.45rem}
+}
+@media (max-width:720px) {
+  .k-maker #font-files {padding-top:1rem}
+  #font-files .k-sec-head {gap:.35rem;margin-bottom:1rem}
+  #font-files .k-sec-lead {font-size:.94rem;line-height:1.55}
+  .ab-proof {padding:1.1rem 1.25rem 1.65rem}
+  .ab-sheet {padding:.7rem 1rem}
+  .ab-sheet-title {padding-bottom:.35rem}
+  .ab-sheet-end {padding-top:.4rem}
+  .ab-sheet [data-file-host] {padding-block:1rem}
+  .ab-output [data-font-files] {margin:.65rem 0 1rem}
+  .ab-output h3 {font-size:1.1rem}
+  .ab-topics a:nth-last-child(2) {flex:1.25}
+  .ab-topics a:last-child {flex:1.75}
+  .ab-file-ways {gap:1.3rem;margin-top:1.6rem}
+  .ab-output p,.ab-file-ways p {font-size:.95rem}
+  .k-fontbar-sets:has([data-maker-extra]) button {padding-inline:.2rem;font-size:clamp(.66rem,2.93vw,.88rem)}
+}
+@media (max-width:370px) {
+  .ab-proof {padding:.7rem 1rem 1.2rem}
+  .ab-sheet {padding:.5rem .75rem}
+  .ab-sheet [data-file-host] {padding-block:.55rem}
+  .ab-output {padding:.75rem}
 }

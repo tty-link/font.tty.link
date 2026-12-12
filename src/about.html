@@ -6,9 +6,9 @@
     <link rel="canonical" href="https://font.tty.link/about.html" />
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
     <title>폰꾸란? — 여덟 칸으로 만드는 한글 글꼴</title>
-    <meta name="description" content="한 문장으로 폰꾸를 배워 보세요. 여덟 칸에서 한글 11,172자를 조립하고, 한 획을 바꾸고, 자모를 꾸며 웹에 쓰는 과정을 직접 체험할 수 있습니다." />
+    <meta name="description" content="손으로 그리거나 AI와 만든 여덟 칸으로 한글 11,172자를 조립해요. 내 글씨를 TTF로 받아 문서와 발표 자료에 쓰고, 웹에서는 자모마다 색과 움직임을 더해 보세요." />
     <meta property="og:title" content="폰꾸란? — 여덟 칸으로 만드는 한글 글꼴" />
-    <meta property="og:description" content="한 문장으로 폰꾸를 배워 보세요. 여덟 칸에서 한글 11,172자를 조립하고, 한 획을 바꾸고, 자모를 꾸며 웹에 쓰는 과정을 직접 체험할 수 있습니다." />
+    <meta property="og:description" content="손으로 그리거나 AI와 만든 여덟 칸으로 한글 11,172자를 조립해요. 내 글씨를 TTF로 받아 문서와 발표 자료에 쓰고, 웹에서는 자모마다 색과 움직임을 더해 보세요." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="lib/docs/images/og-8cells.png" />
     <meta property="og:image:width" content="1200" />
@@ -26,6 +26,7 @@
     <link rel="preload" as="script" href="./worlds/registry.js" />
     <link rel="stylesheet" href="./worlds/preview.css" />
     <link rel="stylesheet" href="./about.css" />
+    <link rel="stylesheet" href="./font-files.css" />
   </head>
 
   <body>
@@ -39,7 +40,7 @@
       </div>
     </header>
 
-    <!-- 한 문장과 한 벌의 그림이 다섯 장을 관통한다. 본문은 테마나 스크립트 없이도 읽을 수 있다. -->
+    <!-- 한 문장과 한 벌의 그림이 여섯 장을 관통한다. 본문은 테마나 스크립트 없이도 읽을 수 있다. -->
     <main class="k-maker" data-maker>
       <div id="maker" tabindex="-1"></div>
       <div class="k-fontbar">
@@ -50,6 +51,7 @@
             <a href="#ai" data-topic="make">제작</a>
             <a href="#jamo" data-topic="express">표현</a>
             <a href="#web" data-topic="use">웹 활용</a>
+            <a href="#font-files" data-topic="export">글꼴 파일</a>
           </nav>
           <div class="k-chips k-fontbar-sets" role="tablist" aria-label="8칸 그림 세트" data-maker-tabs>
             <button type="button" role="tab" aria-selected="true" data-maker-set="claude-marker-1">AI · 마커</button>
@@ -126,6 +128,7 @@
           </div>
           <div class="k-try-actions">
             <button type="button" data-maker-copy>페이지 코드 복사</button>
+            <a href="#font-files" data-maker-export>글꼴 파일 받기 ↓</a>
             <a href="./font-studio.html#draw" data-maker-studio>작업실로 가져가기 ↗</a>
           </div>
           </div>
@@ -149,7 +152,7 @@
               <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>ㅅ 하나 고치면</span>
               <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>수천 자가 같이 바뀝니다</span>
             </h2>
-            <p class="k-lead k-sec-lead" data-story-body="edit">ㅅ 칸을 다르게 그으면 그 칸으로 짓는 <b>ㅆ·ㅈ·ㅉ·ㅊ</b>까지 함께 바뀝니다. 글꼴 파일을 다시 내보내고 올리는 일은 없습니다.</p>
+            <p class="k-lead k-sec-lead" data-story-body="edit">ㅅ 칸을 다르게 그으면 그 칸으로 짓는 <b>ㅆ·ㅈ·ㅉ·ㅊ</b>까지 함께 바뀝니다. 폰꾸가 그리는 글자는 바로 바뀌고, 새 모양을 파일로 쓰려면 다시 내려받으면 됩니다.</p>
           </header>
 
           <p class="ab-try">이번엔 ㅅ 칸을 바꿔 보세요. 이 칸으로 그리는 ㅆ, ㅈ, ㅉ, ㅊ도 함께 달라져요.</p>
@@ -218,7 +221,7 @@
               <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>대화창 답 하나가</span>
               <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>글꼴 하나</span>
             </h2>
-            <p class="k-lead k-sec-lead" data-story-body="make">설명서 링크와 느낌 한 줄을 ChatGPT·Claude에 주면 8칸을 SVG로 그린 HTML 한 장이 옵니다. 그 답이 그대로 글꼴입니다. 수천 자 글꼴 파일은 대화창 답에 들어가지 않지만, 8칸은 들어갑니다.</p>
+            <p class="k-lead k-sec-lead" data-story-body="make">AI에게 원하는 느낌을 설명하고 여덟 칸을 SVG로 그려 달라고 해 보세요. 아래는 실제로 받은 답입니다. 마음에 드는 글씨를 골라 글꼴 파일로 만들 수 있어요.</p>
           </header>
 
           <div class="k-ai" id="ai-panel">
@@ -233,7 +236,7 @@
               </details>
               <ol class="k-steps k-ai-steps">
                 <li><strong>느낌 고르기</strong>위 요청문을 복사해 AI 대화창에 붙여 넣으세요. 원하는 느낌으로 한 줄만 고쳐도 됩니다.</li>
-                <li><strong>받은 HTML 열기</strong>브라우저로 열면 그게 글꼴입니다. 작업실의 'SVG 가져오기'로 이어서 다듬을 수도 있습니다.</li>
+                <li><strong>받은 HTML 열기</strong>브라우저에서 문장을 바꿔 보며 글자가 읽히는지 확인하세요. 작업실에서는 SVG를 가져와 더 다듬을 수 있어요.</li>
                 <li><strong>말로 고치기</strong>"획이 뭉쳐 보여, 더 가늘게"처럼 이어서 부탁합니다.</li>
               </ol>
               <p class="k-note">AI가 링크를 열지 못하면 <button type="button" class="k-inline-btn" data-copy-skill>설명서 전체 복사</button>로 통째로 붙여 넣으세요. 자세한 순서는 <a href="./docs.html#ai">문서 · AI와 쓰기</a>에 있습니다.</p>
@@ -244,6 +247,7 @@
                 <font-kku data-answer-host-2 jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(20px, 2.6vw, 34px)">같은 부탁, 느낌만 다르게</font-kku>
               </div>
               <p class="k-answer-pick" data-answer-meta></p>
+              <button class="k-btn k-btn--small ab-answer-file" type="button" data-answer-file>이 필체로 글꼴 파일 만들기 ↓</button>
               <!-- 받은 답 원문 — 고치지 않은 HTML 그대로, 같은 문장으로 나란히. 다른 페이지가 #ai-answers로 온다 -->
               <details class="k-answers" data-ai-result="set" id="ai-answers">
                 <summary><strong>받은 답 <span data-ai-count>6</span>개 원문</strong><span>같은 문장으로 나란히 — 답 HTML을 고치지 않고 그 안의 등록 코드를 그대로 돌려 그렸습니다</span></summary>
@@ -340,8 +344,8 @@
             <li class="k-tile">
               <div class="k-tile-stage" aria-hidden="true"><font-kku size="clamp(30px, 2.8vw, 40px)" data-follow-set jamo-set="claude-marker-1" style="--fy-element-width: 0.13em">자소판</font-kku></div>
               <strong>작업실과 글꼴 파일</strong>
-              <span>브라우저에서 그리기·고치기·검수까지. 그린 8칸으로 워드·피그마용 글꼴도 만드세요.</span>
-              <a href="./font-studio.html">작업실 →</a>
+              <span>손으로 그리거나 AI가 만든 여덟 칸을 TTF로 받아 문서와 발표 자료에 쓰세요.</span>
+              <a href="#font-files">글꼴 파일 받기 ↓</a>
             </li>
           </ul>
         </div>
@@ -376,7 +380,7 @@
               <p class="k-note" data-web-limit hidden>앞 40자만 미리 보여요. 코드에는 문장 전체가 들어갑니다.</p>
               <ul class="k-ways">
                 <li><strong>작업실</strong> 그리기·고치기·자소판·검수. '내보내기'로 붙일 코드와 글꼴 CSS를 받습니다. <a href="./font-studio.html">열기</a> · <a href="./docs.html#make-studio">문서</a></li>
-                <li><strong>글꼴 파일</strong> 원소 획, 그림 세트, 자소판으로 TTF·WOFF를 만듭니다. <a href="./docs.html#make-font-file">내보내는 방법</a></li>
+                <li><strong>글꼴 파일</strong> 웹에서 고정된 모양의 글꼴을 쓰려면 <a href="#font-files">WOFF 받기</a></li>
                 <li><strong>설치</strong> <code>npm install --save-exact @tty.link/font-kku@0.1.5</code> — 이 페이지의 코드와 같은 판. <a href="./docs.html#start">문서 · 설치</a></li>
               </ul>
             </div>
@@ -388,18 +392,65 @@
             <p class="k-note">청첩장부터 한글 학습지까지 모두 HTML 한 장입니다. <a href="./remix.html">작품 고쳐 쓰기</a>에서 내가 그린 여덟 칸을 입혀 보세요. <a href="./create.html">새 페이지 만들기</a>에서는 직접 코드를 쓰거나 AI에 건넬 요청 글을 만들 수 있어요.</p>
             <div class="k-cases" data-cases></div>
             <p class="k-case-links" data-case-links hidden></p>
-            <div class="ab-finish">
-              <h3>이제 내 글씨로 만들어 보세요.</h3>
-              <p>지금 고른 여덟 칸과 굵기, 문장을 작업실로 가져갈 수 있어요.</p>
-              <div>
-                <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-about-studio>작업실에서 이어 그리기 ↗</a>
-                <a class="k-btn" href="./showcase.html">갤러리 둘러보기</a>
+          </div>
+
+          <p class="k-limits" id="limits"><strong>웹에서 글자를 움직이려면</strong> 자바스크립트가 필요해요. 폰꾸의 자모 효과는 제목·이름·짧은 문구에 어울립니다. 긴 본문에는 가벼운 웹폰트를 권해요. 폰꾸는 현대 한글을 지원합니다. <a href="./docs.html#start">문서 · 설치와 무게</a></p>
+        </div>
+      </section>
+
+      <!-- 6. 웹에서 확인한 것과 같은 칸을 사용해 설치용 글꼴과 웹폰트를 만든다. -->
+      <section class="k-section k-sec" id="font-files" aria-labelledby="font-files-title">
+        <div class="k-wrap">
+          <header class="k-sec-head">
+            <p class="k-kicker k-sec-kicker"><i aria-hidden="true">6</i> <span data-story="export">내 글씨로 만든 파일</span></p>
+            <h2 class="k-sec-h2" id="font-files-title">
+              <span class="font-kku k-h2" data-size="clamp(24px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>내 글씨를 글꼴 파일로</span>
+            </h2>
+            <p class="k-lead k-sec-lead" data-story-body="export">직접 그린 글씨와 AI가 만든 필체를 TTF로 받아 보세요. 컴퓨터에 설치하면 폰꾸를 열지 않고도 문서와 발표 자료에 쓸 수 있어요.</p>
+          </header>
+
+          <div class="ab-files">
+            <div class="ab-proof">
+              <div class="ab-sheet">
+                <div class="ab-sheet-title"><span data-file-label>AI · 마커</span><span aria-hidden="true">한글 견본</span></div>
+                <font-kku data-file-host data-follow-set jamo-set="claude-marker-1" wrap-unit="glyph" size="clamp(24px, 4vw, 50px)" style="--fy-element-width: 0.13em">다람쥐 헌 쳇바퀴에 타고파</font-kku>
+                <div class="ab-sheet-end"><a href="#maker-line">문장과 굵기 고치기 ↑</a><span aria-hidden="true">꾸</span></div>
               </div>
-              <p role="status" data-about-error hidden></p>
+            </div>
+            <div class="ab-output">
+              <h3 class="k-sub">문서에는 TTF, 웹에는 WOFF</h3>
+              <p data-file-blank hidden>입력한 문장이 없어 예문을 보여드려요. <a href="#maker-line">내 문장 쓰기 ↑</a></p>
+              <p data-file-short hidden>견본에는 앞 40자만 보여요. 문장으로 받으면 입력한 전체 문장에서 한글을 추려요.</p>
+              <div data-font-files hidden></div>
+              <p data-file-empty hidden>그림이 모두 비었어요. <a href="#maker-draw">한 칸을 그리거나</a> 위에서 AI 필체를 골라 보세요.</p>
+              <p data-file-fallback>파일을 바로 만들 수 없으면 작업실의 ‘내보내기’에서 TTF를 받으세요.</p>
+              <p><b>TTF</b>를 설치하면 글꼴 목록에서 골라 쓸 수 있어요. 웹사이트에 올릴 때는 <b>WOFF</b>를 CSS의 <code>@font-face</code>에 연결하세요.</p>
+              <p data-file-no-woff hidden>이 브라우저는 WOFF 압축을 지원하지 않아 TTF만 받을 수 있어요.</p>
+              <p class="ab-file-note">파일에는 한글의 단색 윤곽이 담겨요. 영문과 숫자는 다른 글꼴로 표시됩니다. 색과 움직임, 손글씨 변주는 <a href="#web">웹 코드</a>로 가져가세요.</p>
             </div>
           </div>
 
-          <p class="k-limits" id="limits"><strong>맞지 않을 때.</strong> 폰꾸는 제목·이름·짧은 문구용이고 브라우저에서 자바스크립트가 필요합니다. 긴 본문, 스크립트가 막힌 곳, 옛한글에는 맞지 않고, 고정된 제목 하나라면 웹폰트가 더 가볍습니다. <a href="./docs.html#start">문서 · 설치와 무게</a></p>
+          <div class="ab-file-ways">
+            <div>
+              <h3>다른 재료로 만든 글꼴도</h3>
+              <p>작업실에서는 원소 획, SVG 그림, 손글씨를 담은 자소판도 TTF로 만들 수 있어요. 기기에 설치된 글꼴을 재료로 쓴 경우에는 내보낼 수 없어요.</p>
+              <a href="./docs.html#make-font-file">재료별 조건과 내보내는 방법 →</a>
+            </div>
+            <div>
+              <h3>나중에 다시 고치려면</h3>
+              <p>작업실에서 ‘저장’을 눌러 글꼴 묶음 파일(<code>.font-kku.json</code>)도 보관하세요. 다시 열어 획이나 배치를 바꾸고 새 TTF를 받을 수 있어요.</p>
+              <a href="./docs.html#make-studio">작업실에서 이어 만드는 방법 →</a>
+            </div>
+          </div>
+          <div class="ab-finish">
+            <h3>이제 내 글씨로 만들어 보세요.</h3>
+            <p>지금 고른 여덟 칸과 굵기, 문장을 작업실로 가져갈 수 있어요.</p>
+            <div>
+              <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-about-studio>작업실에서 이어 그리기 ↗</a>
+              <a class="k-btn" href="./showcase.html">갤러리 둘러보기</a>
+            </div>
+            <p role="status" data-about-error hidden></p>
+          </div>
         </div>
       </section>
 
@@ -417,7 +468,7 @@
               <li><strong>Eight cells, not thousands of glyphs.</strong> Redrawing one cell changes every syllable that uses it.</li>
               <li><strong>An AI answer is a font.</strong> The cells fit in one chat reply, so a model that reads the <a href="lib/skill/SKILL.md">usage guide</a> returns a complete font as one HTML file.</li>
               <li><strong>Every jamo is a node.</strong> Initial, medial and final are separate elements: color, animate or vary them with page CSS.</li>
-              <li><strong>Scope.</strong> Use JavaScript for titles and short phrases on the web. Export TTF or WOFF from strokes, SVG sets or sprite sheets for use in other apps.</li>
+              <li><strong>Scope.</strong> Use JavaScript for titles and short phrases on the web. Install a <a href="#font-files">TTF</a> for documents and slides or host a WOFF on the web. These files contain monochrome Hangul outlines.</li>
             </ul>
             <div class="k-stack">
               <div class="k-code">
@@ -462,6 +513,7 @@
     <script src="./worlds/registry.js"></script>
     <script src="./worlds/preview.js"></script>
     <script src="./worlds/catalog.js"></script>
+    <script src="./font-files.js"></script>
     <script src="./landing-maker.js"></script>
     <script src="./landing-sections.js"></script>
     <script src="./about.js"></script>
