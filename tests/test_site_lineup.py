@@ -11,8 +11,10 @@ from playwright_smoke import studio_content
 
 
 FEATURED = ["auto", "jikgyeol", "gothic", "malang", "pilgi", "dunggeun", "butgeul", "pixel"]
-NEW = ["chaekgalpi", "origi", "cheoma", "noseondo", "golmok", "pungseon"]
+FIRST_NEW = ["chaekgalpi", "origi", "cheoma", "noseondo", "golmok", "pungseon"]
+ADDED_NEW = ["danmalgi", "hoero", "slash", "bitblock", "saesun", "kongkong", "puding", "nyang", "neoul", "dujul"]
 SHORTCUTS = ["neon", "sticker", "geumbak", "glitch", "retro", "saekdong", "riso", "blueprint"]
+TEXTURE = ["dojang", "chalk", "crayon", "jasu"]
 MAKING = ["sprite-example", "sprite-system"]
 PHRASE = '겹받침 값 <봄> & "꽃"'
 # 글꼴 CSS 이름이 같은 auto와 sebul은 layout으로 가른다. 꾸러미는 기기 한글 글꼴 재료여야 한다.
@@ -57,11 +59,19 @@ def test_groups_and_exact_matches(page, server_url):
     assert ids(page) == SHORTCUTS
     assert page.locator(".fp-use").all_text_contents() == ["꾸러미 · 기기 글꼴"] * len(SHORTCUTS)
     available = page.evaluate("Object.keys(FontKkuThemes.fonts)")
+    # 공개판에는 새 묶음이 없다. 이후 묶음은 앞에 붙고, 이미 실린 글꼴은 순서대로 남는다.
+    listed = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
+    assert len(set(listed)) == len(listed)
+    assert set(listed) <= set(available).difference(FEATURED, MAKING, TEXTURE, ["sebul"])
+    known = ADDED_NEW + FIRST_NEW if set(ADDED_NEW).intersection(available) else FIRST_NEW
+    if set(known).intersection(available):
+        assert listed[-len(known):] == known
     new = page.locator("[data-picks-preset='new']")
-    assert new.is_visible() == bool(set(NEW) & set(available))
-    if new.is_visible():
+    assert new.is_visible() == bool(listed)
+    if listed:
+        expect(new).to_have_text(f"새 글꼴 {len(listed)}종")
         new.click()
-        assert ids(page) == NEW
+        assert ids(page) == listed
     page.click("[data-picks-preset='all']")
     assert ids(page) == ["auto", *available, *SHORTCUTS]
     assert page.locator("[data-font-row]").count() == len(available)
@@ -176,7 +186,7 @@ def test_texture_and_monochrome_copy(page, server_url):
     clipboard(page)
     page.goto(server_url.replace("index.html", "fonts.html"))
     page.click("[data-picks-preset='texture']")
-    assert ids(page) == ["dojang", "chalk", "crayon", "jasu"]
+    assert ids(page) == TEXTURE
     assert page.locator(".fp-stage").evaluate_all(
         "stages => stages.every(s => s.dataset.tone === FontKkuThemes.fonts[s.closest('article').dataset.pickId].tone)"
     )
