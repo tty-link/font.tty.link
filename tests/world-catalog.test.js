@@ -184,3 +184,29 @@ test("깨진 자료와 저장 차단은 현재 화면의 조작을 막지 않는
   assert.deepEqual(db.snapshot().favorites, []);
   assert.equal(db.pick().id, "w0");
 });
+
+test("고정 저장 실패 시 다음 방문과 같은 고정 상태를 유지한다", () => {
+  const store = storage();
+  const db = createCatalog(worlds(3), { ...first, store });
+  assert.equal(db.pin("w1"), true);
+  store.setItem = () => { throw new Error("full"); };
+  assert.equal(db.pin("w2"), false);
+  assert.equal(db.pin("w1"), false);
+  assert.equal(db.snapshot().pinned, "w1");
+  assert.equal(createCatalog(worlds(3), { ...first, store }).arrival().id, "w1");
+  assert.equal(createCatalog(worlds(3), { ...first, store: null }).pin("w2"), false);
+});
+
+test("이름·공유 ID·별칭 검색과 독립 목록·창의 검색 기록 지우기", () => {
+  const tab = storage();
+  const list = worlds(2);
+  list[1] = { ...list[1], id: "museum", name: "한글 박물관", aliases: ["old-hall"] };
+  const db = createCatalog(list, { ...first, tab });
+  for (const search of ["박물관", "#world=museum", "MUSEUM", "#old-hall"]) {
+    assert.deepEqual(db.search({ search }), [list[1]]);
+  }
+  const keys = ["page", "dialog"].map(mode => "font-kku:worlds:list:" + mode);
+  keys.forEach(key => tab.setItem(key, JSON.stringify({ search: "우주" })));
+  db.clear();
+  keys.forEach(key => assert.equal(tab.getItem(key), null));
+});

@@ -28,11 +28,13 @@
       try { return parsed(storage.getItem(key)); } catch (_) { unavailable(); return {}; }
     }
     function write(storage, key, value) {
-      if (!storage) return;
+      // 저장소를 생략한 메모리 전용 목록과 브라우저가 접근을 차단한 경우(null)를 구분한다.
+      if (!storage) return storage !== null;
       try {
         if (value === null) storage.removeItem(key);
         else storage.setItem(key, JSON.stringify(value));
-      } catch (_) { unavailable(); }
+        return true;
+      } catch (_) { unavailable(); return false; }
     }
     function hydrate(saved) {
       const raw = saved.version === 1 ? saved : {};
@@ -49,7 +51,7 @@
       return { version: 1, seen: [...data.seen], round: [...data.round], favorites: [...data.favorites],
         pinned: data.pinned, last: data.last, ...(data.pace ? { pace:data.pace } : {}) };
     }
-    function save() { write(store, RECORD, snapshot()); }
+    function save() { return write(store, RECORD, snapshot()); }
     function isNew(world) {
       const first = Date.parse(world.releasedOn);
       const age = now() - first;
@@ -106,24 +108,33 @@
       const id = clean(value);
       if (!id) return;
       if (!data.favorites.delete(id)) data.favorites.add(id);
-      save();
+      return save();
     }
     function pin(value) {
       const id = clean(value);
-      if (!id) return;
+      if (!id) return false;
+      // 고정은 다음 방문에 쓰는 설정이다. 저장하지 못했다면 이전에 고정한 곳을 그대로 표시한다.
+      const before = data.pinned;
       data.pinned = data.pinned === id ? null : id;
-      save();
+      if (save()) return true;
+      data.pinned = before;
+      return false;
     }
     function clear() {
       nextRound = null;
       data = hydrate({});
       failed.clear();
-      write(store, RECORD, null);
+      const saved = write(store, RECORD, null);
       write(tab, FAILED, null);
+      write(tab, LIST + ":page", null);
+      write(tab, LIST + ":dialog", null);
+      return saved;
     }
     function search(filters) {
       const query = filters.search.trim().normalize().toLowerCase();
-      return worlds.filter(w => w.name.normalize().toLowerCase().includes(query) &&
+      const id = query.replace(/^#(?:world=)?/, "");
+      return worlds.filter(w => (w.name.normalize().toLowerCase().includes(query) ||
+        (id && (w.id.includes(id) || resolve(id) === w))) &&
         (!filters.category || w.category.includes(filters.category)) &&
         (!filters.unseen || !data.seen.has(w.id)) &&
         (!filters.favorites || data.favorites.has(w.id)) &&
@@ -171,7 +182,7 @@
       for (const [value, name] of Object.entries(speeds)) select.add(new Option(name, value));
       select.onchange = () => {
         catalog.setPace(select.value);
-        select.blur();
+        if (!select.closest(".wc-panel")) select.blur();
         changed();
         onChange?.();
       };
@@ -193,6 +204,9 @@
   }
   const direct = document.querySelector("[data-world-catalog]");
   let dialog = null;
+  // 홈의 popstate보다 먼저 등록해, 다른 주소로 이동하면 라우팅 전에 목록부터 닫는다.
+  let dismissOther = null;
+  root.addEventListener("popstate", () => dismissOther?.());
   let refresh = null;
   const pageSize = 9;
   function mount(container, { currentId, text, preview, choose, close }) {
@@ -230,7 +244,7 @@
         <p></p>
       </div>
       <div class="wc-filters" role="search" aria-label="세계 찾기">
-        <input type="search" placeholder="세계 이름 찾기" aria-label="세계 이름 찾기" autocomplete="off">
+        <input type="search" placeholder="이름·ID 찾기" aria-label="세계 이름 또는 ID 찾기" autocomplete="off">
         <select aria-label="분류"><option value="">모든 분류</option></select>
         <div class="wc-checks">
           <label><input type="checkbox" name="fresh"> 새로 나온 곳</label>
@@ -243,7 +257,7 @@
         <button type="button" class="wc-reset">전체 보기</button>
       </div>
       <div class="wc-notice" role="status"></div>
-      <p class="wc-storage" hidden>브라우저 저장이 꺼져 있어 새로고침하면 기록이 사라질 수 있어요.</p>
+      <p class="wc-storage" hidden>브라우저에 저장하지 못한 설정은 이 화면에서만 유지돼요.</p>
       <ul class="wc-grid"></ul>
       <button type="button" class="wc-more">더 보기</button>
       <div class="wc-foot">
@@ -300,6 +314,7 @@
       progress.textContent = "본 세계 " + state.seen.length + " / " + worlds.length;
       const control = find(".wc-pace select");
       paceControl(control, summary);
+      pinned.classList.toggle("wc-default", !state.pinned && pace() !== "keep");
       pinned.textContent = "첫 화면 · " + (catalog.resolve(state.pinned)?.name ||
         (pace() === "keep" ? "최근 세계" : "무작위"));
       find(".wc-pace p").textContent = control.title + ". " +
@@ -312,20 +327,25 @@
         tile.querySelector(".wc-pin").setAttribute("aria-pressed", state.pinned === id);
       }
     }
-    async function share(world) {
+    let sharing = 0;
+    async function share(world, target) {
+      const request = ++sharing;
       const url = new URL(destination(world), location.href).href;
       try {
         await navigator.clipboard.writeText(url);
-        notice.textContent = world.name + " 주소를 복사했어요.";
+        if (request !== sharing || !target.isConnected) return;
+        target.textContent = world.name + " 주소를 복사했어요.";
       } catch (_) {
+        if (request !== sharing || !target.isConnected) return;
         const field = element("input");
         field.readOnly = true;
         field.value = url;
         field.setAttribute("aria-label", world.name + " 공유 주소");
-        notice.replaceChildren("이 주소를 복사하세요. ", field);
+        target.replaceChildren("이 주소를 복사하세요. ", field);
+        field.focus({ preventScroll: true });
         field.select();
       }
-      notice.scrollIntoView({ block: "nearest", behavior: "instant" });
+      target.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
 
     function release() {
@@ -355,20 +375,31 @@
       const fav = button("wc-favorite", "즐겨찾기");
       const pin = button("wc-pin", "첫 화면 고정");
       const copy = button("wc-share", "공유");
+      const note = element("div", "wc-notice");
+      note.setAttribute("role", "status");
       for (const action of [fav, pin, copy]) action.setAttribute("aria-label", world.name + " " + action.textContent);
       fav.onclick = () => {
-        catalog.favorite(world.id);
+        const saved = catalog.favorite(world.id);
         if (filters.favorites) {
           const index = [...grid.children].indexOf(tile);
           render();
           (grid.children[index]?.querySelector(".wc-favorite") ||
             grid.lastElementChild?.querySelector(".wc-favorite") || reset).focus();
-        } else summary();
+        } else {
+          note.textContent = saved ? "" : "이 화면에서만 즐겨찾기를 바꿨어요.";
+          summary();
+        }
       };
-      pin.onclick = () => { catalog.pin(world.id); changed(); summary(); };
-      copy.onclick = () => share(world);
+      pin.onclick = () => {
+        const saved = catalog.pin(world.id);
+        note.textContent = saved ? "" : "첫 화면 설정을 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.";
+        if (saved) changed();
+        summary();
+        if (!saved) note.scrollIntoView({ block: "nearest", behavior: "instant" });
+      };
+      copy.onclick = () => share(world, note);
       controls.append(fav, pin, copy);
-      tile.append(anchor, controls);
+      tile.append(anchor, controls, note);
       return tile;
     }
     for (const name of categories) {
@@ -411,12 +442,28 @@
     }
     search.oninput = event => { if (!event.isComposing) update(); };
     search.oncompositionend = update;
+    search.onkeydown = event => {
+      if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+      if (event.key === "Escape" && search.value) {
+        event.preventDefault();
+        search.value = "";
+        update();
+      } else if (event.key === "ArrowDown" || event.key === "Enter") {
+        event.preventDefault();
+        const first = grid.querySelector(".wc-choose");
+        if (event.key === "Enter" && search.value.trim() && grid.children.length === 1) first.click();
+        else (first || reset).focus();
+      }
+    };
     category.onchange = update;
     checks.forEach(input => { input.onchange = update; });
-    reset.onclick = () => {
+    function resetFilters() {
       Object.assign(filters, { search: "", category: "", fresh: false, unseen: false, favorites: false });
       syncFields();
       update();
+    }
+    reset.onclick = () => {
+      resetFilters();
       search.focus();
     };
     more.onclick = () => {
@@ -427,11 +474,12 @@
       remember();
     };
     find(".wc-clear").onclick = () => {
-      if (!confirm("본 세계와 즐겨찾기, 전환 설정, 첫 화면 고정을 모두 지울까요?")) return;
-      catalog.clear();
+      if (!confirm("본 세계와 즐겨찾기, 검색 조건, 전환 설정, 첫 화면 고정을 모두 지울까요?")) return;
+      const saved = catalog.clear();
       changed();
-      notice.textContent = "세계 기록을 지웠어요.";
-      render();
+      resetFilters();
+      notice.textContent = saved ? "세계 기록을 지웠어요." : "이 화면에서만 기록을 지웠어요. 브라우저 저장 공간을 확인해 주세요.";
+      search.focus();
     };
     syncFields();
     render();
@@ -442,7 +490,21 @@
     };
     root.addEventListener("pagehide", onLeave);
     container.addEventListener("focusin", onFocus);
-    refresh = () => render();
+    refresh = () => {
+      // 다른 탭에서 즐겨찾기 등을 바꿔도 키보드 사용자가 조작하던 단추에 머문다.
+      const focus = document.activeElement;
+      const tile = grid.contains(focus) && focus.closest("[data-world-id]");
+      const index = tile ? [...grid.children].indexOf(tile) : -1;
+      render();
+      if (tile) {
+        const next = [...grid.children].find(item => item.dataset.worldId === tile.dataset.worldId) ||
+          grid.children[index] || grid.lastElementChild;
+        const action = focus.matches("a,button") ? "." + focus.classList[0] : ".wc-share";
+        const target = next?.querySelector(action) || reset;
+        target.focus({ preventScroll: true });
+        if (next?.dataset.worldId !== tile.dataset.worldId) target.scrollIntoView({ block: "nearest" });
+      }
+    };
     if (old.top || remembered) {
       const card = [...grid.children].find(tile => tile.dataset.worldId === remembered);
       card?.querySelector("a").focus({ preventScroll: true });
@@ -465,11 +527,10 @@
     }
     const previous = trigger || document.activeElement;
     // 주소를 직접 연 경우에도 닫기 한 번으로 현재 세계의 첫 화면이 나온다.
-    const state = history.state || {};
-    if (location.hash === "#worlds" && !state.worldCatalog) {
-      history.replaceState(state, "", currentId ? "#world=" + encodeURIComponent(currentId) : location.pathname + location.search);
-    }
-    if (location.hash !== "#worlds") history.pushState({ ...state, worldCatalog: true }, "", "#worlds");
+    const origin = "#world=" + encodeURIComponent(currentId);
+    const state = { ...history.state, homeWorld: currentId, worldCatalog: true };
+    if (location.hash !== "#worlds") history.pushState(state, "", "#worlds");
+    else if (!history.state?.worldCatalog) history.replaceState(state, "", "#worlds");
     dialog = element("dialog", "wc-panel wc-dialog");
     dialog.setAttribute("aria-labelledby", "wc-title");
     document.body.append(dialog);
@@ -477,19 +538,27 @@
     let chosen = null;
     let leaving = false;
     function back(world) {
+      // 뒤로 가기를 기다리는 동안에는 마지막 선택만 반영한다. 현재 세계를 다시 열지 않는다.
+      chosen = world?.id === currentId ? null : world;
       if (leaving) return;
       leaving = true;
-      chosen = world;
       history.back();
     }
-    function onBack() {
-      if (location.hash === "#worlds") return;
+    function closePanel() {
+      dismissOther = null;
       root.removeEventListener("popstate", onBack);
       dispose();
       panel.close();
       panel.remove();
       dialog = null;
       changed();
+    }
+    dismissOther = () => {
+      if (location.hash !== "#worlds" && location.hash !== origin) closePanel();
+    };
+    function onBack() {
+      if (location.hash === "#worlds") return;
+      closePanel();
       if (chosen) choose(chosen);
       else if (previous?.isConnected) previous.focus({ preventScroll: true });
     }
