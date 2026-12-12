@@ -449,26 +449,50 @@
     try { return sessionStorage.getItem(phraseKey); } catch (_) { return null; }
   }
 
-  function previewText(value) {
-    return Array.from(value.slice(0, 80)).slice(0, 40).join("");
+  function savePhrase(value) {
+    try { sessionStorage.setItem(phraseKey, value); return true; } catch (_) { return false; }
+  }
+
+  // 분해형 한글과 가족 이모지도 한 글자로 본다. 긴 원문을 배열로 만들지 않는다.
+  var segmenter = typeof Intl !== "undefined" && Intl.Segmenter && new Intl.Segmenter("ko", { granularity: "grapheme" });
+  function previewText(value, limit) {
+    if (limit === undefined) limit = 40;
+    if (value.length <= limit) return value;
+    var end = 0;
+    for (var item of segmenter ? segmenter.segment(value) : value) {
+      if (limit-- <= 0) break;
+      end += segmenter ? item.segment.length : item.length;
+    }
+    return value.slice(0, end);
   }
 
   function bindPhrase(input, redraw) {
     var hint = document.querySelector("[data-phrase-limit]");
+    var warning;
+    var composing = false;
     function showLimit() {
       if (hint) hint.hidden = previewText(input.value) === input.value;
     }
     function save(event) {
-      if (event.isComposing) return;
-      try { sessionStorage.setItem(phraseKey, input.value); } catch (_) { /* 이 화면에서 계속 편집한다. */ }
+      if (event.isComposing || composing) return;
+      var saved = savePhrase(input.value);
+      if (!saved && !warning) {
+        warning = document.createElement("small");
+        warning.setAttribute("role", "status");
+        warning.dataset.phraseUnavailable = "";
+        warning.textContent = "이 탭에 문장을 저장하지 못했어요. 다른 화면으로 이동하기 전에 문장을 복사해 주세요.";
+        (hint || input).after(warning);
+      }
+      if (warning) warning.hidden = saved;
       showLimit();
       redraw();
     }
     var initial = readPhrase();
     if (initial !== null && input.value === input.defaultValue) input.value = initial;
     showLimit();
+    input.addEventListener("compositionstart", function () { composing = true; });
     input.addEventListener("input", save);
-    input.addEventListener("compositionend", save);
+    input.addEventListener("compositionend", function (event) { composing = false; save(event); });
     window.addEventListener("pageshow", function (event) {
       if (!event.persisted) return;
       var value = readPhrase();
@@ -481,6 +505,7 @@
 
   window.FontKkuDemo = {
     readPhrase: readPhrase,
+    savePhrase: savePhrase,
     previewText: previewText,
     bindPhrase: bindPhrase,
     renderNav: renderNav,
