@@ -21,6 +21,15 @@
     FontKku.upgrade(node);
   }
 
+  // 내보내기는 문서의 스타일 변경을 감지한다. 이미 시작한 로드는 기다리고,
+  // 생성 도중 처음 화면에 들어온 예시의 스타일은 생성이 끝난 뒤 붙인다.
+  let sprite;
+  function spriteFont() {
+    if (!sprite) sprite = FontKku.loadFont("./lib/profiles/sprite-system.css")
+      .then(() => "sprite-system", () => { sprite = null; return "sebul"; });
+    return sprite;
+  }
+
   let ime;
   function keyboard() {
     if (window.FontKkuIme) return Promise.resolve();
@@ -60,8 +69,8 @@
       buttons.forEach((cap, i) => cap.classList.toggle("pressed", i === index-1 && index < keys.length));
       if (index < keys.length) timer = setTimeout(update, 370);
     }
-    Promise.allSettled([FontKku.loadFont("./lib/profiles/sprite-system.css"), quiet.matches ? null : keyboard()]).then(([font]) => {
-      output.setAttribute("font", font.status === "fulfilled" ? "sprite-system" : "sebul");
+    Promise.allSettled([spriteFont(), quiet.matches ? null : keyboard()]).then(([font]) => {
+      output.setAttribute("font", font.value || "sebul");
       ready = true;
       update();
     });
@@ -254,7 +263,16 @@
     }
     const files = window.FontKkuFiles?.mount(find("[data-font-files]"), {
       read:() => ink,
-      busy(value) { busy = value; onChange(); }
+      beforeLayout:() => sprite,
+      busy(value) {
+        busy = value;
+        if (!busy && !disposed) {
+          for (const node of visible) {
+            if (node.dataset.keys && !controllers.has(node)) show(node);
+          }
+        }
+        onChange();
+      }
     });
     if (!files) find("[data-font-files]").textContent = "작업실에서 이어 그린 뒤 글꼴 파일로 내보내세요.";
     function onInk(next) {
@@ -269,8 +287,21 @@
       if (controllers.has(node)) return controllers.get(node)?.();
       const active = () => isActive(node);
       if (node === output) { controllers.set(node, proof); proof(); }
-      else if (node.dataset.keys) controllers.set(node, typeExample(node, active));
-      else if (node.hasAttribute("data-letter")) controllers.set(node, letter(node, active));
+      else if (node.dataset.keys) {
+        const screen = node.querySelector(".pk-screen");
+        if (busy && !sprite) {
+          if (!screen.firstChild) {
+            const still = document.createElement("font-kku");
+            still.setAttribute("font", "sebul");
+            still.setAttribute("size", "1em");
+            still.textContent = "한글";
+            screen.append(still);
+          }
+          return;
+        }
+        screen.replaceChildren();
+        controllers.set(node, typeExample(node, active));
+      } else if (node.hasAttribute("data-letter")) controllers.set(node, letter(node, active));
       else controllers.set(node, applyRule(main));
     }
     // 작은 화면에서 그림을 건너뛰고 키보드나 링크로 조작부에 직접 들어오는 경우.

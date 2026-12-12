@@ -63,6 +63,7 @@
     return { ...pen, cells, reuse: pen.reuse.filter(key => letters.has(key)) };
   }
   function render(host, pen, value = pen.text, mark = "") {
+    if (marks.has(host)) paint(host, "");
     const id = "pen-" + host.id.slice(3);
     const sentence = clip(value);
     const old = mounted.get(host);
@@ -76,18 +77,28 @@
     apply(host, id, sentence);
     paint(host, mark);
   }
+  // 글꼴 생성기는 배치 도중 문서의 스타일시트가 바뀌면 작업을 중단한다.
+  // 칠한 표시만 예문 위에 얹었다가 거둔다. 움직임 줄이기에서도 색은 한 값으로 유지한다.
+  const marks = new WeakMap();
   function paint(host, key) {
-    let rules = document.getElementById(host.id + "-mark");
-    if (!rules && !key) return;
-    if (!rules) {
-      rules = document.createElement("style");
-      rules.id = host.id + "-mark";
-      document.head.append(rules);
+    const prior = marks.get(host);
+    if (prior) {
+      for (const effect of prior.effects) effect.cancel();
+      marks.delete(host);
     }
-    rules.textContent = key ? G.ids(key).map(id =>
-      "#" + host.id + ' [data-cell="' + CSS.escape(id) + '"]{color:var(--tool-accent)!important}'
-    ).join("\n") : "";
+    if (!key) return;
+    const selector = G.ids(key).map(id => '[data-cell="' + CSS.escape(id) + '"]').join(",");
+    const effects = [];
+    const color = "var(--tool-accent)";
+    for (const cell of host.querySelectorAll(selector)) {
+      if (cell.animate) effects.push(cell.animate([{ color }, { color }], { duration: 1, fill: "both" }));
+    }
+    marks.set(host, { key, effects });
   }
+  document.addEventListener("font-kku:render", event => {
+    const mark = marks.get(event.target);
+    if (mark) paint(event.target, mark.key);
+  });
 
   // 직접 그린 글씨 전체, 받침을 빌려 쓴 글씨와 자리별 자모를 먼저 빼고 사용한 자리만 센다.
   function preview(key = "", removed = false) {

@@ -37,7 +37,7 @@
     EXPORT_JAMO_SET_NOT_LOADED: "그림 세트를 불러오지 못했어요. 글꼴을 다시 선택해 주세요."
   };
 
-  function mount(node, {read, busy = () => {}}) {
+  function mount(node, {read, beforeLayout, busy = () => {}}) {
     node.setAttribute("data-font-files", "");
     node.innerHTML = `
       <label class="ff-range">담을 글자
@@ -114,7 +114,7 @@
       note.textContent = current.text === undefined ? "한글 전체를 만들고 있어요. 시간이 조금 걸려요." : "문장 속 한글을 만들고 있어요.";
       const root = document.createElement("div");
       try {
-        const api = await exporter();
+        const [api] = await Promise.all([exporter(), !cache && beforeLayout?.()]);
         if (!active()) return;
         if (!cache) {
           // 내보내기 모듈이 그리는 임시 글자에도 견본의 획 굵기를 물려준다.

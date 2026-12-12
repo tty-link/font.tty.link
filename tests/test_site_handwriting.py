@@ -398,3 +398,30 @@ def test_handwriting_all_syllables_in_an_editable_copy(page, server_url):
     expect(page.locator('#hw-now [data-pen-layer]')).to_have_count(3)
     page.locator("#hw-atlas-open").click()
     expect(page.locator('#hw-atlas [data-pen-layer]')).to_have_count(28)
+
+
+def test_handwriting_full_font_survives_ink_highlight_expiry(page, server_url):
+    start(page, server_url)
+    sample(page)
+    page.locator("#hw-text").fill("엄마")
+    choose(page, "ㅁ")
+    draw(page, [(18, 14), (18, 80), (78, 82), (84, 14), (18, 14)])
+    cell = page.locator('#hw-now [data-cell="ㅁ"]').first
+    normal = cell.evaluate("el => getComputedStyle(el.parentElement).color")
+    expect(cell).not_to_have_css("color", normal)
+    page.locator("#hw-export-open").click()
+    expect(page.locator("#hw-coverage")).to_have_value("full")
+    page.locator("#hw-build").click()
+    # 강조를 거둘 때 문서 스타일을 건드리면 전체 글꼴의 다음 묶음에서 중단된다.
+    expect(page.locator("#hw-state")).to_contain_text("바꾼 부분")
+    expect(page.locator("#hw-state")).to_have_text("내 글씨", timeout=15000)
+    expect(cell).to_have_css("color", normal)
+    expect(page.locator("#hw-build")).to_be_enabled(timeout=180000)
+    expect(page.locator("#hw-export-status")).to_contain_text("11,223")
+    shapes = []
+    for ext in ["ttf", "woff"]:
+        with page.expect_download() as saving:
+            page.locator("#hw-" + ext).click()
+        assert saving.value.suggested_filename.endswith("." + ext)
+        shapes.append(ink(page, saving.value.path().read_bytes(), "가힣ㅁ엄마"))
+    assert all(shapes[0]) and shapes[0] == shapes[1]

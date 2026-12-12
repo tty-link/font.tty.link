@@ -89,8 +89,12 @@ def test_navigation_adapts_without_losing_links(request, engine, server_url):
             "items => items.map(item => item.dataset.demoNavLink)") == PUBLIC_NAV
         nav.locator("[data-nav-group=read] button").click()
         expect(nav.locator("#nav-read")).to_be_visible()
+        nav.locator("[data-nav-group=read] button").focus()
         page.set_viewport_size({"width": 360, "height": 700})
+        # matchMedia 이벤트 전에도 데스크톱 메뉴가 페이지를 밀어내지 않아야 한다.
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(menu).to_be_hidden()
+        expect(toggle).to_be_focused()
         click_nav(page, "terminal")
         expect(page).to_have_url(urljoin(server_url, "terminal.html"))
         expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "terminal")
