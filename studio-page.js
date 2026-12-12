@@ -5,6 +5,14 @@
   var url = new URL("./lib/studio/index.html", location.href);
   url.hash = location.hash;
   var options = { studioUrl: url.href };
+  // 문장은 주소에 남기지 않고 그린 칸과 함께 한 번만 건넨다. 주소로 지정한 문장이 우선이다.
+  if (location.hash === "#draw" && !params.has("text")) {
+    try {
+      var draft = JSON.parse(localStorage.getItem("font-kku:studio-handoff"));
+      if (draft && draft.v === 1 && draft.from === "landing" && typeof draft.text === "string" &&
+          Date.now() - draft.at < 600000) options.text = draft.text;
+    } catch (error) { /* 저장소를 쓸 수 없어도 직접 그리기는 열린다. */ }
+  }
   ["font", "src", "text"].forEach(function (key) {
     if (params.has(key)) options[key] = params.get(key);
   });

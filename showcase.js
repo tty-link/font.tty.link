@@ -265,6 +265,9 @@
   var kindsBox = $("[data-showcase-kinds]");
   var shownOut = $("[data-showcase-shown]");
   var countOut = $("[data-showcase-count]");
+  var search = $("[data-showcase-search]");
+  var results = $("[data-showcase-results]");
+  var activeKind = "";
   var items = [];
   var byFile = {};
 
@@ -328,25 +331,28 @@
     }
     return '<article class="k-showcase-card sc-card" id="case-' + escapeHtml(name) + '" data-case="' + escapeHtml(item.file) + '"' +
       (item.kind ? ' data-kind="' + escapeHtml(item.kind) + '"' : "") + ">" +
-      '<a class="k-case-frame"' + (item.preview === "phone" ? ' data-preview="phone"' : "") + ' href="' + href +
-      '" target="_blank" rel="noopener" aria-label="' + escapeHtml(item.title) + ' 새 창에서 열기">' +
-      '<iframe src="' + href + '" title="' + escapeHtml(item.title) + ' 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></a>' +
+      '<div class="k-case-frame"' + (item.preview === "phone" ? ' data-preview="phone"' : "") + ">" +
+      '<iframe src="' + href + '" title="' + escapeHtml(item.title) + ' 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>' +
+      '<button class="sc-enlarge" type="button" data-view-case aria-haspopup="dialog" aria-label="' + escapeHtml(item.title) + ' 크게 보기"><span>크게 보기</span></button>' +
+      "</div>" +
       '<div class="k-showcase-body">' +
-      (item.kind ? '<p class="sc-kind">' + escapeHtml(item.kind) + "</p>" : "") +
-      "<h3>" + escapeHtml(item.title) + "</h3>" +
-      /* 표지는 'AI 답'만 — 받은 내력은 아래 made 펼침 안에 있다 */
+      '<div class="sc-caption">' +
+      '<h3><a href="' + href + '" target="_blank" rel="noopener">' + escapeHtml(item.title) + "</a></h3>" +
       (made ? '<p class="sc-badge">AI 답</p>' : "") +
+      (item.kind ? '<p class="sc-kind">' + escapeHtml(item.kind) + "</p>" : "") +
+      "</div>" +
+      '<div class="k-showcase-actions sc-actions">' +
+      '<a class="k-btn k-btn--small" href="' + href + '" target="_blank" rel="noopener">원본 열기 ↗</a>' +
+      (remixable(item) ? '<a class="k-btn k-btn--small" href="#remix=' + escapeHtml(name) + '" data-remix-pick="' + escapeHtml(item.file) + '">고쳐 보기</a>' : "") +
+      '<button type="button" class="k-btn k-btn--small" data-template="' + href + '">HTML 복사</button>' +
+      "</div>" +
+      '<details class="sc-info"><summary>제작법과 내려받기</summary>' +
       "<p>" + escapeHtml(item.summary) + "</p>" +
       '<ul class="k-fontrow-tags sc-tags">' + tags + "</ul>" +
-      '<div class="k-showcase-actions sc-actions">' +
-      '<a class="k-btn k-btn--small k-btn--primary" href="' + href + '" target="_blank" rel="noopener">열어 보기</a>' +
-      (remixable(item) ? '<a class="k-btn k-btn--small" href="#remix=' + escapeHtml(name) + '" data-remix-pick="' + escapeHtml(item.file) + '">고쳐 보기</a>' : "") +
-      "</div>" +
       '<div class="k-showcase-actions sc-actions sc-actions--more">' +
-      '<button type="button" class="k-btn k-btn--small" data-template="' + href + '">HTML 복사</button>' +
       '<button type="button" class="k-btn k-btn--small" data-template="' + href + '" data-template-download>내려받기</button>' +
       '<button type="button" class="k-btn k-btn--small" data-ask-ai data-copy-text="' + escapeHtml(askText(item)) + '">AI에게 고쳐 달라기</button>' +
-      "</div>" + madeBlock + "</div></article>";
+      "</div></details>" + madeBlock + "</div></article>";
   }
 
   function kindsOf(data) {
@@ -359,17 +365,37 @@
     }).filter(function (entry) { return entry.count > 0; });
   }
 
+  // 글꼴의 이름과 코드, 한국어 입력기의 완성형·조합형 표기를 함께 찾는다.
+  function normalized(value) {
+    return String(value).normalize("NFC").toLowerCase();
+  }
+
+  function searchable(item) {
+    var fonts = item.fonts || [];
+    return normalized([item.title, item.kind, item.summary, baseName(item.file), madeOf(item) ? "AI 답" : ""]
+      .concat(fonts, fonts.map(fontName), item.features || []).join(" "));
+  }
+
+  var searchIndex = [];
   function applyFilter(kind) {
-    var cards = $$("[data-case]", mount);
+    activeKind = kind;
+    var words = normalized(search.value).trim().split(/\s+/).filter(Boolean);
     var shown = 0;
-    cards.forEach(function (node) {
-      node.hidden = Boolean(kind) && node.getAttribute("data-kind") !== kind;
-      if (!node.hidden) shown += 1;
+    searchIndex.forEach(function (entry) {
+      entry.card.hidden = Boolean(kind && entry.kind !== kind) ||
+        !words.every(function (word) { return entry.text.includes(word); });
+      if (!entry.card.hidden) shown += 1;
     });
     $$("button", kindsBox).forEach(function (button) {
-      button.setAttribute("aria-pressed", String((button.getAttribute("data-kind") || "") === (kind || "")));
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-kind") === kind));
     });
-    shownOut.textContent = kind ? kind + " " + shown + "가지를 보여 줍니다." : "사례 " + shown + "가지를 모두 보여 줍니다.";
+    results.hidden = !kind && !words.length;
+    shownOut.textContent = shown ? "작품 " + shown + "편" : "맞는 작품이 없습니다. 다른 낱말이나 쓰임을 골라 보세요.";
+  }
+
+  function clearFilter() {
+    search.value = "";
+    applyFilter("");
   }
 
   function renderFilter(kinds) {
@@ -382,19 +408,88 @@
       var button = event.target.closest("button[data-kind]");
       if (button) applyFilter(button.getAttribute("data-kind"));
     });
-    filterBox.hidden = kinds.length < 2;
+    searchIndex = items.map(function (item) {
+      return { card: document.getElementById("case-" + baseName(item.file)), kind: item.kind, text: searchable(item) };
+    });
+    search.addEventListener("input", function () { applyFilter(activeKind); });
+    $("[data-showcase-reset]").addEventListener("click", function () {
+      clearFilter();
+      search.focus();
+    });
+    filterBox.hidden = !items.length;
     applyFilter("");
   }
 
-  function renderCount(kinds) {
+  function renderCount() {
     var apps = $$("#apps .k-app-card").length;
     var bots = $$("#bot [data-bot-example]").length;
-    countOut.innerHTML = '<a href="#cases">사례 ' + items.length + "가지</a> · 쓰임 " + kinds.length + "갈래 · " +
+    countOut.innerHTML = '<a href="#cases">작품 ' + items.length + "편</a> · " +
       '<a href="#apps">웹 앱 ' + apps + "개</a> · " + '<a href="#bot">봇·터미널 예제 ' + bots + "개</a>";
     countOut.hidden = false;
   }
 
-  /* listed: 사례 목록을 읽었는지 — 못 읽었으면(file://) 받은 답이 있는지 모르니 그 말을 하지 않는다 */
+  // 작은 그림은 원본의 축소판이다. 크게 볼 때는 독립된 문서 하나만 열어 입력·동작을 그대로 체험한다.
+  function setupViewer() {
+    var viewer = $("[data-viewer]");
+    var frame = $("[data-viewer-frame]", viewer);
+    var prev = $("[data-viewer-prev]", viewer);
+    var next = $("[data-viewer-next]", viewer);
+    var phone = $("[data-viewer-phone]", viewer);
+    var remixLink = $("[data-viewer-remix]", viewer);
+    var visible;
+    var current;
+
+    function showFrame(path) {
+      // file: 문서끼리도 서로 다른 출처로 취급하는 브라우저가 있다.
+      if (location.protocol === "file:") frame.src = path;
+      else frame.contentWindow.location.replace(new URL(path, location.href).href);
+    }
+
+    function show(index) {
+      current = (index + visible.length) % visible.length;
+      var item = byFile[visible[current].dataset.case];
+      var path = "./examples/" + item.file;
+      $("#viewer-title", viewer).textContent = item.title;
+      $("[data-viewer-count]", viewer).textContent = (current + 1) + " / " + visible.length;
+      prev.disabled = next.disabled = visible.length < 2;
+      $("[data-viewer-open]", viewer).href = path;
+      remixLink.hidden = !remixable(item);
+      remixLink.href = "#remix=" + baseName(item.file);
+      remixLink.dataset.remixPick = item.file;
+      frame.title = item.title + " 미리보기";
+      // 이전·다음 작품으로 넘길 때 브라우저 뒤로 가기에 프레임 주소를 쌓지 않는다.
+      showFrame(path);
+    }
+
+    mount.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-view-case]");
+      if (!button) return;
+      visible = $$("[data-case]:not([hidden])", mount);
+      show(visible.indexOf(button.closest("[data-case]")));
+      button.focus({ preventScroll: true }); // 포인터로 눌러도 닫은 뒤 이 작품에서 이어 본다.
+      viewer.showModal();
+    });
+    prev.addEventListener("click", function () { show(current - 1); });
+    next.addEventListener("click", function () { show(current + 1); });
+    phone.addEventListener("click", function () {
+      phone.setAttribute("aria-pressed", String(viewer.classList.toggle("is-phone")));
+    });
+    function close() { viewer.close(); }
+    // 포커스가 작품 안에 있어도 Esc로 돌아갈 수 있다.
+    frame.addEventListener("load", function () {
+      if (!viewer.open || location.protocol === "file:" || !frame.contentDocument) return;
+      frame.contentDocument.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !event.defaultPrevented) close();
+      });
+    });
+    $("[data-viewer-close]", viewer).addEventListener("click", close);
+    remixLink.addEventListener("click", close);
+    viewer.addEventListener("close", function () {
+      if (!viewer.open) showFrame("about:blank");
+    });
+  }
+
+  /* listed: 사례 목록을 읽었는지 — 못 읽었으면 받은 답이 있는지 모르니 그 말을 하지 않는다 */
   function renderEvidence(listed) {
     var out = $("[data-evidence]");
     if (!out) return;
@@ -492,10 +587,7 @@
 
   function loadSource(file) {
     if (!sources[file]) {
-      sources[file] = fetch("./examples/" + file).then(function (response) {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.text();
-      });
+      sources[file] = site.fetchText("./examples/" + file);
       sources[file].catch(function () { delete sources[file]; });
     }
     return sources[file];
@@ -723,6 +815,10 @@
 
   function pickTemplate(file, focus) {
     if (!byFile[file] || !remixable(byFile[file])) return;
+    if (remixBox.hidden) {
+      remixBox.hidden = false;
+      $("[data-remix-off]").hidden = true;
+    }
     chooseTemplate(file);
     if (remix.started) updateRemix();
     else startRemix();
@@ -813,6 +909,10 @@
     });
 
     /* 미리보기 틀은 구획이 화면에 가까워질 때 처음 만든다 — 카드 미리보기 위에 런타임이 하나 더 뜨는 것을 늦춘다 */
+    if (location.protocol === "file:") {
+      $("[data-remix-local]").onclick = function () { pickTemplate(remix.file, true); };
+      return;
+    }
     var section = document.getElementById("remix");
     if (window.IntersectionObserver) {
       var seen = new IntersectionObserver(function (entries) {
@@ -859,7 +959,7 @@
 
   /* 쓰임 고르기로 숨은 카드를 가리키면 고르기를 풀어 보이게 한다 */
   function revealCase(node) {
-    if (node.hidden) applyFilter("");
+    if (node.hidden) clearFilter();
     var details = $("[data-made]", node);
     if (details) details.open = true;
   }
@@ -904,23 +1004,26 @@
     $("[data-remix-off]").hidden = false;
   }
 
-  /* file://에서는 fetch가 막힌다(콘솔 오류만 남는다) — 묻지 않고 안내를 보인다 */
-  var listRequest = location.protocol === "file:" ? Promise.reject(new Error("file")) : fetch("./examples/index.json").then(function (response) {
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json();
-  });
-  listRequest.then(function (data) {
+  site.exampleIndex().then(function (data) {
     /* file은 주소·속성에 그대로 들어간다 — 사례 폴더의 파일 이름 꼴만 받는다 */
     items = (data.examples || []).filter(function (item) { return item && /^[a-z0-9-]+\.html$/.test(String(item.file)); });
     items.forEach(function (item) { byFile[item.file] = item; });
     mount.innerHTML = items.map(card).join("");
+    if (location.protocol === "file:") {
+      var note = document.createElement("p");
+      note.className = "k-note";
+      note.style.gridColumn = "1 / -1";
+      note.textContent = "이 기기에 저장한 작품 목록(examples/index.json)을 보고 있어요.";
+      mount.append(note);
+    }
     var kinds = kindsOf(data);
     renderFilter(kinds);
-    renderCount(kinds);
+    setupViewer();
+    renderCount();
     renderEvidence(true);
     setupBuilderMade();
     setupLike();
-    if (location.protocol !== "file:") setupRemix();
+    setupRemix();
     followHash();
     window.addEventListener("hashchange", followHash);
   }).catch(function () {

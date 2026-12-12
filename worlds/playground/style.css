@@ -1,0 +1,10 @@
+.wh-playground h1 {rotate:-3deg;letter-spacing:-.04em;}
+.wh-playground .wh-frame {touch-action:pan-y;}
+.wh-playground .wh-frame [part~="jamo"] {cursor:grab;}
+.wh-playground .wh-frame [part~="jamo"]:active {cursor:grabbing;}
+.wh-playground .world-art circle { animation:wh-float 3.3s infinite alternate ease-in-out; }
+.wh-playground .world-art circle:nth-child(n+3) { animation-delay:-1.8s; }
+.wh-playground .wh-letters[data-emphasis="jamo"] [part~="jamo"],
+.wh-playground .wh-letters[data-emphasis="jongseong"] [part~="jongseong"] { color:#dbff6b; }
+@keyframes wh-float { to { translate:0 15px; } }
+.wh-playground .wh-action {border-radius:50px;box-shadow:0 4px 0 #fe947a;}

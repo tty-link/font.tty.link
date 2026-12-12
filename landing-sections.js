@@ -277,10 +277,7 @@
   if (casesMount) {
     var caseLinks = $("[data-case-links]");
     var caseAnchor = function (item) { return "./showcase.html#case-" + encodeURIComponent(String(item.file).replace(/\.html$/, "")); };
-    fetch("./examples/index.json").then(function (response) {
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json();
-    }).then(function (data) {
+    site.exampleIndex().then(function (data) {
       /* 파일 이름은 주소와 속성에 그대로 들어간다 — 사례 폴더의 이름 꼴(소문자·숫자·줄표 + .html)만 받는다 */
       var examples = (data.examples || []).filter(function (item) {
         return item && typeof item.file === "string" && /^[a-z0-9-]+\.html$/.test(item.file) && item.title;

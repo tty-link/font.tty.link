@@ -1,0 +1,32 @@
+{
+  "id": "factory",
+  "name": "한글 공장",
+  "description": "여덟 도장에서 한글 한 벌이 나오는 과정을 봅니다.",
+  "order": 20,
+  "category": [
+    "만들기",
+    "원리"
+  ],
+  "features": [
+    "build",
+    "edit",
+    "make",
+    "express",
+    "use"
+  ],
+  "lead": "build",
+  "appearance": "light",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "여덟 칸으로\n한글 11,172자",
+  "intro": "폰꾸는 작은 모양을 조합해 웹에서 한글을 만들어요. ㅁ 도장을 바꾸면 ‘꿈’과 ‘봄’에 함께 찍혀요.",
+  "action": "ㅁ 도장 바꾸기",
+  "colors": [
+    "#ffe7b4",
+    "#302411",
+    "#ad2b14",
+    "#f05421",
+    "#fac470"
+  ]
+}

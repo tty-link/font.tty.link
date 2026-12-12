@@ -23,6 +23,11 @@
     <script src="./landing-ai-sets.js"></script>
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./landing.css" />
+    <link rel="preload" as="script" href="./worlds/registry.js" />
+    <link rel="preload" as="script" href="./worlds/host.js" />
+    <link rel="stylesheet" href="./worlds/preview.css" />
+    <link rel="stylesheet" href="./worlds/catalog.css" />
+    <link rel="stylesheet" href="./worlds/host.css" />
   </head>
 
   <body>
@@ -36,21 +41,24 @@
       </div>
     </header>
 
-    <!-- 소개는 다섯 화면이다: 무대 · 칸 하나를 고치면 · 대화창 답 하나가 글꼴 하나 · 자모마다(특장점 격자) · 내 페이지에.
+    <!-- 도입과 이야기 사이에 여덟 칸 제작기를 한 번만 둔다. 세계가 열리지 않아도 아래 소개는 그대로 작동한다.
          [data-maker]가 main 전체를 감싸 글꼴 바(세트 탭)가 페이지를 따라다니고, 고른 8칸으로 [data-follow-set] 제목과 견본이 모두
          다시 그려진다(landing-maker.js). 논증(비교표·무게·한계 표)은 문서로 보냈다 — 소개는 보여 주고 만지게 하는 데서 끝낸다.
          id="maker": 다른 페이지가 #maker-draw로 '✎ 직접 그리기'를 연 채로 데려온다 -->
-    <main class="k-maker" id="maker" data-maker>
+    <main class="k-maker" data-maker>
+      <div data-world-mount></div>
+      <p class="k-wrap" role="status" data-world-alert hidden></p>
+      <div id="maker"></div>
       <div class="k-fontbar">
         <div class="k-wrap k-fontbar-inner">
-          <span class="k-fontbar-label">이 페이지의 글꼴</span>
+          <span class="k-fontbar-label">여덟 칸 직접 써 보기</span>
           <div class="k-chips k-fontbar-sets" role="tablist" aria-label="8칸 그림 세트" data-maker-tabs>
             <button type="button" role="tab" aria-selected="true" data-maker-set="claude-marker-1">AI · 마커</button>
             <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="claude-balloon-2">AI · 풍선</button>
             <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="claude-pen-1">AI · 가는 펜</button>
             <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="draw">✎ 직접 그리기</button>
           </div>
-          <p class="k-fontbar-note">제목과 견본이 모두 지금 고른 8칸으로 다시 그려집니다</p>
+          <p class="k-fontbar-note">아래 제목과 견본에 적용됩니다</p>
         </div>
       </div>
 
@@ -63,19 +71,18 @@
               <span class="font-kku k-h1" data-size="clamp(30px, 5vw, 68px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>8칸만 그리면</span>
               <span class="font-kku k-h1 k-mark" data-size="clamp(30px, 5vw, 68px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>세상에 없던 한글 글꼴</span>
             </h1>
-          </div>
-          <div class="k-hero-aside">
-            <p class="k-lead k-land-lead">여덟 칸을 직접 그리거나 AI에게 부탁하면, 나머지 자모와 11,172자는 폰꾸가 조립합니다. 만든 글꼴은 스크립트 한 줄로 내 페이지에 씁니다.</p>
+            <p class="k-lead k-land-lead">한 획만 바꿔도 수천 글자가 달라져요. 직접 그리거나 AI에게 부탁하세요. 여덟 칸으로 한글 11,172자를 조립해 웹에서 바로 씁니다.</p>
             <div class="k-hero-actions k-land-actions">
-              <a class="k-btn k-btn--primary" href="./font-studio.html#draw" data-maker-cta>8칸 그려서 내 글꼴 만들기</a>
+              <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-maker-cta>작업실에서 그리기 <span aria-hidden="true">↗</span></a>
               <a class="k-btn" href="#ai">AI에게 맡기기</a>
             </div>
           </div>
+          <div class="k-hero-aside">
+            <div class="k-cells-title"><strong>글꼴을 만드는 여덟 칸</strong><span aria-hidden="true">01 — 08</span></div>
+            <ol class="k-maker-cells" data-maker-cells aria-label="그린 8칸 — 누르면 그 칸을 직접 그립니다"></ol>
+            <p class="k-maker-derive" data-maker-derive aria-live="polite">칸을 누르면 직접 그릴 수 있어요. ㅅ을 고쳐서 ㅈ과 ㅊ도 바꿔 보세요.</p>
+          </div>
         </div>
-
-        <ol class="k-maker-cells" data-maker-cells aria-label="그린 8칸 — 누르면 그 칸을 직접 그립니다"></ol>
-        <!-- 칸에 커서를 올리면(포커스하면) 그 칸으로 짓는 자모와 그 칸이 든 글자 수(landing-maker.js showDerive) -->
-        <p class="k-maker-derive" data-maker-derive aria-live="polite">칸을 누르면 그 칸을 직접 고칩니다 — 칸에 커서를 올리면 그 칸으로 짓는 자모가 보입니다</p>
 
         <div class="k-maker-pad" data-maker-pad hidden>
           <svg class="k-maker-canvas" viewBox="0 0 100 100" data-maker-canvas role="img" aria-label="그리는 칸"></svg>
@@ -90,15 +97,24 @@
           </div>
         </div>
 
-        <div class="k-maker-stage" data-maker-stage>
-          <font-kku data-maker-host data-follow-set jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(36px, 6.4vw, 84px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
-        </div>
-
-        <div class="k-stage-tools">
+        <section class="k-try" aria-label="내 문장으로 시험하기" data-try="ink">
+          <div class="k-try-head">
           <form class="k-maker-try" data-maker-form>
-            <input class="k-input" name="text" type="text" maxlength="40" value="다람쥐 헌 쳇바퀴에 타고파" autocomplete="off"
-              aria-label="이 글꼴로 볼 문장" placeholder="아무 문장이나 쳐 보세요" />
+            <label for="maker-line">내 문장으로 보기</label>
+            <input class="k-input" id="maker-line" name="text" type="text" maxlength="40" value="다람쥐 헌 쳇바퀴에 타고파" autocomplete="off"
+              aria-label="이 글꼴로 볼 문장" placeholder="내 문장을 적어 보세요" />
+            <button type="button" data-try-next>다른 예문 ↻</button>
           </form>
+          <div class="k-try-paints" role="group" aria-label="글자와 바탕색">
+            <button type="button" data-try-paint="ink" aria-label="먹색 바탕에 흰 글자" aria-pressed="true"></button>
+            <button type="button" data-try-paint="paper" aria-label="종이 바탕에 먹색 글자" aria-pressed="false"></button>
+            <button type="button" data-try-paint="seal" aria-label="붉은 바탕에 흰 글자" aria-pressed="false"></button>
+          </div>
+          </div>
+          <div class="k-maker-stage" data-maker-stage>
+            <font-kku data-maker-host data-follow-set jamo-set="claude-marker-1" wrap-unit="glyph" style="--fy-element-width: 0.13em" size="clamp(32px, 5.8vw, 76px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
+          </div>
+          <div class="k-stage-tools">
           <div class="k-stage-side">
             <label class="k-maker-range"><span>굵기</span><input type="range" min="0.04" max="0.15" step="0.005" value="0.13" data-maker-width aria-label="펜 굵기" /></label>
             <div class="k-chips k-chips--small" role="group" aria-label="획 끝" data-maker-caps>
@@ -107,18 +123,23 @@
             </div>
             <button type="button" class="k-chip-toggle" aria-pressed="false" data-maker-vary>손글씨 변주</button>
           </div>
-        </div>
+          <div class="k-try-actions">
+            <button type="button" data-maker-copy>페이지 코드 복사</button>
+            <a href="./font-studio.html#draw" data-maker-studio>작업실로 가져가기 ↗</a>
+          </div>
+          </div>
+        </section>
         <div class="k-stage-foot">
           <p class="k-maker-count" data-maker-count aria-live="polite">그린 칸 8 · 이 문장 11자 · 쓸 수 있는 글자 11,172자 모두</p>
           <p class="k-maker-meta" data-maker-meta></p>
         </div>
         <div class="k-maker-keep" data-maker-keep hidden>
-          <a class="k-btn k-btn--small k-btn--primary" href="./font-studio.html#draw" data-maker-studio>작업실에서 이어 그리기</a>
           <button type="button" class="k-btn k-btn--small" data-maker-download>내 글꼴 HTML 받기</button>
-          <button type="button" class="k-btn k-btn--small" data-maker-copy>페이지 코드 복사</button>
           <p class="k-note">그린 칸은 이 브라우저에 남습니다 — 다시 와서 '✎ 이어 그리기'를 누르면 그대로 열립니다. <button type="button" class="k-inline-btn" data-maker-forget>그린 칸 지우기</button></p>
         </div>
       </section>
+
+      <div data-world-story></div>
 
       <!-- 2. 칸 하나를 고치면 — ㅅ 칸만 바꿔 'landing-fix' 세트로 다시 등록한다(landing-sections.js). ㅅ 칸으로 그은 획만 빨갛다 -->
       <section class="k-section k-sec" id="fix" aria-labelledby="fix-title">
@@ -348,10 +369,10 @@
           <!-- 사례: 쓰임이 다른 셋을 실제 HTML을 줄여 보인다(landing-sections.js, examples/index.json) -->
           <div class="k-more" id="more">
             <h3 class="k-sub">그대로 쓰고, 고쳐 쓰고, 새로 만드는 사례</h3>
-            <p class="k-note">청첩장·네온 간판·예능 자막·한글 학습지처럼 쓰임이 다른 사례 <span data-cases-count>16</span>가지가 모두 HTML 한 장입니다. 글만 바꾸거나, 글씨를 내가 그린 8칸으로 갈아 끼우거나, 요청 글을 만들어 AI에게 새 페이지를 부탁합니다.</p>
+            <p class="k-note">청첩장·네온 간판·예능 자막·한글 학습지처럼 쓰임이 다른 사례가 모두 HTML 한 장입니다. 글만 바꾸거나, 글씨를 내가 그린 8칸으로 갈아 끼우거나, 요청 글을 만들어 AI에게 새 페이지를 부탁합니다.</p>
             <div class="k-cases" data-cases></div>
             <p class="k-case-links" data-case-links hidden></p>
-            <p class="k-after"><a class="k-btn" href="./showcase.html"><span>사례 <span data-cases-count>16</span>가지 모두 보기</span></a></p>
+            <p class="k-after"><a class="k-btn" href="./showcase.html"><span>활용 갤러리에서 모두 보기</span></a></p>
           </div>
 
           <p class="k-limits" id="limits"><strong>맞지 않을 때.</strong> 폰꾸는 제목·이름·짧은 문구용이고 브라우저에서 자바스크립트가 필요합니다. 긴 본문, 스크립트가 막힌 곳, 옛한글에는 맞지 않고, 고정된 제목 하나라면 웹폰트가 더 가볍습니다. <a href="./docs.html#start">문서 · 설치와 무게</a></p>
@@ -385,6 +406,11 @@
           </div>
         </div>
       </section>
+      <div class="k-wrap wh-end" data-world-end hidden>
+        <a href="./showcase.html">활용 작품 보기 ↗</a>
+        <a href="./worlds.html">모든 세계</a>
+        <a data-world-suggest></a>
+      </div>
     </main>
 
     <footer class="k-footer">
@@ -414,6 +440,11 @@
         }
       })();
     </script>
+    <script src="./worlds/registry.js"></script>
+    <script src="./worlds/preview.js"></script>
+    <script src="./worlds/catalog.js"></script>
+    <script src="./worlds/stage.js"></script>
+    <script src="./worlds/host.js"></script>
     <script src="./landing-maker.js"></script>
     <script src="./landing-sections.js"></script>
   </body>

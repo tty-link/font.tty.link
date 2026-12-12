@@ -19,7 +19,7 @@
   ];
 
   /* 메뉴에 없는 이름이 어느 메뉴를 밝히는지 — 자소판 그리기는 작업실의 자소판 페이지다. */
-  var aliases = { "sprite-draw": "font-studio" };
+  var aliases = { "sprite-draw": "font-studio", worlds: "index" };
 
   /* 개발 도구 — 짜임·그리기 검증과 실험 페이지. 공개 메뉴에서 빼고 문서 끝과 서로의
    * 머리말(이전·다음)에서만 잇는다. 브라우저 회귀 테스트가 이 페이지들을 쓴다. */
@@ -232,6 +232,17 @@
     /* 경계 보기는 검증용 — 개발 도구와 작업실에서만 보인다. */
     var tooling = Boolean(findDevPage(activeSlug)) || (aliases[activeSlug] || activeSlug) === "font-studio";
     mount.innerHTML = navMarkup(activeSlug) + (tooling ? debugToggleMarkup(enabled) : "");
+    // 다른 메뉴에서 소개로 돌아올 때 이 탭에서 보던 세계만 이어 준다.
+    if (activeSlug !== "index") {
+      try {
+        var world = sessionStorage.getItem("font-kku:world-id");
+        if (world && /^[a-z][a-z0-9-]*$/.test(world)) {
+          document.querySelectorAll('[data-demo-nav-link="index"], .k-brand[href="./index.html"]').forEach(function (link) {
+            link.href = "./index.html?world=" + encodeURIComponent(world);
+          });
+        }
+      } catch (_) { /* 저장 공간이 없으면 원래 링크를 쓴다. */ }
+    }
     renderPageContext(activeSlug);
     setupTopbarScrollState();
     setupScrollReveal();

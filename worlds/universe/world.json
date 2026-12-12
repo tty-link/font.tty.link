@@ -1,0 +1,32 @@
+{
+  "id": "universe",
+  "name": "한글 우주",
+  "description": "별처럼 흩어지는 자모로 한 글자 안의 움직임을 봅니다.",
+  "order": 10,
+  "category": [
+    "아트",
+    "상호작용"
+  ],
+  "features": [
+    "express",
+    "build",
+    "edit",
+    "make",
+    "use"
+  ],
+  "lead": "express",
+  "appearance": "dark",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "받침 하나만\n별이 된다면?",
+  "intro": "폰꾸는 한글을 자모로 조립해 웹에 그려요. ‘꿈’에서 ㅁ만 골라 빛낼 수 있는 이유죠.",
+  "action": "받침만 빛내기",
+  "colors": [
+    "#101935",
+    "#faf7ef",
+    "#ffda83",
+    "#8fa4ff",
+    "#213d80"
+  ]
+}

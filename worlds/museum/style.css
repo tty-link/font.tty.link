@@ -1,0 +1,9 @@
+.wh-museum {--k-sans:"AppleMyungjo","Batang",serif}
+.wh-museum h1 {font-family:var(--k-sans);font-weight:600;}
+.wh-museum .wh-frame .world-art {inset:-4%;}
+.wh-museum .wh-frame .world-art path {animation:wh-ink 1.3s ease-out both;stroke-dasharray:1100;}
+@keyframes wh-ink {from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}
+.wh-museum .wh-frame.upright .wh-letters {display:flex;flex-direction:row-reverse;justify-content:center;gap:7px;}
+.wh-museum .wh-frame.upright .font-kku {display:block;}
+.wh-museum .wh-stage {border-block-end:1px solid #45361836;}
+.wh-museum .wh-action {background:#a02b19;color:white;}

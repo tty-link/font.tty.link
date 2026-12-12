@@ -1168,25 +1168,33 @@ code {
     flex-wrap: wrap;
     gap: 0.25rem;
     padding-block: 0.5rem;
+    position: relative;
   }
 
   /* 메뉴는 줄을 바꿔 다 보인다 — 옆으로 밀면 끝의 'AI 설명서'가 화면 밖에 숨었다 */
   .k-nav {
     flex-basis: 100%;
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 0.15rem 0.1rem;
     overflow: visible;
   }
 
   .k-nav a {
-    padding: 0.35rem 0.55rem;
-    font-size: 0.9rem;
+    padding: 0.42rem clamp(0.27rem, 1.35vw, 0.55rem);
+    font-size: clamp(0.8rem, 3.6vw, 0.92rem);
   }
 
   .k-nav a[data-demo-category="Create"],
   .k-nav a[data-demo-nav-ai] {
     margin-inline-start: 0.2rem;
+  }
+
+  .k-nav a[data-demo-nav-ai] {
+    position: absolute;
+    top: 0.45rem;
+    right: var(--k-gutter);
+    padding: 0.32rem 0.8rem;
   }
 
   .k-section-head {

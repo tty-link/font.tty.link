@@ -1,0 +1,172 @@
+/* 세계별 무대. 한 번 등록한 원형을 공유하고, 닫을 때는 무대가 만든 자원만 정리한다. */
+(function () {
+  "use strict";
+  const sets = new Map();
+  const scenes = new Map();
+  const FK = window.FontKku;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const names = { build:"조립", edit:"수정", make:"제작", express:"표현", use:"웹 활용" };
+  const origins = {
+    "ㄱ": [[10,10,90,90], "M10 10H90V90"],
+    "ㄴ": [[10,10,90,90], "M10 10V90H90"],
+    "ㅁ": [[10,10,90,90], "M10 10H90V90H10Z"],
+    "ㅅ": [[10,10,90,90], "M50 10L10 90M50 10L90 90"],
+    "ㅇ": [[10,10,90,90], "M50 10C103 10 103 90 50 90C-3 90 -3 10 50 10Z"],
+    "ㆍ": [[38,42,62,58], "M38 50H62"],
+    "ㅡ": [[10,44,90,56], "M10 50H90"],
+    "ㅣ": [[44,10,56,90], "M50 10V90"]
+  };
+  const square = Object.fromEntries(Object.entries(origins).map(([j, [box, path]]) => [j, { box, shapes:[path] }]));
+  const rounded = { ...square, "ㅁ": { box: [10,10,90,90],
+    shapes: ["M10 45Q10 10 45 10H55Q90 10 90 45V55Q90 90 55 90H45Q10 90 10 55Z"] } };
+  const boxOptions = { frame:"box", cap:"butt", join:"miter" };
+
+  function setOf(id) {
+    if (!sets.has(id)) {
+      if (id === "world-square" || id === "world-round") {
+        const cells = id === "world-square" ? square : rounded;
+        FK.registerJamo(id, cells, boxOptions);
+        sets.set(id, { cells, options:boxOptions, width:"0.116em" });
+      } else {
+        sets.set(id, FontKkuLandingSets.read(FontKkuLandingSets.byId(id)));
+      }
+    }
+    return sets.get(id);
+  }
+
+  function mount(root, world, settings, drawing, onInput) {
+    const find = selector => root.querySelector(selector);
+    const frame = find(".wh-frame"), slot = find(".wh-letters"), act = find(".wh-action");
+    const note = find(".wh-note"), extra = find(".wh-extra");
+    const pending = new AbortController();
+    const state = { ...settings };
+    let word, phrase, original, ink, live = false;
+    const animations = new Set();
+
+    function listen(el, event, fn, options = {}) {
+      el.addEventListener(event, fn, { ...options, signal: pending.signal });
+    }
+    function animate(el, frames, options) {
+      if (!el || reduce.matches || !el.animate || pending.signal.aborted) return;
+      const item = el.animate(frames, options);
+      animations.add(item);
+      item.onfinish = item.oncancel = () => animations.delete(item);
+      return item;
+    }
+    function cancel() {
+      for (const item of animations) item.cancel();
+      animations.clear();
+    }
+    function control(label, fn) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      extra.append(button);
+      listen(button, "click", fn);
+      return button;
+    }
+    function show(value, options = {}) {
+      cancel();
+      frame.removeAttribute("data-example");
+      const id = options.set || drawing.set || "world-square";
+      const set = setOf(id);
+      const width = options.width || set.width;
+      const text = value || world.story[0].sample;
+      const letters = document.createElement("span");
+      const units = Array.from(text).reduce((sum, c) => sum + (c === " " ? .47 : 1), 0);
+      const size = (84 / Math.min(12, units)).toFixed(2);
+      letters.className = "font-kku";
+      letters.dataset.size = "clamp(18px, " + size + "cqw, 106px)";
+      letters.dataset.wrapUnit = "glyph";
+      letters.dataset.jamoSet = id;
+      if (options.seed) {
+        letters.dataset.seed = String(options.seed);
+        letters.dataset.jamoSeeds = "";
+        letters.classList.add("kku-vary-tilt", "kku-vary-bob");
+      }
+      letters.style.setProperty("--fy-element-width", width);
+      letters.textContent = text;
+      slot.replaceChildren(letters);
+      FK.upgrade(letters);
+      word = letters;
+      ink = { set, width, color:options.color, seed:options.seed };
+      if (options.color) letters.style.color = options.color;
+
+      return letters;
+    }
+
+    const ctx = {
+      root, state, frame, slot, act, show, control, animate, cancel, listen, onInput,
+      get word() { return word; },
+      get text() { return phrase; },
+      get original() { return original; },
+      get quiet() { return reduce.matches; },
+      explain(message) { note.textContent = message; },
+      example() { frame.dataset.example = "예문"; },
+      setAction(name) { act.textContent = name || world.action; }
+    };
+    frame.prepend(drawing.template.content.cloneNode(true));
+    ctx.setAction();
+    const scene = scenes.get(world.id)(ctx);
+    listen(act, "click", () => scene.action());
+    listen(document, "visibilitychange", () => {
+      if (document.hidden) cancel();
+    });
+    listen(reduce, "change", cancel);
+
+    function setText(text, raw) {
+      phrase = text || world.story[0].sample;
+      original = raw || phrase;
+      scene.render();
+    }
+    function code() {
+      const { set, width, seed, color } = ink;
+      // 글자만 내보낸다. 사용자의 문장은 마크업으로 해석하지 않는다.
+      const escaped = original.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      const style = "white-space:pre-wrap;--fy-element-width:" + width + (color ? ";color:" + color + ";background:#122b29" : "");
+      const flags = seed ? ' seed="' + seed + '" jamo-seeds class="kku-vary-tilt kku-vary-bob"' : "";
+      const addons = seed ? ' data-addons="looks"' : "";
+      return '<script src="' + FontKkuSite.RUNTIME + '" data-fonts="sebul"' + addons + '></script>\n' +
+        '<script>\nFontKku.registerJamo("my-font", ' + JSON.stringify(set.cells, null, 2) +
+        ', ' + JSON.stringify(set.options) + ');\n</script>\n' +
+        '<font-kku jamo-set="my-font" size="48" wrap-unit="glyph"' + flags + ' style="' + style + '">' + escaped + '</font-kku>';
+    }
+    listen(find(".wh-code"), "click", e => FontKkuSite.copyText(code(), e.currentTarget));
+    listen(find(".wh-take"), "click", e => {
+      if (!FontKkuLanding.sendDrawing(ink.set.cells, ink.width, original)) {
+        e.preventDefault();
+        note.textContent = "브라우저에 그림을 임시 저장할 수 없어요. 글꼴 코드를 복사해 주세요.";
+      }
+    });
+    return {
+      setText,
+      enter(last) {
+        live = true;
+        if (!reduce.matches) {
+          const pieces = [...word.querySelectorAll('[part~="jamo"]')].slice(0, 30);
+          const rects = pieces.map(el => el.getBoundingClientRect());
+          pieces.forEach((el,i) => {
+            const a = last?.[i], b = rects[i];
+            const start = a ? (a.x - b.x) + "px " + (a.y - b.y) + "px" : "0 .25em";
+            animate(el, [{ translate:start, opacity:.05 }, { translate:"0 0", opacity:1 }],
+              {duration:360,delay:i*12,easing:"cubic-bezier(.22,1,.36,1)"});
+          });
+        }
+        scene.enter?.();
+      },
+      leave() {
+        if (reduce.matches || !live) return [];
+        return Array.from(word.querySelectorAll('[part~="jamo"]')).slice(0,30)
+          .map(el => el.getBoundingClientRect());
+      },
+      snapshot: () => ({ ...state }),
+      dispose() {
+        if (pending.signal.aborted) return;
+        pending.abort();
+        cancel();
+        scene.dispose?.();
+      }
+    };
+  }
+  window.WorldStage = { names, mount, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
+})();

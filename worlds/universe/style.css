@@ -1,0 +1,8 @@
+.wh-universe .world-art { inset: -20% -8%; }
+.wh-universe .wh-letters { filter:drop-shadow(0 0 15px #d3ddff66); }
+.wh-universe .glowing [part~="jongseong"] { color:var(--world-hi); filter:drop-shadow(0 0 6px #ffc471); }
+.wh-universe .wh-frame .world-art g { transform-origin:center; animation:wh-orbit 36s linear infinite alternate; }
+.wh-universe .wh-frame .world-art circle:nth-child(4n) { animation:wh-star 3.4s ease-in-out infinite alternate; }
+@keyframes wh-orbit { to { rotate:20deg; } }
+@keyframes wh-star { to { opacity:.24; } }
+.wh-universe .wh-stage { background-image: radial-gradient(circle at 20% 60%, #c5d9ff33 1px,transparent 1.4px); background-size:83px 89px; }

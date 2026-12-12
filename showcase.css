@@ -2,144 +2,208 @@
  * 공용 부품(.k-btn·.k-chips·.k-code·.k-section …)은 site.css에 있다. 사례 카드의 바탕 규칙(.k-showcase*)도 site.css에
  * 있고 여기서 덮는다. 바탕 요소(폰꾸 글자)를 담는 곳에는 자손 결합자로 span을 고르지 않는다 — 런타임 노드까지 잡는다. */
 
-/* ── 머리: 셈 줄과 세 갈래 ─────────────────────────────── */
+/* ── 활용 작품 갤러리 ──────────────────────────────── */
 .sc-head {
-  padding-block-end: 0.5rem;
+  padding-block: clamp(1.75rem, 3.6vw, 3.5rem) 1.35rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
-
-/* 머리의 세 갈래 바로 아래에서 시작한다 — 구획 기본 위 여백(최대 7rem)은 너무 멀다 */
-.sc-cases {
-  padding-block-start: clamp(3rem, 6vw, 4.5rem);
-}
-
-.sc-count {
-  margin: 0;
-  color: var(--k-ink-2);
-  font-size: 0.95rem;
-  font-weight: 650;
-}
-
-.sc-count a {
-  color: inherit;
-  text-decoration-color: var(--k-line);
-  text-decoration-thickness: 2px;
-}
-
-.sc-count a:hover {
-  color: var(--k-blue);
-  text-decoration-color: currentColor;
-}
-
-.sc-ways {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-block-start: 0.75rem;
-}
-
-.sc-way {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  align-content: start;
-  gap: 0.45rem;
-  padding: 1.1rem 1.2rem 1rem;
-  border: 1.5px solid var(--k-ink);
-  border-radius: 4px;
-  background: var(--k-paper);
-  box-shadow: 5px 5px 0 var(--k-ink);
-  color: var(--k-ink);
-  text-decoration: none;
-  transition: transform 160ms var(--k-ease), box-shadow 160ms var(--k-ease);
-}
-
-.sc-way:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 7px 7px 0 var(--k-red);
-}
-
-.sc-way:focus-visible {
-  outline: 3px solid var(--k-yellow);
-  outline-offset: 3px;
-}
-
-.sc-way-num {
-  justify-self: start;
-  padding: 0.05rem 0.5rem;
-  border: 1.5px solid var(--k-red);
-  color: var(--k-red);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.sc-way strong {
-  font-size: 1.2rem;
-  line-height: 1.35;
-}
-
-.sc-way > span:not(.sc-way-num):not(.sc-way-go) {
-  color: var(--k-ink-2);
-  font-size: 0.93rem;
-  line-height: 1.65;
-}
-
-.sc-way-go {
-  margin-block-start: 0.25rem;
-  color: var(--k-blue);
-  font-size: 0.92rem;
-  font-weight: 750;
-}
-
-/* ── 하나: 사례 모음 ─────────────────────────────────── */
-.sc-filter {
+.sc-mast, .sc-opening, .sc-ways, .sc-filter, .sc-search, .sc-results, .sc-caption,
+.sc-viewer-bar, .sc-viewer-foot, .sc-paging {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 1.25rem;
-  margin-block-end: 0.9rem;
+  gap: 1rem;
 }
-
-.sc-cdn-note {
-  max-inline-size: 62rem;
-  margin: 0 0 1.75rem;
-  font-size: 0.86rem;
+.sc-mast, .sc-opening, .sc-filter { justify-content: space-between; flex-wrap: wrap; }
+.sc-mast { align-items: end; }
+.sc-count, .sc-opening p { margin: 0; color: var(--k-ink-2); }
+.sc-count { font: 600 .88rem/1.6 var(--k-sans); }
+.sc-count a { color: inherit; text-decoration-color: #b6aba3; }
+.sc-count a:hover { color: var(--k-red); }
+.sc-ways { gap: 1.15rem; }
+.sc-ways a, .sc-viewer-foot a:not(.k-btn) {
+  color: inherit;
+  text-decoration: none;
+  font-size: .95rem;
+  font-weight: 700;
 }
+.sc-ways a::after { content: " ↘"; color: var(--k-red); }
+.sc-ways a:hover, .sc-caption a:hover { color: var(--k-red); }
 
-.sc-cdn-note code {
-  overflow-wrap: anywhere;
+.sc-cases { padding-block: 0 3.5rem; }
+#cases-title {
+  position: absolute;
+  margin: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-
-.sc-cdn-note a {
-  white-space: nowrap;
+.sc-filter {
+  border-block: 2px solid var(--k-ink);
+  padding-block: 1rem;
+  gap: .85rem;
 }
-
+.sc-filter .k-chips { gap: .35rem; }
 .sc-filter .k-chips button {
-  font-size: 0.92rem;
+  border: 1px solid transparent;
+  padding: .4rem .7rem;
+  font-weight: 650;
+  font-size: .94rem;
 }
-
+.sc-filter .k-chips button:hover { border-color: var(--k-ink); }
+.sc-filter .k-chips button[aria-pressed="true"] {
+  border-color: var(--k-ink);
+  color: var(--k-paper);
+  background: var(--k-ink);
+}
 .sc-n {
-  margin-inline-start: 0.15rem;
+  margin-inline-start: .15rem;
   color: var(--k-muted);
-  font-weight: 500;
+  font: 500 .81rem var(--k-mono);
 }
-
-.sc-filter .k-chips button[aria-pressed="true"] .sc-n {
-  color: rgb(255 255 255 / 72%);
+.sc-filter .k-chips button[aria-pressed="true"] .sc-n { color: inherit; }
+.sc-search {
+  flex: 1 1 14rem;
+  max-inline-size: 19rem;
+  gap: .6rem;
+  background: #fff;
+  border: 1px solid #c4bbb1;
+  border-radius: 6px;
+  padding-inline-start: .9rem;
+}
+.sc-search:focus-within { outline: 2px solid var(--k-red); outline-offset: 2px; }
+.sc-search input {
+  flex: 1;
+  min-inline-size: 0;
+  background: none;
+  border: none;
+  padding: .62rem .8rem .62rem 0;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+.sc-results { padding-block-start: 1.05rem; font-size: .92rem; font-weight: 600; }
+.sc-results button {
+  font: inherit;
+  background: transparent;
+  color: #ac1e2e;
+  border: 0;
+  padding: .3rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .24em;
+  flex: none;
 }
 
 .sc-grid {
-  padding-block: 0 2rem;
+  padding-block: 1.6rem 2rem;
+  gap: 2.3rem 1.55rem;
 }
-
-/* #case-<이름>으로 오면 카드가 붙박이 머리말(넓은 화면 한 줄 65px) 밑에 숨지 않게 */
 .sc-card {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 88px;
+  gap: .95rem;
 }
+.sc-card .k-case-frame {
+  aspect-ratio: 4 / 3;
+  border: 1px solid #211f1c36;
+  border-radius: 5px;
+  box-shadow: none;
+}
+.sc-enlarge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  padding: .7rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.sc-enlarge span {
+  padding: .48rem .8rem;
+  border: 1px solid #211f1c36;
+  border-radius: 4px;
+  background: #fffdf8;
+  color: var(--k-ink);
+  font: 700 .82rem var(--k-sans);
+  cursor: pointer;
+}
+.sc-enlarge span::before { content: "＋"; margin-right: .3rem; color: var(--k-red); }
+.sc-card .k-case-frame:hover .sc-enlarge span { color: #fff; background: var(--k-ink); }
+.sc-card .k-case-frame:hover .sc-enlarge span::before { color: #fff; }
+.sc-card .k-case-frame:has(:focus-visible) { outline: 3px solid var(--k-red); outline-offset: 3px; }
+.sc-card .k-case-frame:hover { box-shadow: 0 3px 12px #211f1c21; }
+.sc-caption { gap: .6rem; }
+.sc-caption a { text-decoration: none; color: inherit; }
+.sc-info {
+  border-block-start: 1px solid #d9d2c8;
+  padding-top: .45rem;
+}
+.sc-info summary {
+  cursor: pointer;
+  color: var(--k-ink-2);
+  font-size: .87rem;
+  font-weight: 650;
+}
+.sc-info summary:hover { color: var(--k-red); }
+.sc-info[open] summary { margin-block-end: .65rem; }
+.sc-info .sc-tags { margin-block: .75rem; }
+.sc-card .sc-actions .k-btn { padding-inline: .74rem; }
+.sc-cdn-note {
+  max-inline-size: 62rem;
+  margin-block: 0 .65rem;
+  font-size: .85rem;
+}
+.sc-cdn-note code { overflow-wrap: anywhere; }
+.sc-cdn-note a { white-space: nowrap; }
 
-.sc-card .k-case-frame:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 var(--k-red);
+/* 실제 원본을 열어 입력·스크롤한다. 크기를 바꿔도 문서와 입력값이 남는다. */
+html:has(.sc-viewer[open]) { overflow: hidden; }
+.sc-viewer {
+  inline-size: min(1160px, 96vw);
+  block-size: min(940px, 92vh);
+  block-size: min(940px, 92dvh);
+  max-inline-size: none;
+  max-block-size: none;
+  padding: 0;
+  border: 1px solid var(--k-ink);
+  border-radius: 8px;
+  background: var(--k-paper);
+  color: var(--k-ink);
 }
+.sc-viewer::backdrop { background: #161511c9; }
+.sc-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.sc-viewer-bar, .sc-viewer-foot { padding: .7rem 1.15rem; }
+.sc-viewer-bar h2 { margin: 0 auto 0 0; font-size: 1.17rem; line-height: 1.35; }
+.sc-viewer button, .sc-viewer .k-btn {
+  padding: .5rem .8rem;
+  border: 1px solid #d6cfc4;
+  border-radius: 4px;
+  cursor: pointer;
+  font: 700 .9rem var(--k-sans);
+  min-block-size: 2.6rem;
+}
+.sc-viewer button { background: transparent; color: inherit; }
+.sc-viewer button[aria-pressed="true"] { color: #fff; background: var(--k-ink); }
+.sc-viewer button:hover { border-color: var(--k-ink); }
+.sc-paging { gap: .7rem; font: .9rem/1 var(--k-mono); white-space: nowrap; }
+.sc-paging button:disabled { opacity: .4; cursor: default; }
+.sc-viewer-stage {
+  display: grid;
+  justify-items: center;
+  background: #e1dbd2;
+  border-block: 1px solid var(--k-line);
+}
+.sc-viewer-stage iframe {
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  background: white;
+}
+.sc-viewer.is-phone iframe { max-inline-size: 390px; }
+.sc-viewer-foot button { margin-inline-end: auto; }
 
 /* 휴대폰용 사례는 화면 폭을 줄여(400% → 200%) 카드를 채운다 */
 .k-case-frame[data-preview="phone"] iframe {
@@ -153,7 +217,8 @@
 }
 
 .k-showcase-body .sc-kind {
-  margin: 0;
+  margin: 0 0 0 auto;
+  white-space: nowrap;
   color: var(--k-red);
   font-size: 0.8rem;
   font-weight: 800;
@@ -706,41 +771,32 @@
   }
 }
 
-@media (max-width: 860px) {
-  .sc-ways {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.9rem;
-  }
-
-  .sc-way {
-    grid-template-rows: none;
-    box-shadow: 4px 4px 0 var(--k-ink);
-  }
+@media (max-width: 1000px) {
+  .sc-filter .k-chips { order: 1; }
+  .sc-search { max-inline-size: none; flex-basis: 100%; }
 }
-
 @media (max-width: 720px) {
-  /* 좁은 화면의 머리말은 두세 줄(390px에서 131px)이다 — #case-<이름> 카드가 그 밑에 숨지 않게 */
-  .sc-card {
-    scroll-margin-top: 145px;
-  }
-
-  /* 좁은 화면의 세 갈래는 번호와 이름을 한 줄에 — 세로로 쌓인 띠가 첫 화면을 다 차지하지 않게 */
-  .sc-way {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.35rem 0.6rem;
-    padding: 0.9rem 1rem;
-  }
-
-  .sc-way > span:not(.sc-way-num),
-  .sc-way-go {
-    grid-column: 1 / -1;
-  }
-
-  .sc-way strong {
-    font-size: 1.1rem;
-  }
-
+  .sc-card { scroll-margin-top: 145px; }
+  .sc-head { gap: .65rem; padding-block: 1.25rem 1rem; }
+  .sc-mast { gap: .8rem; }
+  .sc-count { font-size: .8rem; }
+  .sc-opening { gap: .7rem; font-size: .9rem; }
+  .sc-ways { inline-size: 100%; justify-content: space-between; gap: .25rem; }
+  .sc-ways a { font-size: .86rem; }
+  .sc-filter { padding-block: .8rem; }
+  .sc-filter .k-chips { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); inline-size: 100%; }
+  .sc-filter .k-chips button { padding-inline: .15rem; font-size: .81rem; }
+  .sc-n { margin-inline-start: 0; font-size: .72rem; }
+  .sc-grid { grid-template-columns: minmax(0, 1fr); padding-block-start: 1rem; }
+  .sc-card .sc-actions .k-btn { flex: 1; justify-content: center; padding: .5rem .2rem; font-size: .82rem; }
+  .sc-card .sc-actions--more .k-btn { flex: auto; }
+  .sc-viewer { inline-size: 100%; block-size: 100dvh; border: 0; border-radius: 0; }
+  .sc-viewer-bar, .sc-viewer-foot { gap: .6rem; padding: .6rem; }
+  .sc-viewer-bar h2 { font-size: 1rem; }
+  .sc-viewer button, .sc-viewer .k-btn, .sc-viewer-foot a:not(.k-btn) { padding-inline: .5rem; font-size: .82rem; }
+  .sc-paging { gap: .45rem; font-size: .78rem; }
+  .sc-viewer-foot { justify-content: flex-end; }
+  .sc-viewer-stage { grid-template-columns: minmax(0,1fr); }
   .sc-remix-frame {
     box-shadow: 4px 4px 0 var(--k-ink);
   }
@@ -752,13 +808,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sc-way {
-    transition: none;
-  }
-
-  .sc-way:hover,
-  .sc-card .k-case-frame:hover {
-    transform: none;
-  }
+@media (max-width: 480px) {
+  .sc-viewer-foot button { display: none; }
 }

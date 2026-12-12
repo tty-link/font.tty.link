@@ -1,0 +1,31 @@
+{
+  "id": "anatomy",
+  "name": "한글 해부실",
+  "description": "두 글자의 공통 받침을 찾아 함께 고칩니다.",
+  "order": 50,
+  "category": [
+    "원리"
+  ],
+  "features": [
+    "edit",
+    "build",
+    "express",
+    "make",
+    "use"
+  ],
+  "lead": "edit",
+  "appearance": "light",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "‘꿈’과 ‘봄’은\n어디서 만날까요?",
+  "intro": "폰꾸는 같은 모양을 여러 글자에 다시 씁니다. 두 글자의 ㅁ이 어디서 왔는지 살펴보세요.",
+  "action": "ㅁ 모양 바꾸기",
+  "colors": [
+    "#e1f4ff",
+    "#123972",
+    "#b72b11",
+    "#5698c1",
+    "#bedcf6"
+  ]
+}

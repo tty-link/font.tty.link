@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="./font-customizer.css" />
     <link rel="stylesheet" href="./font-lab.css" />
     <link rel="stylesheet" href="./font-themes.css" />
+    <link rel="stylesheet" href="./font-picks.css" />
     <style>
       /* 글꼴 = 글꼴 모양 × 재료 — 글꼴 견본 머리의 두 줄 풀이 */
       .ft-shape-mat {
@@ -120,29 +121,71 @@
 
     <main>
       <section class="k-wrap k-page-head ft-head" aria-labelledby="fonts-title">
-        <h1 id="fonts-title" class="font-kku k-h1 k-mark" data-size="clamp(44px, 7vw, 88px)">글꼴과 테마</h1>
-        <div class="ft-leads">
-          <p class="k-lead">
-            기본 제공 글꼴을 견주어 고르고, 꾸밈·변주·움직임을 얹어 씁니다. 글꼴을 적지 않으면 기본인 세벌식으로 그립니다.
-            마음에 드는 글꼴이 없으면 8칸을 그리거나 AI에게 부탁해 내 글꼴을 만듭니다.
-          </p>
-          <p class="k-lead">
-            고르는 것은 여섯 축으로 나뉩니다 — 글꼴 모양과 재료인 <strong>글꼴</strong>, 색·외곽선인 <strong>꾸밈</strong>, 씨앗으로 흔드는 <strong>변주</strong>,
-            <strong>움직임</strong>, 커서·입력에 반응하는 <strong>상호작용</strong>, 꾸밈이 사는 <strong>바탕</strong>. 축마다 고른 것은 서로 섞어 걸 수 있습니다.
-          </p>
+        <div class="fp-heading">
+          <h1 id="fonts-title" class="font-kku k-h1 k-mark" data-size="clamp(40px, 5.8vw, 72px)">글꼴과 테마</h1>
+          <nav class="fp-links" aria-label="글꼴과 테마 바로가기">
+            <a href="#themes">테마 고르기</a>
+            <a href="#compose">직접 조합하기</a>
+            <a href="#fonts">글꼴 견본</a>
+            <a href="#make-fonts">내 글꼴 만들기</a>
+          </nav>
         </div>
-        <ol class="ft-axes" data-theme-axes aria-label="여섯 축"></ol>
-        <p class="ft-formula">
-          <strong>테마</strong>는 축을 고른 조합에 붙인 이름입니다 —
-          <span>고장 난 네온</span> = <span data-axis="font">세벌</span> + <span data-axis="look">네온</span> +
-          <span data-axis="motion">깜빡임</span> + <span data-axis="tone">어두운 바탕</span>
-        </p>
-        <div class="k-hero-actions">
-          <a class="k-btn k-btn--primary" href="#themes">테마 고르기</a>
-          <a class="k-btn" href="#fonts">글꼴 견본</a>
-          <a class="k-btn" href="#make-fonts">내 글꼴 만들기</a>
-          <a class="k-textlink" href="#compose">직접 조합하기 →</a>
-        </div>
+
+        <section class="fp" data-picks aria-label="내 문장으로 글꼴 비교">
+          <div class="fp-tools">
+            <div class="fp-phrase">
+              <label for="fp-text">내 문장</label>
+              <input id="fp-text" type="text" maxlength="24" value="고양이 우체국" placeholder="고양이 우체국" data-picks-text />
+              <button type="button" class="fp-next" data-picks-next>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M20 10a8 8 0 1 0-1 6M20 3v7h-7"/>
+                </svg>다른 문장
+              </button>
+            </div>
+            <div class="fp-presets" role="group" aria-label="비교할 글꼴 묶음">
+              <button type="button" data-picks-preset="fonts" aria-pressed="true">글꼴별</button>
+              <button type="button" data-picks-preset="shapes" aria-pressed="false">모양별</button>
+              <button type="button" data-picks-preset="strokes" aria-pressed="false">획별</button>
+            </div>
+            <label class="fp-size">크기
+              <input type="range" min="24" max="80" value="48" step="2" aria-label="비교 글자 크기" data-picks-size />
+              <output data-picks-output>48px</output>
+            </label>
+          </div>
+          <div class="fp-list" data-picks-list role="group" aria-label="사용할 견본 선택"></div>
+          <template data-picks-template>
+            <article class="fp-sheet">
+              <div class="fp-sheet-head">
+                <span class="fp-index" aria-hidden="true"></span>
+                <select></select>
+              </div>
+              <label class="fp-choice">
+                <input type="radio" name="fp-font" />
+                <span class="fp-stage"></span>
+                <span class="fp-note"></span>
+              </label>
+            </article>
+          </template>
+          <div class="fp-foot">
+            <div class="fp-picked">
+              <span aria-live="polite">선택한 글꼴 <strong data-picks-name></strong></span>
+              <a data-picks-about href="#fonts">자세히 보기</a>
+            </div>
+            <div class="fp-actions">
+              <button class="k-btn" type="button" data-picks-copy aria-live="polite">코드 복사</button>
+              <a class="k-btn k-btn--red" data-picks-studio href="./font-studio.html">작업실에서 열기 ↗</a>
+            </div>
+          </div>
+        </section>
+        <details class="fp-guide">
+          <summary>글꼴과 테마는 어떻게 다른가요?</summary>
+          <ol class="ft-axes" data-theme-axes aria-label="여섯 축"></ol>
+          <p class="ft-formula">
+            <strong>테마</strong>는 축을 고른 조합에 붙인 이름입니다 —
+            <span>고장 난 네온</span> = <span data-axis="font">세벌</span> + <span data-axis="look">네온</span> +
+            <span data-axis="motion">깜빡임</span> + <span data-axis="tone">어두운 바탕</span>
+          </p>
+        </details>
       </section>
 
       <section class="k-section ft-section" id="themes" aria-labelledby="themes-title">
@@ -422,6 +465,7 @@
     <script src="./font-customizer.js"></script>
     <script src="./font-lab.js"></script>
     <script src="./font-themes.js"></script>
+    <script src="./font-picks.js"></script>
     <script>
       (function () {
         "use strict";
@@ -580,10 +624,12 @@
           return id ? ' font="' + id + '"' : "";
         }
 
-        function snippet(font, text, ink) {
+        function snippet(font, text, ink, previewSize) {
+          // 위쪽 비교 견본은 좁은 칸에 맞춰 글자마다 줄을 바꾸며, 아래 시험대의 씨앗 설정과 독립이다.
+          var attrs = previewSize ? ' wrap-unit="glyph"' : window.FontKkuLab.attrs(font);
           var style = ink ? ' style="color: ' + escapeHtml(ink) + '; --fy-sprite-paint: mask"' : "";
           return '<script src="' + RUNTIME + '" data-fonts="' + (font.id || "sebul") + '"></' + 'script>\n' +
-            "<font-kku" + fontAttr(font.id) + ' size="64"' + style + window.FontKkuLab.attrs(font) + ">" + escapeHtml(text) + "</font-kku>";
+            "<font-kku" + fontAttr(font.id) + ' size="' + (previewSize || 64) + '"' + style + attrs + ">" + escapeHtml(text) + "</font-kku>";
         }
 
         /* 그림 세트의 코드 — 런타임 한 줄, (AI 세트면) 받은 답의 등록 코드(이름만 세트 id로), 바탕 요소. 그대로 여는 HTML 한 장이다.
@@ -913,6 +959,8 @@
           if (!item) return;
           window.FontKkuSite.copyText(setSnippet(item, testerText()), button);
         });
+
+        window.FontKkuPicks.init(FONTS, GROUPS, snippet);
 
         // 테마 갤러리와 조합기 — 여섯 축(ADR-017)
         THEMES.init({
