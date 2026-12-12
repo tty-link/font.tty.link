@@ -7,43 +7,16 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
 
 import playwright_smoke
+from conftest import missing_engine
 from playwright_smoke import (
-    DEMO_FILE, assert_demo, assert_public_pages, assert_showcase_page, assert_fonts_themes,
+    assert_demo, assert_public_pages, assert_showcase_page, assert_fonts_themes,
     assert_landing_problems, assert_effects_page, assert_basic_page, assert_gothic_context_page,
     assert_api_studio, assert_studio_presets, assert_sprite_demo, assert_faces_page, assert_animation_catalog,
-    assert_sign_app, assert_memo_app, assert_studio_page_shell, launch_browser, static_server,
+    assert_sign_app, assert_memo_app, assert_studio_page_shell, launch_browser,
 )
-
-
-@pytest.fixture(scope="session")
-def playwright_driver():
-    # 한 프로세스에서 Playwright는 한 번만 연다 — Chromium·Firefox 세션 브라우저가 함께 쓴다
-    with sync_playwright() as playwright:
-        yield playwright
-
-
-@pytest.fixture(scope="session")
-def browser(playwright_driver):
-    instance = launch_browser(
-        playwright_driver,
-        headless=True,
-        args=["--allow-file-access-from-files"],
-    )
-    playwright_smoke.throttle_browser(instance)
-    yield instance
-    instance.close()
-
-
-def missing_engine(name: str) -> None:
-    """엔진이 없으면 건너뛴다. FONT_KKU_REQUIRE_ENGINES=1(공개 층)이면 설치 안내와 함께 실패한다 — 건너뛴 엔진 검사가
-    PASS 뒤에 숨지 않게."""
-    hint = f"Playwright {name.capitalize()} is not installed (.venv/bin/python -m playwright install {name})"
-    if playwright_smoke.require_engines():
-        pytest.fail(hint + f"; {playwright_smoke.REQUIRE_ENGINES_ENV}=1 requires it", pytrace=False)
-    pytest.skip(hint)
 
 
 def test_missing_engine_policy(monkeypatch) -> None:
@@ -54,33 +27,6 @@ def test_missing_engine_policy(monkeypatch) -> None:
     monkeypatch.setenv(playwright_smoke.REQUIRE_ENGINES_ENV, "1")
     with pytest.raises(pytest.fail.Exception, match="playwright install firefox"):
         missing_engine("firefox")
-
-
-@pytest.fixture(scope="session")
-def firefox(playwright_driver):
-    """Playwright Firefox가 설치돼 있을 때만(`.venv/bin/python -m playwright install firefox`). 없으면 건너뛴다 —
-    기본 스모크는 Chromium이고 Firefox는 엔진 해석이 갈릴 수 있는 검사만 더 돈다."""
-    if not Path(playwright_driver.firefox.executable_path).exists():
-        missing_engine("firefox")
-    instance = playwright_driver.firefox.launch(headless=True)
-    yield instance
-    instance.close()
-
-
-@pytest.fixture(scope="session")
-def webkit(playwright_driver):
-    """Playwright WebKit이 설치돼 있을 때만(`.venv/bin/python -m playwright install webkit`). 없으면 건너뛴다."""
-    if not Path(playwright_driver.webkit.executable_path).exists():
-        missing_engine("webkit")
-    instance = playwright_driver.webkit.launch(headless=True)
-    yield instance
-    instance.close()
-
-
-@pytest.fixture(scope="session")
-def server_url():
-    with static_server() as url:
-        yield url
 
 
 # ── 모드(file·server) ────────────────────────────────────────────────────────
@@ -112,20 +58,6 @@ def pytest_generate_tests(metafunc) -> None:
         if "smoke_target" in names:
             return
     metafunc.parametrize("smoke_target", SMOKE_MODES, indirect=True)
-
-
-@pytest.fixture
-def smoke_target(request):
-    if request.param == "file":
-        return DEMO_FILE.resolve().as_uri(), "file"
-    return request.getfixturevalue("server_url"), "server"
-
-
-@pytest.fixture
-def page(browser):
-    current = browser.new_page()
-    yield current
-    current.close()
 
 
 def run_surface(page, smoke_target, check: Callable) -> None:

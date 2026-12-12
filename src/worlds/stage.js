@@ -34,12 +34,17 @@
     return sets.get(id);
   }
 
-  function mount(root, world, settings, drawing, onInput) {
+  function mount(root, world, settings, drawing) {
     const find = selector => root.querySelector(selector);
     const frame = find(".wh-frame"), slot = find(".wh-letters"), act = find(".wh-action");
     const note = find(".wh-note"), extra = find(".wh-extra");
     const pending = new AbortController();
     const state = { ...settings };
+    // 예전 세션에서 선택한 색·글꼴·효과가 현재 목록에 없으면 첫 항목부터 보여 준다.
+    function indexOf(key, items, initial = 0) {
+      const index = state[key];
+      return Number.isInteger(index) && index >= 0 && index < items.length ? index : initial;
+    }
     let word, phrase, original, ink, live = false;
     const animations = new Set();
 
@@ -96,10 +101,11 @@
     }
 
     const ctx = {
-      root, state, frame, slot, act, show, control, animate, cancel, listen, onInput,
+      root, state, frame, slot, act, show, control, animate, cancel, listen, indexOf,
       get word() { return word; },
       get text() { return phrase; },
       get original() { return original; },
+      get sample() { return "꿈이 피는 봄"; },
       get quiet() { return reduce.matches; },
       explain(message) { note.textContent = message; },
       example() { frame.dataset.example = "예문"; },
@@ -112,12 +118,18 @@
     listen(document, "visibilitychange", () => {
       if (document.hidden) cancel();
     });
-    listen(reduce, "change", cancel);
+    listen(reduce, "change", () => {
+      cancel();
+      // 운영체제 설정을 연 채로 바꿔도 동작 단추와 실제 효과가 일치해야 한다.
+      if (scene.onMotionChange) scene.onMotionChange();
+    });
 
     function setText(text, raw) {
-      phrase = text || world.story[0].sample;
+      phrase = text.trim() ? text : ctx.sample;
       original = raw || phrase;
-      scene.render();
+      // 예문을 살펴보는 중에도 새 입력이 항상 우선한다.
+      scene.render(true);
+      if (!text.trim()) ctx.example();
     }
     function code() {
       const { set, width, seed, color } = ink;

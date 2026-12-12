@@ -8,7 +8,6 @@
   const mount = document.querySelector("[data-world-mount]");
   const notice = document.querySelector("[data-world-alert]");
   const urls = new Map();
-  const textKey = "font-kku:world-text";
   const idKey = "font-kku:world-id";
   const settingsKey = "font-kku:world-state:";
   const settings = new Map();
@@ -16,7 +15,7 @@
   let active = null, request = 0, timer;
   const read = (key) => { try { return sessionStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { sessionStorage.setItem(key, value); } catch (_) {} };
-  let phrase = read(textKey) ?? sample;
+  let phrase = FontKkuDemo.readPhrase() ?? sample, unsaved = false;
   // 긴 입력도 원문을 남긴다. 견본에 그리는 분량만 제한한다.
   function snippet() { return FontKkuDemo.previewText(phrase); }
 
@@ -69,13 +68,15 @@
     catch (_) { history[method](state, "", url.hash); }
   }
 
-  let idleTimer, idleVersion = 0, held = false;
+  let idleTimer, idleVersion = 0, held = false, paused = false;
+  let pace = catalog.pace();
   function canRotate() {
-    if (!active || worlds.length < 2 || !Number(catalog.pace()) || document.hidden ||
+    if (!active || worlds.length < 2 || paused || !Number(pace) || document.hidden ||
         active.main.querySelector(".wh-options").open || catalog.isOpen() || !notice.hidden || held || window.scrollY > 4 ||
         document.getSelection()?.isCollapsed === false) return false;
     const focus = document.activeElement;
-    return !focus || focus === document.body || focus === active.main.querySelector("h1");
+    return !focus || focus === document.body || focus === active.main.querySelector("h1") ||
+      focus.matches(".wh-rotation") || (focus.matches(".wh-all") && !focus.matches(":focus-visible"));
   }
   function stopClock() {
     idleVersion++;
@@ -86,7 +87,7 @@
     stopClock();
     if (!canRotate() || mount.hasAttribute("aria-busy")) return;
     const version = idleVersion;
-    const delay = Number(catalog.pace()) * 1000;
+    const delay = Number(pace) * 1000;
     // 마지막 10초만 예고한다. 화면을 만지면 처음부터 다시 센다.
     idleTimer = setTimeout(() => {
       if (version !== idleVersion || !canRotate()) return;
@@ -100,11 +101,18 @@
   }
 
   function onPreference() {
+    const next = catalog.pace();
+    if (next !== pace) paused = false;
+    pace = next;
     active?.showPace();
     restartClock();
   }
   window.addEventListener("world-preference", onPreference);
   // 스크롤·입력·선택 중에는 무대를 교체하지 않는다. 탭 복귀 시에도 온전한 대기 시간을 준다.
+  // 예고를 보고 포인터를 움직이기 시작한 사람에게는 고를 시간을 다시 준다.
+  document.addEventListener("pointermove", () => {
+    if (active?.main.classList.contains("wh-counting")) restartClock();
+  }, { passive:true });
   document.addEventListener("pointerdown", () => { held = true; stopClock(); }, true);
   for (const event of ["pointerup", "pointercancel"]) {
     document.addEventListener(event, () => { held = false; restartClock(); }, true);
@@ -126,7 +134,7 @@
   function updateText(value) {
     if (value === phrase) return;
     phrase = value;
-    write(textKey, phrase);
+    unsaved = !FontKkuDemo.savePhrase(phrase);
     if (!active) return;
     if (active.input.value !== phrase) active.input.value = phrase;
     active.setText();
@@ -191,9 +199,15 @@
               </svg>
             </button>
           </div>
-          <a class="wh-all" href="./worlds.html" ${more ? "" : "hidden"}>
-            <span class="wh-rate"></span>모든 세계<span class="wh-grid" aria-hidden="true"></span>
-          </a>
+          <div class="wh-controls" ${more ? "" : "hidden"}>
+            <button class="wh-rotation" type="button" hidden>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                <path class="wh-pause" d="M2 2h3v10H2zm7 0h3v10H9z"/>
+                <path class="wh-play" d="M3 1l10 6-10 6z"/>
+              </svg><span></span>
+            </button>
+            <a class="wh-all" href="./worlds.html" aria-haspopup="dialog"><span class="wh-rate"></span>모든 세계<span class="wh-grid" aria-hidden="true"></span></a>
+          </div>
         </div>
         <div class="wh-stage">
           <div class="wh-lead">
@@ -213,7 +227,7 @@
           </div>
         </div>
         <div class="wh-under">
-          <span role="status"><span class="wh-note"></span><span class="wh-limit" hidden> 견본은 앞 40자까지 보여요. 글꼴 코드에는 원문이 모두 담겨요.</span></span>
+          <span role="status"><span class="wh-note"></span><span class="wh-unsaved" hidden> 이 화면을 벗어나면 입력한 문장이 사라질 수 있어요.</span><span class="wh-limit" hidden> 견본은 앞 40자까지 보여요. 글꼴 코드에는 원문이 모두 담겨요.</span></span>
           <details class="wh-options">
             <summary>더 해보기</summary>
             <div class="wh-extras"><div class="wh-extra"></div>
@@ -257,20 +271,34 @@
     };
     const input = find("input");
     input.value = phrase;
-    input.oninput = e => { if (!e.isComposing) updateText(input.value); };
-    input.oncompositionend = () => updateText(input.value);
+    let composing = false;
+    input.oncompositionstart = () => { composing = true; };
+    input.oninput = e => { if (!e.isComposing && !composing) updateText(input.value); };
+    input.oncompositionend = () => { composing = false; updateText(input.value); };
     const all = find(".wh-all");
     all.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       open(all);
     };
+    // 일시정지는 현재 홈에서만 적용하고, 방문·새로고침 설정은 목록에서만 바꾼다.
+    const rotation = find(".wh-rotation");
+    rotation.onclick = () => {
+      paused = !paused;
+      showPace();
+      restartClock();
+    };
     function showPace() {
-      const pace = catalog.pace();
-      const label = Number(pace) ? Number(pace)/60 + "분마다" :
+      const automatic = !!Number(pace);
+      const label = automatic ? Number(pace)/60 + "분" :
         pace === "visit" ? "방문마다" : pace === "pinned" ? "고정 중" : "그대로";
-      all.title = "세계 선택과 전환 설정 · " + label;
-      find(".wh-rate").textContent = label;
+      all.title = "세계 선택과 전환 설정";
+      find(".wh-rate").textContent = automatic ? "" : label;
+      rotation.hidden = !automatic;
+      rotation.classList.toggle("is-paused", paused);
+      rotation.title = "세계 자동 전환 " + (paused ? "다시 시작" : "일시정지") + " · " + label + " 간격";
+      rotation.setAttribute("aria-label", rotation.title);
+      rotation.querySelector("span").textContent = paused ? "멈춤" : "자동 " + label;
     }
     showPace();
     let offset = 1;
@@ -285,12 +313,13 @@
       recommend();
     };
 
-    const scene = stage.mount(main, world, getState(world.id), design, updateText);
+    const scene = stage.mount(main, world, getState(world.id), design);
     return { world, main, scene, input, showPace,
       refreshPreviews() { if (more) recommend(); },
       setText() {
         const short = snippet();
         find(".wh-limit").hidden = phrase === short;
+        find(".wh-unsaved").hidden = !unsaved;
         scene.setText(short, phrase);
       },
       dispose() {
@@ -343,7 +372,9 @@
       mount.append(candidate.main);
       candidate.setText();
       const last = was?.scene.leave();
-      if (mode !== "history" || history.state?.homeWorld !== world.id) {
+      // #worlds에서 새로고침할 때 기존 목록을 덮어쓰고 또 한 칸 쌓지 않는다.
+      const resumeList = list && history.state?.worldCatalog && history.state.homeWorld === world.id;
+      if (!resumeList && (mode !== "history" || history.state?.homeWorld !== world.id)) {
         record(world, mode !== "choose");
       }
       was?.dispose();
@@ -353,7 +384,7 @@
       candidate.refreshPreviews();
       write(idKey, world.id);
       if (mode !== "history") catalog.visit(world.id);
-      if (mode === "choose" || mode === "hash") {
+      if (!list && (mode === "choose" || mode === "hash")) {
         candidate.main.querySelector("h1").focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
@@ -387,7 +418,8 @@
     if (catalog.isOpen()) return;
     const anchor = location.hash.slice(1);
     const list = anchor === "worlds";
-    if (mode === "history" && list && active) {
+    if (mode === "history" && list && active &&
+        (!history.state?.homeWorld || history.state.homeWorld === active.world.id)) {
       open(active.main.querySelector(".wh-all"));
       return;
     }
@@ -421,8 +453,8 @@
     if (event.persisted && active) {
       onPreference();
       write(idKey, active.world.id);
-      const value = read(textKey);
-      if (value !== null && phrase !== value) updateText(value);
+      const value = FontKkuDemo.readPhrase();
+      if (!unsaved && value !== null && phrase !== value) updateText(value);
     }
   });
   route("first");

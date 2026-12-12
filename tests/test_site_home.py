@@ -1,0 +1,112 @@
+"""홈의 임시 예문, 전환 타이머와 입력 보존을 검증한다."""
+
+import pytest
+from playwright.sync_api import expect
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_worlds_keep_input_while_exploring(request, engine, server_url):
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(viewport={"width": 320, "height": 640}, reduced_motion="reduce") as page:
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(server_url + "#world=magazine")
+        field = page.locator(".wh-input input")
+        button = page.locator(".wh-action")
+        letters = page.locator(".wh-letters > .font-kku")
+        expect(page.locator(".wh-rotation")).to_be_hidden()
+        for key in ["magazine", "museum", "factory", "anatomy"]:
+            page.evaluate("key => location.hash = 'world=' + key", key)
+            expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
+            field.fill("나비야")
+            button.click()
+            expect(page.locator(".wh-frame[data-example]")).to_be_visible()
+            expect(field).to_have_value("나비야")
+            assert page.evaluate("sessionStorage.getItem('font-kku:world-text')") == "나비야"
+            if key != "museum":
+                expect(button).to_have_text("내 문장 보기")
+                button.click()
+                expect(letters).to_have_attribute("data-source", "나비야")
+                button.click()
+            field.fill("여우")
+            expect(letters).to_have_attribute("data-source", "여우")
+            expect(page.locator(".wh-frame[data-example]")).to_have_count(0)
+        page.evaluate("location.hash = 'world=universe'")
+        expect(button).to_have_text("첫소리 빛내기")
+        button.click()
+        expect(page.locator(".glowing[data-light=choseong] [part~=choseong]")).to_have_count(2)
+        field.fill("꿈")
+        expect(page.locator(".glowing[data-light=jongseong] [part~=jongseong]")).to_have_count(1)
+        page.evaluate("location.hash = 'world=playground'")
+        expect(page.locator(".wh-playground")).to_be_visible()
+        field.fill("우주")
+        expect(button).to_have_text("전체 표시")
+        button.click()
+        expect(page.locator(".wh-letters")).to_have_attribute("data-emphasis", "jamo")
+        page.emulate_media(reduced_motion="no-preference")
+        expect(button).to_have_text("전체 튕기기")
+        field.fill("봄")
+        expect(button).to_have_text("받침 튕기기")
+        expect(page.locator(".wh-letters[data-emphasis]")).to_have_count(0)
+        for key in ("playground", "universe"):
+            page.evaluate("key => location.hash = 'world=' + key", key)
+            expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
+            field.fill("ABC")
+            button.click()
+            expect(page.locator(".wh-frame[data-example]")).to_be_visible()
+            button.click()
+            expect(letters).to_have_attribute("data-source", "ABC")
+        assert not errors
+
+
+def test_worlds_pause_resume_and_last_seconds(page, server_url):
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.emulate_media(reduced_motion="no-preference")
+    page.clock.install()
+    page.goto(server_url + "#world=anatomy")
+    button = page.locator(".wh-rotation")
+    expect(button).to_be_in_viewport(ratio=1)
+    expect(button).to_contain_text("자동 1분")
+    expect(page.locator(".wh-current b")).to_have_text("한글 해부실")
+    assert page.locator(".wh-current b").evaluate("n => n.scrollWidth <= n.clientWidth")
+    button.click()
+    expect(button).to_have_attribute("aria-label", "세계 자동 전환 다시 시작 · 1분 간격")
+    page.evaluate("document.activeElement.blur()")
+    page.clock.fast_forward(51000)
+    page.clock.fast_forward(11000)
+    expect(page.locator(".wh-anatomy")).to_be_visible()
+    button.click()
+    page.clock.fast_forward(51000)
+    expect(page.locator(".wh-counting")).to_be_visible()
+    page.mouse.move(10, 200)
+    expect(page.locator(".wh-counting")).to_have_count(0)
+    page.clock.fast_forward(11000)
+    expect(page.locator(".wh-anatomy")).to_be_visible()
+    page.clock.fast_forward(41000)
+    page.clock.fast_forward(11000)
+    expect(page.locator(".wh-home")).not_to_have_attribute("data-world", "anatomy")
+    assert page.evaluate("WorldCatalog.pace()") == "60"
+
+
+@pytest.mark.parametrize("smoke_target", ["file", "server"], indirect=True)
+def test_worlds_recover_settings_and_load_variation_on_demand(page, smoke_target):
+    url, _ = smoke_target
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    resources = []
+    page.on("request", lambda req: resources.append(req.url) if req.url.endswith("/font-kku-looks.css") else None)
+    page.add_init_script("""for (const id of ['anatomy', 'vending', 'museum', 'playground']) {
+        sessionStorage.setItem('font-kku:world-state:' + id, JSON.stringify({
+            role: 18, font: 200, seed: -1, index: 'outside', color: null, effect: 80
+        }));
+    }""")
+    page.goto(url + "#world=factory")
+    expect(page.locator(".wh-factory")).to_be_visible()
+    assert resources == []
+    for name in ["anatomy", "museum", "playground", "vending", "factory", "vending"]:
+        page.evaluate("id => location.hash = 'world=' + id", name)
+        expect(page.locator(".wh-home")).to_have_attribute("data-world", name)
+        page.locator(".wh-action").click()
+        expect(page.locator(".wh-letters [part~=jamo]").first).to_be_visible()
+    assert len(resources) == 1
+    assert not errors
