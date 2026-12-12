@@ -100,7 +100,7 @@
   /* 씨앗에 반응하는 글꼴 이름(정본 순서) — 옛 꾸러미 글꼴은 견본 행이 없어 뺀다. */
   function seedFontNames() {
     return config.fonts.filter(function (item) { return item.seed && !item.legacy; })
-      .map(function (item) { return item.name; }).join("·");
+      .map(function (item) { return item.displayName; }).join("·");
   }
 
   function attrs(item) {
@@ -166,7 +166,7 @@
       if (window.FontKku) window.FontKku.upgradeAll(stage);
     }
     $("[data-lab-draw-no]", card).textContent = drawSeed;
-    $("[data-lab-draw-base]", card).textContent = item ? item.name + " · " + item.id : state.f;
+    $("[data-lab-draw-base]", card).textContent = item ? item.displayName + " · " + item.id : state.f;
   }
 
   // ── 카드 단추 ─────────────────────────────────────────
