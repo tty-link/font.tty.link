@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/about.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>폰꾸란? — 여덟 칸으로 만드는 한글 글꼴</title>
+    <meta name="description" content="한 문장으로 폰꾸를 배워 보세요. 여덟 칸에서 한글 11,172자를 조립하고, 한 획을 바꾸고, 자모를 꾸며 웹에 쓰는 과정을 직접 체험할 수 있습니다." />
+    <meta property="og:title" content="폰꾸란? — 여덟 칸으로 만드는 한글 글꼴" />
+    <meta property="og:description" content="한 문장으로 폰꾸를 배워 보세요. 여덟 칸에서 한글 11,172자를 조립하고, 한 획을 바꾸고, 자모를 꾸며 웹에 쓰는 과정을 직접 체험할 수 있습니다." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://font.tty.link/lib/docs/images/og-8cells.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- 이 페이지도 한 줄 설치로 런타임과 세벌 CSS, 꾸밈·움직임 확장을 불러온다. 데모와 제목은 글꼴을 밝히지 않아 기본 세벌식으로
+         그리는데, 세벌식도 sebul 글꼴 CSS 위에 짓기 때문에 data-fonts에 sebul을 적는다(setup.md). 다른 글꼴은 그 글꼴을 쓰는
+         요소가 화면 가까이 올 때 런타임이 CSS 한 장씩 받는다(필요할 때 받기, ADR-019). 상호작용 확장(타자·흩어지기)은 차례를
+         지키는 script로 따로 붙인다. AI가 그린 8칸 세트는 런타임 바로 뒤에 등록해 첫 그리기부터 그 그림으로 그린다. -->
+    <script src="lib/font-kku.js" data-fonts="sebul" data-addons="looks motion"></script>
+    <script src="lib/font-kku-fx.js"></script>
+    <script src="./landing-ai-sets.js"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./landing.css" />
+    <link rel="preload" as="script" href="./worlds/registry.js" />
+    <link rel="stylesheet" href="./worlds/preview.css" />
+    <link rel="stylesheet" href="./about.css" />
+  </head>
+
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <!-- 한 문장과 한 벌의 그림이 다섯 장을 관통한다. 본문은 테마나 스크립트 없이도 읽을 수 있다. -->
+    <main class="k-maker" data-maker>
+      <div id="maker" tabindex="-1"></div>
+      <div class="k-fontbar">
+        <div class="k-wrap k-fontbar-inner">
+          <nav class="ab-topics" data-about-topics aria-label="폰꾸 소개 목차">
+            <a href="#maker" data-topic="build" aria-current="location">조립</a>
+            <a href="#fix" data-topic="edit">수정</a>
+            <a href="#ai" data-topic="make">제작</a>
+            <a href="#jamo" data-topic="express">표현</a>
+            <a href="#web" data-topic="use">웹 활용</a>
+          </nav>
+          <div class="k-chips k-fontbar-sets" role="tablist" aria-label="8칸 그림 세트" data-maker-tabs>
+            <button type="button" role="tab" aria-selected="true" data-maker-set="claude-marker-1">AI · 마커</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="claude-balloon-2">AI · 풍선</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="claude-pen-1">AI · 가는 펜</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="draw">✎ 직접 그리기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. 무대 -->
+      <section class="k-hero k-land-hero k-wrap" aria-labelledby="hero-title">
+        <div class="k-hero-top">
+          <div class="k-land-head">
+            <p class="ab-intro"><a data-about-home href="./index.html">← 폰꾸 홈</a> <span aria-hidden="true">/</span> 한 문장으로 배우는 폰꾸</p>
+            <p class="k-kicker k-sec-kicker"><i aria-hidden="true">1</i> <span data-story="build">여덟 칸이 글꼴로</span></p>
+            <h1 class="k-hero-title" id="hero-title">
+              <span class="font-kku k-h1" data-size="clamp(29px, 4.1vw, 53px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>8칸만 그리면</span>
+              <span class="font-kku k-h1 k-mark" data-size="clamp(29px, 4.1vw, 53px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>세상에 없던 한글 글꼴</span>
+            </h1>
+            <p class="k-lead k-land-lead" data-story-body="build">ㄱ ㄴ ㅁ ㅅ ㅇ ㆍ ㅡ ㅣ 여덟 칸으로 자모 40개를 만들고 한글 11,172자를 조립해요.</p>
+            <div class="k-hero-actions k-land-actions">
+              <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-maker-cta>작업실에서 그리기 <span aria-hidden="true">↗</span></a>
+              <a class="k-btn" href="#ai">AI에게 맡기기</a>
+            </div>
+          </div>
+          <div class="k-hero-aside">
+            <div class="ab-illustration" data-about-art aria-hidden="true"></div>
+            <div class="k-cells-title"><strong>글꼴을 만드는 여덟 칸</strong><span aria-hidden="true">01 — 08</span></div>
+            <ol class="k-maker-cells" data-maker-cells aria-label="그린 8칸 — 누르면 그 칸을 직접 그립니다"></ol>
+            <p class="k-maker-derive" data-maker-derive aria-live="polite">칸을 누르면 직접 그릴 수 있어요. ㅅ을 고쳐서 ㅈ과 ㅊ도 바꿔 보세요.</p>
+          </div>
+        </div>
+
+        <div class="k-maker-pad" data-maker-pad hidden>
+          <svg class="k-maker-canvas" viewBox="0 0 100 100" data-maker-canvas role="img" aria-label="그리는 칸"></svg>
+          <div class="k-maker-pad-side">
+            <p class="k-maker-pad-title" data-maker-pad-title>ㄱ 칸</p>
+            <p class="k-note">마우스나 손가락으로 그으세요. 한 획을 그을 때마다 이 자모가 든 글자가 모두 바뀝니다.</p>
+            <div class="k-maker-pad-actions">
+              <button type="button" class="k-btn k-btn--small" data-maker-undo>한 획 되돌리기</button>
+              <button type="button" class="k-btn k-btn--small" data-maker-clear>지우고 다시</button>
+              <button type="button" class="k-btn k-btn--small" data-maker-done>다 그렸어요</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="k-try" aria-label="내 문장으로 시험하기" data-try="ink">
+          <div class="k-try-head">
+          <form class="k-maker-try" data-maker-form>
+            <label for="maker-line">내 문장으로 보기</label>
+            <input class="k-input" id="maker-line" name="text" type="text" value="다람쥐 헌 쳇바퀴에 타고파" autocomplete="off"
+              aria-label="이 글꼴로 볼 문장" placeholder="내 문장을 적어 보세요" />
+            <button type="button" data-try-next>다른 예문 ↻</button>
+          </form>
+          <div class="k-try-paints" role="group" aria-label="글자와 바탕색">
+            <button type="button" data-try-paint="ink" aria-label="먹색 바탕에 흰 글자" aria-pressed="true"></button>
+            <button type="button" data-try-paint="paper" aria-label="종이 바탕에 먹색 글자" aria-pressed="false"></button>
+            <button type="button" data-try-paint="seal" aria-label="붉은 바탕에 흰 글자" aria-pressed="false"></button>
+          </div>
+          </div>
+          <p role="status" data-phrase-limit hidden>견본은 앞 40자만 보여 주고 복사한 코드에는 문장 전체를 담아요.</p>
+          <div class="k-maker-stage" data-maker-stage>
+            <font-kku data-maker-host data-follow-set jamo-set="claude-marker-1" wrap-unit="glyph" style="--fy-element-width: 0.13em" size="clamp(32px, 5.8vw, 76px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
+          </div>
+          <div class="k-stage-tools">
+          <div class="k-stage-side">
+            <label class="k-maker-range"><span>굵기</span><input type="range" min="0.04" max="0.15" step="0.005" value="0.13" data-maker-width aria-label="펜 굵기" /></label>
+            <div class="k-chips k-chips--small" role="group" aria-label="획 끝" data-maker-caps>
+              <button type="button" aria-pressed="true" data-maker-cap="round">둥근 끝</button>
+              <button type="button" aria-pressed="false" data-maker-cap="butt">반듯한 끝</button>
+            </div>
+            <button type="button" class="k-chip-toggle" aria-pressed="false" data-maker-vary>손글씨 변주</button>
+          </div>
+          <div class="k-try-actions">
+            <button type="button" data-maker-copy>페이지 코드 복사</button>
+            <a href="./font-studio.html#draw" data-maker-studio>작업실로 가져가기 ↗</a>
+          </div>
+          </div>
+        </section>
+        <div class="k-stage-foot">
+          <p class="k-maker-count" data-maker-count aria-live="polite">그린 칸 8 · 이 문장 11자 · 쓸 수 있는 글자 11,172자 모두</p>
+          <p class="k-maker-meta" data-maker-meta></p>
+        </div>
+        <div class="k-maker-keep" data-maker-keep hidden>
+          <button type="button" class="k-btn k-btn--small" data-maker-download>내 글꼴 HTML 받기</button>
+          <p class="k-note"><span role="status" data-draft-status></span> <button type="button" class="k-inline-btn" data-maker-forget hidden>그린 칸 모두 지우기</button></p>
+        </div>
+      </section>
+
+      <!-- 2. 칸 하나를 고치면 — ㅅ 칸만 바꿔 'landing-fix' 세트로 다시 등록한다(landing-sections.js). ㅅ 칸으로 그은 획만 빨갛다 -->
+      <section class="k-section k-sec" id="fix" aria-labelledby="fix-title">
+        <div class="k-wrap">
+          <header class="k-sec-head">
+            <p class="k-kicker k-sec-kicker"><i aria-hidden="true">2</i> <span data-story="edit">칸 하나를 고치면</span></p>
+            <h2 class="k-sec-h2" id="fix-title">
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>ㅅ 하나 고치면</span>
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>수천 자가 같이 바뀝니다</span>
+            </h2>
+            <p class="k-lead k-sec-lead" data-story-body="edit">ㅅ 칸을 다르게 그으면 그 칸으로 짓는 <b>ㅆ·ㅈ·ㅉ·ㅊ</b>까지 함께 바뀝니다. 글꼴 파일을 다시 내보내고 올리는 일은 없습니다.</p>
+          </header>
+
+          <p class="ab-try">이번엔 ㅅ 칸을 바꿔 보세요. 이 칸으로 그리는 ㅆ, ㅈ, ㅉ, ㅊ도 함께 달라져요.</p>
+          <div class="k-fix" data-fix>
+            <div class="k-fix-cell">
+              <div class="k-fix-cell-box" aria-hidden="true">
+                <svg viewBox="10 10 80 80" preserveAspectRatio="none" data-fix-svg></svg>
+                <b>ㅅ</b>
+              </div>
+              <div class="k-chips k-chips--small k-fix-chips" role="group" aria-label="ㅅ 칸을 다르게" data-fix-chips>
+                <button type="button" aria-pressed="true" data-fix-variant="base">원래대로</button>
+                <button type="button" aria-pressed="false" data-fix-variant="sharp">뾰족하게</button>
+                <button type="button" aria-pressed="false" data-fix-variant="round">둥글게</button>
+                <button type="button" aria-pressed="false" data-fix-variant="wide">넓적하게</button>
+                <button type="button" aria-pressed="false" data-fix-draw>✎ 직접 긋기</button>
+              </div>
+            </div>
+            <div class="k-fix-stage">
+              <div class="k-fix-specimen">
+                <font-kku data-fix-host wrap-unit="glyph" jamo-set="landing-fix" style="--fy-element-width: 0.13em" size="clamp(30px, 4.8vw, 64px)">소소한 저녁, 찻집에서 쉬자</font-kku>
+              </div>
+              <p class="k-note" data-fix-example hidden>내 문장에 ㅅ 칸을 쓰는 글자가 없어 예문으로 보여 드려요. <a href="#maker-line">내 문장 고치기</a></p>
+              <p class="k-fix-caption" data-fix-caption><span class="k-red">빨간 획</span>이 ㅅ 칸으로 그은 부분입니다.</p>
+            </div>
+          </div>
+
+          <!-- 증명(접어 둠): 자모 40개 지도 · 칸마다 글자 수 · 11,172자 모두 그려 보기 — landing-maker.js가 조립 계획으로 그린다 -->
+          <details class="k-proof" data-proof>
+            <summary><strong>조립이 정말 되나 — 증명 보기</strong><span>자모 40개 지도 · 칸마다 바뀌는 글자 수 · 11,172자 모두 그려 보기</span></summary>
+            <div class="k-jamomap" data-jamomap>
+              <h3 class="k-sub">8칸에서 40자모, 40자모에서 11,172자</h3>
+              <p class="k-note" data-jamomap-note>
+                위에서 고른 8칸 세트로 그린 자음 19자와 모음 21자입니다. 굵은 테두리가 그린 칸이고, 나머지는 폰꾸가 그 칸으로 조립했습니다 — 칸 아래 식이 이 브라우저가 세운 조립 계획입니다.
+                조립된 모양이 마음에 들지 않는 자모(예: ㅂ·ㅎ)가 있으면 그 자모만 더 그리면 됩니다. 작업실은 24칸·40칸까지 그 칸을 그대로 받습니다.
+              </p>
+              <div class="k-jamomap-groups">
+                <div class="k-jamomap-group"><h4>자음 19</h4><ol class="k-jamomap-grid" data-jamomap-grid data-group="consonant"></ol></div>
+                <div class="k-jamomap-group"><h4>모음 21 · 짧은 획</h4><ol class="k-jamomap-grid" data-jamomap-grid data-group="vowel"></ol></div>
+              </div>
+            </div>
+
+            <div class="k-split k-make-proof">
+              <div class="k-stack">
+                <h3 class="k-sub">칸 하나가 들어가는 글자 수</h3>
+                <p class="k-note">칸을 고치면 이만큼이 한꺼번에 바뀝니다. 위 세트의 조립 계획으로 이 브라우저가 11,172자를 세었습니다.</p>
+                <ol class="k-cellcount" data-cellcount></ol>
+              </div>
+              <div class="k-stack">
+                <h3 class="k-sub">11,172자를 정말 다 그리나</h3>
+                <p class="k-note">누르면 이 브라우저가 가(U+AC00)부터 힣(U+D7A3)까지 모두 그리고, 자모마다 어느 칸에서 왔는지 추적합니다.</p>
+                <p><button type="button" class="k-btn k-btn--small" data-fullcheck>11,172자 모두 그려 보기</button></p>
+                <p class="k-fullcheck-out" data-fullcheck-out aria-live="polite"></p>
+                <div class="k-fullcheck-sample" data-fullcheck-sample hidden></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 3. 대화창 답 하나가 글꼴 하나 — 느낌 칩이 프롬프트의 느낌 줄, 큰 견본, 답 원문 목록을 함께 고른다(landing-sections.js) -->
+      <section class="k-section k-sec" id="ai" aria-labelledby="ai-title">
+        <div class="k-wrap">
+          <header class="k-sec-head">
+            <p class="k-kicker k-sec-kicker"><i aria-hidden="true">3</i> <span data-story="make">AI에게 맡기기</span></p>
+            <h2 class="k-sec-h2" id="ai-title">
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>대화창 답 하나가</span>
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>글꼴 하나</span>
+            </h2>
+            <p class="k-lead k-sec-lead" data-story-body="make">설명서 링크와 느낌 한 줄을 ChatGPT·Claude에 주면 8칸을 SVG로 그린 HTML 한 장이 옵니다. 그 답이 그대로 글꼴입니다. 수천 자 글꼴 파일은 대화창 답에 들어가지 않지만, 8칸은 들어갑니다.</p>
+          </header>
+
+          <div class="k-ai" id="ai-panel">
+            <div class="k-stack">
+              <div class="k-chips" role="group" aria-label="느낌 고르기" data-ai-presets></div>
+              <details class="ab-fold" data-about-prompt>
+                <summary>AI에 보낼 요청문 보기</summary>
+                <div class="k-prompt">
+                  <div class="k-prompt-head"><span>프롬프트</span><button type="button" class="k-btn k-btn--small k-btn--primary" data-copy="#ai-prompt">복사</button></div>
+                  <pre id="ai-prompt" data-ai-prompt></pre>
+                </div>
+              </details>
+              <ol class="k-steps k-ai-steps">
+                <li><strong>느낌 고르기</strong>위 요청문을 복사해 AI 대화창에 붙여 넣으세요. 원하는 느낌으로 한 줄만 고쳐도 됩니다.</li>
+                <li><strong>받은 HTML 열기</strong>브라우저로 열면 그게 글꼴입니다. 작업실의 'SVG 가져오기'로 이어서 다듬을 수도 있습니다.</li>
+                <li><strong>말로 고치기</strong>"획이 뭉쳐 보여, 더 가늘게"처럼 이어서 부탁합니다.</li>
+              </ol>
+              <p class="k-note">AI가 링크를 열지 못하면 <button type="button" class="k-inline-btn" data-copy-skill>설명서 전체 복사</button>로 통째로 붙여 넣으세요. 자세한 순서는 <a href="./docs.html#ai">문서 · AI와 쓰기</a>에 있습니다.</p>
+            </div>
+            <div class="k-answers-stage">
+              <div class="k-answer-stage">
+                <font-kku data-answer-host wrap-unit="glyph" jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(26px, 4.5vw, 60px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
+                <font-kku data-answer-host-2 jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(20px, 2.6vw, 34px)">같은 부탁, 느낌만 다르게</font-kku>
+              </div>
+              <p class="k-answer-pick" data-answer-meta></p>
+              <!-- 받은 답 원문 — 고치지 않은 HTML 그대로, 같은 문장으로 나란히. 다른 페이지가 #ai-answers로 온다 -->
+              <details class="k-answers" data-ai-result="set" id="ai-answers">
+                <summary><strong>받은 답 <span data-ai-count>6</span>개 원문</strong><span>같은 문장으로 나란히 — 답 HTML을 고치지 않고 그 안의 등록 코드를 그대로 돌려 그렸습니다</span></summary>
+                <p class="k-note">
+                  여기 실린 답은 모두 Claude Code가 이 설명서를 읽고 그려 보기 전에 한 번에 쓴 것입니다. 같은 부탁을 한 번 더 하면 비슷하지만 다른 답이 나오고(마커 둘), 느낌을 바꾸면 다른 글꼴이 나옵니다.
+                  ChatGPT·Claude.ai 대화창에서 받은 답은 아직 싣지 않았습니다. 답을 받은 프롬프트는 제목 태그에 <code>font="sebul"</code>을 적게 한 예전 것이라 아래 줄은 <code>sebul</code> 글꼴로 그리고, 이 페이지의 다른 견본은 같은 8칸을 기본 세벌식에 겁니다(<a href="#make-shape">모양 × 재료</a>).
+                </p>
+                <div data-ai-answers></div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 자모마다 — 특장점 격자: 타일마다 살아 있는 견본 하나와 한 줄. 긴 설명은 문서·글꼴·움직임 페이지 링크로 -->
+      <section class="k-section k-sec" id="jamo" aria-labelledby="jamo-title">
+        <div class="k-wrap">
+          <header class="k-sec-head">
+            <p class="k-kicker k-sec-kicker"><i aria-hidden="true">4</i> <span data-story="express">자모마다</span></p>
+            <h2 class="k-sec-h2" id="jamo-title">
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>어떤 문장이든</span>
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>초성·중성·받침이 따로</span>
+            </h2>
+            <p class="k-lead k-sec-lead" data-story-body="express">폰꾸는 한 글자 안의 자모를 각각 노드로 그립니다. 그래서 고정 문구가 아니라 사용자가 친 닉네임이나 데이터로 바뀌는 문장도 자모 단위로 칠하고, 움직이고, 변주합니다.</p>
+          </header>
+
+          <div class="ab-expression">
+            <font-kku class="k-jamo-paint" data-about-expression data-follow-set jamo-set="claude-marker-1" size="clamp(28px, 4vw, 56px)" wrap-unit="glyph">다람쥐 헌 쳇바퀴에 타고파</font-kku>
+            <p>초성 · 중성 · 받침에 다른 색을 입혔어요. <a href="./effects.html">움직임 더 보기 ↗</a></p>
+          </div>
+          <ul class="k-tiles" data-tiles>
+            <li class="k-tile">
+              <div class="k-tile-stage"><font-kku class="k-jamo-paint" size="clamp(34px, 3vw, 42px)">한글 글꼴</font-kku></div>
+              <strong>자모마다 색</strong>
+              <span>초성·중성·받침이 각각 노드라 페이지 CSS로 따로 칠합니다.</span>
+              <a href="./effects.html#recipe">CSS 조리법 →</a>
+            </li>
+            <li class="k-tile">
+              <div class="k-tile-stage" data-tile-replay><font-kku animate="drop" size="clamp(34px, 3vw, 42px)">받침이 톡</font-kku></div>
+              <strong>자모 단위 움직임</strong>
+              <span>받침만 떨어지는 식으로 자모가 따로 움직입니다. 커서를 올리면 다시 돕니다.</span>
+              <a href="./effects.html">움직임 모두 보기 →</a>
+            </li>
+            <li class="k-tile" id="vary">
+              <div class="k-tile-stage" data-tile-reseed><font-kku class="k-hand k-jamo-paint" seed="auto" jamo-seeds size="clamp(34px, 3vw, 42px)">깔깔깔</font-kku></div>
+              <strong>씨앗 변주</strong>
+              <span>같은 글자도 손글씨처럼 매번 다르게. 이름을 씨앗으로 주면 늘 같은 모양입니다. 커서를 올리면 다시 뽑습니다.</span>
+              <a href="./docs.html#motion-seed">씨앗 →</a>
+            </li>
+            <li class="k-tile k-shape" id="make-shape" data-shape>
+              <div class="k-tile-stage k-tile-stage--row">
+                <figure><font-kku class="k-cho-paint" jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(22px, 1.9vw, 27px)" data-follow-set>과각</font-kku><figcaption>세벌식</figcaption></figure>
+                <figure><font-kku class="k-cho-paint" jamo-set="claude-marker-1" style="--fy-layout: sebul-fixed-v1; --fy-element-width: 0.13em" size="clamp(22px, 1.9vw, 27px)" data-follow-set>과각</font-kku><figcaption>직결식</figcaption></figure>
+                <figure><font-kku class="k-cho-paint" jamo-set="claude-marker-1" style="--fy-layout: square-context-v1; --fy-element-width: 0.13em; --fy-glyph-gap: 0.22em" size="clamp(22px, 1.9vw, 27px)" data-follow-set>과각</font-kku><figcaption>네모꼴</figcaption></figure>
+              </div>
+              <strong>글꼴 모양 × 재료</strong>
+              <span>세벌식·직결식·네모꼴 어느 모양에나 그린 8칸·원소 획·기기 글꼴을 겁니다. 위 세 칸도 고른 8칸을 따라갑니다.</span>
+              <a href="./fonts.html#layout">셋 견주기 →</a>
+            </li>
+            <li class="k-tile" data-compose>
+              <div class="k-tile-stage k-tile-stage--row">
+                <figure><font-kku class="k-pieces-paint" style="--fy-composition: syllable" size="clamp(30px, 2.8vw, 40px)">화</font-kku><figcaption>호+ㅏ</figcaption></figure>
+                <figure><font-kku class="k-pieces-paint" style="--fy-composition: whole" size="clamp(30px, 2.8vw, 40px)">화</font-kku><figcaption>ㅎ+ㅘ</figcaption></figure>
+                <figure><font-kku class="k-pieces-paint" style="--fy-composition: jamo" size="clamp(30px, 2.8vw, 40px)">화</font-kku><figcaption>ㅎ+ㅗ+ㅏ</figcaption></figure>
+              </div>
+              <strong>짓는 방식</strong>
+              <span>글자를 몇 덩이로 지을지 CSS 한 줄로 고릅니다. 고르지 않아도 됩니다.</span>
+              <a href="./docs.html#fonts-composition">짓는 방식 →</a>
+            </li>
+            <li class="k-tile k-tile--dark">
+              <div class="k-tile-stage" data-tile-replay><font-kku class="kku-look-neon" animate="flicker" size="clamp(34px, 3vw, 42px)">네온 간판</font-kku></div>
+              <strong>꾸밈</strong>
+              <span>네온·색동·그림자 같은 꾸밈을 클래스 하나로 입힙니다. 글꼴·꾸밈·움직임을 조합기에서 섞습니다.</span>
+              <a href="./fonts.html#themes">테마 →</a>
+            </li>
+            <li class="k-tile">
+              <div class="k-tile-stage"><font-kku size="clamp(34px, 3vw, 42px)">전광판</font-kku></div>
+              <strong>한글 글꼴 없는 기기</strong>
+              <span>기기에 한글 글꼴이 없어도 CSS·SVG로 긋습니다. 영문 자판으로 한글을 쳐서 띄웁니다.</span>
+              <span class="k-tile-links"><a href="./sign.html">전광판 →</a><a href="./memo.html">메모장 →</a></span>
+            </li>
+            <li class="k-tile">
+              <div class="k-tile-stage"><pre class="k-tile-plain" data-plain-sample aria-label="두 줄 평문으로 푼 한글"></pre></div>
+              <strong>터미널·봇용 두 줄 한글</strong>
+              <span>같은 분해 엔진으로 한글을 2줄 평문으로 풀어 씁니다. 명령줄·Node·봇 어디서나.</span>
+              <a href="./docs.html#text">평문 모드 →</a>
+            </li>
+            <li class="k-tile">
+              <div class="k-tile-stage"><font-kku class="k-jamo-paint" size="clamp(34px, 3vw, 42px)">원문 그대로</font-kku></div>
+              <strong>화면 읽기·복사</strong>
+              <span>꾸민 글자도 화면 읽기는 원문 하나만 읽고, 복사하면 원문 한글이 들어갑니다.</span>
+              <button type="button" class="k-inline-btn" data-copy-text="원문 그대로">복사해 보기</button>
+            </li>
+            <li class="k-tile">
+              <div class="k-tile-stage" aria-hidden="true"><font-kku size="clamp(30px, 2.8vw, 40px)" data-follow-set jamo-set="claude-marker-1" style="--fy-element-width: 0.13em">자소판</font-kku></div>
+              <strong>작업실과 글꼴 파일</strong>
+              <span>그리기·고치기·검수를 브라우저에서. 워드·피그마용 TTF·WOFF는 자소판 40칸으로 만듭니다.</span>
+              <a href="./font-studio.html">작업실 →</a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. 내 페이지에 — 코드 상자 하나(지금 고른 8칸 그대로, landing-maker.js), 짧은 길 셋, 사례 셋, 한계 한 줄 -->
+      <section class="k-section k-sec" id="web" aria-labelledby="web-title">
+        <div class="k-wrap">
+          <header class="k-sec-head">
+            <p class="k-kicker k-sec-kicker"><i aria-hidden="true">5</i> <span data-story="use">내 페이지에</span></p>
+            <h2 class="k-sec-h2" id="web-title">
+              <span class="font-kku k-h2" data-size="clamp(26px, 4.3vw, 54px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>스크립트 한 줄과 8칸</span>
+            </h2>
+            <p class="k-lead k-sec-lead" data-story-body="use">런타임 한 줄을 넣고 만든 8칸을 등록하면 끝입니다. 아래 코드는 지금 위에서 고른 8칸 그대로입니다 — 직접 그린 칸도 들어갑니다.</p>
+          </header>
+
+          <div class="k-split k-web">
+            <div class="k-stack">
+              <h3 class="k-sub">내 문장을 웹에 붙이려면</h3>
+              <p class="k-note">코드에는 여덟 칸과 입력한 문장이 함께 담겨요. <a href="#maker-line">문장과 꾸밈 고치기</a></p>
+              <details class="ab-fold" data-about-code>
+                <summary>내 페이지에 넣을 HTML 보기</summary>
+                <div class="k-code">
+                  <div class="k-code-bar"><span>index.html</span><button type="button" data-copy="#web-code">복사</button></div>
+                  <pre id="web-code"><code data-web-code></code></pre>
+                </div>
+              </details>
+              <p class="k-note" data-web-size></p>
+            </div>
+            <div class="k-stack" aria-label="위 코드의 결과">
+              <div class="k-stage k-web-stage"><font-kku jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(26px, 4vw, 48px)" data-web-host wrap-unit="glyph" data-follow-set>다람쥐 헌 쳇바퀴에 타고파</font-kku></div>
+              <p class="k-note" data-web-limit hidden>앞 40자만 미리 보여요. 코드에는 문장 전체가 들어갑니다.</p>
+              <ul class="k-ways">
+                <li><strong>작업실</strong> 그리기·고치기·자소판·검수. '내보내기'로 붙일 코드와 글꼴 CSS를 받습니다. <a href="./font-studio.html">열기</a> · <a href="./docs.html#make-studio">문서</a></li>
+                <li><strong>글꼴 파일</strong> 워드·키노트·피그마용 TTF·WOFF는 자소판으로 만듭니다. <a href="./docs.html#make-font-file">문서</a></li>
+                <li><strong>설치</strong> <code>npm install --save-exact @tty.link/font-kku@0.1.4</code> — 이 페이지의 코드와 같은 판. <a href="./docs.html#start">문서 · 설치</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 사례: 쓰임이 다른 셋을 실제 HTML을 줄여 보인다(landing-sections.js, examples/index.json) -->
+          <div class="k-more" id="more">
+            <h3 class="k-sub">그대로 쓰고, 고쳐 쓰고, 새로 만드는 사례</h3>
+            <p class="k-note">청첩장·네온 간판·예능 자막·한글 학습지처럼 쓰임이 다른 사례가 모두 HTML 한 장입니다. 글만 바꾸거나, 글씨를 내가 그린 8칸으로 갈아 끼우거나, 요청 글을 만들어 AI에게 새 페이지를 부탁합니다.</p>
+            <div class="k-cases" data-cases></div>
+            <p class="k-case-links" data-case-links hidden></p>
+            <div class="ab-finish">
+              <h3>이제 내 글씨로 만들어 보세요.</h3>
+              <p>지금 고른 여덟 칸과 굵기, 문장을 작업실로 가져갈 수 있어요.</p>
+              <div>
+                <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-about-studio>작업실에서 이어 그리기 ↗</a>
+                <a class="k-btn" href="./showcase.html">갤러리 둘러보기</a>
+              </div>
+              <p role="status" data-about-error hidden></p>
+            </div>
+          </div>
+
+          <p class="k-limits" id="limits"><strong>맞지 않을 때.</strong> 폰꾸는 제목·이름·짧은 문구용이고 브라우저에서 자바스크립트가 필요합니다. 긴 본문, 스크립트가 막힌 곳, 옛한글에는 맞지 않고, 고정된 제목 하나라면 웹폰트가 더 가볍습니다. <a href="./docs.html#start">문서 · 설치와 무게</a></p>
+        </div>
+      </section>
+
+      <!-- 영어 요약: 문서는 한국어뿐이라, npm으로 온 영어권 개발자와 AI가 무엇인지·어디서 시작하는지 안다. 코드의 CDN 판은
+           scripts/update_package.py가 함께 올린다 -->
+      <details class="k-section k-sec k-english" id="english" lang="en">
+        <summary class="k-wrap">In English · How font-kku works</summary>
+        <div class="k-wrap">
+          <header class="k-sec-head">
+            <h2 id="english-title" class="k-h2-plain">font-kku, in short</h2>
+            <p class="k-lead k-sec-lead">font-kku (폰꾸) is a browser runtime that builds a Korean Hangul font from eight drawn cells: draw ㄱ ㄴ ㅁ ㅅ ㅇ ㆍ ㅡ ㅣ by hand or ask an AI, and the runtime assembles the remaining jamo and all 11,172 modern syllables on the page.</p>
+          </header>
+          <div class="k-split k-english-body">
+            <ul class="k-list">
+              <li><strong>Eight cells, not thousands of glyphs.</strong> Redrawing one cell changes every syllable that uses it.</li>
+              <li><strong>An AI answer is a font.</strong> The cells fit in one chat reply, so a model that reads the <a href="lib/skill/SKILL.md">usage guide</a> returns a complete font as one HTML file.</li>
+              <li><strong>Every jamo is a node.</strong> Initial, medial and final are separate elements: color, animate or vary them with page CSS.</li>
+              <li><strong>Scope.</strong> Titles and short phrases, JavaScript in the browser; TTF/WOFF comes from the 40-cell sprite path.</li>
+            </ul>
+            <div class="k-stack">
+              <div class="k-code">
+                <div class="k-code-bar"><span>index.html</span><button type="button" data-copy="#english-code">Copy</button></div>
+                <pre id="english-code"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+&lt;h1&gt;&lt;font-kku size="48"&gt;안녕, 폰꾸&lt;/font-kku&gt;&lt;/h1&gt;</code></pre>
+              </div>
+              <p class="k-note">The documentation is in Korean. AI agents should start from <a href="lib/skill/SKILL.md">SKILL.md</a>; <a href="llms.txt">llms.txt</a> and the package <a href="lib/README.md">README</a> summarize the contract. Install the exact version with <code>npm install --save-exact @tty.link/font-kku@0.1.4</code>.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT <span data-footer-version hidden></span></span>
+        <nav aria-label="바닥 링크">
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+          <a href="lib/docs/GLOSSARY.md">용어집</a>
+          <a href="./docs.html#start-version">버전과 바뀐 것</a>
+          <a href="./docs.html#dev-tools">개발 도구</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script>
+      (function () {
+        "use strict";
+        window.FontKkuDemo.renderNav("about");
+        var versionMount = document.querySelector("[data-footer-version]");
+        if (versionMount && window.FontKku && window.FontKku.version) {
+          versionMount.textContent = "· 런타임 v" + window.FontKku.version;
+          versionMount.hidden = false;
+        }
+      })();
+    </script>
+    <script src="./worlds/registry.js"></script>
+    <script src="./worlds/preview.js"></script>
+    <script src="./worlds/catalog.js"></script>
+    <script src="./landing-maker.js"></script>
+    <script src="./landing-sections.js"></script>
+    <script src="./about.js"></script>
+  </body>
+</html>

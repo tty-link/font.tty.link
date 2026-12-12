@@ -76,7 +76,7 @@
     if (!answer) return "";
     return [
       "<script>",
-      "  /* 8칸 그림 세트 「" + set.feel + "」 — 소개(https://font.tty.link/#ai-answers)에 실은 AI 답을 고치지 않고 옮겼다.",
+      "  /* 8칸 그림 세트 「" + set.feel + "」 — 소개(https://font.tty.link/about.html#ai-answers)에 실은 AI 답을 고치지 않고 옮겼다.",
       "     원형 8칸만 그렸고 나머지 자모는 폰꾸가 조립한다. 내 세트로 바꾸려면 칸만 바꾼다 */",
       '  FontKku.registerJamo("' + name + '", {',
       Object.keys(answer.cells).map(function (key) {
@@ -137,10 +137,31 @@
     });
   }
 
+  var textForm = document.querySelector("[data-fx-text-form]");
+  var textInput = textForm && textForm.elements.text;
+  var textTimer = 0;
+  var committed;
+  function readText() { return textInput && textInput.value.trim() ? textInput.value : ""; }
+  if (textInput) {
+    window.FontKkuDemo.bindPhrase(textInput, function () {
+      // 앞서 예약한 그리기에서 조합 중인 글자를 읽지 않도록 확정한 문장만 보관한다.
+      committed = readText();
+      clearTimeout(textTimer);
+      textTimer = setTimeout(applyText, 250);
+    });
+  }
+  committed = readText();
+  var shown = committed;
   cards.forEach(function (card) {
     var id = card.getAttribute("data-fx");
     var stage = card.querySelector("[data-fx-stage]");
-    stage.appendChild(card.querySelector("template[data-fx-html]").content.cloneNode(true));
+    var fragment = card.querySelector("template[data-fx-html]").content.cloneNode(true);
+    var text = card.hasAttribute("data-fx-fixed-text") ? "" : shown;
+    if (text) hostsIn(fragment).forEach(function (host) {
+      host.textContent = window.FontKkuDemo.previewText(text);
+      wrapByGlyph(host);
+    });
+    stage.appendChild(fragment);
 
     var actions = card.querySelector("[data-fx-actions]");
     var codeId = "fx-code-" + id;
@@ -158,7 +179,7 @@
       '<div class="k-code"><div class="k-code-bar"><span>HTML 한 장</span>' +
       '<button type="button" data-copy="#' + codeId + '">복사</button></div>' +
       '<pre id="' + codeId + '"><code></code></pre></div>';
-    details.querySelector("code").textContent = snippet(card);
+    details.querySelector("code").textContent = snippet(card, text);
     card.appendChild(details);
   });
 
@@ -167,9 +188,7 @@
 
   /* 내 문장으로 보기 — 받는 카드의 견본을 그 문장으로 다시 그리고(한 번 도는 움직임은 다시 돈다) 복사할 코드도
    * 같은 문장으로 바꾼다. 비우면 처음 견본 글로. 치는 동안은 잠깐 기다렸다 한 번 그린다. */
-  var textForm = document.querySelector("[data-fx-text-form]");
   if (textForm) {
-    var textInput = textForm.elements.text;
     var textCards = cards.filter(function (card) { return !card.hasAttribute("data-fx-fixed-text"); });
     var samples = new Map();
     textCards.forEach(function (card) {
@@ -183,25 +202,28 @@
         else host.removeAttribute(name);
       });
     };
-    var shown = "";
     var applyText = function () {
-      var text = (textInput.value || "").replace(/\s+/g, " ").trim();
+      var text = committed;
       if (text === shown) return;
       shown = text;
+      var preview = window.FontKkuDemo.previewText(text);
       textCards.forEach(function (card) {
         stageHosts(card).forEach(function (host) {
           var original = samples.get(host);
           if (text) wrapByGlyph(host);
           else restoreWrap(host, original);
-          window.FontKku.refresh(host, { text: text || original.textContent });
+          window.FontKku.refresh(host, { text: preview || original.textContent });
         });
         document.getElementById("fx-code-" + card.getAttribute("data-fx")).firstChild.textContent = snippet(card, text);
       });
     };
-    var textTimer = 0;
-    textInput.addEventListener("input", function () {
-      clearTimeout(textTimer);
-      textTimer = setTimeout(applyText, 250);
+    // 문서의 공통 복사 처리기보다 먼저, 바로 전 입력이 아직 대기 중이면 반영한다.
+    textCards.forEach(function (card) {
+      card.addEventListener("click", function (event) {
+        if (!event.target.closest("[data-copy], summary") || committed === shown) return;
+        clearTimeout(textTimer);
+        applyText();
+      });
     });
     textForm.addEventListener("submit", function (event) {
       event.preventDefault();

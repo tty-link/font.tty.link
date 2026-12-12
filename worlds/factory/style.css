@@ -1,5 +1,5 @@
 .wh-factory .wh-frame { background-image:linear-gradient(90deg,#97612619 1px,transparent 1px),linear-gradient(#97612619 1px,transparent 1px);background-size:26px 26px; }
-.wh-factory .wh-frame.printed [data-sprite-jamo="ㅁ"] {color:var(--world-hi)}
+.wh-factory .wh-frame.printed [data-cell="ㅁ"] {color:var(--world-hi)}
 .wh-factory .wh-frame.printed .world-art rect:nth-of-type(3) {fill:#191711;}
 .wh-factory :is(.wh-action,.wh-input,.wh-portal) {border-radius:4px}
 .wh-factory .world-art rect {transform-box:fill-box;transform-origin:center;animation:wh-stamp .55s both;}

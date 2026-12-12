@@ -1,24 +1,13 @@
-/* 홈의 문장과 이동을 관리한다. 공통 제작기는 페이지에 한 번만 붙이고 세계마다 무대와 원고만 바꾼다. */
+/* 홈은 한 문장과 한 가지 체험을 보여 준다. 각 주제의 본문과 편집기는 about.html에서 연다. */
 (function () {
   "use strict";
   const catalog = window.WorldCatalog, stage = window.WorldStage, previews = window.WorldPreview;
   if (!catalog || !stage || !previews || !catalog.worlds.length) return;
-  // 공통 편집기를 초기화하는 동안 선택한 세계의 그림·스타일·동작을 함께 받는다.
-  let maker;
-  const parsed = document.readyState === "loading" ?
-    new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, {once:true})) :
-    Promise.resolve();
   const worlds = catalog.worlds;
   const names = stage.names;
   const mount = document.querySelector("[data-world-mount]");
-  const story = document.querySelector("[data-world-story]");
   const notice = document.querySelector("[data-world-alert]");
-  const page = document.querySelector("[data-maker]");
-  const actions = page.querySelector(".k-land-actions");
-  const end = page.querySelector("[data-world-end]");
-  const oldTitle = page.querySelector("#hero-title");
   const urls = new Map();
-  const textKey = "font-kku:world-text";
   const idKey = "font-kku:world-id";
   const settingsKey = "font-kku:world-state:";
   const settings = new Map();
@@ -26,9 +15,9 @@
   let active = null, request = 0, timer;
   const read = (key) => { try { return sessionStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { sessionStorage.setItem(key, value); } catch (_) {} };
-  let phrase = read(textKey) ?? sample;
-  // 긴 입력도 원문을 남긴다. 제작기와 견본에 그리는 분량만 제한한다.
-  function snippet() { return Array.from(phrase.slice(0, 80)).slice(0, 40).join(""); }
+  let phrase = FontKkuDemo.readPhrase() ?? sample, unsaved = false;
+  // 긴 입력도 원문을 남긴다. 견본에 그리는 분량만 제한한다.
+  function snippet() { return FontKkuDemo.previewText(phrase); }
 
   function getState(id) {
     if (settings.has(id)) return settings.get(id);
@@ -59,29 +48,35 @@
     return promise;
   }
 
-  function address(world, topic) {
-    return new URL(catalog.destination(world, topic), location.href);
+  function address(world) {
+    return new URL(catalog.destination(world), location.href);
   }
 
-  // 처음 들어온 주소·자동 전환은 현재 항목만 바꾼다. 사용자가 고른 세계는 뒤로 돌아갈 수 있게 남긴다.
-  function record(world, topic, replace, anchor = "") {
+  function about(world, params = {}) {
+    return "./about.html#" + new URLSearchParams({world:world.id, ...params});
+  }
+
+  // 처음 들어온 주소·자동 전환은 현재 항목만 바꾼다. 직접 고른 세계는 뒤로 돌아갈 수 있게 남긴다.
+  function record(world, replace) {
     const url = new URL(location.href);
     url.searchParams.delete("world");
     url.searchParams.delete("topic");
-    url.hash = anchor || address(world, topic).hash;
-    const state = { homeWorld:world.id, topic:topic || "" };
+    url.hash = address(world).hash;
+    const state = { homeWorld:world.id };
     const method = replace ? "replaceState" : "pushState";
     try { history[method](state, "", url); }
     catch (_) { history[method](state, "", url.hash); }
   }
 
-  let idleTimer, idleVersion = 0, held = false;
+  let idleTimer, idleVersion = 0, held = false, paused = false;
+  let pace = catalog.pace();
   function canRotate() {
-    if (!active || worlds.length < 2 || !Number(catalog.pace()) || document.hidden ||
-        catalog.isOpen() || !notice.hidden || held || window.scrollY > 4 ||
+    if (!active || worlds.length < 2 || paused || !Number(pace) || document.hidden ||
+        active.main.querySelector(".wh-options").open || catalog.isOpen() || !notice.hidden || held || window.scrollY > 4 ||
         document.getSelection()?.isCollapsed === false) return false;
     const focus = document.activeElement;
-    return !focus || focus === document.body || focus === active.main.querySelector("h1");
+    return !focus || focus === document.body || focus === active.main.querySelector("h1") ||
+      focus.matches(".wh-rotation") || (focus.matches(".wh-all") && !focus.matches(":focus-visible"));
   }
   function stopClock() {
     idleVersion++;
@@ -92,7 +87,7 @@
     stopClock();
     if (!canRotate() || mount.hasAttribute("aria-busy")) return;
     const version = idleVersion;
-    const delay = Number(catalog.pace()) * 1000;
+    const delay = Number(pace) * 1000;
     // 마지막 10초만 예고한다. 화면을 만지면 처음부터 다시 센다.
     idleTimer = setTimeout(() => {
       if (version !== idleVersion || !canRotate()) return;
@@ -100,17 +95,24 @@
       idleTimer = setTimeout(() => {
         if (version !== idleVersion || !canRotate()) return;
         const target = catalog.pick(active.world.id);
-        if (target && target !== active.world) navigate(target, "", "auto");
+        if (target && target !== active.world) navigate(target, "auto");
       }, 10000);
     }, delay - 10000);
   }
 
   function onPreference() {
-    if (active) catalog.paceControl(active.main.querySelector(".wh-pace"));
+    const next = catalog.pace();
+    if (next !== pace) paused = false;
+    pace = next;
+    active?.showPace();
     restartClock();
   }
   window.addEventListener("world-preference", onPreference);
   // 스크롤·입력·선택 중에는 무대를 교체하지 않는다. 탭 복귀 시에도 온전한 대기 시간을 준다.
+  // 예고를 보고 포인터를 움직이기 시작한 사람에게는 고를 시간을 다시 준다.
+  document.addEventListener("pointermove", () => {
+    if (active?.main.classList.contains("wh-counting")) restartClock();
+  }, { passive:true });
   document.addEventListener("pointerdown", () => { held = true; stopClock(); }, true);
   for (const event of ["pointerup", "pointercancel"]) {
     document.addEventListener(event, () => { held = false; restartClock(); }, true);
@@ -129,32 +131,53 @@
     });
   }
 
-  function updateText(value, origin) {
+  function updateText(value) {
     if (value === phrase) return;
     phrase = value;
-    write(textKey, phrase);
-    if (origin !== "maker") maker?.setText(snippet());
+    unsaved = !FontKkuDemo.savePhrase(phrase);
     if (!active) return;
     if (active.input.value !== phrase) active.input.value = phrase;
     active.setText();
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      active.refreshPreviews();
-      active.renderProof();
-    }, 120);
+    timer = setTimeout(() => active.refreshPreviews(), 120);
   }
 
-  page.addEventListener("maker-text", e => {
-    if (phrase !== e.detail) updateText(e.detail, "maker");
-  });
-
-  function link(el, target, topic) {
-    el.href = address(target, topic);
+  function link(el, target) {
+    el.href = address(target);
     el.onclick = e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      navigate(target, topic);
+      navigate(target);
     };
+  }
+
+  // 주제마다 하나의 그림과 한 문장을 쓴다. 순서와 제목은 그 세계의 원고를 따른다.
+  const sketches = {
+    build: '<path d="M8 15h14v13M33 15v13h13M8 39h14v13H8zM32 51l7-13 8 13"/><path class="accent" d="M63 16h16v16M88 13v23m0-12h8M71 42h17v13H71z"/>',
+    edit: '<path d="M7 20h25v25H7zM41 33h19l-6-6m6 6-6 6"/><rect class="accent" x="70" y="20" width="25" height="25" rx="9"/>',
+    make: '<path d="M12 42l26-27 11 11-26 27-15 4zM33 21l11 11M12 42l11 11M38 56h27"/><path class="accent" d="M73 12q2 16 15 17-13 2-15 17-2-15-15-17 13-1 15-17zM90 44v12m-6-6h12"/>',
+    express: '<path d="M24 14h14v13m7-13h14v13M26 36h49m-24 0v-9"/><path class="accent" d="M38 47h25v12H38zM16 45l6 6m55-26 11-8m-9 22 10 3"/>',
+    use: '<rect x="9" y="9" width="84" height="50" rx="6"/><path d="M10 22h82M19 16h1m7 0h1"/><path class="accent" d="M28 32h14v15m10-17v21m0-11h9m13-10v21"/>'
+  };
+  function features(list, world) {
+    const entries = new Map();
+    for (const part of world.story) {
+      for (const topic of part.covers) if (!entries.has(topic)) entries.set(topic, part);
+    }
+    for (const [topic, part] of entries) {
+      const info = FontKkuWorlds.topics[topic];
+      const a = document.createElement("a");
+      a.className = "wh-feature";
+      a.dataset.topic = topic;
+      a.href = about(world, {topic});
+      a.innerHTML = `<span class="wh-sketch" aria-hidden="true">
+          <svg viewBox="0 0 104 68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${sketches[topic] || sketches.build}</svg>
+        </span><span class="wh-feature-text"><strong></strong><span></span></span>
+        <span class="wh-pointer" aria-hidden="true">↗</span>`;
+      a.querySelector("strong").textContent = part.covers.length === 1 ? part.title : names[topic];
+      a.querySelector(".wh-feature-text span").textContent = info.summary || info.fact;
+      list.append(a);
+    }
   }
 
   function build(world, design) {
@@ -176,12 +199,14 @@
               </svg>
             </button>
           </div>
-          <div class="wh-tools" ${more ? "" : "hidden"}>
-            <a class="wh-arrow" aria-label="이전 세계">←</a>
-            <a class="wh-arrow" aria-label="다음 세계">→</a>
-            <button class="wh-random" type="button">무작위</button>
-            <label class="wh-clock"><select class="wh-pace" aria-label="세계 전환 방식"></select></label>
-            <a class="wh-all" href="./worlds.html">모든 세계 ${worlds.length} <span class="wh-grid" aria-hidden="true"></span></a>
+          <div class="wh-controls" ${more ? "" : "hidden"}>
+            <button class="wh-rotation" type="button" hidden>
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                <path class="wh-pause" d="M2 2h3v10H2zm7 0h3v10H9z"/>
+                <path class="wh-play" d="M3 1l10 6-10 6z"/>
+              </svg><span></span>
+            </button>
+            <a class="wh-all" href="./worlds.html" aria-haspopup="dialog"><span class="wh-rate"></span>모든 세계<span class="wh-grid" aria-hidden="true"></span></a>
           </div>
         </div>
         <div class="wh-stage">
@@ -189,14 +214,12 @@
             <div class="wh-eyebrow"></div>
             <h1 id="world-heading" tabindex="-1"></h1>
             <p></p>
-            <div class="wh-links"></div>
           </div>
           <div class="wh-frame"><div class="wh-letters"></div></div>
         </div>
         <div class="wh-bar">
           <label class="wh-input"><span>내 문장</span><input type="text" aria-label="내 문장" placeholder="꿈이 피는 봄" autocomplete="off"></label>
           <button type="button" class="wh-action"></button>
-          <div class="wh-extra"></div>
           <div class="wh-recommend" ${more ? "" : "hidden"}>
           <a class="wh-portal"><span class="wh-window"></span>
           <span><small>다른 세계로</small><b></b></span><i aria-hidden="true">↗</i></a>
@@ -204,10 +227,29 @@
           </div>
         </div>
         <div class="wh-under">
-          <span role="status"><span class="wh-note"></span><span class="wh-limit" hidden> 견본은 앞 40자까지 보여요. 글꼴 코드에는 원문이 모두 담겨요.</span></span>
-          <div><button type="button" class="wh-code">글꼴 코드 복사</button>
-            <a class="wh-take" href="./font-studio.html#draw">여덟 칸 이어 그리기 ↗</a></div>
+          <span role="status"><span class="wh-note"></span><span class="wh-unsaved" hidden> 이 화면을 벗어나면 입력한 문장이 사라질 수 있어요.</span><span class="wh-limit" hidden> 견본은 앞 40자까지 보여요. 글꼴 코드에는 원문이 모두 담겨요.</span></span>
+          <details class="wh-options">
+            <summary>더 해보기</summary>
+            <div class="wh-extras"><div class="wh-extra"></div>
+              <button type="button" class="wh-code">글꼴 코드 복사</button>
+            </div>
+          </details>
         </div>
+      </div>
+      <section class="wh-overview" aria-labelledby="overview-title">
+        <div class="k-wrap">
+          <div class="wh-caption">
+            <h2 id="overview-title">폰꾸로 할 수 있는 일</h2>
+            <a class="wh-guide">폰꾸 알아보기 →</a>
+          </div>
+          <div class="wh-features"></div>
+        </div>
+      </section>
+      <div class="wh-next k-wrap">
+        <h2>내 글씨로 만들어 볼까요?</h2>
+        <div><a class="wh-take wh-studio" href="./font-studio.html#draw">작업실에서 이어 그리기 ↗</a>
+          <a href="./showcase.html">갤러리 구경하기 →</a></div>
+        <small class="wh-problem" role="status"></small>
       </div>`;
     const find = selector => main.querySelector(selector);
     find(".wh-current b").textContent = world.name;
@@ -215,10 +257,11 @@
     find("h1").textContent = world.title || world.name;
     find(".wh-eyebrow").textContent = "폰꾸의 " + names[world.lead];
     find(".wh-lead p").textContent = world.intro || world.description;
-    const pace = find(".wh-pace");
-    catalog.paceControl(pace);
+    find(".wh-guide").href = about(world);
+    features(find(".wh-features"), world);
+    find(".wh-options").addEventListener("toggle", restartClock);
     find(".wh-copy-link").onclick = () => {
-      const url = address(world, history.state?.topic).href;
+      const url = address(world).href;
       const note = find(".wh-note");
       const fallback = () => { note.textContent = "현재 세계 주소　" + url; };
       if (!navigator.clipboard?.writeText) return fallback();
@@ -228,19 +271,36 @@
     };
     const input = find("input");
     input.value = phrase;
-    input.oninput = e => { if (!e.isComposing) updateText(input.value); };
-    input.oncompositionend = () => updateText(input.value);
+    let composing = false;
+    input.oncompositionstart = () => { composing = true; };
+    input.oninput = e => { if (!e.isComposing && !composing) updateText(input.value); };
+    input.oncompositionend = () => { composing = false; updateText(input.value); };
     const all = find(".wh-all");
     all.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       open(all);
     };
-    main.querySelectorAll(".wh-arrow").forEach((a,i) => link(a, turn(i ? 1 : -1)));
-    find(".wh-random").onclick = () => {
-      const target = catalog.pick(world.id);
-      if (target) navigate(target);
+    // 일시정지는 현재 홈에서만 적용하고, 방문·새로고침 설정은 목록에서만 바꾼다.
+    const rotation = find(".wh-rotation");
+    rotation.onclick = () => {
+      paused = !paused;
+      showPace();
+      restartClock();
     };
+    function showPace() {
+      const automatic = !!Number(pace);
+      const label = automatic ? Number(pace)/60 + "분" :
+        pace === "visit" ? "방문마다" : pace === "pinned" ? "고정 중" : "그대로";
+      all.title = "세계 선택과 전환 설정";
+      find(".wh-rate").textContent = automatic ? "" : label;
+      rotation.hidden = !automatic;
+      rotation.classList.toggle("is-paused", paused);
+      rotation.title = "세계 자동 전환 " + (paused ? "다시 시작" : "일시정지") + " · " + label + " 간격";
+      rotation.setAttribute("aria-label", rotation.title);
+      rotation.querySelector("span").textContent = paused ? "재개" : "자동 " + label;
+    }
+    showPace();
     let offset = 1;
     function recommend() {
       const next = turn(offset);
@@ -253,109 +313,22 @@
       recommend();
     };
 
-    // 각 장면은 여러 주제를 설명할 수 있다. 순번 대신 내용 ID로 다른 세계에 이어 준다.
-    const article = document.createElement("section");
-    article.className = "wh-story k-wrap";
-    previews.style(article, world);
-    article.dataset.appearance = world.appearance;
-    article.setAttribute("aria-label", "폰꾸의 특징");
-    article.innerHTML = `
-      <div class="wh-story-head">
-        <h2>폰꾸는 어떻게 작동할까요?</h2>
-        <button type="button" class="wh-more">다음 설명 →</button>
-      </div>
-      <div class="wh-tabs" role="group" aria-label="설명 고르기"></div>
-      <div class="wh-detail" aria-live="polite">
-        <div><h3></h3><p></p><a></a></div>
-        <div class="wh-proof"></div>
-      </div>
-      <details class="wh-read"><summary>전체 설명을 순서대로 읽기</summary></details>
-      <div class="wh-again" ${more ? "" : "hidden"}>
-        <h2>같은 문장, 다른 세계</h2>
-        <p>지금 읽은 내용을 다른 방식으로 살펴보세요.</p>
-        <div class="wh-cards"></div>
-      </div>
-      <a class="wh-gallery" href="./showcase.html">폰꾸로 만든 작품은 활용 갤러리에서 <span>사례 보러 가기 ↗</span></a>`;
-    const inStory = selector => article.querySelector(selector);
-    const jumps = {build:["#maker","여덟 칸 살펴보기"], edit:["#fix","ㅅ의 변화를 직접 보기"],
-      make:["#ai","AI 요청과 답 원문 보기"], express:["#jamo","자모마다 효과 주기"], use:["#web","코드와 사용법 보기"]};
-    const tabs = [];
-    inStory(".wh-detail h3").tabIndex = -1;
-    const cards = [];
-    for (let i = 0; i < Math.min(3, worlds.length - 1); i++) {
-      const target = turn(1 + (i + 1) % (worlds.length - 1));
-      const a = document.createElement("a");
-      a.innerHTML = '<span class="wh-window"></span><b></b>';
-      a.querySelector("b").textContent = target.name + " ↗";
-      cards.push({a, target});
-      inStory(".wh-cards").append(a);
-    }
-    let current = 0;
-    const renderProof = () => {
-      const key = world.story[current].covers[0];
-      const proof = inStory(".wh-proof");
-      if (key === "build" || key === "edit") {
-        proof.innerHTML = key === "build" ?
-          '<strong>ㄱ ㄴ ㅁ ㅅ ㅇ ㆍ ㅡ ㅣ</strong><span>여덟 칸 → 자모 40개 → 한글 11,172자</span>' :
-          '<strong>ㅁ → 꿈 · 봄</strong><span>두 받침이 공유하는 원형은 하나예요.</span>';
-      } else {
-        const text = document.createElement("span");
-        text.className = "font-kku";
-        text.dataset.size = "clamp(20px, 5vw, 44px)";
-        text.dataset.wrapUnit = "glyph";
-        text.dataset.jamoSet = key === "make" ? "claude-pen-1" : "claude-marker-1";
-        text.textContent = snippet() || world.story[current].sample;
-        proof.dataset.ink = key;
-        proof.replaceChildren(text);
-        FontKku.upgrade(text);
-      }
-    };
-    function show(index, save = false) {
-      current = index;
-      const part = world.story[index], key = part.covers[0];
-      if (save) record(world, key, true);
-      tabs.forEach((button,i) => button.setAttribute("aria-pressed", String(i === index)));
-      inStory(".wh-detail h3").textContent = part.title;
-      inStory(".wh-detail p").textContent = part.body;
-      const ref = inStory(".wh-detail a");
-      ref.href = jumps[key][0];
-      ref.textContent = jumps[key][1] + " →";
-      cards.forEach(({a, target}) => link(a, target, key));
-      renderProof();
-    }
-    world.story.forEach((part,i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = part.covers.map(key => names[key]).join(" · ");
-      b.onclick = () => show(i, true);
-      tabs.push(b);
-      inStory(".wh-tabs").append(b);
-      const block = document.createElement("div");
-      const title = document.createElement("strong"), paragraph = document.createElement("p");
-      title.textContent = part.title;
-      paragraph.textContent = part.body;
-      block.append(title, paragraph);
-      inStory(".wh-read").append(block);
-    });
-    inStory(".wh-more").onclick = () => show((current + 1) % tabs.length, true);
-    const scene = stage.mount(main, world, getState(world.id), design, updateText);
-    function refreshPreviews() {
-      if (more) recommend();
-      cards.forEach(({a,target}) => previews.render(a.querySelector(".wh-window"), target, phrase));
-    }
-    return { world, main, renderProof, article, scene, input, refreshPreviews,
+    const scene = stage.mount(main, world, getState(world.id), design);
+    return { world, main, scene, input, showPace,
+      refreshPreviews() { if (more) recommend(); },
       setText() {
         const short = snippet();
         find(".wh-limit").hidden = phrase === short;
+        find(".wh-unsaved").hidden = !unsaved;
         scene.setText(short, phrase);
       },
-      select: topic => show(Math.max(0, world.story.findIndex(p => p.covers.includes(topic)))),
       dispose() {
         scene.dispose();
-        [main, article].forEach(root => root.querySelectorAll(".wh-window").forEach(previews.cancel));
+        previews.cancel(find(".wh-window"));
       }
     };
   }
+
   function displayWarning(message, world) {
     notice.textContent = message + " ";
     if (world) {
@@ -372,7 +345,7 @@
     notice.hidden = false;
   }
 
-  async function navigate(world, topic, mode = "choose", anchor = "") {
+  async function navigate(world, mode = "choose", list = false) {
     if (!world) return;
     stopClock();
     const started = idleVersion;
@@ -390,66 +363,32 @@
         previews.load(world), asset(world, "style.css"), asset(world, "main.js")
       ]);
       if (token !== request) return;
-      if (!maker) {
-        if (!window.FontKkuLanding) await parsed;
-        if (token !== request) return;
-        maker = window.FontKkuLanding;
-        if (!maker) throw new Error("landing-maker");
-        if (read(textKey) !== null) maker.setText(snippet());
-      }
       if (mode === "auto" && (started !== idleVersion || !canRotate())) return;
       if (!stage.ready(world.id)) throw new Error(world.id);
       remember();
       candidate = build(world, design);
-      // 실제 문서의 CSS와 너비로 준비한다. 실패하면 앞 세계와 원래 편집기를 유지한다.
+      // 실제 문서의 CSS와 너비로 준비한다. 실패하면 앞 세계와 입력값을 유지한다.
       candidate.main.classList.add("wh-measuring");
       mount.append(candidate.main);
       candidate.setText();
       const last = was?.scene.leave();
-      const chosen = topic && world.story.some(item => item.covers.includes(topic)) ? topic : "";
-      if (mode !== "history" || history.state?.homeWorld !== world.id) {
-        record(world, chosen, mode !== "choose", anchor === "#worlds" ? "" : anchor);
+      // #worlds에서 새로고침할 때 기존 목록을 덮어쓰고 또 한 칸 쌓지 않는다.
+      const resumeList = list && history.state?.worldCatalog && history.state.homeWorld === world.id;
+      if (!resumeList && (mode !== "history" || history.state?.homeWorld !== world.id)) {
+        record(world, mode !== "choose");
       }
       was?.dispose();
       mount.replaceChildren(candidate.main);
       candidate.main.classList.remove("wh-measuring");
-      candidate.main.querySelector(".wh-links").append(actions);
-      story.replaceChildren(candidate.article);
       active = candidate;
-      page.classList.add("wh-ready");
-      oldTitle.setAttribute("aria-level", "2");
       candidate.refreshPreviews();
-      candidate.select(chosen);
       write(idKey, world.id);
-      if (mode !== "history") {
-        catalog.visit(world.id);
-      }
-      end.hidden = worlds.length < 2;
-      if (!end.hidden) {
-        const links = end.querySelectorAll("a");
-        links[1].onclick = e => {
-          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-          e.preventDefault();
-          open(links[1]);
-        };
-        const {seen} = catalog.snapshot();
-        const other = worlds.find(w => w !== world && !seen.includes(w.id)) ||
-          worlds[(worlds.indexOf(world) + 1) % worlds.length];
-        links[2].textContent = other.name + "으로 가기 →";
-        link(links[2], other);
-      }
-      if ((mode === "choose" || mode === "hash") && !chosen) {
+      if (mode !== "history") catalog.visit(world.id);
+      if (!list && (mode === "choose" || mode === "hash")) {
         candidate.main.querySelector("h1").focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
-      if (chosen) {
-        if (mode === "choose") candidate.article.querySelector("h3").focus({preventScroll:true});
-        candidate.article.scrollIntoView({block:"start"});
-      }
-      if (anchor === "#worlds") open(candidate.main.querySelector(".wh-all"));
-      else if (mode === "first" && anchor && anchor !== "#maker-draw") {
-        document.getElementById(anchor.slice(1))?.scrollIntoView({block:"start"});
-      }
+      if (list) open(candidate.main.querySelector(".wh-all"));
       candidate.scene.enter(last);
     } catch (error) {
       if (token !== request) return;
@@ -458,8 +397,8 @@
         candidate.main.remove();
       }
       catalog.fail(world.id);
-      if (active && mode === "history") record(active.world, "", true);
-      displayWarning(world.name + "을 열지 못했습니다. 아래에서 글꼴을 계속 만들 수 있어요.", world);
+      if (active && (mode === "history" || mode === "hash")) record(active.world, true);
+      displayWarning(world.name + "을 열지 못했어요. 다른 세계를 선택하거나 다시 시도해 주세요.", world);
     } finally {
       if (token === request) {
         mount.removeAttribute("aria-busy");
@@ -469,38 +408,41 @@
     }
   }
 
+  // 본문을 옮기기 전에 공유된 앵커를 보존한다. 예전 주소를 뒤로 가기 기록에 남기지 않는다.
+  const sections = new Set([
+    "maker-draw", "maker", "hero-title", "maker-line", "fix", "fix-title", "ai", "ai-title",
+    "ai-panel", "ai-prompt", "ai-answers", "jamo", "jamo-title", "vary", "make-shape", "web",
+    "web-title", "web-code", "more", "limits", "english", "english-title", "english-code"
+  ]);
   function route(mode) {
     if (catalog.isOpen()) return;
-    const anchor = location.hash;
-    if (mode === "history" && anchor === "#worlds") {
-      open(active?.main.querySelector(".wh-all"));
+    const anchor = location.hash.slice(1);
+    const list = anchor === "worlds";
+    if (mode === "history" && list && active &&
+        (!history.state?.homeWorld || history.state.homeWorld === active.world.id)) {
+      open(active.main.querySelector(".wh-all"));
       return;
     }
-    const hash = new URLSearchParams(anchor.slice(1));
+    const hash = new URLSearchParams(anchor);
     const query = new URLSearchParams(location.search);
-    const isSection = anchor && (anchor === "#maker-draw" || document.getElementById(anchor.slice(1)));
-    const section = isSection || anchor === "#worlds" ? anchor : "";
-    if (mode === "history" && isSection && anchor !== "#maker-draw" && active) {
-      // 본문 앵커로 이동해도 소개를 새로 뽑지 않는다.
-      if (!history.state?.homeWorld) record(active.world, "", true, anchor);
-      if (active.world.id === history.state?.homeWorld) return;
+    const explicit = hash.get("world") || query.get("world");
+    const topic = hash.get("topic") || query.get("topic");
+    if (sections.has(anchor) || Object.hasOwn(FontKkuWorlds.topics, topic)) {
+      const source = catalog.resolve(explicit) || catalog.resolve("factory") || worlds[0];
+      location.replace(about(source, sections.has(anchor) ? {anchor} : {topic}));
+      return;
     }
     const previous = history.state?.homeWorld || read(idKey);
     const nav = performance.getEntriesByType("navigation")[0]?.type;
-    const revisit = mode === "first" && nav === "reload" && history.state?.homeWorld && !section;
+    const revisit = mode === "first" && nav === "reload" && history.state?.homeWorld && !list;
     const restore = mode === "history" || nav === "back_forward";
-    const legacy = isSection && !history.state?.homeWorld;
     // #world=<id>가 정식 주소다. 예전 ?world= 주소와 짧은 #id도 받는다.
-    const requested = legacy ? "factory" : section ? history.state?.homeWorld :
-      hash.get("world") || (anchor && anchor.slice(1)) || query.get("world");
-    const requestedTopic = hash.get("topic") || query.get("topic");
-    const id = revisit ? null : requested;
+    const id = revisit ? null : list ? history.state?.homeWorld : explicit || anchor;
     const target = catalog.resolve(id);
     const choice = target || (id && catalog.resolve("factory")) || catalog.arrival(previous);
-    if (!choice) return displayWarning("준비된 세계가 없어 여덟 칸 체험으로 연결했습니다.");
-    const topic = section ? "" : requestedTopic;
+    if (!choice) return displayWarning("지금은 열 수 있는 세계가 없어요. 폰꾸 소개에서 계속 살펴보세요.");
     const intent = restore && history.state?.homeWorld ? "history" : mode === "history" ? "hash" : "first";
-    navigate(choice, topic, intent, section).then(() => {
+    navigate(choice, intent, list).then(() => {
       if (id && !target && active?.world === choice) displayWarning("찾는 세계가 없어 " + choice.name + "으로 안내합니다.");
     });
   }
@@ -511,8 +453,8 @@
     if (event.persisted && active) {
       onPreference();
       write(idKey, active.world.id);
-      const value = read(textKey);
-      if (value !== null && phrase !== value) updateText(value);
+      const value = FontKkuDemo.readPhrase();
+      if (!unsaved && value !== null && phrase !== value) updateText(value);
     }
   });
   route("first");

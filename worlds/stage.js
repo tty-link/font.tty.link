@@ -28,19 +28,24 @@
         FK.registerJamo(id, cells, boxOptions);
         sets.set(id, { cells, options:boxOptions, width:"0.116em" });
       } else {
-        sets.set(id, FontKkuLandingSets.read(FontKkuLandingSets.byId(id)));
+        sets.set(id, FontKkuLandingSets.register(id));
       }
     }
     return sets.get(id);
   }
 
-  function mount(root, world, settings, drawing, onInput) {
+  function mount(root, world, settings, drawing) {
     const find = selector => root.querySelector(selector);
     const frame = find(".wh-frame"), slot = find(".wh-letters"), act = find(".wh-action");
     const note = find(".wh-note"), extra = find(".wh-extra");
     const pending = new AbortController();
     const state = { ...settings };
-    let word, phrase, original, ink, live = false;
+    // 예전 세션에서 선택한 색·글꼴·효과가 현재 목록에 없으면 첫 항목부터 보여 준다.
+    function indexOf(key, items, initial = 0) {
+      const index = state[key];
+      return Number.isInteger(index) && index >= 0 && index < items.length ? index : initial;
+    }
+    let word, phrase, original, ink, usingSample, live = false;
     const animations = new Set();
 
     function listen(el, event, fn, options = {}) {
@@ -67,13 +72,15 @@
     }
     function show(value, options = {}) {
       cancel();
-      frame.removeAttribute("data-example");
+      if (usingSample) ctx.example();
+      else frame.removeAttribute("data-example");
       const id = options.set || drawing.set || "world-square";
       const set = setOf(id);
       const width = options.width || set.width;
       const text = value || world.story[0].sample;
       const letters = document.createElement("span");
       const units = Array.from(text).reduce((sum, c) => sum + (c === " " ? .47 : 1), 0);
+      frame.classList.toggle("wh-long", units > 12);
       const size = (84 / Math.min(12, units)).toFixed(2);
       letters.className = "font-kku";
       letters.dataset.size = "clamp(18px, " + size + "cqw, 106px)";
@@ -96,13 +103,22 @@
     }
 
     const ctx = {
-      root, state, frame, slot, act, show, control, animate, cancel, listen, onInput,
+      root, state, frame, slot, act, show, control, animate, cancel, listen, indexOf,
       get word() { return word; },
       get text() { return phrase; },
       get original() { return original; },
+      get sample() { return "꿈이 피는 봄"; },
       get quiet() { return reduce.matches; },
       explain(message) { note.textContent = message; },
       example() { frame.dataset.example = "예문"; },
+      // 완성한 글자 대신 그 글꼴을 만든 실제 칸을 보여 줄 때도 내보낼 원문과 글꼴은 보존한다.
+      exhibit(node) {
+        cancel();
+        word = node;
+        slot.replaceChildren(node);
+        ctx.example();
+      },
+      cell(key) { return FontKkuLandingSets.cellSvg(ink.set.cells[key], ink.width); },
       setAction(name) { act.textContent = name || world.action; }
     };
     frame.prepend(drawing.template.content.cloneNode(true));
@@ -112,12 +128,18 @@
     listen(document, "visibilitychange", () => {
       if (document.hidden) cancel();
     });
-    listen(reduce, "change", cancel);
+    listen(reduce, "change", () => {
+      cancel();
+      // 운영체제 설정을 연 채로 바꿔도 동작 단추와 실제 효과가 일치해야 한다.
+      if (scene.onMotionChange) scene.onMotionChange();
+    });
 
     function setText(text, raw) {
-      phrase = text || world.story[0].sample;
+      usingSample = !text.trim();
+      phrase = usingSample ? ctx.sample : text;
       original = raw || phrase;
-      scene.render();
+      // 예문을 살펴보는 중에도 새 입력이 항상 우선한다.
+      scene.render(true);
     }
     function code() {
       const { set, width, seed, color } = ink;
@@ -133,9 +155,9 @@
     }
     listen(find(".wh-code"), "click", e => FontKkuSite.copyText(code(), e.currentTarget));
     listen(find(".wh-take"), "click", e => {
-      if (!FontKkuLanding.sendDrawing(ink.set.cells, ink.width, original)) {
+      if (!FontKkuSite.sendDrawing(ink.set.cells, ink.width, original)) {
         e.preventDefault();
-        note.textContent = "브라우저에 그림을 임시 저장할 수 없어요. 글꼴 코드를 복사해 주세요.";
+        find(".wh-problem").textContent = "브라우저에 그림을 임시 저장할 수 없어요. ‘더 해보기’에서 글꼴 코드를 복사해 주세요.";
       }
     });
     return {

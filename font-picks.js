@@ -17,11 +17,11 @@
     var phraseIndex = 0;
     var selected = 0;
 
-    function text() { return input.value.trim() || input.defaultValue; }
+    function text() { return input.value.trim() ? input.value : input.defaultValue; }
 
     function updateActions() {
       var font = sheets[selected].font;
-      var query = new URLSearchParams({ text: text(), page: "edit" });
+      var query = new URLSearchParams({ page: "edit" });
       if (font.id) query.set("font", font.id);
       find("studio").href = "./font-studio.html?" + query.toString();
       find("about").href = "#" + (font.id || "sebeolsik");
@@ -59,7 +59,7 @@
         host.style.color = sheet.ink;
         host.style.setProperty("--fy-sprite-paint", "mask");
       }
-      host.textContent = text();
+      host.textContent = window.FontKkuDemo.previewText(text());
       sheet.node.querySelector(".fp-stage").replaceChildren(host);
       sheet.host = host;
     }
@@ -96,18 +96,30 @@
     });
 
     function write() {
-      var phrase = text();
+      var phrase = window.FontKkuDemo.previewText(text());
       sheets.forEach(function (sheet) {
         if (sheet.host.dataset.source !== phrase) window.FontKku.refresh(sheet.host, { text: phrase });
       });
       updateActions();
     }
 
-    input.addEventListener("input", write);
+    window.FontKkuDemo.bindPhrase(input, write);
+    // '작업실에서 열기'로 고른 기본 예문은 다른 페이지에 사용자의 문장으로 남기지 않는다.
+    find("studio").addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var key = "font-kku:pick-sample";
+      var phrase = window.FontKkuDemo.readPhrase();
+      try {
+        sessionStorage.removeItem(key);
+        if ((!phrase || !phrase.trim()) && text() === input.defaultValue) {
+          sessionStorage.setItem(key, JSON.stringify({ search: this.search, text: input.defaultValue, at: Date.now() }));
+        }
+      } catch (_) { /* 탭 저장이 막혀도 선택한 글꼴은 열린다. */ }
+    });
     find("next").addEventListener("click", function () {
       input.value = phrases[phraseIndex];
       phraseIndex = (phraseIndex + 1) % phrases.length;
-      write();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     buttons.forEach(function (button) {
       button.addEventListener("click", function () { switchPreset(button.dataset.picksPreset); });

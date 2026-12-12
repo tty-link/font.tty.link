@@ -326,20 +326,74 @@
     return null;
   }
 
-  var api = { GUIDE: GUIDE, MARKER: MARKER, BRUSH: BRUSH, BALLOON: BALLOON, PEN: PEN, ANSWERED_FONT: ANSWERED_FONT, prompt: prompt, sets: sets, read: read, byId: byId };
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  // ── 칸 그림 ─────────────────────────────────────────────────
+  function shapeNode(shape) {
+    var item = typeof shape === "string" ? { d: shape } : shape;
+    var node;
+    if (item.ellipse) {
+      node = document.createElementNS(SVG_NS, "ellipse");
+      node.setAttribute("cx", item.ellipse[0]);
+      node.setAttribute("cy", item.ellipse[1]);
+      node.setAttribute("rx", item.ellipse[2]);
+      node.setAttribute("ry", item.ellipse[3]);
+    } else {
+      node = document.createElementNS(SVG_NS, "path");
+      node.setAttribute("d", item.d);
+    }
+    if (item.fill) node.setAttribute("data-fill", "");
+    node.setAttribute("pathLength", "1");
+    return node;
+  }
+
+  /* 칸 하나 — 그림 범위(box)를 칸에 꽉 차게. 획 굵기는 펜 굵기를 칸 크기에 맞춰 */
+  function cellSvg(cell, width) {
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("aria-hidden", "true");
+    if (!cell) {
+      svg.setAttribute("viewBox", "0 0 100 100");
+      return svg;
+    }
+    var box = cell.box || [0, 0, 100, 100];
+    var w = Math.max(box[2] - box[0], 1);
+    var h = Math.max(box[3] - box[1], 1);
+    var side = Math.max(w, h, 40);
+    var cx = (box[0] + box[2]) / 2;
+    var cy = (box[1] + box[3]) / 2;
+    svg.setAttribute("viewBox", [cx - side / 2, cy - side / 2, side, side].map(function (n) { return Math.round(n * 10) / 10; }).join(" "));
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    var stroke = parseFloat(width) * 70 * side / 100;
+    (cell.shapes || []).forEach(function (shape) {
+      var node = shapeNode(shape);
+      node.setAttribute("stroke-width", String(Math.max(2.5, Math.round(stroke * 10) / 10)));
+      svg.appendChild(node);
+    });
+    return svg;
+  }
+
+  // 홈과 세계 목록은 실제로 화면에 올리는 그림만 등록한다. 세계를 다시 열어도 답을 재실행하지 않는다.
+  var registered = new Map();
+  function register(id) {
+    if (registered.has(id)) return registered.get(id);
+    var set = byId(id);
+    if (!set || !window.FontKku) return null;
+    var answer = read(set);
+    if (answer) {
+      window.FontKku.registerJamo(id, answer.cells, answer.options);
+      registered.set(id, answer);
+    }
+    return answer;
+  }
+
+  var api = { shapeNode: shapeNode, cellSvg: cellSvg, GUIDE: GUIDE, MARKER: MARKER, BRUSH: BRUSH, BALLOON: BALLOON, PEN: PEN, ANSWERED_FONT: ANSWERED_FONT, prompt: prompt, sets: sets, read: read, byId: byId };
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   }
   if (typeof window !== "undefined") {
     window.FontKkuLandingSets = api;
-    /* 런타임 바로 뒤에 실리므로 지금 등록한다 — 이 세트를 쓰는 바탕 요소가 처음부터 그 그림으로 그려진다 */
-    if (window.FontKku && typeof window.FontKku.registerJamo === "function") {
-      sets.forEach(function (set) {
-        var answer = read(set);
-        if (answer) {
-          window.FontKku.registerJamo(set.id, answer.cells, answer.options);
-        }
-      });
+    api.register = register;
+    if (!document.currentScript?.hasAttribute("data-lazy-sets") && window.FontKku?.registerJamo) {
+      sets.forEach(function (set) { register(set.id); });
     }
   }
 })();

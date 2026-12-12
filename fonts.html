@@ -135,7 +135,7 @@
           <div class="fp-tools">
             <div class="fp-phrase">
               <label for="fp-text">내 문장</label>
-              <input id="fp-text" type="text" maxlength="24" value="고양이 우체국" placeholder="고양이 우체국" data-picks-text />
+              <input id="fp-text" type="text" value="고양이 우체국" placeholder="고양이 우체국" autocomplete="off" data-picks-text />
               <button type="button" class="fp-next" data-picks-next>
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M20 10a8 8 0 1 0-1 6M20 3v7h-7"/>
@@ -152,6 +152,7 @@
               <output data-picks-output>48px</output>
             </label>
           </div>
+          <p class="k-note" role="status" data-phrase-limit hidden>견본은 앞 40자만 보여 주고 복사한 코드에는 문장 전체를 담아요.</p>
           <div class="fp-list" data-picks-list role="group" aria-label="사용할 견본 선택"></div>
           <template data-picks-template>
             <article class="fp-sheet">
@@ -284,7 +285,7 @@
             </div>
           </dl>
           <p class="k-note ft-shape-note">
-            원소 획·그림 세트·기기 글꼴은 세 글꼴 모양 어디에나 걸립니다 — 같은 글을 세 모양 × 세 재료로 견준 표는 <a href="./index.html#make-shape">소개의 모양 × 재료</a>에 있습니다.
+            원소 획·그림 세트·기기 글꼴은 세 글꼴 모양 어디에나 걸립니다 — 같은 글을 세 모양 × 세 재료로 견준 표는 <a href="./about.html#make-shape">소개의 모양 × 재료</a>에 있습니다.
             그림 자소판 글꼴은 자소판에 맞춘 자기 자리로 그립니다.
           </p>
         </div>
@@ -351,7 +352,7 @@
             </div>
             <p class="k-note">
               점선은 초성 ㄱ의 자리입니다. 어느 글꼴 모양으로 그렸는지 확인하는 방법은 <a href="./docs.html#fonts-layout">문서</a>에,
-              재료를 바꿔도 자리가 그대로인지는 <a href="./faces.html#layout">재료 페이지</a>에, 같은 글을 세 모양 × 세 재료로 견준 표는 <a href="./index.html#make-shape">소개</a>에 있습니다.
+              재료를 바꿔도 자리가 그대로인지는 <a href="./faces.html#layout">재료 페이지</a>에, 같은 글을 세 모양 × 세 재료로 견준 표는 <a href="./about.html#make-shape">소개</a>에 있습니다.
             </p>
           </div>
         </div>
@@ -376,7 +377,7 @@
               <p>작업실 디자인 페이지의 그리기 칸에 펜·마우스로 긋거나, 다른 도구나 AI가 그린 SVG를 'SVG 가져오기'로 넣어 여덟 칸을 채웁니다. 칸 하나를 다시 그으면 그 자모가 든 글자가 모두 바뀌고, 조립이 마음에 들지 않는 자모만 더 그립니다(40칸까지). 견본은 AI가 그린 마커 8칸을 기본 세벌식에 건 것입니다.</p>
               <div class="fl-actions">
                 <a class="k-btn k-btn--small k-btn--primary" href="./font-studio.html#draw">작업실에서 8칸 그리기</a>
-                <a class="k-btn k-btn--small" href="./index.html#maker-draw">소개에서 바로 그려 보기</a>
+                <a class="k-btn k-btn--small" href="./about.html#maker-draw">소개에서 바로 그려 보기</a>
                 <a class="k-btn k-btn--small" href="./docs.html#make-svg">등록 문서</a>
               </div>
             </article>
@@ -386,7 +387,7 @@
               <p>설명서 주소와 원하는 느낌 한 줄을 주면 AI가 8칸을 SVG로 그려 HTML 한 장으로 돌려줍니다. 그 답이 그대로 11,172자 글꼴입니다. 복사하는 글은 글꼴을 적지 않아 받은 8칸이 기본 세벌식에 걸립니다. 마음에 들지 않으면 “획이 뭉쳐 보여, 더 가늘게”처럼 말로 고칩니다. 견본은 같은 대화에서 그렇게 한 번 고쳐 받은 풍선 글씨 답의 8칸입니다. 이 페이지와 소개에 실은 답은 모두 Claude Code에서 받았습니다. ChatGPT나 Claude.ai 대화창에 링크만 주고 받은 답은 아직 싣지 않았습니다.</p>
               <div class="fl-actions">
                 <button type="button" class="k-btn k-btn--small k-btn--primary" data-lab-prompt>AI에게 맡길 문장 복사</button>
-                <a class="k-btn k-btn--small" href="./index.html#ai-answers">받은 답 보기</a>
+                <a class="k-btn k-btn--small" href="./about.html#ai-answers">받은 답 보기</a>
               </div>
             </article>
             <article class="fl-card">
@@ -740,7 +741,7 @@
             set ? "8칸 · 나머지 자모는 조립" : "기본 제공 · 자모를 모두 그림",
             '<span class="fl-nofile">글꼴 파일은 아직 안 됨</span>'
           ];
-          var more = set ? '<a class="k-btn k-btn--small" href="./index.html#ai-answers">받은 답 보기</a>'
+          var more = set ? '<a class="k-btn k-btn--small" href="./about.html#ai-answers">받은 답 보기</a>'
             : '<a class="k-btn k-btn--small" href="#' + item.font + '">같은 획의 자소판 글꼴</a>';
           return '<article class="k-fontrow fl-setrow" id="set-' + item.id + '" data-set-row="' + item.id + '">' +
             '<div class="k-fontrow-meta">' +

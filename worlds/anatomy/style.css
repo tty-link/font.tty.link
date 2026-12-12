@@ -1,5 +1,5 @@
 .wh-anatomy .wh-frame {background-image:linear-gradient(90deg,#245d9420 1px,transparent 1px),linear-gradient(#245d9420 1px,transparent 1px);background-size:22px 22px;}
-.wh-anatomy :is([data-part=mieum] [data-sprite-jamo="ㅁ"],[data-part=choseong] [part~="choseong"],[data-part=jungseong] [part~="jungseong"],[data-part=jongseong] [part~="jongseong"]) {color:var(--world-hi)}
+.wh-anatomy :is([data-part=mieum] [data-cell="ㅁ"],[data-part=choseong] [part~="choseong"],[data-part=jungseong] [part~="jungseong"],[data-part=jongseong] [part~="jongseong"]) {color:var(--world-hi)}
 .wh-anatomy .wh-stage {grid-template-columns:minmax(0,44fr) minmax(0,56fr)}
 .wh-anatomy .wh-frame .world-art {animation:wh-blueprint .5s both;}
 @keyframes wh-blueprint {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}

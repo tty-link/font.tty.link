@@ -1,5 +1,8 @@
+/* 손글씨 변주를 사용하는 자판기를 열 때만 불러온다. */
+@import url("../../lib/font-kku-looks.css");
+
 .wh-vending .wh-frame { margin:0 4px 10px;background:#122b29;color:#c2ffd3;border:12px solid #ee8aa1;outline:2px solid #163b32;border-radius:26px;box-shadow:0 9px #163b32; }
 .wh-vending .wh-letters {overflow:hidden;filter:drop-shadow(0 0 5px #88fd9030)}
 .wh-vending .wh-action { box-shadow:0 4px 0 #c04272;background:#761338;color:white; }
 .wh-vending .wh-extra [aria-pressed=true] { background:#761338; color:white; }
-@media (max-width:720px){ .wh-vending .wh-frame {border-width:6px; border-radius:16px;box-shadow:0 5px #163b32;} }
+@media (max-width:720px){ .wh-vending .wh-frame {margin-top:14px; border-width:6px; border-radius:16px;box-shadow:0 5px #163b32;} }

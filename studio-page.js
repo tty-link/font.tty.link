@@ -16,6 +16,27 @@
   ["font", "src", "text"].forEach(function (key) {
     if (params.has(key)) options[key] = params.get(key);
   });
+  // 글꼴 견본의 기본 예문은 해당 링크로 막 진입한 한 번에만 사용한다.
+  var sample;
+  try {
+    var sampleKey = "font-kku:pick-sample";
+    var raw = sessionStorage.getItem(sampleKey);
+    sessionStorage.removeItem(sampleKey);
+    var picked = raw && JSON.parse(raw);
+    if (picked && picked.search === location.search && typeof picked.text === "string" &&
+        Date.now() >= picked.at && Date.now() - picked.at < 30000) sample = picked.text;
+  } catch (_) { /* 예문 없이 작업실을 연다. */ }
+  // 입력한 문장은 새 미리보기에만 사용한다. 직접 지정한 값과 저장·복구할 작업을 우선한다.
+  if (options.text === undefined && !options.src) {
+    var phrase = window.FontKkuDemo.readPhrase();
+    if (!phrase || !phrase.trim()) phrase = sample;
+    try {
+      if (phrase && !localStorage.getItem("font-kku-font-studio-v2") &&
+          !localStorage.getItem("font-kku-font-studio-v2:pending")) {
+        options.text = window.FontKkuDemo.previewText(phrase);
+      }
+    } catch (_) { /* 저장 상태를 확인할 수 없으면 작업실의 기본 동작을 유지한다. */ }
+  }
   // ?page= and ?mode= open a studio page and view; mount() rejects unknown values, so pass only the ones it takes.
   if (["design", "edit", "sheet", "review"].indexOf(params.get("page")) >= 0) options.page = params.get("page");
   if (["easy", "precise"].indexOf(params.get("mode")) >= 0) options.mode = params.get("mode");

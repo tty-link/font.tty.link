@@ -1,20 +1,30 @@
 WorldStage.define("playground", ctx => {
   const { frame, state, slot, animate } = ctx;
-  let dragged = null;
-  function render() {
+  const effects = ["튕기기","물결","흩뿌리기","늘이기"];
+  state.effect = ctx.indexOf("effect", effects);
+  let dragged = null, preview = false, all;
+  function render(edited) {
+    if (edited) preview = false;
     dragged = null;
-    ctx.show(ctx.text);
-    ctx.explain(ctx.quiet ? "움직임을 줄인 화면에서는 고른 부분을 색으로 구분해요." : "글자를 당겼다 놓거나 움직일 자모와 효과를 고르세요.");
-    const target = state.all ? "전체" : "받침";
-    ctx.setAction(target + (ctx.quiet ? " 표시" : " " + ["튕기기","물결","흩뿌리기","늘이기"][state.effect || 0]));
+    delete slot.dataset.emphasis;
+    ctx.show(preview ? ctx.sample : ctx.text);
+    if (preview) ctx.example();
+    const final = !!slot.querySelector('[part~="jongseong"]');
+    const available = !!slot.querySelector('[part~="jamo"]');
+    all = state.all || !final;
+    toggle.hidden = !final;
+    toggle.textContent = all ? "받침만 선택" : "전체 선택";
+    effect.hidden = !available || ctx.quiet;
+    ctx.explain(!available ? "한글을 넣어 자모를 따로 움직여 보세요." :
+      !final ? "받침이 없어 모든 자모를 골랐어요." :
+      ctx.quiet ? "움직임을 줄인 화면에서는 고른 부분을 색으로 구분해요." : "글자를 당겼다 놓거나 ‘더 해보기’에서 효과를 골라 보세요.");
+    const target = all ? "전체" : "받침";
+    ctx.setAction(preview ? "내 문장 보기" : !available ? "한글 예시 보기" :
+      target + (ctx.quiet ? " 표시" : " " + effects[state.effect]));
   }
   function bounce() {
-    const role = state.all ? "jamo" : "jongseong";
-    let items = [...slot.querySelectorAll('[part~="' + role + '"]')];
-    if (!items.length) {
-      ctx.explain("받침이 없는 문장이에요. ‘전체’로 바꾸거나 받침을 넣어 보세요.");
-      return;
-    }
+    const role = all ? "jamo" : "jongseong";
+    const items = slot.querySelectorAll('[part~="' + role + '"]');
     ctx.cancel();
     items.forEach((el, i) => {
       const frames = [
@@ -24,27 +34,22 @@ WorldStage.define("playground", ctx => {
         [{translate:"0 0"}, {translate:Math.cos(i*2.4)*45+"px "+Math.sin(i*2.4)*45+"px",rotate:"80deg"}, {translate:"0 0"}],
         [{scale:"1"}, {scale:".62 1.5"}, {scale:"1.25 .7"}, {scale:"1"}]
       ];
-      animate(el, frames[state.effect || 0], {duration:780,delay:(i%14)*32,easing:"ease-in-out"});
+      animate(el, frames[state.effect], {duration:780,delay:(i%14)*32,easing:"ease-in-out"});
     });
-    ctx.explain(state.all ? "모든 자모가 차례대로 움직여요." : "받침만 움직여요. 문장을 바꿔도 같은 규칙이 적용돼요.");
-    if (ctx.quiet) ctx.explain(state.all ? "모든 조각을 골랐어요." : "받침만 골라 칠했어요.");
+    ctx.explain(all ? "모든 자모가 차례대로 움직여요." : "받침만 움직여요. 문장을 바꿔도 같은 규칙이 적용돼요.");
+    if (ctx.quiet) ctx.explain(all ? "모든 조각을 골랐어요." : "받침만 골라 칠했어요.");
     slot.dataset.emphasis = role;
   }
   const toggle = ctx.control("", () => {
     state.all = !state.all;
-    update();
     render();
     bounce();
   });
-  if (!ctx.quiet) {
-    ctx.control("효과 바꾸기", () => {
-      state.effect = ((state.effect || 0) + 1) % 4;
-      render();
-      bounce();
-    });
-  }
-  function update() { toggle.textContent = state.all ? "받침만 선택" : "전체 선택"; }
-  update();
+  const effect = ctx.control("효과 바꾸기", () => {
+    state.effect = (state.effect + 1) % effects.length;
+    render();
+    bounce();
+  });
   ctx.listen(frame, "pointerdown", event => {
     const target = event.target.closest('[part~="jamo"]');
     if (!target || !event.isPrimary || ctx.quiet) return;
@@ -64,5 +69,12 @@ WorldStage.define("playground", ctx => {
     if (translate) animate(el,[{translate},{translate:"0 0"}],{duration:570,easing:"cubic-bezier(.25,1.9,.4,.82)"});
     dragged = null;
   });
-  return {render,action:bounce};
+  return {render, onMotionChange:render, action() {
+    if (preview || !slot.querySelector('[part~="jamo"]')) {
+      preview = !preview;
+      render();
+      if (!preview) return;
+    }
+    bounce();
+  }};
 });

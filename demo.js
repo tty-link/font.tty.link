@@ -1,11 +1,11 @@
 (function () {
   "use strict";
 
-  /* 공개 메뉴 — 소개·사례·글꼴·움직임·문서·작업실. category는 내비 링크의 data-demo-category 값
+  /* 로고는 홈, 메뉴는 폰꾸란?·갤러리·글꼴·움직임·문서·작업실. category는 내비 링크의 data-demo-category 값
    * (스타일이 읽는 계약)이라 영어로 두고, 화면에는 title을 쓴다. */
   var pages = [
-    { slug: "index", href: "./index.html", title: "소개", category: "Start", desc: "폰꾸 소개와 대표 쓰임" },
-    { slug: "showcase", href: "./showcase.html", title: "사례", category: "Explore", desc: "청첩장에서 게임까지 — 그대로 쓰고, 고쳐 쓰고, 새로 만드는 사례" },
+    { slug: "about", href: "./about.html", title: "폰꾸란?", category: "Start", desc: "한 문장으로 알아보는 폰꾸의 원리와 쓰임" },
+    { slug: "showcase", href: "./showcase.html", title: "갤러리", category: "Explore", desc: "청첩장에서 게임까지 — 그대로 쓰고, 고쳐 쓰고, 새로 만드는 사례" },
     { slug: "fonts", href: "./fonts.html", title: "글꼴", category: "Read", desc: "여섯 축과 테마 — 테마 갤러리, 조합기, 글꼴 견본, 내 글꼴 만들기" },
     { slug: "effects", href: "./effects.html", title: "움직임", category: "Explore", desc: "자모 단위 움직임(animate)과 상호작용(data-kku-fx)" },
     { slug: "docs", href: "./docs.html", title: "문서", category: "Docs", desc: "설치·속성·꾸미기·API 레퍼런스" },
@@ -19,7 +19,7 @@
   ];
 
   /* 메뉴에 없는 이름이 어느 메뉴를 밝히는지 — 자소판 그리기는 작업실의 자소판 페이지다. */
-  var aliases = { "sprite-draw": "font-studio", worlds: "index" };
+  var aliases = { "sprite-draw": "font-studio" };
 
   /* 개발 도구 — 짜임·그리기 검증과 실험 페이지. 공개 메뉴에서 빼고 문서 끝과 서로의
    * 머리말(이전·다음)에서만 잇는다. 브라우저 회귀 테스트가 이 페이지들을 쓴다. */
@@ -232,7 +232,8 @@
     /* 경계 보기는 검증용 — 개발 도구와 작업실에서만 보인다. */
     var tooling = Boolean(findDevPage(activeSlug)) || (aliases[activeSlug] || activeSlug) === "font-studio";
     mount.innerHTML = navMarkup(activeSlug) + (tooling ? debugToggleMarkup(enabled) : "");
-    // 소개 링크는 공통 입구로 둔다. 방문·고정·유지 설정의 판정은 홈에서 한 번만 한다.
+    var home = document.querySelector(".k-brand, .demo-brand");
+    if (home) home.setAttribute("aria-label", "폰꾸 홈");
     renderPageContext(activeSlug);
     setupTopbarScrollState();
     setupScrollReveal();
@@ -442,7 +443,71 @@
     return studio;
   }
 
+  // 글꼴과 움직임의 입력은 홈·소개와 같은 탭에서만 이어 쓴다. 기본 예문은 저장하지 않는다.
+  var phraseKey = "font-kku:world-text";
+  function readPhrase() {
+    try { return sessionStorage.getItem(phraseKey); } catch (_) { return null; }
+  }
+
+  function savePhrase(value) {
+    try { sessionStorage.setItem(phraseKey, value); return true; } catch (_) { return false; }
+  }
+
+  // 분해형 한글과 가족 이모지도 한 글자로 본다. 긴 원문을 배열로 만들지 않는다.
+  var segmenter = typeof Intl !== "undefined" && Intl.Segmenter && new Intl.Segmenter("ko", { granularity: "grapheme" });
+  function previewText(value, limit) {
+    if (limit === undefined) limit = 40;
+    if (value.length <= limit) return value;
+    var end = 0;
+    for (var item of segmenter ? segmenter.segment(value) : value) {
+      if (limit-- <= 0) break;
+      end += segmenter ? item.segment.length : item.length;
+    }
+    return value.slice(0, end);
+  }
+
+  function bindPhrase(input, redraw) {
+    var hint = document.querySelector("[data-phrase-limit]");
+    var warning;
+    var composing = false;
+    function showLimit() {
+      if (hint) hint.hidden = previewText(input.value) === input.value;
+    }
+    function save(event) {
+      if (event.isComposing || composing) return;
+      var saved = savePhrase(input.value);
+      if (!saved && !warning) {
+        warning = document.createElement("small");
+        warning.setAttribute("role", "status");
+        warning.dataset.phraseUnavailable = "";
+        warning.textContent = "이 탭에 문장을 저장하지 못했어요. 다른 화면으로 이동하기 전에 문장을 복사해 주세요.";
+        (hint || input).after(warning);
+      }
+      if (warning) warning.hidden = saved;
+      showLimit();
+      redraw();
+    }
+    var initial = readPhrase();
+    if (initial !== null && input.value === input.defaultValue) input.value = initial;
+    showLimit();
+    input.addEventListener("compositionstart", function () { composing = true; });
+    input.addEventListener("input", save);
+    input.addEventListener("compositionend", function (event) { composing = false; save(event); });
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      var value = readPhrase();
+      if (value === null || value === input.value) return;
+      input.value = value;
+      showLimit();
+      redraw();
+    });
+  }
+
   window.FontKkuDemo = {
+    readPhrase: readPhrase,
+    savePhrase: savePhrase,
+    previewText: previewText,
+    bindPhrase: bindPhrase,
     renderNav: renderNav,
     setupApiStudio: setupApiStudio,
     setupTextModeStudio: setupTextModeStudio,
