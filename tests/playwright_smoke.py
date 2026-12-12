@@ -14,7 +14,7 @@ from browser_launch import browser_flavor, launch_browser
 
 ROOT_DIR = Path(os.environ.get("FONT_KKU_SITE_DIST", str(Path(__file__).resolve().parents[1] / "dist"))).resolve()
 DEMO_FILE = ROOT_DIR / "index.html"
-PUBLIC_NAV = ["index", "showcase", "fonts", "effects", "docs", "font-studio"]
+PUBLIC_NAV = ["about", "showcase", "fonts", "effects", "docs", "font-studio"]
 
 
 def assert_legacy_core_cases(page, label: str) -> None:
@@ -198,6 +198,7 @@ def poll(page, script: str, ok, arg=None, timeout: float = 8.0, interval: int = 
 
 
 def assert_demo(page, label: str) -> None:
+    page.wait_for_selector(".wh-home")
     page.wait_for_function("() => Boolean(window.FontKku)")
     page.wait_for_function(
         "() => document.querySelectorAll('[data-fy-upgraded=\"true\"]').length >= 2"
@@ -212,8 +213,10 @@ def assert_demo(page, label: str) -> None:
         raise AssertionError(f"{label}: expected upgraded hosts, got {upgraded.count()}")
 
     nav_links = page.locator("[data-demo-nav] [data-demo-nav-link]")
-    if nav_links.count() != len(PUBLIC_NAV):
-        raise AssertionError(f"{label}: expected {len(PUBLIC_NAV)} nav links, got {nav_links.count()}")
+    assert nav_links.evaluate_all("links => links.map(a => a.dataset.demoNavLink)") == PUBLIC_NAV
+    assert nav_links.all_text_contents()[:2] == ["폰꾸란?", "갤러리"]
+    assert page.locator("[data-demo-nav-link][aria-current=page]").count() == 0
+    assert page.locator(".k-brand").first.get_attribute("href") == "./index.html"
 
     # AI 에이전트용 설명서: 그린 메뉴 끝 링크와 <head>의 rel=alternate. 페이지를 글로만 읽는 도구(JS 없음)를
     # 위해 모든 공개 페이지의 HTML 원본에도 같은 링크가 있다 — 사이트 주소만 받은 에이전트가 설명서를 찾는다
@@ -224,7 +227,7 @@ def assert_demo(page, label: str) -> None:
     )
     if [value.removeprefix("./") if value else value for value in ai] != [skill, skill]:
         raise AssertionError(f"{label}: the menu and <head> should link the AI guide {ai!r}")
-    for slug in PUBLIC_NAV:
+    for slug in ["index", "worlds", *PUBLIC_NAV]:
         source = (ROOT_DIR / f"{slug}.html").read_text(encoding="utf-8")
         if not re.search(r'data-demo-nav[^>]*>\s*<a[^>]+href=[\"\'](?:\./)?' + re.escape(skill) + r'[\"\'][^>]*data-demo-nav-ai', source) or not re.search(r'rel=\"alternate\" type=\"text/markdown\" href=\"(?:\./)?' + re.escape(skill) + r'\"', source):
             raise AssertionError(f"{label}: site/{slug}.html must carry the AI guide link without JS (static <nav> and <head>)")
@@ -235,6 +238,25 @@ def assert_demo(page, label: str) -> None:
         if not bundle.startswith("---\nname: font-kku-use") or len(parts) != 10 or "# 붙이기 — 스크립트 한 줄과 속성" not in bundle:
             raise AssertionError(f"{label}: the copied guide should be SKILL.md plus its 10 topic files, got {parts!r}")
 
+    # 짧은 홈과 상세 소개 양쪽에서 시작과 동시에 모든 글꼴을 받지 않아야 한다.
+    def profile_links():
+        return page.evaluate(
+            """() => [...document.querySelectorAll('link[rel="stylesheet"]')]
+              .map((link) => new URL(link.href).pathname)
+              .filter((path) => path.endsWith('/font-kku.css') || path.includes('/profiles/'))
+              .map((path) => path.slice(path.lastIndexOf('/') + 1))"""
+        )
+
+    def check_initial_profiles():
+        first = profile_links()
+        if not first or first[0] != "font-kku.css" or "sebul.css" not in first or len(first) > 8 or "pixel.css" in first:
+            raise AssertionError(f"{label}: {page.url} should fetch only a few font CSS files up front {first!r}")
+
+    check_initial_profiles()
+    page.click("[data-demo-nav-link=about]")
+    page.wait_for_selector("main[data-maker]")
+    assert page.evaluate("location.pathname.endsWith('/about.html')")
+    assert page.locator("[data-demo-nav-link][aria-current=page]").get_attribute("data-demo-nav-link") == "about"
     # 히어로의 두 갈래: 작업실 그리기 탭으로 바로(#draw), AI에게 맡기기(→ #ai). 제목은 고정 문장 하나다 — 무작위로 바꿔 치는
     # 타자 제목은 없다. 글꼴 바(세트 탭)는 머리말 아래 붙어 페이지를 따라다닌다
     hero = page.evaluate(
@@ -253,16 +275,7 @@ def assert_demo(page, label: str) -> None:
     # 랜딩은 한 줄 설치로 런타임·바탕 CSS·세벌(data-fonts="sebul" — 글꼴을 비운 기본 세벌식도 이 CSS 위에 짓는다)과
     # 꾸밈·움직임 확장만 미리 받는다. 다른 글꼴은 그 글꼴을 쓰는 요소가 화면 가까이 올 때 런타임이 CSS 한 장씩 받는다
     # (필요할 때 받기, ADR-019) — 처음 화면에는 글꼴 CSS가 몇 장뿐이고, 아래에서 화면에 붙인 도트 글꼴(pixel)은 그때 받아진다.
-    def profile_links():
-        return page.evaluate(
-            """() => [...document.querySelectorAll('link[rel="stylesheet"]')]
-              .map((link) => new URL(link.href).pathname)
-              .filter((path) => path.endsWith('/font-kku.css') || path.includes('/profiles/'))
-              .map((path) => path.slice(path.lastIndexOf('/') + 1))"""
-        )
-    first = profile_links()
-    if not first or first[0] != "font-kku.css" or "sebul.css" not in first or len(first) > 8 or "pixel.css" in first:
-        raise AssertionError(f"{label}: the landing should fetch only a few font CSS files up front {first!r}")
+    check_initial_profiles()
     # 특장점 타일 열 개 — 타일마다 살아 있는 견본 하나(평문 2줄 타일은 런타임 renderText가 푼 두 줄)
     page.locator("[data-tiles]").scroll_into_view_if_needed()
     page.wait_for_function(
@@ -333,6 +346,9 @@ def assert_demo(page, label: str) -> None:
 
     # AI 구간: 느낌마다 프롬프트(설명서 링크와 원형 8칸)와, 그 느낌으로 실제로 받은 답(고치지 않음)이 같은 문장으로 나란히 선다.
     # 느낌을 고르면 그 느낌의 답 줄이 표시된다 — 답이 없는 느낌은 두지 않는다
+    assert not page.locator("#ai-prompt").is_visible()
+    page.click("[data-about-prompt] > summary")
+    page.wait_for_selector("#ai-prompt")
     prompt = page.locator("#ai-prompt").inner_text()
     if "skill/SKILL.md" not in prompt or "원형 8칸" not in prompt or "registerJamo" not in prompt:
         raise AssertionError(f"{label}: the AI prompt must link the guide and ask for the 8 origin cells, got {prompt!r}")
@@ -1040,12 +1056,13 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
       const studio = new URL(document.querySelector('[data-picks-studio]').href);
       return {
         samples: [...document.querySelectorAll('.fp-stage > .font-kku')].map(h => [h.dataset.font || '', h.dataset.source, h.dataset.fySize]),
-        link: [studio.pathname.endsWith('/font-studio.html'), studio.searchParams.get('font'), studio.searchParams.get('text')],
+        link: [studio.pathname.endsWith('/font-studio.html'), studio.searchParams.get('font'), studio.searchParams.get('page'),
+          studio.searchParams.has('text'), sessionStorage.getItem('font-kku:world-text')],
         about: document.querySelector('[data-picks-about]').hash, code
       };
     }""")
     if (picks["samples"] != [[name, '문장 <&>"', "80px"] for name in ("", "jikgyeol", "gothic")]
-            or picks["link"] != [True, "jikgyeol", '문장 <&>"'] or picks["about"] != "#jikgyeol"
+            or picks["link"] != [True, "jikgyeol", "edit", False, '문장 <&>"'] or picks["about"] != "#jikgyeol"
             or 'font="jikgyeol" size="80"' not in picks["code"] or "문장 &lt;&amp;&gt;&quot;" not in picks["code"]):
         raise AssertionError(f"{label}: selected specimen must carry its font, size and escaped text {picks!r}")
     page.locator(".fp-sheet select").first.select_option("chalk")
@@ -1164,7 +1181,8 @@ def assert_landing_problems(page, url: str, label: str) -> None:
     나온다, 칸 하나가 들어가는 글자 수(ㄱ 3,444자)를 조립 계획으로 센다, 칸을 직접 그으면 그 자모가 든 글자가 바뀌고
     '내 페이지에' 코드가 따라온다, 자모 지도 41칸, 칸 하나를 고치면(ㅅ 칸만 바꾼 세트에서 그 칸의 획만 빨갛다), AI 느낌 칩,
     좁은 화면 넘침 없음. 서버에서는 11,172자를 모두 그려 자모 노드가 모두 8칸에서 왔는지도 센다."""
-    page.goto(url, wait_until="load")
+    about = url.replace("index.html", "about.html")
+    page.goto(about, wait_until="load")
     page.wait_for_function("() => document.querySelectorAll('[data-maker-cells] [data-maker-cell]').length === 8")
     # AI 답(landing-ai-sets.js)은 답 HTML의 등록 코드를 그대로 돌려 원형 8칸 칸 계약 세트로 등록된다
     sets = page.evaluate(
@@ -1257,6 +1275,10 @@ def assert_landing_problems(page, url: str, label: str) -> None:
 
     # 둘 · 칸 하나를 고치면: ㅅ 칸만 바꾼 'landing-fix' 세트로 견본을 다시 그리고, ㅅ 칸으로 그은 획([data-hoek-drawing="ㅅ"])만 빨갛다.
     # 같이 바뀌는 자모(ㅅ ㅆ ㅈ ㅉ ㅊ …)와 든 글자 수(ㅅ 5,292자)는 조립 계획으로 센다
+    # 이제 수정·제작·표현·웹의 견본은 입력을 따라간다. 기존 ㅅ 검사의 문장을 직접 입력한다.
+    page.fill("#maker-line", "소소한 저녁, 찻집에서 쉬자")
+    page.wait_for_function("""() => ['fix-host','answer-host','about-expression','web-host'].every(name =>
+        document.querySelector('[data-' + name + ']').dataset.source === '소소한 저녁, 찻집에서 쉬자')""")
     page.locator("#fix").scroll_into_view_if_needed()
     page.click("[data-fix-variant='sharp']")
     page.wait_for_function(
@@ -1356,7 +1378,7 @@ def assert_landing_problems(page, url: str, label: str) -> None:
     if label == "server":
         fresh = page.context.browser.new_page()
         try:
-            fresh.goto(url, wait_until="load")
+            fresh.goto(about, wait_until="load")
             fresh.wait_for_function("() => document.querySelectorAll('[data-maker-cells] [data-maker-cell]').length === 8")
             fresh.click("[data-try-next]")
             assert fresh.locator("[data-maker-host]").get_attribute("data-source") == "봄밤에 쓴 손편지"
@@ -2105,7 +2127,7 @@ def assert_no_system_hangul(page, label: str, where: str) -> None:
 
 
 def assert_app_chrome(page, label: str, where: str) -> None:
-    """웹 앱 공통: 메뉴 6개(사례가 현재), 폰꾸 요소 CSS 도착, 1280/390/360 가로 넘침 없음."""
+    """웹 앱 공통: 메뉴 6개(갤러리가 현재), 폰꾸 요소 CSS 도착, 1280/390/360 가로 넘침 없음."""
     page.wait_for_function(
         """() => {
           const hosts = [...document.querySelectorAll('font-kku, .font-kku')];
@@ -2120,7 +2142,7 @@ def assert_app_chrome(page, label: str, where: str) -> None:
         })"""
     )
     if nav["nav"] != PUBLIC_NAV or nav["current"] != "showcase":
-        raise AssertionError(f"{label}: {where} menu should stay at 6 with 사례 current, got {nav!r}")
+        raise AssertionError(f"{label}: {where} menu should stay at 6 with 갤러리 current, got {nav!r}")
     for width in (1280, 390, 360):
         page.set_viewport_size({"width": width, "height": 860})
         overflow = poll(page, "() => document.documentElement.scrollWidth - innerWidth", lambda value: value <= 0, timeout=5)
@@ -2271,10 +2293,11 @@ def assert_sign_app(page, url: str, label: str) -> None:
     page.wait_for_function("() => document.documentElement.dataset.hangulFont === 'none'")
     assert_app_chrome(page, label, "sign.html?hangul-font=none")
     chrome = page.evaluate(
-        "() => [document.title, document.querySelector('[data-demo-nav-link=\"showcase\"]').textContent,"
+        "() => [document.title, document.querySelector('[data-demo-nav-link=\"about\"]').textContent,"
+        " document.querySelector('[data-demo-nav-link=\"showcase\"]').textContent,"
         " document.querySelector('#sign-title').dataset.fyFont]"
     )
-    if chrome != ["LED sign — font-kku", "Cases", "pixel"]:
+    if chrome != ["LED sign — font-kku", "About", "Gallery", "pixel"]:
         raise AssertionError(f"{label}: no-font mode should switch the chrome to English and sprite fonts {chrome!r}")
     assert_no_system_hangul(page, label, "sign.html?hangul-font=none")
     stop()

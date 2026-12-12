@@ -1,0 +1,136 @@
+/* 폰꾸란? — 다섯 장의 목차와 한 벌의 여덟 칸 */
+html {scroll-behavior:auto}
+.k-maker {
+  --world-paper: #ffe7b4;
+  --world-soft: #fac470;
+  --world-ink: #302411;
+  --world-hi: #ad2b14;
+  --world-accent: #f05421;
+  --ab-wash: color-mix(in srgb, var(--world-soft) 10%, white);
+  --ab-stuck: calc(65px + var(--k-fontbar));
+  background: linear-gradient(var(--ab-wash), white 65rem);
+}
+.k-fontbar-inner {justify-content:space-between}
+.ab-topics {display:flex; align-items:center; gap:clamp(.5rem, 1.75vw, 1.7rem)}
+.ab-topics a {
+  display:inline-flex;
+  color:var(--k-muted);
+  font-size:.9rem;
+  text-decoration:none;
+  font-weight:700;
+  align-items:center;
+  white-space:nowrap;
+  min-height:var(--k-fontbar);
+  border-bottom:3px solid transparent;
+}
+.ab-topics a[aria-current] {border-color:var(--world-accent); color:var(--k-ink)}
+.ab-topics a:hover {text-decoration:underline}
+.k-fontbar-sets {margin-left:auto}
+.k-maker :is([id],a,button,input,summary) {scroll-margin-top:calc(var(--ab-stuck) + 12px)}
+.k-maker .k-section, .k-maker #maker {scroll-margin-top:var(--ab-stuck)}
+.k-maker .k-section {padding-block:clamp(2.5rem, 5vw, 4.5rem)}
+.k-maker :is(h1,h2):focus {outline:none}
+.ab-intro {display:flex; align-items:center; flex-wrap:wrap; gap:.7rem; margin:0 0 1.2rem; color:var(--k-muted); font-size:.88rem}
+.ab-intro a {color:var(--k-ink-2); font-weight:680; text-decoration:none}
+.ab-intro a:hover {text-decoration:underline}
+.k-sec-kicker {color:var(--k-ink-2); letter-spacing:0; font-size:.97rem}
+.k-sec-kicker i {border:0; background:var(--world-paper); color:var(--world-ink); font:800 .9rem var(--k-mono); inline-size:1.85rem; block-size:1.85rem}
+.k-land-head .k-sec-kicker {margin-bottom:.75rem}
+.k-hero-top {grid-template-columns:minmax(0, 1.1fr) minmax(0,1fr)}
+.k-hero-aside, .ab-finish {
+  background:radial-gradient(ellipse at 60% 65%,var(--world-soft),transparent 75%), var(--world-paper);
+  color:var(--world-ink);
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.k-hero-aside {padding:clamp(1rem, 2.4vw, 2.5rem); gap:1.1rem}
+.ab-illustration {position:absolute; z-index:-1; inset:0; opacity:.56; pointer-events:none}
+.k-maker[data-world="factory"] .ab-illustration {opacity:.12}
+.k-maker[data-world="anatomy"] .ab-illustration {opacity:.33}
+.k-hero-aside :is(.k-maker-derive,.k-cells-title) {
+  width:fit-content;
+  background:color-mix(in srgb, var(--world-paper) 94%, transparent);
+  padding:.4em .7em;
+  border-radius:8px;
+  color:inherit;
+}
+.k-cells-title {gap:1rem}
+.k-cells-title span, .k-maker-derive b {color:var(--world-hi)}
+.k-maker-derive strong {color:inherit}
+.k-maker-cell {border-color:transparent; box-shadow:0 4px 0 #0002}
+.k-maker-cell[aria-pressed=true] {box-shadow:0 0 0 3px var(--world-ink)}
+.k-maker-cells {max-width:25rem; margin-inline:auto; width:100%}
+.k-maker-derive {min-block-size:4.2em}
+.k-hero-top .k-maker-cell {border-radius:10px}
+#ai, #web {background:linear-gradient(var(--ab-wash),white 48rem)}
+[data-phrase-limit] {margin:0 1.5rem 1rem; font-size:.875rem}
+.ab-try {margin:0 0 1rem; font-weight:650}
+.ab-fold {
+  min-width:0;
+  border:1px solid #d9d5cd;
+  background:white;
+  border-radius:var(--k-radius);
+}
+.ab-fold summary, .k-english > summary {
+  cursor:pointer;
+  padding:1rem 1.25rem;
+  font-weight:750;
+}
+.ab-fold[open] summary {border-bottom:1px solid var(--k-line)}
+.ab-fold .k-prompt {border:0}
+.ab-fold .k-code {border-radius:0 0 var(--k-radius) var(--k-radius)}
+.ab-fold .k-code pre {max-height:24rem; overflow:auto}
+.k-web .k-sub, .k-web .k-note {margin:0}
+.k-web-stage font-kku {max-width:100%; text-align:center}
+.ab-expression {
+  padding:clamp(1.1rem, 4vw, 3.5rem);
+  margin-bottom:1.5rem;
+  text-align:center;
+  border-block:1px solid var(--k-line);
+  background:var(--ab-wash);
+}
+.ab-expression p {margin:1rem 0 0; color:var(--k-ink-2); font-size:.9rem}
+.ab-expression a {display:inline-block; margin-inline-start:.55rem}
+.ab-expression font-kku {max-width:100%}
+.ab-finish {
+  text-align:center;
+  padding:clamp(1.5rem, 4vw, 3rem);
+  margin-top:2rem;
+}
+.ab-finish h3 {font-size:clamp(1.4rem, 2.6vw,2rem); letter-spacing:-.05em; margin:0}
+.ab-finish p {margin:.6rem 0 1.2rem}
+.ab-finish > div {display:flex; gap:.75rem; flex-wrap:wrap; justify-content:center}
+.ab-finish .k-btn {color:var(--world-ink); border-color:currentColor; background:var(--world-paper)}
+.ab-finish .k-btn--red {background:var(--world-ink); color:var(--world-paper); border-color:var(--world-ink)}
+.ab-finish .k-btn:hover {text-decoration:underline}
+.k-maker .k-english {padding-block:1rem}
+.k-english > summary {color:var(--k-ink-2)}
+.k-english[open] > summary {margin-block-end:1rem}
+
+@media (max-width:960px) {
+  .k-hero-top {grid-template-columns: minmax(0,1fr)}
+  .k-hero-aside {gap:.65rem}
+  .k-maker-cells {max-width:none}
+  .k-maker-derive {min-block-size:0}
+  .k-fontbar-sets button {font-size:.8rem; padding-inline:.45rem}
+}
+@media (max-width:720px) {
+  .k-maker {--ab-stuck:85px}
+  .k-fontbar-inner {flex-direction:column; gap:.2rem; padding-bottom:.35rem}
+  .ab-topics {width:100%; justify-content:space-between}
+  .ab-topics a {min-height:40px; font-size:.86rem}
+  .k-hero-aside {padding:.8rem; border-radius:14px}
+  .k-cells-title {font-size:.85rem}
+  .k-maker-derive {font-size:.8rem}
+  .k-hero-aside :is(.k-maker-derive,.k-cells-title) {padding:.15rem .35rem}
+  .k-hero-top .k-maker-cell {min-height:36px; border-radius:4px}
+  .ab-intro {margin-bottom:.7rem; font-size:.8rem}
+  .ab-expression a {margin:0}
+  .k-try-actions {gap:.4rem}
+  .k-try .k-try-actions a {font-size:.8rem}
+}
+@media (max-width:370px) {
+  .k-fontbar-sets button {font-size:.7rem; padding-inline:.3rem}
+}
