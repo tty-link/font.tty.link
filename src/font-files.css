@@ -1,0 +1,29 @@
+/* 홈과 폰꾸 소개에서 같은 파일 선택기를 쓴다. */
+[data-font-files] {
+  color:#292321; display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+  font:600 15px/1.45 var(--k-sans); text-align:left;
+}
+[data-font-files] [hidden], [data-font-files] [data-ff-status]:empty {display:none}
+[data-font-files] .ff-range, [data-font-files] .ff-work, [data-font-files] .ff-buttons {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+[data-font-files] .ff-range {justify-content:space-between; gap:4px 12px}
+[data-font-files] [data-ff-scope] {
+  font:inherit; font-size:16px; color:inherit; padding:6px;
+  max-width:100%; min-height:42px; background:transparent; border:1px solid #bcb3ac; border-radius:8px;
+}
+[data-font-files] .ff-buttons button {
+  font:inherit; font-weight:750; min-height:48px; flex:1 1 100px; padding:9px;
+  cursor:pointer; border-radius:10px; border:1px solid #d72841; background:#d72841; color:#fff;
+}
+[data-font-files] .ff-buttons [data-ff-woff] {color:#b21731; background:transparent}
+[data-font-files] .ff-buttons button:hover:enabled {background:#ae1630; border-color:#ae1630; color:#fff}
+[data-font-files] :disabled {cursor:wait; opacity:.55}
+[data-font-files] :focus-visible {outline:3px solid #3626af; outline-offset:3px}
+[data-font-files] [data-ff-status] {font-size:14px; font-weight:500; margin:0; overflow-wrap:anywhere}
+[data-font-files] [data-ff-progress] {min-width:0; flex:1; accent-color:#d72841}
+[data-font-files] .ff-percent {font-variant-numeric:tabular-nums; font-size:14px}
+[data-font-files] [data-ff-cancel] {
+  background:none; color:inherit; border:none; font:inherit; font-size:14px; margin:0;
+  text-decoration:underline; text-underline-offset:4px; padding:3px 5px; min-height:38px; cursor:pointer;
+}
