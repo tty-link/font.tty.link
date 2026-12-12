@@ -36,7 +36,7 @@ def test_navigation_destinations_and_keyboard(page, server_url):
     nav.locator('[data-nav-group="make"] button').click()
     expect(nav.locator(".nav-panel:visible")).to_have_count(1)
     expect(nav.locator("#nav-make")).to_be_visible()
-    page.locator(".wh-home h1").click()
+    page.locator(".wh-home :is(.wf-title,h1):visible").click()
     expect(nav.locator(".nav-panel:visible")).to_have_count(0)
     page.keyboard.press("Escape")
     click_nav(page, "showcase")

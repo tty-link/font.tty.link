@@ -12,7 +12,7 @@ from playwright.sync_api import expect
 import playwright_smoke
 from conftest import missing_engine
 from playwright_smoke import (
-    click_nav, assert_demo, assert_public_pages, assert_showcase_page, assert_fonts_themes,
+    start_experience, click_nav, assert_demo, assert_public_pages, assert_showcase_page, assert_fonts_themes,
     assert_landing_problems, assert_effects_page, assert_basic_page, assert_gothic_context_page,
     assert_api_studio, assert_studio_presets, assert_sprite_demo, assert_faces_page, assert_animation_catalog,
     assert_sign_app, assert_memo_app, assert_studio_page_shell, launch_browser,
@@ -469,6 +469,7 @@ def test_worlds_stages_and_maker(page, smoke_target):
     page.goto(url + "?world=universe")
     expect(page.locator(".wh-universe")).to_be_visible()
     assert len(scripts) == 1 and scripts[0].endswith("/universe/main.js")
+    start_experience(page)
     page.locator(".wh-input input").fill("꿈이 피는 봄")
     page.locator(".wh-action").click()
     # ‘꿈’, ‘는’, ‘봄’의 받침을 모두 밝힌다. ㅁ 원형을 쓰는 곳은 그중 두 곳이다.
@@ -479,6 +480,7 @@ def test_worlds_stages_and_maker(page, smoke_target):
     for i in range(len(ids)):
         key = ids[(ids.index("universe") + i) % len(ids)]
         expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
+        start_experience(page)
         assert page.locator(".wh-story, [data-maker], .wh-tabs, #maker-line").count() == 0
         cards = page.locator("a.wh-feature[data-topic]")
         assert cards.count() == len(TOPICS)
@@ -507,6 +509,7 @@ def test_worlds_stages_and_maker(page, smoke_target):
         !/\\/(landing-maker|landing-sections|about)\\.js/.test(r.name))""")
     page.goto(url + "#world=factory")
     expect(page.locator(".wh-factory")).to_be_visible()
+    start_experience(page)
     page.locator(".wh-options > summary").click()
     page.locator(".wh-extra button").click()
     expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "factory")
@@ -540,6 +543,7 @@ def test_worlds_idle_rotation(page, server_url):
         page.clock.fast_forward(51000)
         page.clock.fast_forward(11000)
 
+    start_experience(page)
     # 단추를 눌러도 초점을 주지 않는 터치 브라우저에서 메뉴를 읽는 중인 상황.
     page.locator("[data-nav-group=make] button").click()
     page.evaluate("document.activeElement.blur()")
@@ -594,6 +598,7 @@ def test_worlds_catalog_and_recovery(page, server_url):
     page.goto(server_url + "?world=missing")
     expect(page.locator(".wh-factory")).to_be_visible()
     expect(page.locator("[data-world-alert]")).to_be_visible()
+    start_experience(page)
     page.locator(".wh-input input").fill("값이 있는 글")
     page.route("**/museum/main.js", lambda route: route.abort())
     page.locator(".wh-all").click()
@@ -618,6 +623,7 @@ def test_worlds_catalog_and_recovery(page, server_url):
 
 def test_worlds_export_and_studio(page, server_url):
     page.goto(server_url + "?world=vending")
+    start_experience(page)
     page.locator(".wh-input input").fill("값 <봄> & 달")
     page.locator(".wh-options > summary").click()
     page.locator(".wh-extra button").click()
@@ -648,11 +654,13 @@ def test_worlds_storage_disabled(page, server_url):
     page.add_init_script("""for (const key of ['localStorage', 'sessionStorage'])
         Object.defineProperty(window, key, {get() {throw new Error(key)}})""")
     page.goto(server_url + "?world=factory")
+    start_experience(page)
     page.locator(".wh-input input").fill("기억할 문장")
     page.locator(".wh-all").click()
     page.locator(".wc-random").click()
     expect(page.locator(".wh-home")).not_to_have_attribute("data-world", "factory")
     expect(page.locator(".wh-input input")).to_have_value("기억할 문장")
+    start_experience(page)
     page.locator(".wh-studio").click()
     expect(page.locator(".wh-problem")).to_contain_text("복사")
     page.locator(".wh-all").click()
@@ -675,6 +683,10 @@ def test_worlds_first_screen_per_world(page, server_url):
             }""", key)
             expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
             expect(page.locator(".wh-all")).to_be_in_viewport(ratio=1)
+            if page.locator(".wf-skip").is_visible():
+                expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
+                expect(page.locator(".wh-input")).to_be_hidden()
+            start_experience(page)
             expect(page.locator(".wh-portal b")).to_be_in_viewport(ratio=1)
             expect(page.locator(".wh-action")).to_be_in_viewport(ratio=1)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (key, viewport)
@@ -723,6 +735,7 @@ def test_about_legacy_links_and_reading(page, smoke_target):
 
 def test_phrase_survives_navigation_without_leaking_into_url(page, server_url):
     page.goto(server_url + "#world=anatomy")
+    start_experience(page)
     page.locator(".wh-input input").fill("겹받침 값 🌼")
     click_nav(page, "about")
     expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "anatomy")

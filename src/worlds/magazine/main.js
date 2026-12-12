@@ -29,7 +29,7 @@ WorldStage.define("magazine", ctx => {
   }};
 });
 
-WorldFilm.define("magazine", {
+window.WorldFilm?.define("magazine", {
   title: "한 원고, 두 표지",
   duration: 18,
   cues: [

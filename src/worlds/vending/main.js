@@ -33,9 +33,10 @@ WorldStage.define("vending", ctx => {
   }};
 });
 
-WorldFilm.define("vending", {
+window.WorldFilm?.define("vending", {
   title: "두 장의 영수증",
   duration: 18,
+  example: "오늘도 맑음",
   cues: [
     [0, "직접 그리거나 AI에게 부탁한 여덟 칸을 넣어 볼까요?"],
     [3.2, "여덟 칸으로 한글 11,172자를 조립했어요."],

@@ -79,9 +79,10 @@ WorldStage.define("playground", ctx => {
   }};
 });
 
-WorldFilm.define("playground", {
+window.WorldFilm?.define("playground", {
   title: "받침이 박자를 놓쳤다",
   duration: 18,
+  example: "긴긴 밤",
   cues: [
     [0, "첫소리 ㅂ이 고개를 까딱. 하나, 둘, 셋!"],
     [2.1, "가운뎃소리 ㅏ는 옆으로 쭉 늘어나요."],

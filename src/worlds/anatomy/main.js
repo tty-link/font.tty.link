@@ -35,7 +35,7 @@ WorldStage.define("anatomy", ctx => {
   }};
 });
 
-WorldFilm.define("anatomy", {
+window.WorldFilm?.define("anatomy", {
   title: "사라진 네모",
   duration: 18,
   cues: [

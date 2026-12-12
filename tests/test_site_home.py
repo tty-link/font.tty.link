@@ -2,6 +2,7 @@
 
 import pytest
 from playwright.sync_api import expect
+from playwright_smoke import start_experience
 
 
 @pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
@@ -60,6 +61,7 @@ def test_worlds_keep_input_while_exploring(request, engine, server_url):
         for key in ("playground", "universe"):
             page.evaluate("key => location.hash = 'world=' + key", key)
             expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
+            start_experience(page)
             field.fill("ABC")
             button.click()
             expect(page.locator(".wh-frame[data-example]")).to_be_visible()
@@ -73,6 +75,7 @@ def test_worlds_pause_resume_and_last_seconds(page, server_url):
     page.emulate_media(reduced_motion="no-preference")
     page.clock.install()
     page.goto(server_url + "#world=anatomy")
+    start_experience(page)
     button = page.locator(".wh-rotation")
     expect(button).to_be_in_viewport(ratio=1)
     expect(button).to_contain_text("자동 1분")
@@ -112,15 +115,18 @@ def test_worlds_recover_settings_and_load_variation_on_demand(page, smoke_target
     page.goto(url + "#world=factory")
     expect(page.locator(".wh-factory")).to_be_visible()
     assert resources == []
+    start_experience(page)
     page.wait_for_selector(".wh-window .font-kku")
-    # 공장 자체는 도형을 쓰므로 옆에 추천한 세계의 필체만 먼저 필요하다.
+    # 교체할 ㄱ 도장 한 벌과 추천한 세계의 필체만 필요하다.
+    expected = {"claude-marker-2"}
     preview = page.locator(".wh-window .font-kku").get_attribute("data-jamo-set")
-    assert page.evaluate("FontKku.jamoSets().filter(id => id.startsWith('claude-'))") == (
-        [preview] if preview and preview.startswith("claude-") else []
-    )
+    if preview and preview.startswith("claude-"):
+        expected.add(preview)
+    assert page.evaluate("FontKku.jamoSets().filter(id => id.startsWith('claude-')).sort()") == sorted(expected)
     for name in ["anatomy", "museum", "playground", "vending", "factory", "vending"]:
         page.evaluate("id => location.hash = 'world=' + id", name)
         expect(page.locator(".wh-home")).to_have_attribute("data-world", name)
+        start_experience(page)
         page.locator(".wh-action").click()
         if name == "museum":
             # 여덟 칸, 특히 짧은 획은 일반 글꼴의 점이 아닌 붓펜 세트의 실제 그림으로 전시한다.

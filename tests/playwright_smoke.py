@@ -38,6 +38,15 @@ def open_nav_for(page, target):
         page.locator("[data-nav-group]").filter(has=target).locator("button").click()
 
 
+def start_experience(page):
+    """소개가 재생 중일 때 방문자와 같은 경로로 바로 체험한다."""
+    page.wait_for_selector(".wh-home")
+    skip = page.locator(".wf-skip")
+    if skip.is_visible():
+        skip.click()
+    page.locator(".wh-input input").wait_for(state="visible")
+
+
 def click_nav(page, slug):
     link = page.locator(f'[data-demo-nav-link="{slug}"]')
     open_nav_for(page, link)

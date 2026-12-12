@@ -82,9 +82,10 @@ WorldStage.define("museum", ctx => {
   }};
 });
 
-WorldFilm.define("museum", {
+window.WorldFilm?.define("museum", {
   title: "이 글씨로 쓴 적 없는 말",
   duration: 19,
+  example: "내일의 꿈",
   cues: [
     [0, "‘꿈’ 한 자가 걸려 있습니다. 이 글씨로 ‘내일’도 쓸 수 있을까요?"],
     [3.4, "현판 곁의 여덟 칸은 직접 그려도, AI에게 맡겨도 됩니다."],

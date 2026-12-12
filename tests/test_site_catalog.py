@@ -1,6 +1,7 @@
 """세계 목록에서 키보드·해시 이동과 저장 실패를 확인한다."""
 import pytest
 from playwright.sync_api import expect
+from playwright_smoke import start_experience
 
 
 @pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
@@ -74,6 +75,7 @@ def test_catalog_small_screen_and_storage(page, server_url):
         value: { writeText: async () => { throw new Error("unavailable") } }
     })""")
     page.goto(server_url + "#world=universe")
+    start_experience(page)
     text = "한글은아름다워👨‍👩‍👧‍👦가나다"
     page.locator(".wh-input input").fill(text)
     page.locator(".wh-all").click()

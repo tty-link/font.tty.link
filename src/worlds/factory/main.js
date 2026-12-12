@@ -23,9 +23,10 @@ WorldStage.define("factory", ctx => {
   }};
 });
 
-WorldFilm.define("factory", {
+window.WorldFilm?.define("factory", {
   title: "받침 한 칸의 교대 근무",
   duration: 18,
+  example: "감 강 값",
   cues: [
     [0, "한글 공장의 도장 여덟 개. 손으로 그리거나 AI에게 맡겨요."],
     [2.7, "폰꾸는 이 도장으로 한글 11,172자를 조립해요."],
