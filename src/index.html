@@ -63,19 +63,18 @@
               <span class="font-kku k-h1" data-size="clamp(30px, 5vw, 68px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>8칸만 그리면</span>
               <span class="font-kku k-h1 k-mark" data-size="clamp(30px, 5vw, 68px)" data-jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" data-follow-set>세상에 없던 한글 글꼴</span>
             </h1>
-          </div>
-          <div class="k-hero-aside">
-            <p class="k-lead k-land-lead">여덟 칸을 직접 그리거나 AI에게 부탁하면, 나머지 자모와 11,172자는 폰꾸가 조립합니다. 만든 글꼴은 스크립트 한 줄로 내 페이지에 씁니다.</p>
+            <p class="k-lead k-land-lead">한 획만 바꿔도 수천 글자가 달라져요. 직접 그리거나 AI에게 부탁하세요. 여덟 칸으로 한글 11,172자를 조립해 웹에서 바로 씁니다.</p>
             <div class="k-hero-actions k-land-actions">
-              <a class="k-btn k-btn--primary" href="./font-studio.html#draw" data-maker-cta>8칸 그려서 내 글꼴 만들기</a>
+              <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-maker-cta>작업실에서 그리기 <span aria-hidden="true">↗</span></a>
               <a class="k-btn" href="#ai">AI에게 맡기기</a>
             </div>
           </div>
+          <div class="k-hero-aside">
+            <div class="k-cells-title"><strong>글꼴을 만드는 여덟 칸</strong><span aria-hidden="true">01 — 08</span></div>
+            <ol class="k-maker-cells" data-maker-cells aria-label="그린 8칸 — 누르면 그 칸을 직접 그립니다"></ol>
+            <p class="k-maker-derive" data-maker-derive aria-live="polite">칸을 누르면 직접 그릴 수 있어요. ㅅ을 고쳐서 ㅈ과 ㅊ도 바꿔 보세요.</p>
+          </div>
         </div>
-
-        <ol class="k-maker-cells" data-maker-cells aria-label="그린 8칸 — 누르면 그 칸을 직접 그립니다"></ol>
-        <!-- 칸에 커서를 올리면(포커스하면) 그 칸으로 짓는 자모와 그 칸이 든 글자 수(landing-maker.js showDerive) -->
-        <p class="k-maker-derive" data-maker-derive aria-live="polite">칸을 누르면 그 칸을 직접 고칩니다 — 칸에 커서를 올리면 그 칸으로 짓는 자모가 보입니다</p>
 
         <div class="k-maker-pad" data-maker-pad hidden>
           <svg class="k-maker-canvas" viewBox="0 0 100 100" data-maker-canvas role="img" aria-label="그리는 칸"></svg>
@@ -90,15 +89,24 @@
           </div>
         </div>
 
-        <div class="k-maker-stage" data-maker-stage>
-          <font-kku data-maker-host data-follow-set jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(36px, 6.4vw, 84px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
-        </div>
-
-        <div class="k-stage-tools">
+        <section class="k-try" aria-label="내 문장으로 시험하기" data-try="ink">
+          <div class="k-try-head">
           <form class="k-maker-try" data-maker-form>
-            <input class="k-input" name="text" type="text" maxlength="40" value="다람쥐 헌 쳇바퀴에 타고파" autocomplete="off"
-              aria-label="이 글꼴로 볼 문장" placeholder="아무 문장이나 쳐 보세요" />
+            <label for="maker-line">내 문장으로 보기</label>
+            <input class="k-input" id="maker-line" name="text" type="text" maxlength="40" value="다람쥐 헌 쳇바퀴에 타고파" autocomplete="off"
+              aria-label="이 글꼴로 볼 문장" placeholder="내 문장을 적어 보세요" />
+            <button type="button" data-try-next>다른 예문 ↻</button>
           </form>
+          <div class="k-try-paints" role="group" aria-label="글자와 바탕색">
+            <button type="button" data-try-paint="ink" aria-label="먹색 바탕에 흰 글자" aria-pressed="true"></button>
+            <button type="button" data-try-paint="paper" aria-label="종이 바탕에 먹색 글자" aria-pressed="false"></button>
+            <button type="button" data-try-paint="seal" aria-label="붉은 바탕에 흰 글자" aria-pressed="false"></button>
+          </div>
+          </div>
+          <div class="k-maker-stage" data-maker-stage>
+            <font-kku data-maker-host data-follow-set jamo-set="claude-marker-1" wrap-unit="glyph" style="--fy-element-width: 0.13em" size="clamp(32px, 5.8vw, 76px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
+          </div>
+          <div class="k-stage-tools">
           <div class="k-stage-side">
             <label class="k-maker-range"><span>굵기</span><input type="range" min="0.04" max="0.15" step="0.005" value="0.13" data-maker-width aria-label="펜 굵기" /></label>
             <div class="k-chips k-chips--small" role="group" aria-label="획 끝" data-maker-caps>
@@ -107,15 +115,18 @@
             </div>
             <button type="button" class="k-chip-toggle" aria-pressed="false" data-maker-vary>손글씨 변주</button>
           </div>
-        </div>
+          <div class="k-try-actions">
+            <button type="button" data-maker-copy>페이지 코드 복사</button>
+            <a href="./font-studio.html#draw" data-maker-studio>작업실로 가져가기 ↗</a>
+          </div>
+          </div>
+        </section>
         <div class="k-stage-foot">
           <p class="k-maker-count" data-maker-count aria-live="polite">그린 칸 8 · 이 문장 11자 · 쓸 수 있는 글자 11,172자 모두</p>
           <p class="k-maker-meta" data-maker-meta></p>
         </div>
         <div class="k-maker-keep" data-maker-keep hidden>
-          <a class="k-btn k-btn--small k-btn--primary" href="./font-studio.html#draw" data-maker-studio>작업실에서 이어 그리기</a>
           <button type="button" class="k-btn k-btn--small" data-maker-download>내 글꼴 HTML 받기</button>
-          <button type="button" class="k-btn k-btn--small" data-maker-copy>페이지 코드 복사</button>
           <p class="k-note">그린 칸은 이 브라우저에 남습니다 — 다시 와서 '✎ 이어 그리기'를 누르면 그대로 열립니다. <button type="button" class="k-inline-btn" data-maker-forget>그린 칸 지우기</button></p>
         </div>
       </section>

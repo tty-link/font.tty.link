@@ -696,16 +696,34 @@
   /* 등록 코드 — 스크립트 두 줄(런타임 · registerJamo). 끝 모양은 히어로에서 고른 것 */
   function registerCode(info) {
     var options = registerOptions();
-    return '<script src="' + runtimeUrl() + '" data-fonts="sebul"></' + "script>\n" +
+    return '<script src="' + runtimeUrl() + '" data-fonts="sebul"' + (state.vary ? ' data-addons="looks"' : "") + '></' + "script>\n" +
       "<script>\n" +
       '  FontKku.registerJamo("my-font", {\n' + cellsCode(info.cells) + "\n" +
       '  }, { frame: "box", cap: "' + options.cap + '", join: "' + options.join + '" });\n' +
       "</" + "script>";
   }
 
+  var specimen = $("[data-try]", maker);
+  var papers = { ink: ["#211f1c", "#fffaf1"], paper: ["#fffaf1", "#211f1c"], seal: ["#bf2334", "#fffaf1"] };
+
+  function paintSpecimen(paint) {
+    specimen.dataset.try = paint;
+    specimen.style.setProperty("--paper", papers[paint][0]);
+    specimen.style.setProperty("--pen", papers[paint][1]);
+    pressGroup("[data-try-paint]", "data-try-paint", paint);
+  }
+  $$("[data-try-paint]", maker).forEach(function (button) {
+    button.addEventListener("click", function () { paintSpecimen(button.dataset.tryPaint); });
+  });
+  paintSpecimen(specimen.dataset.try);
+
   function headingCode(info, text, size) {
-    return '<h1><font-kku jamo-set="my-font" size="' + size + '"\n' +
-      '  style="--fy-element-width: ' + info.width + '">' + escapeHtml(text) + "</font-kku></h1>";
+    var pair = papers[specimen.dataset.try];
+    var vary = state.vary ? ' seed="auto" jamo-seeds class="k-hand kku-vary-ink"' : "";
+    var style = state.vary ? '<style>.k-hand [part~="jamo"] { --fy-rotate: calc((var(--fy-jamo-seed, .5) - .5) * 12deg); translate: calc(sin(var(--fy-jamo-seed, .5) * 23rad) * .03em) calc(sin(var(--fy-jamo-seed, .5) * 31rad) * .03em); }</style>\n' : "";
+    return style + '<h1 style="padding: 1em; background: ' + pair[0] + '; color: ' + pair[1] + '">\n' +
+      '  <font-kku jamo-set="my-font" size="' + size + '" wrap-unit="glyph"' + vary + '\n' +
+      '    style="--fy-element-width: ' + info.width + '">' + escapeHtml(text) + "</font-kku>\n</h1>";
   }
 
   function pageCode(info, text) {
@@ -716,15 +734,16 @@
     return (input.value || "").trim() || DEFAULT_TEXT;
   }
 
-  function handoffToStudio() {
-    if (state.mode !== "draw") return false;
-    return storeWrite(HANDOFF_KEY, { v: 1, from: "landing", width: state.width, cells: currentCells(), at: Date.now() });
+  function handoffToStudio(event) {
+    if (!storeWrite(HANDOFF_KEY, { v: 1, from: "landing", width: state.width, text: heroText(), cells: currentCells(), at: Date.now() })) {
+      event.preventDefault();
+      metaOut.textContent = "브라우저 저장 공간이 막혀 작업실에 옮기지 못했어요. 페이지 코드를 복사해 두세요.";
+    }
   }
-
-  $("[data-maker-studio]", maker).addEventListener("click", function () { handoffToStudio(); });
-  /* 히어로의 주 버튼도 그리던 칸이 있으면 들고 간다 — 없으면 작업실이 빈 칸으로 연다 */
-  var cta = $("[data-maker-cta]");
-  if (cta) cta.addEventListener("click", function () { if (state.mode === "draw" && state.edited.length) handoffToStudio(); });
+  $("[data-maker-studio]", maker).addEventListener("click", handoffToStudio);
+  $("[data-maker-cta]", maker).addEventListener("click", function (event) {
+    if (state.mode === "draw" && state.edited.length) handoffToStudio(event);
+  });
 
   /* HTML 한 장 — AI 답과 같은 모양이라 브라우저로 열면 내 글꼴로 그린 문장이 보이고, 코드를 그대로 옮겨 쓴다 */
   $("[data-maker-download]", maker).addEventListener("click", function (event) {
@@ -789,8 +808,14 @@
   }
   form.addEventListener("submit", function (event) { event.preventDefault(); });
   input.addEventListener("input", applyText);
+  var examples = ["봄밤에 쓴 손편지", "반가워, 나의 한글!", "별빛 아래 걷는 우리", DEFAULT_TEXT];
+  var example = 0;
+  $("[data-try-next]", maker).addEventListener("click", function () {
+    input.value = examples[example++ % examples.length];
+    applyText();
+  });
 
-  // ── 처음: 8칸이 획순대로 그어지고, 끝나면 문장이 조립된다 ─────────
+  // ── 처음: 8칸이 획순대로 그어지는 동안에도 견본은 읽고 고칠 수 있다 ─────────
   function intro() {
     if (reduceMotion) return;
     var paths = $$(".k-maker-cell svg :is(path, ellipse)", maker);
@@ -806,9 +831,6 @@
     maker.setAttribute("data-intro", "drawing");
     setTimeout(function () {
       maker.removeAttribute("data-intro");
-      host.setAttribute("animate", "assemble");
-      /* 한 번 돈 뒤에는 떼어 둔다 — 문장을 고칠 때마다 다시 날아오지 않게 */
-      setTimeout(function () { host.removeAttribute("animate"); }, 1800);
     }, 1560);
   }
 

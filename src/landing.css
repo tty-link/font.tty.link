@@ -12,6 +12,7 @@
 }
 
 .k-maker {
+  background: linear-gradient(#f9f6ef, #fff 70rem);
   display: block;
   /* #maker-draw로 올 때 머리말 아래에 선다(landing-maker.js toMaker) */
   scroll-margin-top: 64px;
@@ -141,15 +142,15 @@
 
 /* ── 1. 무대 ────────────────────────────────────────────────── */
 .k-land-hero {
-  padding-block: clamp(1.8rem, 3.5vw, 2.8rem) clamp(2rem, 4vw, 3rem);
+  padding-block: clamp(1.6rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3rem);
 }
 
 .k-hero-top {
   display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  gap: 2rem 3rem;
-  align-items: end;
-  margin-block-end: clamp(1.5rem, 3vw, 2.4rem);
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  gap: 1.75rem 3vw;
+  align-items: center;
+  margin-block-end: 1.6rem;
 }
 
 .k-eyebrow {
@@ -192,14 +193,25 @@
 
 .k-hero-aside {
   display: grid;
-  gap: 1.1rem;
-  padding-block-end: 0.4rem;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.k-cells-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.k-cells-title span {
+  font: 600 0.78rem var(--k-mono);
+  color: var(--k-red);
 }
 
 .k-land-lead {
-  max-width: none;
-  font-size: 1.05rem;
-  line-height: 1.75;
+  max-width: 32em;
+  margin-block: 1rem 1.15rem;
+  font-size: 1.03rem;
+  line-height: 1.68;
 }
 
 .k-land-actions {
@@ -209,11 +221,11 @@
   align-items: center;
 }
 
-/* 8칸 한 줄 */
+/* 두 줄로 놓은 원고지 */
 .k-maker-cells {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -319,14 +331,10 @@
   to { stroke-dashoffset: 0; }
 }
 
-.k-maker[data-intro="drawing"] .k-maker-stage font-kku {
-  visibility: hidden;
-}
-
 /* 칸 아래 한 줄 — 누르면 고친다는 안내, 커서를 올린 칸으로 짓는 자모와 그 칸이 든 글자 수 */
 .k-maker-derive {
-  margin: 0.55rem 0 0;
-  min-block-size: 1.6em;
+  margin: 0;
+  min-block-size: 3.2em;
   color: var(--k-muted);
   font-size: 0.84rem;
 }
@@ -398,18 +406,67 @@
   gap: 0.4rem;
 }
 
-/* 큰 무대 — 페이지의 견본 */
+/* 입력과 견본을 한 장에 두고 고른 두 색을 복사 코드와 함께 쓴다. */
+.k-try {
+  --paper: #211f1c;
+  --pen: #fffaf1;
+  background: var(--paper);
+  color: var(--pen);
+  border: 1px solid var(--k-line);
+  border-radius: 18px;
+}
+.k-try-head, .k-maker-try, .k-try-paints, .k-try-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.k-try-head, .k-stage-tools {
+  padding: 1rem clamp(1rem, 2vw, 1.6rem);
+}
+.k-try-head { justify-content: space-between; }
+.k-maker-try { flex: 1; min-width: 0; }
+.k-maker-try label { font-size: 0.94rem; font-weight: 750; }
+.k-try button, .k-try-actions a { cursor: pointer; }
+.k-try-actions a, .k-try-actions button, .k-maker-try button {
+  background: transparent;
+  padding: 0.45rem 0;
+  font: 650 0.88rem/1.45 var(--k-sans);
+  color: inherit;
+  white-space: nowrap;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.k-try-actions a {
+  background: var(--pen);
+  color: var(--paper);
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.k-try :focus-visible { outline: 2px solid var(--pen); outline-offset: 4px; }
+.k-try-paints { gap: 0.7rem; }
+.k-try-paints button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #9998;
+}
+.k-try-paints [aria-pressed="true"] { outline: 2px solid var(--pen); outline-offset: 3px; }
+.k-try-paints button:focus-visible { box-shadow: 0 0 0 8px #738eff; }
+[data-try-paint="ink"] { background: #211f1c; }
+[data-try-paint="paper"] { background: #fffaf1; }
+[data-try-paint="seal"] { background: #bf2334; }
 .k-maker-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: clamp(14rem, 34vh, 22rem);
-  margin-block-start: 1rem;
-  padding: clamp(1rem, 3vw, 2.5rem);
+  min-block-size: clamp(9rem, 18vh, 14rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
   overflow: hidden;
-  border: 1px solid var(--k-line);
-  border-radius: 14px;
-  background-color: #fff;
+  --k-land-grid: color-mix(in srgb, var(--pen) 7%, transparent);
+  border-block: 1px solid var(--k-land-grid);
   background-image:
     linear-gradient(var(--k-land-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--k-land-grid) 1px, transparent 1px);
@@ -420,6 +477,7 @@
 .k-maker-stage font-kku {
   max-inline-size: 100%;
   text-align: center;
+  color: var(--pen);
 }
 
 .k-stage-tools {
@@ -427,13 +485,28 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem 1.5rem;
   align-items: center;
-  margin-block-start: 0.8rem;
 }
 
 .k-maker-try .k-input {
   inline-size: 100%;
-  max-inline-size: 34rem;
+  flex: 1;
+  min-width: 0;
+  max-inline-size: 30rem;
+  border: 1px solid color-mix(in srgb, var(--pen) 40%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pen) 8%, transparent);
+  color: inherit;
   font-size: 1rem;
+}
+.k-maker-try .k-input::placeholder { color: inherit; opacity: 0.8; }
+.k-try .k-stage-side .k-chips button, .k-try .k-chip-toggle {
+  border-color: color-mix(in srgb, var(--pen) 40%, transparent);
+  color: var(--pen);
+  background: transparent;
+}
+.k-try .k-stage-side button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--pen);
 }
 
 .k-stage-side {
@@ -1287,6 +1360,10 @@
   .k-answer {
     grid-template-columns: minmax(0, 1fr);
   }
+  .k-hero-aside { gap: 0.5rem; }
+  .k-maker-cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .k-maker-derive { min-block-size: 1.6em; }
+  .k-stage-tools { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
@@ -1297,7 +1374,7 @@
 
   .k-nav {
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .k-fontbar {
@@ -1318,13 +1395,32 @@
     display: none;
   }
 
-  .k-fontbar-note {
+  .k-fontbar-note, .k-fontbar-label {
     display: none;
   }
 
-  .k-maker-cells {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  .k-fontbar-sets { width: 100%; justify-content: space-between; gap: 0.12rem; }
+  .k-fontbar-sets button { font-size: clamp(0.7rem, 3.25vw, 0.9rem); padding-inline: 0.4rem; }
+
+  .k-land-hero { padding-top: 1.1rem; }
+  .k-hero-top { gap: 1.15rem; margin-bottom: 0.75rem; }
+  .k-land-lead { font-size: 0.92rem; margin: 0.8rem 0; }
+  .k-land-actions .k-btn { font-size: 0.88rem; padding: 0.5rem 0.9rem; }
+  .k-maker-cells { gap: 3px; }
+  .k-maker-cell { min-height: 44px; }
+  .k-maker-cell b, .k-maker-cell::after { display: none; }
+  .k-maker-stage { min-block-size: 7.5rem; }
+  .k-maker-derive { font-size: 0.78rem; }
+  .k-try-head { position: relative; display: block; }
+  .k-maker-try { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; }
+  .k-maker-try label { grid-column: 1/-1; padding-block: 0.3rem; }
+  .k-try-paints { position: absolute; right: 1.2rem; top: 1.15rem; }
+  .k-try-actions { flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; }
+  .k-try-actions a { padding: 0.55rem 0.7rem; }
+  .k-maker-try .k-input { padding-inline: 0.6rem; }
+  .k-stage-side { gap: 0.6rem; }
+  .k-maker-range { width: 100%; }
+  .k-maker-range input { flex: 1; }
 
   .k-maker-pad {
     grid-template-columns: minmax(0, 1fr);

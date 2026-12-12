@@ -72,10 +72,15 @@ def assert_legacy_core_cases(page, label: str) -> None:
         raise AssertionError(f"{label}: CSS positioning not applied {wang_css!r}")
 
 
+class PreviewServer(ThreadingHTTPServer):
+    # 여러 글꼴 CSS와 모듈이 한꺼번에 들어오는 첫 화면에서 짧은 연결 대기열이 가득 차지 않게 한다.
+    request_queue_size = 128
+
+
 @contextlib.contextmanager
 def static_server():
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT_DIR))
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = PreviewServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -1332,7 +1337,9 @@ def assert_landing_problems(page, url: str, label: str) -> None:
             raise AssertionError(f"{label}: all 11,172 syllables should be drawn from the 8 cells, got {out!r}")
         page.wait_for_function("() => document.querySelectorAll('[data-fullcheck-sample] > span font-kku[data-fy-upgraded]').length === 48")
 
-    # 주 버튼의 주소(font-studio.html#draw): 작업실이 그림 세트 재료로 바꾸고 그리기 탭을 빈 그림 문서로 바로 연다
+    # 작업실로 옮기기 전까지 임시 자료를 보내지 않는다.
+    assert page.evaluate("localStorage.getItem('font-kku:studio-handoff')") is None
+    # 주 버튼의 주소(font-studio.html#draw)를 직접 열면 그리기 탭은 빈 그림 문서로 시작한다.
     page.goto(url.replace("index.html", "font-studio.html") + "#draw", wait_until="load")
     frame = studio_content(page)
     frame.wait_for_function(
@@ -1350,6 +1357,14 @@ def assert_landing_problems(page, url: str, label: str) -> None:
         try:
             fresh.goto(url, wait_until="load")
             fresh.wait_for_function("() => document.querySelectorAll('[data-maker-cells] [data-maker-cell]').length === 8")
+            fresh.click("[data-try-next]")
+            assert fresh.locator("[data-maker-host]").get_attribute("data-source") == "봄밤에 쓴 손편지"
+            fresh.fill("[data-maker-form] input", "새 글씨 <한글>")
+            fresh.click('[data-try-paint="seal"]')
+            fresh.click("[data-maker-vary]")
+            sample = fresh.evaluate("FontKkuLanding.pageCode()")
+            assert "새 글씨 &lt;한글&gt;" in sample and "#bf2334" in sample and 'data-addons="looks"' in sample
+            assert fresh.locator('[data-try-paint][aria-pressed=true]').get_attribute("data-try-paint") == "seal"
             fresh.click("[data-maker-set='draw']")
             fresh.wait_for_selector("[data-maker-keep]:not([hidden])")
             fresh.click("[data-maker-studio]")
@@ -1362,6 +1377,7 @@ def assert_landing_problems(page, url: str, label: str) -> None:
             handed = embedded.evaluate("() => [location.hash, localStorage.getItem('font-kku:studio-handoff'), FontStudio.design.json().mode]")
             if handed != ["#draw", None, "svg"]:
                 raise AssertionError(f"{label}: the studio should take the landing cells once {handed!r}")
+            embedded.wait_for_function("""() => document.querySelector('[data-studio-text]').value === '새 글씨 <한글>'""")
         finally:
             fresh.close()
 
