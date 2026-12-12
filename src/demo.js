@@ -15,6 +15,7 @@
       { slug: "effects", title: "움직임", en: "Motion", desc: "자음과 모음에 움직임 더하기", hint: "Animate parts of a letter" }
     ] },
     { id: "make", title: "만들기", en: "Create", items: [
+      { slug: "draw", href: "./font-studio.html#draw", title: "내 글꼴 만들기", en: "Create a font", desc: "자모를 그리고 웹과 글꼴 파일로 쓰기", hint: "Draw letters for the web and download a font" },
       { slug: "remix", title: "작품 고쳐 쓰기", en: "Remix", desc: "작품의 글꼴을 바꾸고 HTML 받기", hint: "Change fonts and download HTML" },
       { slug: "create", title: "새 페이지 만들기", en: "New page", desc: "AI에 요청하거나 직접 코드 쓰기", hint: "Start with AI or write your own code" },
       { slug: "apps", title: "한글 도구", en: "Hangul tools", desc: "영문 자판으로 한글 입력하기", hint: "Type Korean with Latin keys" },
@@ -31,7 +32,8 @@
   var pages = [];
   navigation.concat(studioPage).forEach(function (entry) {
     (entry.items || [entry]).forEach(function (page) {
-      if (page.slug === "skill") return;
+      // 다른 페이지 안의 작업으로 바로 가는 링크는 독립 페이지 목록에 넣지 않는다.
+      if (page.slug === "skill" || page.slug === "draw") return;
       page.href = "./" + page.slug + ".html";
       pages.push(page);
     });
@@ -82,6 +84,7 @@
     worlds: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z",
     fonts: "M3 5h10c0 6-3 11-10 14M18 3v18m0-10h4",
     effects: "M2 12q5-13 10 0t10 0M3 19h4M17 5h4",
+    draw: "M3 21l3-8L17 2l5 5-11 11-8 3zm3-8 5 5m3-13 5 5M14 21h7",
     remix: "M4 8a9 9 0 0 1 16 0l1 2m0-6v6h-6M3 14l1 2a9 9 0 0 0 16 0M3 20v-6h6",
     create: "M5 2.5h9L19 8v13.5H5zM14 3v5h5m-7 3v7m-3.5-3.5h7",
     apps: "M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15.5h8",
@@ -104,8 +107,16 @@
     var current = aliases[activeSlug] || activeSlug;
     function link(page) {
       // AI 설명서는 HTML 페이지가 아니다. JS 없이 읽는 도구를 위해 각 페이지 원본에도 링크를 둔다.
-      var attrs = page.slug === "skill" ? 'href="' + AI_GUIDE_HREF + '" data-demo-nav-ai' :
-        'href="' + page.href + '" data-demo-nav-link="' + page.slug + '"';
+      var attrs;
+      if (page.slug === "skill") {
+        attrs = 'href="' + AI_GUIDE_HREF + '" data-demo-nav-ai';
+      } else if (page.slug === "draw") {
+        attrs = 'href="' + page.href + '" data-demo-nav-draw';
+        // 같은 주소의 해시만 바꾸면 이미 열린 작업실 프레임에는 전달되지 않는다.
+        if (current === "font-studio") attrs += ' target="_blank" rel="noopener" aria-label="내 글꼴 만들기 (새 탭)"';
+      } else {
+        attrs = 'href="' + page.href + '" data-demo-nav-link="' + page.slug + '"';
+      }
       if (page.slug === current) attrs += ' aria-current="page"';
       var label = '<span class="demo-nav-label" data-en="' + page.en + '">' + page.title + '</span>';
       if (page.desc) {

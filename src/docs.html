@@ -143,24 +143,71 @@
         </p>
         <div class="k-code">
           <div class="k-code-bar"><span>터미널</span><button type="button" data-copy="#c-npm">복사</button></div>
-          <pre id="c-npm"><code>npm install @tty.link/font-kku@0.1.5
-
-# 저장소 checkout에서 시험할 때: tarball을 만들어 설치
-npm pack
-npm install /path/to/tty.link-font-kku-0.1.5.tgz</code></pre>
+          <pre id="c-npm"><code>npm install --save-exact @tty.link/font-kku@0.1.5</code></pre>
         </div>
         <p>
-          번들러에는 스크립트 태그가 없으므로 한 줄 설치(<code>data-fonts</code>)가 동작하지 않습니다. 바탕 CSS와 글꼴 CSS를 직접
-          import합니다. <code>render</code>·<code>renderText</code> 같은 이름 import도 됩니다.
+          아래 두 파일을 같은 폴더에 저장하세요. 입력창에 ‘마음과 값’을 적으면 제목도 바뀝니다.
+          번들러에서는 바탕 CSS와 사용할 글꼴 CSS를 직접 가져옵니다. 글꼴 이름을 비운 기본 세벌식도 <code>sebul.css</code>를 씁니다.
         </p>
         <div class="k-code">
-          <div class="k-code-bar"><span>JavaScript</span><button type="button" data-copy="#c-bundler">복사</button></div>
+          <div class="k-code-bar"><span>index.html</span><button type="button" data-copy="#c-bundler-page">복사</button></div>
+          <pre id="c-bundler-page"><code>&lt;!doctype html&gt;
+&lt;html lang="ko"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;내 제목&lt;/title&gt;
+&lt;link rel="stylesheet" href="./app.css"&gt;
+&lt;style&gt;
+  body { display: grid; justify-items: start; gap: 1rem; max-width: 36rem;
+         margin: 10vh auto; padding: 0 1rem; color: #263453; background: #fbf8f2; }
+  input { font: inherit; padding: .5rem; }
+&lt;/style&gt;
+&lt;label&gt;제목 &lt;input id="text" value="봄날"&gt;&lt;/label&gt;
+&lt;h1 id="title" class="font-kku" data-size="48"&gt;봄날&lt;/h1&gt;
+&lt;script type="module" src="./app.js"&gt;&lt;/script&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <div class="k-code">
+          <div class="k-code-bar"><span>main.js</span><button type="button" data-copy="#c-bundler">복사</button></div>
           <pre id="c-bundler"><code>import FontKku from "@tty.link/font-kku";
 import "@tty.link/font-kku/font-kku.css";
-import "@tty.link/font-kku/profiles/sebul.css";   // 글꼴을 밝히지 않은 글(세벌식)도 이 CSS 위에 짓는다
-import "@tty.link/font-kku/profiles/neon.css";
+import "@tty.link/font-kku/profiles/sebul.css";
 
-FontKku.renderText("안녕하세요").forEach((line) =&gt; console.log(line));</code></pre>
+const input = document.querySelector("#text");
+const title = document.querySelector("#title");
+function update() {
+  FontKku.render(title, { text: input.value });
+}
+input.addEventListener("input", update);
+update();</code></pre>
+        </div>
+        <p>예를 들어 esbuild로 묶으면 <code>app.js</code>와 <code>app.css</code>가 함께 생깁니다. 그 두 파일과 <code>index.html</code>을 같은 폴더에 두고 정적 서버로 엽니다.</p>
+        <div class="k-code">
+          <div class="k-code-bar"><span>터미널 · 예제 폴더</span><button type="button" data-copy="#c-bundler-run">복사</button></div>
+          <pre id="c-bundler-run"><code>npx esbuild main.js --bundle --format=esm --loader:.svg=file --outfile=app.js
+python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
+        </div>
+        <p>
+          브라우저로 <code>http://127.0.0.1:8000/</code>을 엽니다. 원문만 보이고 모양이 바뀌지 않으면
+          <code>main.js</code>에서 <code>title.dataset.source</code>와 <code>FontKku.fontInfo(title)</code>을 확인하세요.
+          <code>loaded</code>가 거짓이면 <code>app.css</code> 경로와 위의 CSS 두 줄을 확인합니다.
+          작업실도 넣는다면 <a href="#studio-embed">작업실 문서와 함께 배치</a>하세요.
+          터미널에 두 줄 텍스트를 출력하는 예제는 <a href="#text">평문 모드</a>에서 볼 수 있습니다.
+        </p>
+
+        <p>나중에 표시할 문구는 아래 코드를 <code>main.js</code> 끝에 붙이고 다시 빌드하세요.
+          <a href="#api-dynamic">나중에 넣은 요소</a>가 <code>.font-kku</code>이면 <code>upgrade</code>로 그립니다.
+          도트 글꼴은 그림 자소판도 필요합니다. 위 명령의 <code>--loader:.svg=file</code>이 CSS와 함께 내놓은 SVG를 같은 위치에 두세요.</p>
+        <div class="k-code">
+          <div class="k-code-bar"><span>main.js 끝에 추가</span><button type="button" data-copy="#c-bundler-late">복사</button></div>
+          <pre id="c-bundler-late"><code>import "@tty.link/font-kku/profiles/pixel.css";
+
+const note = document.createElement("p");
+note.className = "font-kku";
+note.dataset.font = "pixel";
+note.textContent = "오늘의 문장";
+document.body.append(note);
+FontKku.upgrade(note);</code></pre>
         </div>
 
         <h3 id="start-css">CSS를 직접 연결하기</h3>
@@ -1539,6 +1586,27 @@ render_html("광화문", composition="syllable")  # 짓는 방식 — 고르지 
           <li><code>&lt;head&gt;</code>의 <code>&lt;link rel="alternate" type="text/markdown"&gt;</code> — HTML을 직접 읽는 도구용.</li>
         </ul>
 
+        <h3 id="ai-files">AI에게 글꼴 파일까지 부탁할 때</h3>
+        <p>브라우저를 조작하고 파일을 받을 수 있는 AI에게 <a href="./font-studio.html#draw">내 글꼴 만들기</a> 주소와 원하는 문장을 줍니다. 받은 결과는 세 가지로 나눠 확인하세요.</p>
+        <div class="k-code k-code--wrap">
+          <div class="k-code-bar"><span>작업실을 쓰는 AI에게 줄 요청</span><button type="button" data-copy="#c-prompt-files">복사</button></div>
+          <pre id="c-prompt-files"><code>https://font.tty.link/llms.txt 의 작업실 안내를 읽고
+https://font.tty.link/font-studio.html#draw 에서 ‘마음체’를 만들어 줘.
+ㅁ을 사다리꼴로 그려서 ‘마음과 값’의 두 ㅁ을 확인해 줘.
+웹페이지 HTML과 글꼴 파일 TTF, 이어 그릴 .font-kku.json을 줘.
+HTML은 새 탭에서, TTF는 폰꾸 없는 문서에서 확인해 줘.
+편집 원본도 새 작업실에서 다시 열어 줘.
+파일을 받을 수 없으면 어디까지 했는지와 자모별 SVG를 줘.</code></pre>
+        </div>
+        <p>대화로 그림만 받으려면 ‘자모마다 <code>data-jamo</code>가 붙은 SVG를 그려 줘’라고 요청합니다. 아래 예제를 복사해 <a href="#make-studio">작업실</a>에서 먼저 한 칸으로 시험할 수 있습니다.</p>
+        <div class="k-code">
+          <div class="k-code-bar"><span>ㅁ 한 칸</span><button type="button" data-copy="#c-studio-cell">복사</button></div>
+          <pre id="c-studio-cell"><code>&lt;svg data-jamo="ㅁ" viewBox="0 0 100 100"&gt;
+  &lt;path d="M24 12 L76 12 L92 88 L8 88 Z" fill="none" stroke="#000"/&gt;
+&lt;/svg&gt;</code></pre>
+        </div>
+        <p>답이 <code>registerJamo</code>가 든 HTML이면 웹에서 실행합니다. 작업실의 SVG 입력 칸에는 위와 같은 그림을 넣습니다. 브라우저에서 직접 파일을 만드는 <a href="#make-font-file">JavaScript 예제</a>도 있습니다.</p>
+
         <h3 id="ai-no-link">AI가 링크를 열지 못할 때</h3>
         <p>
           웹 검색이 꺼져 있어 주소가 열리지 않으면, 설명서를 통째로 대화창에 붙여 넣습니다. 아래 버튼은 목차(SKILL.md)와
@@ -1611,11 +1679,14 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
         </ul>
 
         <h3 id="make-studio">글꼴 작업실</h3>
-        <p>
-          <a href="./font-studio.html">글꼴 작업실</a>은 브라우저에서 글꼴을 만들고 고치는 화면입니다. <strong>간단하게 시작하고, 원하면 세세하게</strong> —
-          고를 것에는 모두 기본값이 있어 쉬운 모드만으로 만들고 저장까지 끝납니다. 어떤 단계도 꼭 거치지 않아도 됩니다. 원형 8칸만 그리고 저장해도
-          쓸 수 있는 글꼴이고, 세세한 조정은 원할 때 더합니다.
-        </p>
+        <p><strong>한 칸만 고쳐서 시작하세요.</strong> 만들기 메뉴에서 <a href="./font-studio.html#draw">내 글꼴 만들기</a>를 열고 미리보기 문장에 ‘마음과 값’을 적습니다. ‘ㅁ 예문’ 단추가 보이면 한 번에 문장과 ㅁ 칸을 고를 수도 있습니다. ㅁ을 직접 그리거나 ‘SVG 가져오기’에 <a href="#c-studio-cell">ㅁ 예제</a>를 붙이세요. ‘칸마다 나눠 가져오기’에서 바뀔 칸을 살펴보고 ‘1칸 넣기’를 누릅니다. ‘마’의 첫소리와 ‘음’의 받침을 함께 확인합니다.</p>
+        <p>그림은 글자 속 자모의 자리에 맞게 늘어납니다. ‘글자 속 높이’가 있는 작업실에서 ㅇ을 납작하게 만들려면 ㅇ을 고르고 높이를 60%로 줄여 보세요.</p>
+        <p>그리기 제목 옆이나 머리 막대의 ‘내보내기’ 메뉴에서 ‘내 글꼴 가져가기’를 열면 글꼴 이름을 정하고 원하는 결과를 받을 수 있습니다. 이 항목이 없으면 ‘내보내기’에서 아래의 기존 메뉴를 사용하세요.</p>
+        <ul>
+          <li><strong>웹에서 쓸 때</strong> ‘HTML 받기’로 내 문장이 담긴 페이지를 받아 인터넷 없이 엽니다. ‘웹 코드 복사’로 받은 코드는 인터넷에서 폰꾸를 불러옵니다. 복사가 막히면 선택된 코드를 직접 복사하거나 HTML을 받으세요. 기존 메뉴에서는 ‘내 페이지에 쓰기 — 코드 복사’를 고릅니다. 코드 주석에 나온 런타임과 글꼴 CSS를 연결하고 예문을 내 문장으로 바꾸세요. CSS는 ‘CSS만 내려받기’에서 받습니다.</li>
+          <li><strong>다른 앱에서 쓸 때</strong> ‘전체 한글’ 또는 ‘현재 문장만’을 고르고 ‘TTF 받기’를 누릅니다. 기존 메뉴의 ‘글꼴 파일(TTF)’은 전체 한글을 담습니다. 기기 글꼴 재료로 만든 글꼴은 웹에서 쓰세요. ‘이 문장으로 원소 획 사본 받기’는 같은 문장에 새 모양을 입힙니다. <a href="#make-font-file">파일로 만들 수 있는 재료와 범위</a>를 확인하세요.</li>
+          <li><strong>나중에 고칠 때</strong> ‘편집 원본 받기’ 또는 기존 메뉴의 ‘글꼴 묶음 파일’로 <code>.font-kku.json</code>을 받습니다. ‘글꼴 ▾ → 파일 열기’ 또는 ‘정밀 → 열기’로 불러와 문장과 그린 칸을 확인하세요. TTF만으로는 작업실의 편집 내용이 복원되지 않습니다.</li>
+        </ul>
         <ul>
           <li><strong>페이지 넷</strong>: 디자인(재료·글꼴 모양·짓는 방식·그리기) · 고치기(미리보기에서 자모를 눌러 끌어 고치기) · 자소판(그림 자소 글꼴의 칸) · 검수(실제 글자로 판정·메모). 한 문서 안에서 바뀌어 페이지를 오가도 고친 것과 되돌리기 기록이 이어집니다. 주소 <code>?page=design</code> · <code>edit</code> · <code>sheet</code> · <code>review</code>로 그 페이지를 바로 엽니다(옛 주소 <code>#studio-material</code>은 자소판).</li>
           <li><strong>쉬운 모드 · 정밀 모드</strong>: 머리 막대의 '쉬운 / 정밀'로 바꿉니다. 작업실은 쉬운 모드로 열리고, 머리 막대에서 바꾼 보기는 그 브라우저가 기억합니다(주소 <code>?mode=easy</code> · <code>?mode=precise</code>가 먼저). 쉬운 모드는 보이는 글자 · 위치 · 크기만, 정밀 모드는 비교 칸 · 조립식 · 규칙 · 편집 범위 · 출처 · 글꼴 CSS 원문까지 보입니다. 보기만 바뀌고 데이터 · 되돌리기 · 저장은 같습니다.</li>
@@ -1629,6 +1700,48 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
           <li><strong>검수</strong>: 대표 낱말 · 짜임과 받침 · 헷갈리는 글자 · 문장과 띄어쓰기를 16 · 24 · 48px과 120px 머리글로 보고 통과 · 고칠 것 · 보류와 메모를 남깁니다. 꾸밈 · 바탕을 입혀 볼 수 있고(판정은 그대로입니다), 글꼴이 바뀌면 모양이 바뀐 항목만 '다시 검수'가 됩니다. 정밀 모드에서는 비교 기준을 저장해 두고 차이를 칠해 봅니다.</li>
           <li><strong>다른 페이지에 붙이기</strong>: <code>FontKkuStudio.mount(요소, 옵션)</code>(ES module은 <code>import { mount } from "@tty.link/font-kku/studio"</code>)으로 작업실을 넣습니다. 이 사이트의 <a href="./font-studio.html">작업실</a>도 그렇게 붙였습니다. 옵션 <code>font</code> · <code>src</code> · <code>text</code> · <code>page</code> · <code>mode</code>로 여는 글꼴과 페이지를 정하고, 핸들의 <code>call</code> · <code>on</code>으로 같은 편집을 코드로 하고 결과(적용 · 거절 까닭 · 바뀐 선언)를 받습니다. 기본 제공 글꼴을 같은 이름으로 저장하는 길은 폰꾸 저장소의 작업실만 엽니다(옵션 <code>shippedSave: true</code>).</li>
         </ul>
+
+        <h3 id="studio-embed">내 앱에 작업실 넣기</h3>
+        <p><a href="#start-npm">정확한 판을 설치</a>한 뒤 패키지 폴더만 아래처럼 복사합니다. 작업실 문서와 그 문서가 불러올 CSS·그림·편집 모듈이 상대 경로를 유지해야 합니다. 아래 예제에서 정적 서버의 문서 루트는 <code>public</code>입니다.</p>
+        <div class="k-code">
+          <div class="k-code-bar"><span>터미널 · 프로젝트 폴더</span><button type="button" data-copy="#c-studio-copy">복사</button></div>
+          <pre id="c-studio-copy"><code>node -e "require('node:fs').cpSync('node_modules/@tty.link/font-kku', 'public/font-kku', {recursive:true})"</code></pre>
+        </div>
+        <p><code>public/index.html</code>을 아래처럼 저장하고 <code>python3 -m http.server 8000 --bind 127.0.0.1 --directory public</code>으로 엽니다. 작은 예제는 편집한 원본을 꺼내고 프레임을 닫습니다.</p>
+        <div class="k-code">
+          <div class="k-code-bar"><span>public/index.html</span><button type="button" data-copy="#c-studio-embed">복사</button></div>
+          <pre id="c-studio-embed"><code>&lt;!doctype html&gt;
+&lt;html lang="ko"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;내 글꼴 작업실&lt;/title&gt;
+&lt;button id="save" disabled&gt;원본 받고 닫기&lt;/button&gt;
+&lt;div id="editor"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+  import { mount } from "./font-kku/studio/mount.mjs";
+  const editor = mount(document.querySelector("#editor"), {
+    studioUrl: new URL("./font-kku/studio/index.html#draw", document.baseURI),
+    draftKey: "my-site:cover"
+  });
+  await editor.ready;
+  await editor.setText("마음과 값");
+  const save = document.querySelector("#save");
+  save.disabled = false;
+  save.onclick = async () =&gt; {
+    const project = await editor.exportPackage();
+    const file = new Blob([JSON.stringify(project)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "my-cover.font-kku.json";
+    link.click();
+    setTimeout(() =&gt; URL.revokeObjectURL(link.href), 1000);
+    editor.destroy();
+    save.disabled = true;
+  };
+&lt;/script&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <p>번들러를 쓰면 위의 import 줄을 <code>import { mount } from "@tty.link/font-kku/studio"</code>로 바꾸고 <code>studioUrl</code>은 그대로 둡니다. 이 주소를 생략하면 번들 옆에서 작업실의 <code>index.html</code>을 찾을 수 있습니다. 독립된 편집기마다 <code>draftKey</code>를 다르게 지정하세요. <code>exportPackage()</code>는 편집 원본을 돌려줍니다. TTF가 필요하면 작업실 메뉴나 아래 예제를 씁니다.</p>
 
         <h3 id="make-svg">SVG로 자모 그리기 — 사람과 AI 에이전트</h3>
         <p>
@@ -1676,16 +1789,17 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
 
         <h3 id="make-font-file">글꼴 파일로 내보내기</h3>
         <p>
-          원소 획, 그림 세트, 그림 자소판과 벡터 자소를 TTF·WOFF로 만들어 워드나 디자인 도구에서 쓸 수 있습니다.
+          원소 획, 그림 세트, 그림 자소판과 벡터 자소를 TTF로 만들어 워드나 디자인 도구에서 쓸 수 있습니다. 웹용 WOFF는 브라우저가 지원하면 함께 생성됩니다.
           직접 그리거나 AI가 만든 8칸 그림 세트(<code>frame: "box"</code>)도 됩니다. 브라우저에서 한글 11,172자를 조립하므로 별도 서버에 그림을 보내지 않습니다.
         </p>
         <ul>
-          <li><a href="./fonts.html#pixel">글꼴 시험대</a>의 그림 자소 글꼴마다 "글꼴 파일 받기 (TTF)"가 있습니다.</li>
+          <li><a href="./fonts.html#fonts-set">그림 세트 여섯 가지</a>와 <a href="./fonts.html#fonts">글꼴 시험대</a>의 원소 획·그림 자소판 견본에서 ‘전체 한글’ 또는 ‘현재 문장만’을 고르고 ‘글꼴 파일 받기 (TTF)’를 누릅니다. 같은 세트와 펜 굵기, 글꼴 모양을 씁니다.</li>
           <li><a href="./font-studio.html">글꼴 작업실</a>에서 ‘내보내기 ▾ → 글꼴 파일(TTF)’을 누르면 내보내기를 시작한 시점의 디자인이나 자소판을 사용합니다.</li>
           <li>자소판은 페이지와 같은 출처여야 픽셀을 읽을 수 있습니다. 파일을 더블클릭해 연 페이지(<code>file://</code>)에서는 안 됩니다.</li>
-          <li>글꼴 파일은 단색입니다. 재료 색·질감 필터의 색은 빠지고 모양만 남으며, 영문·숫자는 기기 글꼴로 대체됩니다.</li>
+          <li>글꼴 파일에는 단색 외곽선 한 벌이 담깁니다. 색·움직임·씨앗 변주는 웹에서 씁니다. 기기 글꼴을 재료로 한 디자인은 파일로 복제할 수 없습니다. 원소 획·그림 세트로 만들거나 웹 결과를 쓰세요.</li>
+          <li>전체 범위는 현대 한글 음절 11,172자, 호환 자모 51자와 공백입니다. 현재 문장만 담은 파일은 나중에 다른 글을 쓰면 없는 글자가 다른 글꼴로 보일 수 있습니다. 영문·숫자·기호도 다른 글꼴을 씁니다.</li>
           <li><code>exportFont</code>의 <code>font</code>를 비우거나 <code>"auto"</code>를 주면 기본 세벌식으로 만듭니다. <code>jamoSet</code>에는 등록한 그림 세트 이름을, <code>design</code>에는 등록한 디자인 이름을 넣습니다.</li>
-          <li><code>text</code>를 주면 그 글자만 넣습니다. NFC로 맞춘 뒤 한글 음절·호환 자모만 쓰고, 그 밖의 문자는 공백을 제외하고 <code>report.skipped</code>에 적습니다.</li>
+          <li><code>text</code>를 주면 그 글자만 넣습니다. NFC로 맞춘 뒤 한글 음절·호환 자모만 쓰고, 그 밖의 문자는 공백을 제외하고 <code>report.skipped</code>에 적습니다. <code>report.unclipped</code>는 반영하지 못한 잘림의 개수입니다. <code>woff</code>는 브라우저에 따라 <code>null</code>일 수 있습니다.</li>
           <li>칸 그림이 모두 비어 파일에서 빠진 글자는 <code>report.missing</code>에 나옵니다. 일부 자모만 빠진 글자는 파일에 남고 <code>report.partial</code>에 글자(<code>char</code>)와 해당 칸(<code>cells</code>)이 표시됩니다. 작업실에서도 어느 칸을 고칠지 알려 줍니다.</li>
           <li>글꼴 CSS가 아직 없으면 런타임이 받는 동안 기다립니다. 그래도 넣을 글자가 하나도 없으면 빈 글꼴 파일 대신 <code>code</code>가 달린 오류로 거절합니다.</li>
         </ul>
@@ -1707,7 +1821,11 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
         <p>아래 예제는 기본 제공 그림 세트로 ‘한글’ 두 글자만 담은 TTF를 만듭니다. 전체 한글을 담으려면 <code>text</code> 줄을 빼세요.</p>
         <div class="k-code">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-font-file">복사</button></div>
-          <pre id="c-font-file"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+          <pre id="c-font-file"><code>&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;글꼴 파일 받기&lt;/title&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
 &lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/profiles/pilgi-box.jamo.js"&gt;&lt;/script&gt;
 &lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku-export.js"&gt;&lt;/script&gt;
 &lt;button type="button" id="save-font"&gt;TTF 받기&lt;/button&gt;
@@ -1717,12 +1835,12 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
     button.disabled = true;
     try {
       const { ttf, report } = await FontKkuExport.exportFont({
-        font: "sebul",
         jamoSet: "pilgi-box",
         text: "한글",
         familyName: "내 손글씨"
       });
-      console.log(report.partial, report.missing);
+      console.log(report.glyphs, report.missing, report.partial,
+                  report.skipped, report.unclipped);
       FontKkuExport.download(ttf, "my-hangul.ttf");
     } catch (error) {
       console.error(error.code, error.message);
@@ -1972,14 +2090,15 @@ host.setAttribute("font", "sebul");</code></pre>
 
         <h3 id="api-dynamic">나중에 넣은 DOM과 프레임워크</h3>
         <p>
-          자동 시작은 처음 문서만 훑습니다. <code>innerHTML</code>·<code>insertAdjacentHTML</code>로 넣은 조각은 직접 그립니다.
+          <code>&lt;font-kku&gt;</code> 태그는 페이지에 붙을 때 그려집니다. <code>.font-kku</code> 클래스는 처음 문서에서만 자동으로 찾습니다.
+          이후에 클래스를 붙인 요소 하나는 <code>FontKku.upgrade(요소)</code>, 여러 요소를 담은 영역은 <code>FontKku.upgradeAll(영역)</code>로 그립니다.
         </p>
         <div class="k-code">
           <div class="k-code-bar"><span>JavaScript</span><button type="button" data-copy="#c-upgrade">복사</button></div>
-          <pre id="c-upgrade"><code>modal.innerHTML = '&lt;h2 class="font-kku"&gt;알림&lt;/h2&gt;';
-FontKku.upgradeAll(modal);   // 컨테이너를 넣었을 때
-
-FontKku.upgrade(newHost);    // 바탕 요소 하나를 넣었을 때</code></pre>
+          <pre id="c-upgrade"><code>const section = document.createElement("section");
+section.innerHTML = '&lt;h2 class="font-kku"&gt;알림&lt;/h2&gt;';
+document.body.append(section);
+FontKku.upgradeAll(section);</code></pre>
         </div>
         <ul>
           <li>React·Vue·Svelte에서는 마운트한 요소가 바탕 요소면 <code>upgrade(el)</code>, 컨테이너면 <code>upgradeAll(el)</code>을 한 번 부릅니다.</li>

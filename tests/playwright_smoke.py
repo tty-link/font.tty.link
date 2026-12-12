@@ -561,11 +561,11 @@ def assert_public_pages(page, url: str, label: str) -> None:
     custom = page.locator("[data-customize-font]").evaluate_all("(n) => n.map((x) => x.dataset.customizeFont)")
     if custom != ids or sorted(ids) != sorted(font for font, _group in registry):
         raise AssertionError(f"{label}: every font row should offer 꾸미기 {custom!r}")
-    # 그림 자소 글꼴(기기 글꼴이 아닌 무리)은 글꼴 파일 받기 버튼을 갖고, 누르면 11,172자 TTF가 내려받아진다(ADR-015).
+    # 기본 세벌식·원소 획·그림 자소판 모두 파일을 받는다. 그림 세트는 별도 행에서 시험한다.
     download_buttons = page.locator("[data-download-font]").evaluate_all("(nodes) => nodes.map((n) => n.dataset.downloadFont)")
-    expected_downloads = sorted(font for font, group in registry if group != "system")
+    expected_downloads = ["", *sorted(font for font, _group in registry)]
     if sorted(download_buttons) != expected_downloads or "pixel" not in expected_downloads:
-        raise AssertionError(f"{label}: sprite fonts should offer a font file {download_buttons!r}")
+        raise AssertionError(f"{label}: all sample fonts should offer a font file {download_buttons!r}")
     # 꾸미기: 그림 자소에 색을 고르면 마스크 칠로 바뀌고, 미리보기에 붙인 CSS가 보이는 CSS와 같다
     page.click("[data-customize-font='pixel']")
     page.wait_for_function("() => document.querySelector('[data-kku]')?.open")
@@ -648,7 +648,7 @@ def assert_public_pages(page, url: str, label: str) -> None:
             raise AssertionError(f"{label}: the pixel font file should hold 11,223 glyphs, got {exported!r}")
         # 내보내기 모듈이 code를 단 오류로 거절하면 빈 파일을 내려받지 않고 단추에 까닭을 쓴다
         other = page.evaluate(
-            "() => [...document.querySelectorAll('[data-download-font]')].map((b) => b.dataset.downloadFont).find((id) => id !== 'pixel')"
+            "() => [...document.querySelectorAll('[data-download-font]')].map((b) => b.dataset.downloadFont).find((id) => id && id !== 'pixel')"
         )
         page.evaluate(
             """() => { window.__realExportFont = FontKkuExport.exportFont;
@@ -667,7 +667,7 @@ def assert_public_pages(page, url: str, label: str) -> None:
                 "(id) => document.querySelector(`[data-download-font='${id}']`).dataset.exportError === 'EXPORT_UNSUPPORTED_FACE'",
                 arg=other,
             )
-            refusal = page.locator(f"[data-download-font='{other}']").text_content()
+            refusal = page.locator(f"[data-font-row='{other}'] [data-file-status]").text_content()
         finally:
             page.evaluate("() => { FontKkuExport.exportFont = window.__realExportFont; }")
             page.remove_listener("download", on_download)

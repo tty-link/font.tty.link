@@ -97,14 +97,35 @@ html:not([data-fl-vary="off"]) .k-fontrow-tags .fl-seed-tag {
   margin: -0.25rem 0 0.5rem;
 }
 
-.k-fontrow-tags .fl-nofile {
+/* 파일 범위는 각 견본의 받기 단추 옆에 둔다. */
+.fl-file {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.fl-file select {
+  min-height: 2.1rem;
+  border: 1px solid var(--k-line);
+  background: var(--k-paper);
+  color: var(--k-ink);
+  border-radius: 0.6rem;
+  padding-inline: 0.4rem;
+  font: inherit;
+  font-size: 0.84rem;
+}
+.fl-file [role="status"]:not(:empty) {
+  flex-basis: 100%;
+  font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--k-ink-2);
-  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-.k-fontrow-tags li:has(> .fl-nofile) {
-  border-style: dashed;
-  border-color: var(--k-ink-2);
+/* 내보내기 API의 root 안에서만 적용한다. 다른 세트나 견본의 굵기는 건드리지 않는다. */
+.fl-export-set .font-kku {
+  --fy-element-width: var(--fl-pen-width);
 }
 
 /* 출발용 자소판: 다 된 글꼴과 나란히 두되 밑그림처럼 — 점선 틀, 옅은 글자, 무엇인지 적은 한 줄 */

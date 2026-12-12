@@ -129,3 +129,25 @@ def test_old_gallery_bookmarks_keep_the_query_and_back_button(page, server_url, 
         expect(page.locator("#like-prompt")).to_be_in_viewport()
     page.go_back()
     expect(page).to_have_url(start)
+
+
+@pytest.mark.parametrize("width", [360, 1280])
+def test_navigation_draw_opens_the_studio_editor(page, server_url, width):
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(server_url + "#world=factory")
+    nav = page.locator("[data-demo-nav]")
+    if width == 360:
+        nav.locator(".nav-toggle").click()
+    else:
+        nav.locator("[data-nav-group=make] button").press("Enter")
+        page.keyboard.press("Tab")
+        expect(nav.locator("[data-demo-nav-draw]")).to_be_focused()
+    draw = nav.get_by_role("link", name=re.compile("^내 글꼴 만들기"))
+    expect(draw).to_have_attribute("href", "./font-studio.html#draw")
+    draw.press("Enter")
+    expect(page).to_have_url(urljoin(server_url, "font-studio.html#draw"))
+    expect(page.frame_locator("[data-studio-host] iframe").locator("[data-draw-canvas]")).to_be_visible()
+    expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "font-studio")
+    # 이미 연 편집기가 사라지지 않게 그 안의 바로 가기는 새 탭을 쓴다.
+    expect(nav.locator("[data-demo-nav-draw]")).to_have_attribute("target", "_blank")
+    expect(nav.locator("[data-demo-nav-draw]")).to_have_attribute("rel", "noopener")

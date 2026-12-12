@@ -11,10 +11,32 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 - 이 사이트·설명서·예제는 `@tty.link/font-kku@0.1.5`로 그린다. 판을 적지 않으면 npm이 다른 판(`latest`)을 줄 수 있고, 그러면 기본 모양과 작업실이 이 설명서와 다를 수 있다.
 - 판을 적지 않은 `npm install @tty.link/font-kku`나 범위 주소(`@0.1`)를 쓰지 않는다. 늘 위 CDN 주소의 판과 `npm install --save-exact @tty.link/font-kku@0.1.5`를 그대로 쓴다.
 
+## 원하는 결과부터 고르기
+
+- 웹에서 문장을 바꾸는 제목은 [한 줄 설치](https://font.tty.link/docs.html#start-oneline)나 [npm과 CSS를 쓰는 예제](https://font.tty.link/docs.html#start-npm)를 쓴다. 입력한 글과 제목의 `data-source`가 같은지 확인한다. [나중에 추가한 요소](https://font.tty.link/docs.html#api-dynamic)가 `.font-kku` 클래스면 `FontKku.upgrade(el)`로 그린다.
+- SVG만 보낼 수 있으면 자모마다 `<svg data-jamo="ㅁ" viewBox="0 0 100 100"><path d="M24 12 L76 12 L92 88 L8 88 Z" fill="none" stroke="#000"/></svg>`처럼 이름을 붙인다. [작업실에 넣는 법](https://font.tty.link/docs.html#make-studio)을 같이 알려 준다.
+- 직접 방문해 그릴 때는 만들기 → [내 글꼴 만들기](https://font.tty.link/font-studio.html#draw)로 들어가 아래 ‘작업실에서 파일 받기’를 따른다. 웹페이지 HTML, 다른 앱에 쓸 TTF, 편집 원본 `.font-kku.json`을 구분한다.
+- 작업실을 거치지 않고 브라우저 JS로 TTF를 만들려면 [등록부터 다운로드까지의 HTML 예제](https://font.tty.link/docs.html#c-font-file)를 쓴다. 직접 그린 세트는 `FontKku.registerJamo`로 등록하고 같은 이름을 `jamoSet`에 준다. 디자인은 `FontKku.validateDesign`을 통과한 뒤 등록한 이름을 `design`으로 준다. npm 모듈은 `@tty.link/font-kku/export`다. 화면과 같은 글꼴 모양과 굵기를 확인한다.
+
+## 작업실에서 파일 받기
+
+1. 기존 초안이 있으면 보존한다. 새 작업은 별도 브라우저 문맥에서 한다. 이 사이트의 작업실 편집기는 `iframe` 안에 있다. [AI에게 맡기는 예시](https://font.tty.link/docs.html#ai-files)에서 SVG 한 칸과 과제 예시를 볼 수 있다. ‘미리보기 문장’에 요청 문구를 적는다. 그릴 칸만 바꾼다.
+2. ‘SVG 가져오기 — AI·다른 도구에서’를 열고 ‘가져올 SVG 글’에 자모마다 이름이 있는 SVG를 붙인다. ‘칸마다 나눠 가져오기’에서 새 칸과 바뀌는 칸, 모르는 이름을 확인하고 ‘1칸 넣기’처럼 칸 수가 맞는 단추를 누른다. 기존 그림을 바꿀 때는 대상 칸 이외의 그림이 유지되는지 본다. 자모의 자리에 맞춰 그림이 늘어나므로 실제 문장에서 확인한다. 예를 들어 납작한 ㅇ이 필요하고 ‘글자 속 높이’가 보이면 ㅇ을 고른 뒤 60%로 줄여 볼 수 있다.
+3. 그리기 제목 옆의 ‘내 글꼴 가져가기’ 단추 또는 머리 막대의 ‘내보내기’ 메뉴에서 ‘내 글꼴 가져가기’를 연다. ‘글꼴 이름’을 넣고 ‘전체 한글’ 또는 ‘현재 문장만’을 고른다. ‘TTF 받기’, ‘HTML 받기’, ‘편집 원본 받기’ 중 필요한 파일마다 클릭 전에 다운로드 대기를 건다. 이 항목이 없는 작업실은 ‘내보내기’의 ‘글꼴 파일(TTF)’과 ‘글꼴 묶음 파일’을 쓴다. 웹은 ‘내 페이지에 쓰기 — 코드 복사’의 주석대로 JS와 CSS를 연결하고 예문을 바꾼다.
+4. ‘HTML 받기’로 받은 문서는 인터넷을 끄고 새 탭에서 원문과 그림을 확인한다. ‘웹 코드 복사’는 인터넷에서 런타임을 불러온다. TTF는 폰꾸를 싣지 않은 문서에서 `FontFace.load()`로 열어 같은 문장을 그린다. 파일 안의 글꼴 이름과 문자 범위도 확인한다. 전체 범위는 현대 한글 11,172자와 호환 자모 51자, 공백이다. 색·움직임·씨앗 변주는 웹에서 쓰고, 영문·숫자·기호는 다른 글꼴이 맡는다. 기기 글꼴 재료를 쓴 디자인은 TTF로 만들 수 없다. 원소 획 사본은 모양이 달라지므로 대안으로만 제시한다. 원본은 새 작업실의 ‘글꼴 ▾ → 파일 열기’ 또는 ‘정밀 → 열기’로 불러와 문장과 그린 칸을 확인한다. 다운로드나 검증에 실패하면 확보한 결과와 실패한 단계를 구분해서 알린다.
+
+## 작업실을 JS로 조작할 때
+
+[직접 삽입한 작업실](https://font.tty.link/docs.html#studio-embed)은 `mount`가 반환한 핸들을 쓴다. 이 사이트에서는 `window.fontKkuStudio`가 있는 경우에만 사용한다. 이 사이트의 전역 이름은 다른 페이지의 API가 아니다.
+
+- `await handle.ready` 뒤 `await handle.call("info")`의 `remote`에서 지원 동작을 확인한다. `await handle.call("setActor", {kind:"agent"})` 다음 `await handle.call("setText", text)`로 문장을 넣는다.
+- `cells`는 자모 이름을 키로 한 SVG 문자열 객체다. `await handle.call("draw.importSvg", cells, {dryRun:true})`의 `refused`와 `cells` 배열의 칸별 `ok`, `warnings`, `rejected`를 확인한다. 미리 보기의 `applied:false`는 정상이다. 거절된 자료는 고쳐서 미리 확인을 반복한다.
+- `await handle.call("draw.importSvg", cells)`의 `applied`가 참이면 `await handle.call("settled", {timeoutMs:10000})`, `await handle.call("snapshot")` 순으로 확인한다. `await handle.exportPackage()`가 돌려주는 객체를 JSON으로 저장한다. 새 문맥에서 `await handle.call("load", pkg)`로 열어 `contentRev`와 그림을 대조한다. TTF는 위의 화면 다운로드를 이용한다. 직접 삽입한 편집기는 작업 뒤 `handle.destroy()`로 닫는다.
+
 ## 핵심
 
 - 원형 8칸(기본자 ㄱ ㄴ ㅁ ㅅ ㅇ + 천지인 ㆍ ㅡ ㅣ)을 그리면 나머지 자모와 현대 한글 11,172자를 짓는다. 더 다듬고 싶으면 기본 24칸·확장 40칸까지 그린다(그릴 범위).
-- 사람은 [글꼴 작업실](https://font.tty.link/font-studio.html)에서 긋고, AI는 대화창 답 하나로 그린다 — 칸마다 중심선 SVG 경로를 `FontKku.registerJamo("my-font", { … }, { frame: "box" })`로 등록하고 `jamo-set="my-font"`로 고른다([draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)「세벌·고딕에 그림 세트 걸기」).
+- [글꼴 작업실](https://font.tty.link/font-studio.html#draw)에서 직접 긋거나 코드로 만든다. 칸마다 중심선 SVG 경로를 `FontKku.registerJamo("my-font", { … }, { frame: "box" })`로 등록하고 `jamo-set="my-font"`로 고른다([draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)「세벌·고딕에 그림 세트 걸기」).
 
 ## 글꼴 = 글꼴 모양 × 재료
 
@@ -41,13 +63,13 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 - [작업실](https://font.tty.link/font-studio.html)은 네 페이지다 — 디자인(재료·글꼴 모양·짓는 방식·그리기) · 고치기(미리보기의 자모를 끌어 고치기) · 자소판(그림 자소 글꼴의 칸) · 검수(크기별 실제 글자로 판정·메모). 주소 `?page=design|edit|sheet|review`로 바로 연다.
 - 쉬운 / 정밀 두 보기가 있고, 쉬운 모드만으로 그리기부터 저장까지 끝난다. 저장은 글꼴 묶음 파일 하나(`<이름>.font-kku.json`)다. 내 페이지에 붙일 태그(런타임·글꼴 CSS를 잇는 줄, 있으면 그린 그림 세트·디자인 등록)는 '내보내기 ▾ → 내 페이지에 쓰기 — 코드 복사'로 받고, 글꼴 CSS 파일은 '내보내기 ▾ → CSS만 내려받기'로 받아 페이지 옆에 둔다.
 - 남은 칸은 그리기의 '남은 n칸 한 번에 부탁하는 글 복사'로 AI에게 맡긴다. 그 답(칸마다 `<svg data-jamo=…>`)은 'SVG 가져오기 — AI·다른 도구에서'에 통째로 붙이고 '칸마다 나눠 가져오기'를 누르면 칸 이름대로 들어간다. 8칸 프롬프트의 답(`registerJamo` 코드)은 `<svg>`가 없어 나눠 가져오기가 받지 않는다 — 칸마다 경로를 붙여 '이 칸에 가져오기'로 넣는다.
-- 작업실을 내 페이지에 끼우려면 `FontKkuStudio.mount(요소, { font, page, mode })`(ESM은 `import { mount } from "@tty.link/font-kku/studio"`).
+- 작업실을 번들에 넣을 때도 패키지의 상대 경로를 유지하고 `studioUrl`로 배포한 작업실 문서를 지정한다. 다른 편집기와 초안을 구분하도록 `draftKey`를 쓴다.
 
 ## 경계
 
 - 제목·짧은 강조 문구(1~20자)에만 쓴다. 본문 문단·표·버튼 라벨·입력창에는 쓰지 않는다.
 - 브라우저에서는 자바스크립트 런타임이 그린다. 스크립트가 막힌 곳에서는 글꼴 파일이나 명령줄 `font-kku-text`의 2줄 평문을 쓴다.
-- 원소 획, 칸 계약 그림 세트(`frame: "box"`, 8칸 세트 포함), 그림 자소판과 벡터 자소 세트는 `FontKkuExport.exportFont({ font, jamoSet })`로 TTF·WOFF를 만든다. 등록한 디자인은 `design`에 이름을 준다. 파일에 일부 자모가 빠진 글자는 `report.partial`, 매핑에서 빠진 글자는 `report.missing`에 나온다. 기기 글꼴 재료는 `EXPORT_UNSUPPORTED_FACE`로 거절한다.
+- 원소 획, 칸 계약 그림 세트(`frame: "box"`, 8칸 세트 포함), 그림 자소판과 벡터 자소 세트는 `FontKkuExport.exportFont({ font, jamoSet })`로 TTF를 만든다. `woff`는 브라우저에 따라 `null`일 수 있다. `report.skipped`는 범위 밖 문자, `report.unclipped`는 반영하지 못한 잘림 수다. 등록한 디자인은 `design`에 이름을 준다. 파일에 일부 자모가 빠진 글자는 `report.partial`, 매핑에서 빠진 글자는 `report.missing`에 나온다. 기기 글꼴 재료는 `EXPORT_UNSUPPORTED_FACE`로 거절한다.
 - Python·Go·Rust·Ruby 정적 렌더러(`render_html`)는 공개 전이다. PyPI·Go 모듈·crates.io·RubyGems에 없으니 설치를 안내하지 않는다 — 서버는 원문만 내보내고 브라우저 런타임으로 그린다. 레지스트리에는 npm 패키지 `@tty.link/font-kku`만 있다.
 - 읽기·복사: 런타임은 바탕 요소에 `aria-label`·`role`을 붙이지 않는다. 낭독기는 숨은 원문 `[part="sr-source"]` 하나를 읽고, 원문은 `data-source`에도 남는다. 작성자가 단 `aria-label`은 건드리지 않는다.
 
