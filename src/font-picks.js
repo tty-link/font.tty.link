@@ -26,6 +26,7 @@
     var byId = new Map(fonts.map(function (font) { return [names.canonical(font.id), font]; }));
     var presets = Object.assign({}, lineup.groups, {
       fonts: lineup.featured,
+      shortcut: lineup.groups.shortcut || fonts.filter(function (font) { return font.legacy; }).map(function (font) { return font.id; }),
       shapes: ["auto", "jikgyeol", "gothic"],
       strokes: ["pilgi", "dunggeun", "butgeul"],
       all: Array.from(byId.keys())
@@ -63,6 +64,16 @@
         item.radio.checked = item === sheet;
         item.node.classList.toggle("is-picked", item === sheet);
       });
+      // 주소로 고른 꾸러미는 화면 아래에도 있다. 보일 때까지 기다리면 첫 견본에 글꼴이 없다.
+      if (sheet.font.legacy && !window.FontKku.fontInfo(sheet.host)?.loaded) {
+        var host = sheet.host;
+        var href = new URL("lib/profiles/" + sheet.id + ".css", location.href);
+        window.FontKku.loadFont(href.href).catch(function () {
+          if (host.isConnected && sheet.host === host && !window.FontKku.fontInfo(host)?.loaded) {
+            sheet.node.querySelector(".fp-use").textContent = "글꼴을 불러오지 못했습니다.";
+          }
+        });
+      }
       var making = presets.making.includes(sheet.id);
       var query = new URLSearchParams({ page: making ? "sheet" : "edit", font: sheet.id });
       find("studio").href = "./font-studio.html?" + query.toString();
@@ -204,7 +215,7 @@
       if (!byId.has(id)) return;
       if (selected?.id !== id) {
         search.value = "";
-        preset = ["fonts", "sebeol", "texture", "making", "new", "all"].find(function (key) {
+        preset = ["fonts", "sebeol", "texture", "making", "new", "shortcut", "all"].find(function (key) {
           return presets[key].includes(id);
         });
         show(id);

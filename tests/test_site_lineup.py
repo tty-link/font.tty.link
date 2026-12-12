@@ -53,6 +53,9 @@ def test_groups_and_exact_matches(page, server_url):
     page.click("[data-picks-preset='making']")
     assert ids(page) == MAKING
     assert page.locator(".fp-use").all_text_contents() == ["두 줄로 시작", "받침까지 다듬기"]
+    page.click("[data-picks-preset='shortcut']")
+    assert ids(page) == SHORTCUTS
+    assert page.locator(".fp-use").all_text_contents() == ["꾸러미 · 기기 글꼴"] * len(SHORTCUTS)
     available = page.evaluate("Object.keys(FontKkuThemes.fonts)")
     new = page.locator("[data-picks-preset='new']")
     assert new.is_visible() == bool(set(NEW) & set(available))
@@ -121,6 +124,19 @@ def test_keyboard_and_small_screen(request, server_url, engine):
         expect(page.locator("[data-font-row='sprite-example'] font-kku")).to_have_attribute("data-source", PHRASE)
     finally:
         page.close()
+
+
+def test_shortcut_below_the_fold_opens_without_scroll(page, server_url):
+    # 화면이 작고 맨 아래에 있는 견본도 주소로 고르면 즉시 들어와야 한다.
+    page.set_viewport_size({"width": 335, "height": 410})
+    page.goto(server_url.replace("index.html", "fonts.html?font=blueprint"))
+    assert ids(page) == SHORTCUTS
+    current = page.locator(".is-picked .fp-stage > .font-kku")
+    expect(current).to_have_attribute("data-fy-face", "device", timeout=15000)
+    assert current.evaluate("h => FontKku.fontInfo(h)?.loaded")
+    assert current.evaluate("h => h.getBoundingClientRect().top > innerHeight")
+    assert current.get_attribute("data-fy-font") == "blueprint"
+    assert page.evaluate("window.scrollY") == 0
 
 
 def test_intro_studio_and_copy(page, server_url):
