@@ -107,11 +107,16 @@ def build(out: Path, port: int, package_args: list[str]) -> dict:
     return json.loads(lines[-1]) if lines else {}
 
 
+class PreviewServer(http.server.ThreadingHTTPServer):
+    # 여러 브라우저가 동시에 글꼴과 스크립트를 요청한다. 스모크 서버와 같은 대기열을 쓴다.
+    request_queue_size = 128
+
+
 def serve(root: Path, port: int) -> http.server.ThreadingHTTPServer:
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):  # noqa: D401
             pass
-    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Quiet, directory=str(root)))
+    httpd = PreviewServer(("127.0.0.1", port), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
