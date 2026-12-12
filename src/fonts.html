@@ -718,7 +718,7 @@
             : 'id="sebeolsik" data-default-row';
           return '<article class="k-fontrow' + (starter ? " fl-starter" : "") + '" ' + head + (font.tone ? ' data-tone="' + font.tone + '"' : "") + ">" +
             '<div class="k-fontrow-meta">' +
-            "<h3>" + escapeHtml(font.displayName) + " " + (font.id ? "<code>" + font.id + "</code>" : '<code title="font를 생략해도 같은 모양">auto</code>') + "</h3>" +
+            "<h3>" + escapeHtml(font.name) + " " + (font.id ? "<code>" + font.id + "</code>" : '<code title="font를 생략해도 같은 모양">auto</code>') + "</h3>" +
             "<p>" + escapeHtml(font.desc) + "</p>" +
             '<ul class="k-fontrow-tags">' + meta.map(function (m) { return "<li>" + m + "</li>"; }).join("") +
             (font.use && !starter ? "<li>어울리는 곳: " + escapeHtml(font.use) + "</li>" : "") +
@@ -777,7 +777,7 @@
             : '<a class="k-btn k-btn--small" href="#' + item.font + '">같은 획의 자소판 글꼴</a>';
           return '<article class="k-fontrow fl-setrow" id="set-' + item.id + '" data-set-row="' + item.id + '">' +
             '<div class="k-fontrow-meta">' +
-            "<h3>" + escapeHtml(item.displayName || item.name) + " <code>" + item.id + "</code></h3>" +
+            "<h3>" + escapeHtml(item.name) + " <code>" + item.id + "</code></h3>" +
             "<p>" + desc + "</p>" +
             '<ul class="k-fontrow-tags">' + tags.map(function (m) { return "<li>" + m + "</li>"; }).join("") + "</ul>" +
             '<div class="k-fontrow-actions">' +
@@ -790,9 +790,14 @@
         document.querySelector("[data-fontgroups]").innerHTML = GROUPS.map(function (group) {
           var list = group.id === "set" ? SET_ROWS : FONTS.filter(function (font) { return font.group === group.id; });
           if (!list.length) return "";
+          // 제목과 행 안의 모든 조작은 같은 표시 이름을 읽는다. 파일에 쓰는 이름은 원본에 남긴다.
+          var render = group.id === "set" ? setRow : row;
+          var rows = list.map(function (item) {
+            return render(Object.assign({}, item, { name: item.displayName || item.name }));
+          });
           return '<h3 class="k-font-group" id="fonts-' + group.id + '">' + group.name + " <span>" + group.note + " · " + list.length + "종</span></h3>" +
             (group.lead ? '<p class="k-note fl-group-lead">' + group.lead + "</p>" : "") +
-            '<div class="k-fontlist" data-fontlist="' + group.id + '">' + list.map(group.id === "set" ? setRow : row).join("") + "</div>";
+            '<div class="k-fontlist" data-fontlist="' + group.id + '">' + rows.join("") + "</div>";
         }).join("");
 
         /* 만들기 카드의 8칸 견본도 답이 정한 굵기 그대로 — 적어 둔 값과 다르면 고쳐 다시 그린다 */
