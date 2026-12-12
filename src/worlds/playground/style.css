@@ -2,6 +2,9 @@
 .wh-playground .wh-frame {touch-action:pan-y;}
 .wh-playground .wh-frame [part~="jamo"] {cursor:grab;}
 .wh-playground .wh-frame [part~="jamo"]:active {cursor:grabbing;}
+/* 밝은 공과 강조한 자모가 겹쳐도 글자의 윤곽을 읽을 수 있게 한다. */
+.wh-playground .wh-frame:has([data-emphasis]) .world-art {opacity:.48}
+.wh-playground .wh-letters[data-emphasis] {filter:drop-shadow(0 2px 1px #35136299)}
 .wh-playground .world-art circle { animation:wh-float 3.3s infinite alternate ease-in-out; }
 .wh-playground .world-art circle:nth-child(n+3) { animation-delay:-1.8s; }
 .wh-playground .wh-letters[data-emphasis="jamo"] [part~="jamo"],

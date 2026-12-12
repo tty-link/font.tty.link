@@ -8,7 +8,7 @@ WorldStage.define("anatomy", ctx => {
     const [label, part] = roles[state.role];
     ctx.show(preview ? ctx.sample : ctx.text, {set:state.round ? "world-round" : "world-square", width:".086em"});
     frame.dataset.part = part;
-    const missing = !ctx.word.querySelector('[data-sprite-jamo="ㅁ"]');
+    const missing = !ctx.word.querySelector('[data-cell="ㅁ"]');
     if (preview) {
       ctx.example();
       ctx.explain("예문에서 ‘꿈’과 ‘봄’의 ㅁ만 둥글게 그렸어요.");
@@ -28,7 +28,7 @@ WorldStage.define("anatomy", ctx => {
     render();
   });
   return {render,action() {
-    preview = !ctx.word.querySelector('[data-sprite-jamo="ㅁ"]');
+    preview = !ctx.word.querySelector('[data-cell="ㅁ"]');
     state.round = preview || !state.round;
     state.role = 0;
     render();

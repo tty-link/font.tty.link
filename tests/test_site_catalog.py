@@ -1,7 +1,6 @@
 """세계 목록에서 키보드·해시 이동과 저장 실패를 확인한다."""
 import pytest
 from playwright.sync_api import expect
-from test_site_smoke import browser, firefox, page, playwright_driver, server_url, webkit
 
 
 @pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])

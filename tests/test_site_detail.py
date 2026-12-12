@@ -3,7 +3,6 @@
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
-from test_site_smoke import browser, page, playwright_driver, server_url  # noqa: F401
 
 
 def open_guide(page, server_url, topic="build"):

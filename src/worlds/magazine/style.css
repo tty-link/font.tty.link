@@ -8,6 +8,7 @@
   .wh-magazine .wh-frame.oblique {padding-block:26px 36px}
 }
 .wh-magazine .wh-frame.oblique .wh-letters { rotate:-7deg; }
+.wh-magazine .wh-long .world-art {opacity:.35}
 .wh-magazine .wh-frame .wh-letters {transition:rotate .35s}
 .wh-magazine .wh-frame::before {content:"제 01 호　 ·　 오늘의 표제";position:absolute;top:9%;left:6%;font:600 11px var(--k-mono);letter-spacing:.14em}
 .wh-magazine .wh-frame:not([data-example])::after {content:"폰꾸　 /　 한글 잡지";position:absolute;bottom:9%;right:6%;font:600 11px var(--k-mono);letter-spacing:.14em}

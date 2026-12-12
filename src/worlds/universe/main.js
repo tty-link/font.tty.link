@@ -17,7 +17,8 @@ WorldStage.define("universe", ctx => {
     ctx.explain(preview ? "예문의 받침에만 별빛을 입혔어요." :
       !available ? "한글을 넣으면 첫소리나 받침을 빛낼 수 있어요." :
       lit ? target + "만 별빛으로 칠했어요. 나머지 자모와 원문은 그대로예요." :
-      final ? "‘더 해보기’에서 자모를 별처럼 흩어 보세요." : "받침이 없는 문장이라 첫소리를 골랐어요.");
+      !final ? "받침이 없는 문장이라 첫소리를 골랐어요." :
+      ctx.quiet ? "입력한 글자에서 받침의 색이 달라져요." : "‘더 해보기’에서 자모를 별처럼 흩어 보세요.");
     scatterButton.hidden = !available || ctx.quiet;
   }
   function scatter() {

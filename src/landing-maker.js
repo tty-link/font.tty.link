@@ -47,7 +47,7 @@
 
   // ── 세트 ───────────────────────────────────────────────────
   var answers = {};
-  S.sets.forEach(function (set) { answers[set.id] = S.read(set); });
+  S.sets.forEach(function (set) { answers[set.id] = S.register(set.id); });
 
   var state = {
     source: S.sets[0].id,      // 고른 AI 세트(직접 그리기는 이 세트를 복사해 시작한다)
@@ -147,49 +147,8 @@
     return Array.from(text).filter(function (ch) { return ch >= "가" && ch <= "힣"; }).length;
   }
 
-  // ── 칸 그림 ─────────────────────────────────────────────────
-  function shapeNode(shape) {
-    var item = typeof shape === "string" ? { d: shape } : shape;
-    var node;
-    if (item.ellipse) {
-      node = document.createElementNS(SVG_NS, "ellipse");
-      node.setAttribute("cx", item.ellipse[0]);
-      node.setAttribute("cy", item.ellipse[1]);
-      node.setAttribute("rx", item.ellipse[2]);
-      node.setAttribute("ry", item.ellipse[3]);
-    } else {
-      node = document.createElementNS(SVG_NS, "path");
-      node.setAttribute("d", item.d);
-    }
-    if (item.fill) node.setAttribute("data-fill", "");
-    node.setAttribute("pathLength", "1");
-    return node;
-  }
-
-  /* 칸 하나 — 그림 범위(box)를 칸에 꽉 차게. 획 굵기는 펜 굵기를 칸 크기에 맞춰 */
-  function cellSvg(cell) {
-    var svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("aria-hidden", "true");
-    if (!cell) {
-      svg.setAttribute("viewBox", "0 0 100 100");
-      return svg;
-    }
-    var box = cell.box || [0, 0, 100, 100];
-    var w = Math.max(box[2] - box[0], 1);
-    var h = Math.max(box[3] - box[1], 1);
-    var side = Math.max(w, h, 40);
-    var cx = (box[0] + box[2]) / 2;
-    var cy = (box[1] + box[3]) / 2;
-    svg.setAttribute("viewBox", [cx - side / 2, cy - side / 2, side, side].map(function (n) { return Math.round(n * 10) / 10; }).join(" "));
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    var stroke = parseFloat(state.width) * 70 * side / 100;
-    (cell.shapes || []).forEach(function (shape) {
-      var node = shapeNode(shape);
-      node.setAttribute("stroke-width", String(Math.max(2.5, Math.round(stroke * 10) / 10)));
-      svg.appendChild(node);
-    });
-    return svg;
-  }
+  var shapeNode = S.shapeNode;
+  function cellSvg(cell) { return S.cellSvg(cell, state.width); }
 
   var cellsMount = $("[data-maker-cells]", maker);
   /* 칸 단추를 새로 만든다 — 그 안에 있던 키보드 포커스는 같은 칸의 새 단추로 옮긴다(body로 떨어지지 않게) */
@@ -395,7 +354,7 @@
     draftStatus.toggleAttribute("data-unsaved", !!pendingDraft);
     var message = pendingDraft ? "이 화면에서만 유지돼요. 떠나기 전에 내 글꼴 HTML을 받아 두세요." :
       draft ? "이 브라우저에 저장했어요. 다음에는 ‘이어 그리기’로 여세요." :
-        "직접 그린 칸을 이 브라우저에 저장합니다.";
+        "브라우저가 저장을 허용하면 그린 칸을 여기에 남겨 둬요.";
     if (draftStatus.textContent !== message) draftStatus.textContent = message;
   }
 

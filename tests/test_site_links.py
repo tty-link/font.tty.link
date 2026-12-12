@@ -4,7 +4,6 @@ import pytest
 from playwright.sync_api import expect
 
 from playwright_smoke import studio_content
-from test_site_smoke import browser, page, playwright_driver, server_url
 
 
 def test_copy_immediately_keeps_the_full_phrase(page, server_url):

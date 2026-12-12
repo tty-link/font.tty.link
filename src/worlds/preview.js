@@ -55,7 +55,10 @@
       if (!card.isConnected) return;
       card.prepend(design.template.content.cloneNode(true));
       if (!window.FontKku) return;
-      if (design.set) letters.dataset.jamoSet = design.set;
+      if (design.set) {
+        FontKkuLandingSets.register(design.set);
+        letters.dataset.jamoSet = design.set;
+      }
       letters.dataset.wrapUnit = "glyph";
       const width = Math.max(1, Math.min(9, Array.from(sample).length));
       letters.dataset.size = "min(38px, " + Math.floor(82 / width) + "cqw)";

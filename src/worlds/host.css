@@ -212,7 +212,7 @@
 }
 @media(max-width:400px) {
   .wh-home .wh-action {font-size:.84rem; padding-inline:11px}
-  .wh-rate {display:none}
+  .wh-rate {margin-right:6px;padding-right:6px}
   .wh-controls {gap:3px}
   .wh-home .wh-all {padding-inline:9px}
 }

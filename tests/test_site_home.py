@@ -31,6 +31,15 @@ def test_worlds_keep_input_while_exploring(request, engine, server_url):
             field.fill("여우")
             expect(letters).to_have_attribute("data-source", "여우")
             expect(page.locator(".wh-frame[data-example]")).to_have_count(0)
+            if key in {"anatomy", "factory"}:
+                field.fill("ㅁ")
+                expect(button).not_to_have_text("ㅁ 예시 보기")
+                path = letters.locator('[data-cell="ㅁ"] path').first
+                before = path.get_attribute("d")
+                button.click()
+                expect(path).not_to_have_attribute("d", before)
+                expect(letters).to_have_attribute("data-source", "ㅁ")
+        field.fill("여우")
         page.evaluate("location.hash = 'world=universe'")
         expect(button).to_have_text("첫소리 빛내기")
         button.click()
@@ -103,10 +112,26 @@ def test_worlds_recover_settings_and_load_variation_on_demand(page, smoke_target
     page.goto(url + "#world=factory")
     expect(page.locator(".wh-factory")).to_be_visible()
     assert resources == []
+    page.wait_for_selector(".wh-window .font-kku")
+    # 공장 자체는 도형을 쓰므로 옆에 추천한 세계의 필체만 먼저 필요하다.
+    preview = page.locator(".wh-window .font-kku").get_attribute("data-jamo-set")
+    assert page.evaluate("FontKku.jamoSets().filter(id => id.startsWith('claude-'))") == (
+        [preview] if preview and preview.startswith("claude-") else []
+    )
     for name in ["anatomy", "museum", "playground", "vending", "factory", "vending"]:
         page.evaluate("id => location.hash = 'world=' + id", name)
         expect(page.locator(".wh-home")).to_have_attribute("data-world", name)
         page.locator(".wh-action").click()
-        expect(page.locator(".wh-letters [part~=jamo]").first).to_be_visible()
+        if name == "museum":
+            # 여덟 칸, 특히 짧은 획은 일반 글꼴의 점이 아닌 붓펜 세트의 실제 그림으로 전시한다.
+            expect(page.locator(".wh-exhibit svg[data-origin-cell]")).to_have_count(8)
+            dot = page.evaluate("FontKkuLandingSets.read(FontKkuLandingSets.byId('claude-brush-1')).cells['ㆍ'].shapes[0]")
+            expect(page.locator('.wh-exhibit [data-origin-cell="ㆍ"] path')).to_have_attribute("d", dot)
+            page.locator(".wh-action").click()
+            expect(page.locator('.wh-exhibit [data-origin-cell="ㆍ"] path')).to_have_count(2)
+            expect(page.locator('.wh-exhibit .font-kku [data-cell="ㆍ"] path')).to_have_count(2)
+            assert page.locator(".wh-exhibit .font-kku").evaluate_all("nodes => nodes.map(n => n.dataset.source)") == ["ㅏ", "ㅗ"]
+        else:
+            expect(page.locator(".wh-letters [part~=jamo]").first).to_be_visible()
     assert len(resources) == 1
     assert not errors

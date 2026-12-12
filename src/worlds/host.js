@@ -298,7 +298,7 @@
       rotation.classList.toggle("is-paused", paused);
       rotation.title = "세계 자동 전환 " + (paused ? "다시 시작" : "일시정지") + " · " + label + " 간격";
       rotation.setAttribute("aria-label", rotation.title);
-      rotation.querySelector("span").textContent = paused ? "멈춤" : "자동 " + label;
+      rotation.querySelector("span").textContent = paused ? "재개" : "자동 " + label;
     }
     showPace();
     let offset = 1;
