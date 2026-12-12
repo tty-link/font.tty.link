@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko" data-en-title="Korean keyboard — font-kku">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 설명서" />
+    <link rel="canonical" href="https://font.tty.link/type.html" />
+    <title>한글 입력기 — 폰꾸 font-kku</title>
+    <meta name="description" content="영문 자판이나 화면 자판으로 두벌식·세벌식 한글을 입력하세요. 기기 한글 글꼴과 입력기 없이도 한글을 읽고 복사하거나 메모장과 전광판에서 이어 쓸 수 있어요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="한글 입력기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="영문 자판이나 화면 자판으로 두벌식·세벌식 한글을 입력하세요. 기기 한글 글꼴과 입력기 없이도 한글을 읽고 복사하거나 메모장과 전광판에서 이어 쓸 수 있어요." />
+    <meta property="og:image" content="tool-covers/type.png" />
+    <meta property="og:image:alt" content="영문 자판에서 gksrmf를 입력하면 한글 두 글자가 됩니다." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul sprite-system pixel"></script>
+    <script src="lib/font-kku-ime.js"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./apps.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./writing.css" />
+    <link rel="stylesheet" href="./type.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20" data-nofont-font="pixel">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main class="k-wrap writing-page">
+      <noscript>이 도구를 사용하려면 자바스크립트를 켜 주세요. Please enable JavaScript to use this tool.</noscript>
+      <div class="writing-error" data-writing-error role="alert" hidden>
+        <p></p><a href="./type.html" data-en="Start fresh">새 입력기 열기</a>
+      </div>
+      <div class="type-head">
+        <div>
+          <a class="writing-crumb" href="./apps.html" data-en="← All tools">← 도구 모음</a>
+          <h1 id="type-title" data-en-label="Korean keyboard" class="font-kku k-h1 k-mark" data-nofont-font="sprite-system" data-size="clamp(36px, 5vw, 64px)">한글 입력기</h1>
+          <p data-en="Type Korean on an English keyboard or tap the keys below. No Korean font or input method needed.">영문 자판이나 아래 키를 눌러 보세요. 기기에 한글 글꼴과 입력기가 없어도 돼요.</p>
+        </div>
+        <button type="button" class="type-example" data-type-example data-en-label="Insert an example" aria-label="예문 넣기">
+          <span data-en="Try it">예문 넣기</span>
+          <span data-type-keys></span>
+          <span aria-hidden="true">→</span>
+          <font-kku font="sprite-system" size="29" data-type-sample>한글</font-kku>
+        </button>
+      </div>
+
+      <div class="type-desk" data-writing data-type-app hidden>
+        <section class="type-work" aria-label="입력" data-en-label="Type Korean">
+          <div class="app-toolbar">
+            <button type="button" class="app-mode" data-ime-toggle aria-label="한/영 전환" data-en-label="Korean / English">
+              <span class="app-mode-badge" data-ime-badge></span>
+              <span data-ime-mode-label></span>
+            </button>
+            <div class="k-chips" role="group" aria-label="자판 배열" data-en-label="Keyboard layout" data-layouts></div>
+            <button type="button" class="writing-quiet" aria-controls="screen-keys" data-keyboard-toggle aria-expanded="true" data-en="On-screen keys">화면 자판</button>
+          </div>
+          <div class="type-paper">
+            <div data-type-editor></div>
+            <div class="type-meta">
+              <span data-type-status></span>
+              <button type="button" class="writing-quiet" data-write-clear data-en="Clear">지우기</button>
+            </div>
+          </div>
+
+          <a class="writing-skip" href="#type-actions" data-en="Skip keys to copy or share">자판 건너뛰고 복사·공유로</a>
+          <div id="screen-keys" data-keyboard-wrap>
+            <div data-keyboard></div>
+            <ul class="kk-legend">
+              <li><i style="background:#d62839"></i><span data-en="Initial">초성</span></li>
+              <li><i style="background:#1f4fd1"></i><span data-en="Vowel">중성</span></li>
+              <li><i style="background:#12965f"></i><span data-en="Final">종성</span></li>
+              <li><kbd>Shift + Space</kbd><span data-en="Korean / English">한/영 전환</span></li>
+            </ul>
+          </div>
+        </section>
+
+        <aside class="type-out" id="type-actions" aria-label="내 글 사용하기" data-en-label="Use your text" tabindex="-1">
+          <h2 data-en="Use your text">내 글 사용하기</h2>
+          <div class="type-buttons">
+            <button type="button" class="k-btn k-btn--primary" data-write-copy data-type-copy data-en="Copy text">글 복사</button>
+            <button type="button" class="k-btn" data-write-download data-en="Download .txt">.txt 내려받기</button>
+          </div>
+          <p data-en="Paste as ordinary Unicode text anywhere that supports Korean.">한글을 지원하는 곳에 일반 유니코드 글로 붙여 넣을 수 있어요.</p>
+          <div class="type-next">
+            <button type="button" data-send="memo.html"><span data-en="Continue in Notepad">메모장에 이어 쓰기</span><span aria-hidden="true">→</span></button>
+            <button type="button" data-send="sign.html"><span data-en="Show on LED sign">전광판에 띄우기</span><span aria-hidden="true">→</span></button>
+          </div>
+          <div class="writing-preview" data-sign-preview hidden>
+            <p data-en="Line breaks become spaces on a sign.">전광판에는 줄바꿈이 공백으로 바뀌어요.</p>
+            <font-kku font="pixel" size="24" wrap-unit="glyph"></font-kku>
+            <button type="button" class="k-btn" data-send="sign.html" data-confirm-line data-en="Send as one line">한 줄로 보내기</button>
+          </div>
+          <p data-en="Continue in this tab. Your saved note stays separate.">이 탭에서 이어 써요. 기기에 저장한 메모는 따로 남아요.</p>
+          <details class="writing-share" data-writing-share></details>
+          <p class="writing-status" data-write-status role="status"></p>
+          <textarea data-copy-fallback readonly hidden aria-label="직접 복사할 글" data-en-label="Copy manually"></textarea>
+        </aside>
+      </div>
+
+      <details class="writing-tips">
+        <summary data-en="How the keyboard works">자판과 한글 입력 방법</summary>
+        <ul>
+          <li><span data-en="On 2-set, type">두벌식에서</span> <kbd>gksrmf</kbd> → <font-kku size="22" font="sprite-system">한글</font-kku>. <span data-en="Hold Shift for double consonants.">된소리는 Shift를 누른 채 입력하세요.</span></li>
+          <li><span data-en="On 3-set 390 or Final, type">세벌식 390·최종에서</span> <kbd>jfs</kbd> → <font-kku size="22" font="sprite-system">안</font-kku>. <span data-en="There are separate keys for initial consonants, vowels and final consonants.">초성·중성·종성 키가 따로 있어요.</span></li>
+          <li data-en="Backspace removes one jamo from the underlined syllable. Use Ctrl or Cmd + Z to undo.">밑줄 친 글자는 조합 중이에요. Backspace로 한 자모씩 지우고 Ctrl 또는 Cmd + Z로 되돌리세요.</li>
+          <li data-en="The page draws Korean using image jamo. This keyboard and rendering work inside these tools. Text is not saved automatically here.">이 화면에서는 폰꾸가 자모 그림으로 한글을 그려요. 입력기와 그림 글꼴은 웹 도구 안에서만 작동해요. 입력한 글은 자동 저장되지 않아요.</li>
+        </ul>
+      </details>
+    </main>
+
+    <script src="./demo.js"></script>
+    <script src="./app-kit.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="lib/authoring/font-studio-util.js"></script>
+    <script src="lib/authoring/font-studio-draw-model.js"></script>
+    <script src="./pen-kit.js"></script>
+    <script src="./writing.js"></script>
+    <script src="./type.js"></script>
+  </body>
+</html>

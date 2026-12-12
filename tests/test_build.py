@@ -201,7 +201,7 @@ class WorldRegistry(unittest.TestCase):
         story = [{"id": "start", "title": "손으로 그리기", "body": "바탕이 되는 한 칸을 그려 봐요.",
                   "covers": ["make", "edit"], "demo": "ink", "sample": "꿈이 피는 봄"},
                  {"id": "end", "title": "문장으로", "body": "현대 한글 11,172자를 조립해요.",
-                  "covers": ["use", "build", "express"], "demo": "try-a-sentence", "sample": "한글"}]
+                  "covers": ["use", "build", "express", "export"], "demo": "try-a-sentence", "sample": "한글"}]
         (directory / "story.json").write_text(json.dumps(story))
         return directory
 
@@ -225,7 +225,7 @@ class WorldRegistry(unittest.TestCase):
                 registry = self.registry(files)
                 expected = [key for _, key in sorted((n % 3, f"world-{n}") for n in range(1, size + 1))]
                 self.assertEqual([world["id"] for world in registry["worlds"]], expected)
-                self.assertEqual(set(registry["topics"]), {"build", "edit", "make", "express", "use"})
+                self.assertEqual(set(registry["topics"]), {"build", "edit", "make", "express", "use", "export"})
                 links = "\n".join(f'<li><a href="./index.html#world={key}">한글 {key}</a></li>' for key in expected)
                 self.assertEqual(files["worlds.html"].decode(), f"<ol>{links}</ol>")
                 self.assertEqual(json.loads(files[B.MANIFEST])["sha256"]["worlds/registry.js"],
@@ -236,7 +236,7 @@ class WorldRegistry(unittest.TestCase):
         directory = self.add_world("new", name="빛 & <소리>", aliases=["old"], **extras)
         story_path = directory / "story.json"
         story = list(reversed(json.loads(story_path.read_text())))
-        story[0].update(body="문장을 다시 써 보세요.", covers=["use", "express", "build", "edit"])
+        story[0].update(body="문장을 다시 써 보세요.", covers=["use", "express", "build", "edit", "export"])
         story_path.write_text(json.dumps(story))
         files = self.build()
         entry = self.registry(files)["worlds"][0]
@@ -299,7 +299,8 @@ class WorldRegistry(unittest.TestCase):
         path = self.add_world("first") / "story.json"
         original = json.loads(path.read_text())
         for fields, problem in [
-            ({"id": "start"}, "duplicate scene"), ({"covers": ["express", "use"]}, "missing topics: build"),
+            ({"id": "start"}, "duplicate scene"), ({"covers": ["express", "use", "export"]}, "missing topics: build"),
+            ({"covers": ["express", "use", "build"]}, "missing topics: export"),
             ({"covers": ["unknown"]}, "unknown topics"), ({"sample": ""}, "sample"),
             ({"demo": "  "}, "demo"), ({"body": None}, "body"), ({"title": None}, "title"),
             ({"body": "한글 11,173자"}, "syllable count"), ({"title": "11171개의 음절"}, "syllable count"),

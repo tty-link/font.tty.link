@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/ai-font.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>AI와 글꼴 만들기 — 폰꾸 font-kku</title>
+    <meta name="description" content="좋아하는 글씨를 말로 설명하고, AI가 그려 준 자모로 내 글꼴을 만드세요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AI와 글꼴 만들기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="좋아하는 글씨를 말로 설명하고, AI가 그려 준 자모로 내 글꼴을 만드세요." />
+    <meta property="og:image" content="tool-covers/ai-font.png" />
+    <meta property="og:image:alt" content="나만의 글꼴을 만드는 AI 요청문과 자모 편집 도구." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./creative.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main class="k-wrap cr-page" data-creative="ai-font">
+      <header class="cr-head">
+        <div>
+          <a class="cr-back" href="./apps.html">← 도구 모음</a>
+          <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">AI와 글꼴 만들기</h1>
+          <p>좋아하는 글씨를 말로 설명하고, AI가 그려 준 자모로 내 글꼴을 만드세요.</p>
+        </div>
+        <button type="button" id="cr-open-share" aria-controls="cr-share">링크 공유 ↗</button>
+      </header>
+      <div class="cr-workspace">
+        <section class="cr-column cr-stick" aria-label="AI 글꼴 견본">
+          <div class="cr-card cr-proof">
+            <div class="cr-plate">
+              <div class="cr-row">
+                <span class="cr-pill" id="ai-badge">실제 AI 답변 견본</span>
+                <button id="ai-compare" type="button" aria-pressed="false" hidden>처음 모양 보기</button>
+              </div>
+              <div class="cr-preview" tabindex="0" role="region" aria-label="글꼴 미리보기">
+                <font-kku id="ai-preview" size="clamp(40px, 6.5vw, 78px)" wrap-unit="glyph">마음을 담아</font-kku>
+              </div>
+              <div class="cr-row"><span id="ai-author"></span></div>
+            </div>
+            <div class="cr-compose">
+              <div>
+                <label for="cr-text" class="cr-label">내 문구로 확인하기</label>
+                <input type="text" id="cr-text" value="마음을 담아" maxlength="80" placeholder="문구를 입력하세요" />
+              </div>
+              <div>
+                <label for="ai-samples" class="cr-label">실제로 AI가 그린 글꼴</label>
+                <select id="ai-samples"></select>
+                <p class="cr-note" id="ai-history"></p>
+                <p class="cr-note" id="ai-compare-hint" hidden>처음 모양을 보고 있어요. 파일과 공유, 다른 도구로 보낼 때는 현재 편집본을 써요.</p>
+              </div>
+              <div class="cr-actions">
+                <button type="button" id="ai-file" class="cr-solid">글꼴 파일 받기 →</button>
+                <button type="button" id="ai-hand">손글씨로 다듬기 →</button>
+              </div>
+            </div>
+            <details class="cr-source">
+              <summary>원본과 편집본 저장하기</summary>
+              <p class="cr-note">처음 읽은 자모의 선 모양과 편집본을 각각 JSON으로 저장합니다. 나중에 ‘받은 그림 검토’에서 다시 열 수 있어요.</p>
+              <div class="cr-actions">
+                <button type="button" id="ai-original">원본 JSON ↓</button>
+                <button type="button" id="ai-edited">편집본 JSON ↓</button>
+                <button type="button" id="ai-studio">글꼴 작업실로 →</button>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <div class="cr-column">
+          <section class="cr-card" aria-labelledby="ai-describe">
+            <h2 id="ai-describe"><span class="ai-step">1</span>원하는 글씨를 알려 주세요</h2>
+            <div>
+              <label for="ai-wish" class="cr-label">글씨 느낌</label>
+              <input type="text" id="ai-wish" maxlength="240" value="둥근 돌멩이를 닮은 글씨" />
+            </div>
+            <div class="cr-actions">
+              <button type="button" class="cr-solid" id="ai-copy">요청문 복사</button>
+              <button type="button" id="ai-example">견본의 느낌으로</button>
+            </div>
+            <p class="cr-note">복사한 요청문을 사용 중인 AI에 붙여 넣어 주세요. 이 페이지에서는 AI에 직접 전송하지 않아요.</p>
+            <details id="ai-prompt">
+              <summary>요청문 미리보기</summary>
+              <textarea aria-label="생성된 요청문" id="ai-request" rows="7" readonly></textarea>
+            </details>
+          </section>
+          <section class="cr-card" aria-labelledby="ai-review-title">
+            <h2 id="ai-review-title"><span class="ai-step">2</span>받은 그림 검토</h2>
+            <div>
+              <label for="ai-answer" class="cr-label">AI가 그린 SVG 또는 자모 JSON</label>
+              <textarea id="ai-answer" rows="4" spellcheck="false" placeholder="답을 여기에 붙여 넣어 주세요."></textarea>
+            </div>
+            <div class="cr-actions">
+              <button type="button" id="ai-review" class="cr-solid">그림 검토</button>
+              <button type="button" id="ai-open">파일 열기</button>
+              <input type="file" hidden id="ai-input" accept=".svg,.txt,.json,image/svg+xml,application/json,text/plain" aria-label="자모 파일" />
+              <button type="button" id="ai-fill" class="cr-bare">견본으로 연습</button>
+            </div>
+            <p class="cr-note">자모마다 <code>data-jamo</code>를 붙인 SVG에서 선 모양만 읽어요. ㅡ와 ㅇ이 있으면 새 글꼴이 되고, 일부만 보내면 해당 칸만 바꿔요.</p>
+            <p id="ai-checked" role="status"></p>
+            <div id="ai-review-grid" class="ai-grid" hidden></div>
+            <div id="ai-review-actions" class="cr-actions" hidden>
+              <button type="button" id="ai-use" class="cr-solid">검토한 그림 적용</button>
+              <button type="button" id="ai-cancel">취소</button>
+            </div>
+          </section>
+          <section class="cr-card" aria-labelledby="ai-adjust-title">
+            <h2 id="ai-adjust-title"><span class="ai-step">3</span>마음에 드는 모양으로 다듬기</h2>
+            <div>
+              <div class="cr-row">
+                <label for="ai-stroke" class="cr-label">전체 획 굵기</label>
+                <output id="ai-stroke-value" for="ai-stroke" class="cr-serial"></output>
+              </div>
+              <input type="range" id="ai-stroke" min="1" max="24" value="10" step="0.1" />
+            </div>
+            <div id="ai-cells" role="group" class="ai-grid" aria-label="고칠 자모"></div>
+            <div class="cr-row">
+              <h3 id="ai-current"></h3>
+              <button type="button" id="ai-revert" class="cr-bare">이 칸 되돌리기</button>
+            </div>
+            <div class="cr-actions">
+              <button type="button" id="ai-left">↶ 왼쪽 5°</button>
+              <button type="button" id="ai-right">↷ 오른쪽 5°</button>
+            </div>
+            <details id="ai-advanced">
+              <summary>선 모양 직접 고치기</summary>
+              <p class="cr-note">선 하나에 한 줄씩 SVG 경로의 d 값을 적고 적용하세요.</p>
+              <textarea id="ai-path" rows="4" spellcheck="false" aria-label="선 모양"></textarea>
+              <button type="button" id="ai-path-apply">이 칸에 적용</button>
+            </details>
+          </section>
+        </div>
+      </div>
+      <details id="cr-share" class="cr-share cr-card">
+        <summary>링크로 공유하기</summary>
+        <p id="cr-share-scope"></p>
+        <p class="cr-note">서버에 저장하지 않고 주소에 담아요. 주소를 아는 사람은 누구나 열어 자기 화면에서 고칠 수 있어요. 도구 주소만 복사하면 예문으로 열립니다.</p>
+        <div class="cr-actions">
+          <button type="button" id="cr-copy-result" class="cr-solid">공유 주소 복사</button>
+          <button type="button" id="cr-copy-tool">도구 주소만 복사</button>
+        </div>
+      </details>
+      <div id="cr-feedback" role="status"></div>
+      <dialog id="cr-dialog" aria-labelledby="cr-manual-title">
+        <h2 id="cr-manual-title">아래 내용을 직접 복사해 주세요</h2>
+        <textarea id="cr-manual" aria-label="복사할 내용" rows="5" readonly></textarea>
+        <form method="dialog"><button type="submit">닫기</button></form>
+      </dialog>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT</span>
+        <nav aria-label="바닥 링크">
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+          <a href="lib/docs/GLOSSARY.md">용어집</a>
+          <a href="./docs.html#dev-tools">개발 도구</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="./creative.js"></script>
+    <script src="./lib/authoring/font-studio-util.js"></script>
+    <script src="./lib/authoring/font-studio-draw-model.js"></script>
+    <script src="./pen-kit.js"></script>
+    <script src="./landing-ai-sets.js" data-lazy-sets></script>
+    <script src="./ai-font.js"></script>
+  </body>
+</html>

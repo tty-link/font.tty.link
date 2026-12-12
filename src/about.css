@@ -246,3 +246,6 @@ html {scroll-behavior:auto}
   .ab-sheet [data-file-host] {padding-block:.55rem}
   .ab-output {padding:.75rem}
 }
+
+.ab-routes { display:flex; flex-wrap:wrap; gap:0 1.35rem; margin-top:.75rem; }
+.ab-routes a { display:inline-flex; align-items:center; min-height:42px; color:#b52b26; font-weight:700; text-underline-offset:4px; }

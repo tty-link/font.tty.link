@@ -1,4 +1,4 @@
-/* 공개 페이지와 작업실이 같은 메뉴를 쓴다. 좁은 화면의 두 바로가기는
+/* 공개 페이지와 작업실이 같은 메뉴를 쓴다. 좁은 화면의 세 바로가기는
  * demo.js에서 목록 밖으로 옮긴다. 각 목적지에는 링크가 하나뿐이다. */
 [data-demo-nav] {
   --nav-red: #bc2033;
@@ -82,7 +82,7 @@
   border: 1px solid var(--nav-line);
   box-shadow: 0 16px 38px #3728161a, 0 3px 7px #3728160a;
 }
-:is([data-nav-group="make"], [data-nav-group="read"]) .nav-panel {
+[data-nav-group="read"] .nav-panel {
   left: auto;
   right: -0.7rem;
 }
@@ -114,8 +114,8 @@
   background: #ffefed;
   color: #c22439;
 }
-[data-nav-group="style"] .nav-swatch { background: #fff3ce; color: #845008; }
-[data-nav-group="make"] .nav-swatch { background: #e9f8f1; color: #08764b; }
+.nav-swatch:has(.nav-fonts), .nav-swatch:has(.nav-effects) { background: #fff3ce; color: #845008; }
+.nav-swatch:has(.nav-remix), .nav-swatch:has(.nav-create) { background: #e9f8f1; color: #08764b; }
 [data-nav-group="read"] .nav-swatch { background: #eff3ff; color: #224ec1; }
 .nav-shortcuts {
   display: grid;
@@ -191,6 +191,13 @@
   }
   .demo-topbar .demo-brand { padding-inline: 0; }
 }
+@media (max-width: 27.5em) {
+  [data-demo-nav][data-compact] { gap: 1px; }
+  [data-demo-nav][data-compact] > a { padding-inline: .48rem; }
+  [data-demo-nav][data-compact] > .nav-toggle { width: 36px; }
+  [data-compact] .nav-font-studio { display: none; }
+  .k-header .k-header-inner, .demo-topbar { gap: 5px; }
+}
 @media (max-width: 23.5em) {
   [data-compact] .nav-font-studio { display: none; }
   .k-header .k-brand, .demo-topbar .demo-brand { gap: 0.35rem; }
@@ -198,6 +205,11 @@
   [data-compact] .nav-panel > a { gap: 0.38rem; padding-inline: 0.25rem; }
   [data-compact] .nav-shortcuts { margin-inline: 0.1rem; }
   [data-compact] .nav-shortcuts a { font-size: 0.77rem; }
+}
+@media (max-width: 23.5em) {
+  [data-demo-nav][data-compact] > a { font-size: .82rem; padding-inline: .38rem; }
+  .k-header .k-brand-name, .demo-topbar .demo-brand-text { display: none; }
+  .k-header .k-stamp { inline-size: 32px; block-size: 32px; }
 }
 @media (max-width: 21em) {
   .k-header .k-brand-name span, .demo-topbar .demo-brand-text span { display: none; }

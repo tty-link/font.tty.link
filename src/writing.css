@@ -1,0 +1,530 @@
+/* 긴 글을 직접 편집하는 세 도구만 공유한다. */
+.writing-page {
+  padding-block: clamp(1.4rem, 3.8vw, 3.2rem) 3rem;
+}
+
+.writing-crumb {
+  color: var(--k-red);
+  text-decoration: none;
+  font-size: .85rem;
+  font-weight: 800;
+}
+
+.writing-crumb:hover {
+  text-decoration: underline;
+}
+
+.writing-page .k-h1 {
+  margin-block: .55rem;
+}
+
+.writing-page .app-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.35rem;
+  padding-block: 0;
+}
+
+.writing-lead {
+  margin: 0;
+  max-inline-size: 62ch;
+  color: var(--k-ink-2);
+}
+
+.writing-page :is(.k-btn, .app-mode, .k-chips button) {
+  line-height: 1.25;
+  font-size: .88rem;
+}
+
+.writing-page :is(button, a, summary, input, textarea):focus-visible {
+  outline: 3px solid var(--k-blue);
+  outline-offset: 3px;
+}
+
+.writing-page .kk-editor-input:focus {
+  outline: none;
+}
+
+.writing-page button:disabled {
+  opacity: .5;
+  cursor: default;
+  transform: none;
+}
+
+.writing-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.writing-quiet {
+  border: 0;
+  padding: .45rem 0;
+  background: none;
+  color: var(--k-ink-2);
+  font: 650 .84rem/1.4 var(--k-sans);
+  text-decoration: underline;
+  text-decoration-color: #b4b0a9;
+  text-underline-offset: .23rem;
+  cursor: pointer;
+}
+
+.writing-quiet:hover {
+  text-decoration-color: var(--k-red);
+}
+
+.writing-page .kk-editor-view {
+  scrollbar-width: thin;
+}
+
+.writing-page .kk-editor--multi .kk-editor-view {
+  overflow-y: auto;
+  max-block-size: 44vh;
+}
+
+.writing-page .kk-keys {
+  inline-size: 100%;
+  max-inline-size: none;
+  --kk-key-size: clamp(16px, 2.3vw, 25px);
+  border-color: #d4cfc6;
+  background: #f3f1ec;
+  box-shadow: inset 0 -3px 0 0 #e9e5dc;
+}
+
+.writing-page .kk-key {
+  min-block-size: clamp(3rem, 4.35vw, 4rem);
+  aspect-ratio: auto;
+  border: 1px solid #ccc7bf;
+  box-shadow: 0 2px 0 #c8c3b8;
+}
+
+.writing-page .kk-key:is(:active, .is-down) {
+  box-shadow: none;
+  border-color: var(--k-yellow);
+}
+
+.writing-page .kk-key-latin {
+  line-height: 1;
+  inset-inline-start: 5px;
+  color: #55514a;
+}
+
+.writing-page .kk-key-glyph {
+  margin-block-start: .26em;
+}
+
+.writing-page .kk-key--toggle .kk-key-glyph {
+  margin-block-start: 0;
+}
+
+.writing-page .kk-key--toggle:has(.kk-key-glyph) {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: .2em;
+}
+
+.writing-page .kk-key--toggle .kk-key-latin {
+  position: static;
+}
+
+.writing-page .kk-key[data-role="sym"] .kk-key-latin {
+  display: none;
+}
+
+.writing-page .kk-keys[data-mode="latin"] .kk-key[data-key] .kk-key-latin {
+  display: grid;
+}
+
+.writing-page .kk-keys-row--mods .kk-key {
+  min-block-size: 2.75rem;
+}
+
+.writing-page .kk-legend {
+  margin-block-start: .7rem;
+  font-size: .8rem;
+}
+
+.writing-page .kk-legend i {
+  inline-size: .5rem;
+  block-size: .5rem;
+}
+
+.writing-page .kk-legend li:last-child {
+  margin-inline-start: auto;
+}
+
+.writing-error,
+.writing-note,
+.writing-preview,
+.writing-consent {
+  padding: .85rem 1rem;
+  background: #f6f5ee;
+  color: var(--k-ink-2);
+  border-radius: var(--k-radius-sm);
+  font-size: .9rem;
+}
+
+.writing-error,
+.writing-consent {
+  background: #fff4d8;
+}
+
+.writing-error p,
+.writing-note p,
+.writing-preview p,
+.writing-consent p {
+  margin: 0;
+}
+
+.writing-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+.writing-preview {
+  display: grid;
+  gap: .9rem;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.writing-preview font-kku {
+  max-inline-size: 100%;
+}
+
+.writing-share,
+.writing-tips {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--k-line);
+  font-size: .9rem;
+}
+
+.writing-tips {
+  margin-top: clamp(1.8rem, 4vw, 3rem);
+  color: var(--k-ink-2);
+}
+
+.writing-tips ul {
+  margin-block: .3rem;
+  padding-inline-start: 1.35rem;
+}
+
+.writing-tips li {
+  margin-block: .4rem;
+}
+
+.writing-tips font-kku {
+  vertical-align: middle;
+}
+
+.writing-tips summary,
+.writing-share summary {
+  padding: .9rem 0;
+  color: var(--k-ink);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.writing-share p {
+  margin: 0 0 .45rem;
+}
+
+.writing-share .app-actions,
+.writing-result {
+  margin-block-start: .8rem;
+}
+
+.writing-consent {
+  display: grid;
+  gap: .5rem;
+  margin-block-start: .7rem;
+}
+
+.writing-consent label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--k-ink);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.writing-consent input {
+  margin: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--k-ink);
+}
+
+.writing-consent p {
+  margin: 0;
+}
+
+.writing-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+
+.writing-result input,
+[data-copy-fallback] {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding: .65rem;
+  border: 1px solid #bdb7ac;
+  border-radius: var(--k-radius-sm);
+  background: var(--k-paper);
+  font: 1rem/1.4 var(--k-sans);
+}
+
+.writing-status {
+  margin: 0;
+  color: var(--k-blue);
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.writing-status:empty {
+  display: none;
+}
+
+.writing-page .memo-paper {
+  min-block-size: 15rem;
+  padding-block: 1.15rem;
+  border-color: #a59a81;
+  border-radius: var(--k-radius-sm);
+  box-shadow: 0 3px 0 #e7e1d3;
+}
+
+.writing-page .memo-paper .kk-editor-view {
+  min-block-size: min(13rem, 38vh);
+  background-attachment: local;
+}
+
+.writing-page .memo-paper[data-tone="board"] {
+  color: white;
+  border-color: #1d2e26;
+}
+
+.writing-page .memo-paper[data-tone="board"] [part="foreign"] {
+  color: white;
+}
+
+.writing-page .memo-read {
+  min-block-size: 7em;
+  background-image: linear-gradient(transparent calc(100% - 1px), var(--memo-rule) calc(100% - 1px));
+  background-size: 100% 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.memo-read font-kku {
+  display: block;
+  min-block-size: 1.2em;
+}
+
+.writing-page [data-memo-status] {
+  margin-inline-start: auto;
+}
+
+.writing-page [data-writing][data-source="link"] [data-memo-only-edit] {
+  display: none;
+}
+
+.writing-page [data-writing]:not([data-source="link"]) [data-memo-only-read] {
+  display: none;
+}
+
+.writing-page .sign {
+  box-shadow: inset 0 0 0 6px #1b1b22, 0 4px 0 #e4e1db;
+}
+
+.writing-page .sign-window {
+  min-inline-size: 0;
+}
+
+.writing-page .sign-input {
+  min-inline-size: 0;
+}
+
+.writing-page .app-controls {
+  padding: 1.15rem;
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-radius);
+  background: var(--k-paper-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+@media (max-width: 800px) {
+  .writing-page {
+    padding-inline: clamp(.85rem, 4vw, 1.35rem);
+  }
+
+  .writing-page .app-toolbar {
+    gap: .5rem .65rem;
+  }
+
+  .writing-page :is(.k-chips button, .app-mode, .k-btn) {
+    padding-inline: .7rem;
+    font-size: .81rem;
+  }
+
+  .writing-page .app-mode {
+    padding-inline-start: .3rem;
+  }
+
+  .writing-page .kk-keys {
+    --kk-key-size: clamp(15px, 4.4vw, 22px);
+    gap: .3rem;
+    padding: .4rem;
+    border-radius: .65rem;
+  }
+
+  .writing-page .kk-keys-row {
+    gap: 2px;
+  }
+
+  .writing-page .kk-key {
+    min-block-size: clamp(2.6rem, 9.5vw, 3.1rem);
+    border-radius: .3rem;
+    font-size: .85rem;
+  }
+
+  .writing-page .kk-key-latin {
+    inset-inline-start: 3px;
+    font-size: .56rem;
+  }
+
+  .writing-page .kk-key-glyph {
+    margin-block-start: .48em;
+  }
+
+  .writing-page .kk-legend {
+    gap: .25rem .75rem;
+    font-size: .75rem;
+  }
+}
+
+@media (max-width: 530px) {
+  .writing-page .kk-keys {
+    margin-inline: -.5rem;
+    inline-size: calc(100% + 1rem);
+    padding-inline: .22rem;
+  }
+
+  .writing-page .kk-keys-row:not(.kk-keys-row--mods) {
+    grid-template-columns: repeat(26, minmax(0, 1fr));
+  }
+
+  .writing-page .kk-keys-row--1 .kk-key:first-child {
+    grid-column: span 2;
+  }
+
+  .writing-page .kk-keys-row--mods .kk-key {
+    min-block-size: 2.6rem;
+  }
+
+  .writing-page .kk-legend li:last-child,
+  .writing-page [data-memo-status] {
+    margin-inline-start: 0;
+  }
+
+  .writing-page .k-chips button {
+    min-block-size: 2.35rem;
+    padding-inline: .6rem;
+  }
+
+  .writing-page .memo-paper {
+    min-block-size: 0;
+    padding: .8rem;
+  }
+
+  .writing-page .app-controls {
+    padding: .95rem;
+  }
+}
+
+.sign-label {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.writing-page {
+  --k-ink: var(--tool-ink);
+  --k-ink-2: var(--tool-green);
+  --k-muted: var(--tool-muted);
+  --k-line: var(--tool-line);
+  --k-red: var(--tool-accent);
+}
+
+.writing-page .k-btn--primary,
+.writing-page .k-chips button[aria-pressed="true"] {
+  background: var(--tool-green);
+  border-color: var(--tool-green);
+}
+
+.memo-content,
+.memo-work,
+.memo-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-content: start;
+}
+
+.memo-out .k-btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: .8rem;
+}
+
+.writing-pen-files {
+  margin-block-start: 1.2rem;
+  border-block-start: 1px solid var(--tool-line);
+  padding-top: 1rem;
+  font-size: .82rem;
+  color: var(--tool-muted);
+}
+
+.writing-pen-files p {
+  margin-bottom: .2rem;
+}
+
+@media (min-width: 940px) {
+  [data-memo-app]:not([data-source="link"]) .memo-content {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+    gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  }
+
+  [data-memo-app]:not([data-source="link"]) .memo-out {
+    padding-top: 3.4rem;
+  }
+
+  [data-memo-app][data-source="link"] .memo-out .k-btn {
+    flex-grow: 0;
+    padding-inline: 1.35rem;
+  }
+}
+
+@media (max-width: 530px) {
+  .writing-page .memo-paper .kk-editor-view {
+    min-block-size: min(9rem, 29vh);
+  }
+}
+
+.writing-page .sign:not(:fullscreen, .is-pseudo-fullscreen) .sign-window {
+  max-block-size: max(18rem, 50vh);
+  overflow-y: auto;
+}
+
+.writing-page .sign:not(:fullscreen, .is-pseudo-fullscreen) {
+  --sign-size: var(--sign-size-fit, var(--sign-size-user, 120px));
+}

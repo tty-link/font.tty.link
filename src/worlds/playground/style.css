@@ -1,64 +1,42 @@
-.wh-playground h1 {rotate:-3deg;letter-spacing:-.04em;}
 .wh-playground .wh-frame {touch-action:pan-y;}
 .wh-playground .wh-frame [part~="jamo"] {cursor:grab;}
 .wh-playground .wh-frame [part~="jamo"]:active {cursor:grabbing;}
 /* 밝은 공과 강조한 자모가 겹쳐도 글자의 윤곽을 읽을 수 있게 한다. */
 .wh-playground .wh-frame:has([data-emphasis]) .world-art {opacity:.48}
 .wh-playground .wh-letters[data-emphasis] {filter:drop-shadow(0 2px 1px #35136299)}
-.wh-playground .world-art circle { animation:wh-float 3.3s infinite alternate ease-in-out; }
-.wh-playground .world-art circle:nth-child(n+3) { animation-delay:-1.8s; }
+.wh-playground .wh-frame .world-art circle { animation:wh-float 3.3s infinite alternate ease-in-out; }
+.wh-playground .wh-frame .world-art circle:nth-child(n+3) { animation-delay:-1.8s; }
 .wh-playground .wh-letters[data-emphasis="jamo"] [part~="jamo"],
 .wh-playground .wh-letters[data-emphasis="jongseong"] [part~="jongseong"] { color:#dbff6b; }
 @keyframes wh-float { to { translate:0 15px; } }
 .wh-playground .wh-action {border-radius:50px;box-shadow:0 4px 0 #fe947a;}
 
-/* 세 음절이 반 박자씩 주고받는 리듬 포스터 */
-[data-film="playground"] {color:#211729;background:#d2ff57}
-.pg-intro,.pg-score,.pg-finale,.pg-lines,.pg-ties {position:absolute;inset:0;width:100%;height:100%}
-.pg-intro {background:radial-gradient(#211729 1px,transparent 1.4px) 0 0 / 8px 8px}
-.pg-intro::before {content:"";position:absolute;inset:0;background:#d2ff57;
-  clip-path:polygon(0 0,82% 0,100% 38%,100% 100%,20% 100%,0 70%)}
-.pg-star,.pg-disc,.pg-flash {position:absolute}
-.pg-disc {width:min(42cqw,61cqh);right:-8%;top:-23%}
-.pg-star {width:min(33cqw,48cqh);left:-4%;bottom:-9%}
-.pg-flash {width:min(14cqw,19cqh);top:9%;left:58%;rotate:13deg;color:#6920cb}
-.pg-beats {position:absolute;bottom:9%;left:50%;translate:-50%;display:flex;gap:2.5cqw}
-.pg-beats i {display:block;width:min(2.3cqw,4.5cqh);aspect-ratio:1;border-radius:50%;background:currentColor}
-.pg-beats i:nth-child(2) {background:#6920cb}
-.pg-beats i:last-child {background:#e62a42}
-.pg-note {position:absolute;left:24%;top:50%;width:1em;height:1em;font-size:min(27cqw,49cqh);
-  margin:-.68em 0 0 -.5em}
-.pg-note:nth-child(2) {left:50%;color:#6920cb}
-.pg-note:nth-child(3) {left:76%}
-.pg-note i {position:absolute;left:.727em;width:.042em;height:22cqh;bottom:-.07em;
-  transform-origin:bottom center;background:currentColor}
-.pg-note i::before {content:"";position:absolute;height:9cqh;width:.19em;top:0;left:0;
-  border-right:.08em solid;border-top:.06em solid;border-radius:0 100% 0 0;transform-origin:top left;transform:skewY(28deg)}
-.pg-score {background:#bda2ff}
-.pg-stave {position:absolute;top:23%;height:25%;width:100%;
-  background:repeating-linear-gradient(transparent 0 calc(5cqh - 2px),#21172966 calc(5cqh - 2px) 5cqh)}
-.pg-ties {stroke:#6920cb;stroke-width:.48;stroke-dasharray:1 1.1;fill:none}
-.pg-pads {position:absolute;inset:78% 6% auto;translate:0 -50%;display:grid;grid-template-columns:repeat(8,1fr);justify-items:center}
-.pg-pads>div {width:min(9cqw,18cqh);aspect-ratio:1;display:grid;place-items:center;
-  background:#fdf5db;border-radius:50%;box-shadow:0 .9cqh #211729}
-.pg-pads svg {width:50%;display:block;overflow:visible;fill:none;stroke:currentColor}
-.pg-pads>div:nth-child(3) {background:#d2ff57}
-.pg-pen {width:min(15cqw,22cqh);position:absolute;left:33.5%;bottom:22%}
-.pg-finale {display:grid;place-items:center;background:
-  radial-gradient(circle at 0 12%, #fb8572 0 12cqh,transparent calc(12cqh + 1px)),
-  radial-gradient(circle at 92% 110%,#cf98ff 0 23cqh,transparent calc(23cqh + 1px)),
-  radial-gradient(circle at 96% 16%,#72d9ee 0 5cqh,transparent calc(5cqh + 1px)), #52239e;color:#fff9ec}
-.pg-count,.pg-title {grid-area:1/1;white-space:nowrap}
-.pg-count {font:950 min(23cqw,51cqh)/1 var(--k-sans);letter-spacing:-.04em;color:#d5ff56}
-.pg-count small {margin-left:.14em;font-size:.45em}
-.pg-title {translate:0 -13%}
-.pg-title [part~="jongseong"] {color:#d5ff56}
-.pg-plain {position:absolute;top:84%;display:flex;align-items:center;gap:.5em;font:700 clamp(14px,4.8cqh,25px)/1 var(--k-sans)}
-.pg-plain svg {width:.95em}
-
-@container (aspect-ratio < 1.55) {
-  .pg-note:first-child {left:20%}
-  .pg-note:last-child {left:80%}
-  .pg-disc {top:-14%;right:-7%}
-  .pg-flash {top:18%;left:46%}
+.wh-playground .wh-cover { --mark: #b32c5b; background: #fbcfe1; color: #2b2354; }
+.wh-playground .wh-cover .wh-hero { display: flex; flex-direction: column; text-align: center; justify-content: center; gap: 1.1rem; }
+.wh-playground .wh-lead h1 { font-size: clamp(40px, 4.9vw, 76px); }
+.wh-playground .wh-lead h1 br, .wh-playground .wh-lead p br { display: none; }
+.wh-playground .wh-lead p { margin: 12px auto 0; font-size: clamp(17px, 1.4vw, 23px); }
+.wh-playground .wh-lead p strong { margin-inline-start: .3em; }
+.wh-playground .wh-visual { width: 100%; }
+[data-film="playground"] { display: flex; align-items: center; justify-content: center; gap: 3.5%; aspect-ratio: 4; }
+.pg-note {
+  display: grid; place-items: center; position: relative; width: 19.5%; aspect-ratio: 1;
+  border-radius: 50%; background: #4a43ce; box-shadow: 0 .5cqw #292347; color: white; font-size: 12cqw;
+}
+.pg-note:nth-of-type(2) { border-radius: 26%; background: #ebff94; color: #28224b; }
+.pg-note:nth-of-type(3) { background: #c62c60; }
+.pg-note .font-kku { position: absolute; }
+.pg-flower, [data-film="playground"] :is(i, b) { position: absolute; line-height: 1; }
+.pg-flower { width: 11%; top: 3%; left: 0; color: #e34329; }
+[data-film="playground"] i { bottom: 7%; right: 4%; font-size: 7cqw; color: #4944cc; font-style: normal; }
+[data-film="playground"] b { top: -11%; right: 10%; font-size: 8cqw; color: #bd2357; rotate: 14deg; }
+@media (max-width: 760px) {
+  .wh-playground .wh-lead h1 br, .wh-playground .wh-lead p br { display: initial; }
+  .wh-playground .wh-lead p strong { margin-left: 0; }
+  [data-film="playground"] { aspect-ratio: 1.65; max-width: 460px; margin: auto; }
+  .pg-note { width: 29%; font-size: 18cqw; }
+  .pg-flower { top: 0; left: 2%; width: 14%; }
+  [data-film="playground"] :is(i,b) { font-size: 12cqw; }
+  [data-film="playground"] b { top: -3%; }
+  [data-film="playground"] i { bottom: 0; }
 }

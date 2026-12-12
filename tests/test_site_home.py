@@ -75,7 +75,6 @@ def test_worlds_pause_resume_and_last_seconds(page, server_url):
     page.emulate_media(reduced_motion="no-preference")
     page.clock.install()
     page.goto(server_url + "#world=anatomy")
-    start_experience(page)
     button = page.locator(".wh-rotation")
     expect(button).to_be_in_viewport(ratio=1)
     expect(button).to_contain_text("자동 1분")
@@ -117,8 +116,8 @@ def test_worlds_recover_settings_and_load_variation_on_demand(page, smoke_target
     assert resources == []
     start_experience(page)
     page.wait_for_selector(".wh-window .font-kku")
-    # 교체할 ㄱ 도장 한 벌과 추천한 세계의 필체만 필요하다.
-    expected = {"claude-marker-2"}
+    # 두 도장은 기본 도형이다. 추천한 세계의 필체만 추가로 필요하다.
+    expected = set()
     preview = page.locator(".wh-window .font-kku").get_attribute("data-jamo-set")
     if preview and preview.startswith("claude-"):
         expected.add(preview)

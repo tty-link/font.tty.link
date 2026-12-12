@@ -41,7 +41,7 @@ OG_IMAGE = re.compile(r'(<meta property="og:image" content=")(?![a-z]+:)([^"]+)(
 WORLD_REGISTRY = "worlds/registry.js"
 WORLD_LINKS = "<!-- WORLD_LINKS -->"
 WORLD_ID = re.compile(r"[a-z][a-z0-9-]*")
-WORLD_TOPICS = {"build", "edit", "make", "express", "use"}
+WORLD_TOPICS = {"build", "edit", "make", "express", "use", "export"}
 SYLLABLE_COUNT = re.compile(r"(?<![\d,])(\d{2},?\d{3})\s*(?:자(?!모|판|리)|(?:개(?:의)?\s*)?(?:한글\s*)?(?:음절|글자))")
 
 

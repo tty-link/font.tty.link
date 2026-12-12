@@ -23,7 +23,7 @@
 [data-world-mount][data-loading] ~ .wh-fallback { display:none; }
 [data-world-alert] {padding-block:10px}
 [data-world-alert] :is(button,a) {text-decoration:underline}
-.wh-home :is(.wh-bar,.wh-current,.wh-header,.wh-under,.wh-portal,.wh-input,.wh-caption,.wh-extras,.wh-extra) {
+.wh-home :is(.wh-bar,.wh-current,.wh-header,.wh-under,.wh-portal,.wh-input,.wh-extras,.wh-extra) {
   display:flex; align-items:center; gap:1rem;
 }
 .wh-home [hidden] {display:none!important}
@@ -55,9 +55,7 @@
 .wh-counting .wh-rotation::before {content:"";position:absolute;inset:auto 3px 2px;height:3px;border-radius:4px;background:var(--world-hi);transform-origin:left;animation:wh-until 10s linear forwards}
 @keyframes wh-until {from {transform:scaleX(0)} to {transform:scaleX(1)}}
 .wh-grid {display:inline-block; margin:0 7px 6px 8px; width:5px; height:5px; background:currentColor; box-shadow:7px 0, 0 7px, 7px 7px; border-radius:1px}
-.wh-stage { display:grid; grid-template-columns:minmax(0,41fr) minmax(0,59fr); gap:3vw; align-items:center; min-height:clamp(318px,27vw,420px); padding:32px 0; }
-.wh-eyebrow {color:var(--world-hi);font-weight:780;font-size:.91rem}
-.wh-lead h1 {margin:10px 0 18px;color:inherit;font:850 clamp(38px,4.5vw,68px)/1.13 var(--k-sans);letter-spacing:-.06em;white-space:pre-line;}
+.wh-lead h1 {margin:10px 0 18px;color:inherit;font:850 clamp(38px,4.2vw,59px)/1.14 var(--k-sans);letter-spacing:-.06em;white-space:pre-line;}
 .wh-lead p {max-width:25em;margin:0;font-size:clamp(16px,1.35vw,19px);line-height:1.65;}
 .wh-frame { position:relative; isolation:isolate; min-width:0; display:grid; place-items:center; grid-template-columns:minmax(0,1fr); min-height:clamp(225px,21vw,310px); }
 .wh-frame[data-example]::after {content:attr(data-example);position:absolute;right:4px;top:4px;border-radius:5px;padding:3px 9px;background:var(--world-ink);color:var(--world-paper);font-size:.78rem;}
@@ -93,89 +91,10 @@
 .wh-extra:empty {display:none}
 .wh-extras button {border:1px solid color-mix(in srgb,currentColor 40%,transparent);min-height:40px;border-radius:9px;padding:4px 13px}
 
-/* 세계마다 소개 순서와 모양을 달리하되 다섯 링크가 접힘 없이 보인다. */
-.wh-overview {
-  background:var(--world-paper); padding-block:clamp(35px,4vw,72px);
-  border-block:1px solid color-mix(in srgb,currentColor 20%,transparent);
-}
-.wh-home .wh-caption {justify-content:space-between;flex-wrap:wrap;margin-bottom:26px;row-gap:8px}
-.wh-home h2 {font:800 clamp(25px,2.25vw,36px)/1.22 var(--k-sans);letter-spacing:-.045em;color:inherit;margin:0}
-.wh-caption .wh-guide {font-size:.95rem; min-height:36px; display:inline-flex;align-items:center}
-.wh-features {display:grid;grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(10px,1.2vw,22px)}
-.wh-home .wh-feature {
-  display:flex;flex-direction:column;align-items:flex-start;position:relative;
-  gap:18px;padding:22px 18px 24px;font-weight:450;line-height:1.58;
-  border-top:1px solid color-mix(in srgb,currentColor 36%,transparent);
-}
-.wh-feature-text {display:grid;gap:7px;min-width:0;font-size:.96rem;overflow-wrap:anywhere;letter-spacing:-.024em}
-.wh-feature-text strong {font-size:1.14rem;line-height:1.4;letter-spacing:-.04em}
-.wh-feature-text > span {opacity:.91}
-.wh-sketch {display:grid;place-items:center;width:84px;aspect-ratio:1;color:inherit;transition:transform .22s ease}
-.wh-sketch svg {width:82%;display:block;overflow:visible}
-.wh-sketch .accent {stroke:var(--world-hi)}
-.wh-pointer {position:absolute;top:18px;right:14px;font:500 1.25rem/1 var(--k-sans)}
-.wh-home .wh-feature:is(:hover,:focus-visible) {text-decoration:none}
-.wh-feature:is(:hover,:focus-visible) strong {text-decoration:underline;text-underline-offset:.22em}
-.wh-feature:is(:hover,:focus-visible) .wh-sketch {transform:translateY(-4px) rotate(-5deg)}
-
-/* 우주에서는 행성을, 공장에서는 도장의 칸을 따라간다. */
-.wh-universe .wh-overview {background:linear-gradient(170deg,var(--world-paper) 50%,#192951)}
-.wh-universe .wh-feature {border:0;padding-top:6px}
-.wh-universe .wh-sketch {
-  position:relative;border-radius:50%;background:radial-gradient(ellipse at 30% 20%,#415b9e,#1d2c53 82%);
-  box-shadow:0 0 30px #537ee122,inset 1px 1px 1px #a2bfff73;
-}
-.wh-universe .wh-sketch::before {content:"";position:absolute;inset:30% -12%;border:1px solid #a8bdf06e;border-top-color:transparent;border-radius:50%;rotate:-23deg}
-.wh-universe .wh-sketch::after {content:"";position:absolute;top:10%;right:0;width:6px;height:6px;background:var(--world-hi);border-radius:50%;box-shadow:14px 14px 0 -2px,10px -6px 0 -2px}
-.wh-universe .wh-feature:nth-child(even) .wh-sketch {background:radial-gradient(ellipse at 20% 10%,#705194,#2c2447)}
-.wh-factory .wh-features {gap:0;border:2px solid}
-.wh-factory .wh-feature {border:0;border-right:1px dashed}
-.wh-factory .wh-feature:last-child {border:0}
-.wh-factory .wh-sketch {border:1px solid; border-radius:4px; background:var(--world-soft)}
-.wh-factory .wh-pointer {border-radius:50%;background:var(--world-ink);color:var(--world-paper);padding:5px;font-size:.95rem}
-
-/* 잡지의 목차, 해부실의 도면, 박물관의 도록. */
-.wh-magazine .wh-overview {background:var(--world-ink);color:#311916;--world-hi:#c4341e}
-.wh-magazine .wh-feature {border-top:3px double; padding-inline:5px}
-.wh-magazine .wh-feature strong {font-family:"AppleMyungjo",serif;font-size:1.32rem}
-.wh-magazine .wh-sketch {width:96px;aspect-ratio:1.4}
-.wh-anatomy .wh-feature {border:1px solid #245d9444;border-radius:7px;background:#ffffff5e}
-.wh-anatomy .wh-sketch {
-  background:repeating-linear-gradient(#245d9420 0 1px, transparent 1px 14px),repeating-linear-gradient(90deg,#245d9420 0 1px,transparent 1px 14px);
-  border:1px solid var(--world-accent);
-}
-.wh-museum .wh-overview {background:#fbf8ef}
-.wh-museum .wh-feature {padding-inline:6px}
-.wh-museum .wh-sketch {background:#e9e0c8;border-radius:55% 47% 45% 56%}
-.wh-museum .wh-feature strong {font-size:1.24rem}
-
-/* 놀이터 블록과 자판기 선택 단추. */
-.wh-playground .wh-feature {border:0;border-radius:24px;background:#ffffff0f}
-.wh-playground .wh-sketch {background:#ffbe91;color:#361b5f;--world-hi:#6119bd;border-radius:24px;rotate:-5deg}
-.wh-playground .wh-feature:nth-child(even) .wh-sketch {background:#d5ff56;border-radius:50%;rotate:5deg}
-.wh-vending .wh-feature {background:#f7fff7;border:2px solid;border-radius:16px;box-shadow:0 4px currentColor}
-.wh-vending .wh-sketch {background:#14362d;color:#c8ffb1;--world-hi:#ffbad0;border-radius:10px}
-.wh-next {padding-block:clamp(50px,6vw,90px); text-align:center}
-.wh-next > div {margin-top:23px;display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap}
-.wh-home .wh-studio {border-radius:50px;background:var(--world-ink);color:var(--world-paper);padding:14px 24px}
-.wh-problem:not(:empty) {display:block;margin-top:1em}
-
 @media(max-width:1020px) {
   .wh-home .wh-bar {gap:8px}
   .wh-home .wh-action {font-size:.92rem;padding-inline:14px}
   .wh-home .wh-portal {gap:8px}
-  .wh-home .wh-feature {padding:13px;gap:12px}
-  .wh-sketch {width:66px}
-  .wh-feature-text {font-size:.9rem}
-  .wh-feature-text strong {font-size:1rem}
-  .wh-pointer {right:9px;top:11px}
-}
-@media(max-width:900px) {
-  .wh-home .wh-feature {display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:12px}
-  .wh-features {grid-template-columns:1fr}
-  .wh-pointer {position:static}
-  .wh-sketch,.wh-magazine .wh-sketch {width:68px}
-  .wh-factory .wh-feature:not(:last-child) {border:0;border-bottom:1px dashed}
 }
 @media(max-width:720px) {
   .wh-home .wh-header {padding:8px 0;font-size:13px;gap:6px}
@@ -184,9 +103,7 @@
   .wh-home .wh-rotation {padding-inline:2px;font-size:12px;gap:3px}
   .wh-home .wh-copy-link {margin-left:-6px; min-width:30px}
   .wh-number {font-size:11px}
-  .wh-eyebrow {display:none}
   .wh-home .wh-all {padding:8px 12px}
-  .wh-home .wh-stage {display:block;padding:20px 0 10px;min-height:0}
   .wh-lead h1 {font-size:clamp(32px,8.4vw,44px);margin:0 0 9px}
   .wh-lead p {font-size:15px;line-height:1.5}
   .wh-frame {min-height:clamp(102px,33vw,175px);margin:12px 0 4px}
@@ -201,14 +118,8 @@
   .wh-input input {font-size:16px;padding:0 0 0 7px}
   .wh-input span {font-size:12px}
   .wh-home .wh-under {padding:7px 0 15px;font-size:13px;gap:8px}
-  .wh-home .wh-caption {margin-bottom:16px}
   .wh-home h2 {font-size:clamp(21px,5.2vw,26px)}
   .wh-caption .wh-guide {font-size:.82rem}
-  .wh-feature-text {gap:3px}
-  .wh-feature-text strong {font-size:1.05rem}
-  .wh-home .wh-feature {grid-template-columns:62px minmax(0,1fr) auto;padding:15px 10px;gap:13px}
-  .wh-sketch,.wh-magazine .wh-sketch {width:60px}
-  .wh-next > div {flex-direction:column;gap:15px}
 }
 @media(max-width:400px) {
   .wh-home .wh-action {font-size:.84rem; padding-inline:11px}
@@ -223,9 +134,10 @@
   .wh-home .wh-all {padding-inline:7px}
   .wh-home .wh-rotation {font-size:11px;gap:1px}
   .wh-lead p {font-size:14px}
-  .wh-home .wh-feature {grid-template-columns:52px minmax(0,1fr) auto;gap:10px}
-  .wh-sketch,.wh-magazine .wh-sketch {width:50px}
 }
 @media(prefers-reduced-motion:reduce) {
   .wh-home *, .wh-home *::before, .wh-home *::after {animation:none!important;transition:none!important}
 }
+
+.wh-home .wh-frame:not([data-stage-visible]) .world-art *,
+.wh-home .wh-frame:not([data-stage-visible]) .world-art { animation-play-state: paused !important; }

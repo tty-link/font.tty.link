@@ -14,15 +14,16 @@ from browser_launch import browser_flavor, launch_browser
 
 ROOT_DIR = Path(os.environ.get("FONT_KKU_SITE_DIST", str(Path(__file__).resolve().parents[1] / "dist"))).resolve()
 DEMO_FILE = ROOT_DIR / "index.html"
+TOOLS = ["handwriting", "type", "memo", "sign", "text", "mix", "title", "ai-font", "font-file"]
 PUBLIC_NAV = [
-    "about", "worlds", "showcase", "fonts", "effects", "remix", "create", "apps", "sign", "memo",
-    "docs", "terminal", "font-studio",
+    "about", "worlds", "fonts", "effects", "apps", "showcase",
+    "docs", "create", "remix", "terminal", "font-studio",
 ]
 
 
 def public_nav(page):
     if page.evaluate("matchMedia('(max-width: 55em)').matches"):
-        direct = ["showcase", "font-studio"]
+        direct = ["apps", "showcase", "font-studio"]
         return direct + [slug for slug in PUBLIC_NAV if slug not in direct]
     return PUBLIC_NAV
 
@@ -241,7 +242,7 @@ def assert_demo(page, label: str) -> None:
     )
 
     title = page.title()
-    if title != "폰꾸 font-kku — 8칸으로 만드는 나만의 한글 글꼴":
+    if title != "폰꾸 — 한글을 프로그래밍하다":
         raise AssertionError(f"{label}: unexpected title {title!r}")
 
     upgraded = page.locator("[data-fy-upgraded='true']")
@@ -264,7 +265,7 @@ def assert_demo(page, label: str) -> None:
     )
     if [value.removeprefix("./") if value else value for value in ai] != [skill, skill]:
         raise AssertionError(f"{label}: the menu and <head> should link the AI guide {ai!r}")
-    for slug in ["index", *PUBLIC_NAV]:
+    for slug in ["index", *PUBLIC_NAV, *TOOLS]:
         source = (ROOT_DIR / f"{slug}.html").read_text(encoding="utf-8")
         if not re.search(r'data-demo-nav[^>]*>\s*<a[^>]+href=[\"\'](?:\./)?' + re.escape(skill) + r'[\"\'][^>]*data-demo-nav-ai', source) or not re.search(r'rel=\"alternate\" type=\"text/markdown\" href=\"(?:\./)?' + re.escape(skill) + r'\"', source):
             raise AssertionError(f"{label}: site/{slug}.html must carry the AI guide link without JS (static <nav> and <head>)")
@@ -275,7 +276,7 @@ def assert_demo(page, label: str) -> None:
         if not bundle.startswith("---\nname: font-kku-use") or len(parts) != 10 or "# 붙이기 — 스크립트 한 줄과 속성" not in bundle:
             raise AssertionError(f"{label}: the copied guide should be SKILL.md plus its 10 topic files, got {parts!r}")
 
-    # 짧은 홈과 상세 소개 양쪽에서 시작과 동시에 모든 글꼴을 받지 않아야 한다.
+    # 홈과 상세 소개 양쪽에서 시작과 동시에 모든 글꼴을 받지 않아야 한다.
     def profile_links():
         return page.evaluate(
             """() => [...document.querySelectorAll('link[rel="stylesheet"]')]
@@ -305,7 +306,7 @@ def assert_demo(page, label: str) -> None:
           tabs: [...document.querySelectorAll('.k-fontbar [data-maker-set]')].map((b) => b.dataset.makerSet),
         })"""
     )
-    if hero != {"links": ["./font-studio.html#draw", "#ai"], "title": "8칸만 그리면 세상에 없던 한글 글꼴", "typing": 0, "bar": "sticky",
+    if hero != {"links": ["./font-studio.html#draw", "#ai"], "title": "한글은 어떻게 글꼴이 될까요?", "typing": 0, "bar": "sticky",
                 "tabs": ["claude-marker-1", "claude-balloon-2", "claude-pen-1", "draw"]}:
         raise AssertionError(f"{label}: the hero should lead to drawing and the AI section under one fixed title, with the sticky font bar {hero!r}")
 
@@ -536,7 +537,7 @@ def assert_public_pages(page, url: str, label: str) -> None:
     links = page.locator("#apps .k-app-card").evaluate_all(
         "cards => cards.map(a => [a.dataset.app, a.getAttribute('href')])"
     )
-    assert links == [["sign", "./sign.html"], ["memo", "./memo.html"]]
+    assert links == [[slug, f"./{slug}.html"] for slug in TOOLS]
     open_public("terminal.html", "terminal")
     snippets = page.locator("#bot [data-bot-example]")
     assert snippets.count() == 3
@@ -1587,8 +1588,8 @@ def assert_effects_page(page, url: str, label: str) -> None:
           };
         }"""
     )
-    if state["nav"] != public_nav(page) or state["current"] != "effects" or state["navLabel"] != "움직임" or "움직임" not in state["title"]:
-        raise AssertionError(f"{label}: the effects page should be the '움직임' menu entry, got {state!r}")
+    if state["nav"] != public_nav(page) or state["current"] != "effects" or state["navLabel"] != "움직임과 효과" or "움직임" not in state["title"]:
+        raise AssertionError(f"{label}: the effects page should be the '움직임과 효과' menu entry, got {state!r}")
     if not state["motionCss"] or state["cards"] != 16 or state["groups"] != [11, 4, 1] or not all(state["codes"]):
         raise AssertionError(f"{label}: addons / cards / CDN snippets with data-addons broken: {state!r}")
     if state["notDefault"] or state["mine"] != ["svg", "assemble", True] or state["compose"] != [["syllable", True], ["jamo", False]]:
@@ -1645,19 +1646,30 @@ def assert_effects_page(page, url: str, label: str) -> None:
 
     # 커서 자석(data-kku-fx="magnet"): 커서 가까운 자모가 밀려난다
     page.evaluate("() => document.getElementById('fx-magnet').scrollIntoView({ block: 'center', behavior: 'instant' })")
-    box = page.evaluate("""() => {
-      const r = document.querySelector('#fx-magnet font-kku [part~="jamo"]').getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    # 스크롤 직후 한 번 잰 화면 좌표는 배치가 끝나면 글자를 벗어날 수 있다.
+    # 같은 첫 자모의 중심에서 4px 옮긴 지점을 글꼴 안의 좌표로 잡고, 실제로 포인터를 받을 때 접근한다.
+    page.mouse.move(5, 5)
+    magnet = page.locator("#fx-magnet font-kku")
+    offset = magnet.evaluate("""host => {
+      const r = host.querySelector('[part~="jamo"]').getBoundingClientRect();
+      const box = host.getBoundingClientRect();
+      return { x: r.left - box.left + r.width / 2 + 4, y: r.top - box.top + r.height / 2 + 4 };
     }""")
-    page.mouse.move(box["x"] - 200, box["y"] - 200)
-    page.mouse.move(box["x"] + 4, box["y"] + 4, steps=6)
+    magnet.hover(position=offset, timeout=5000)
+    if not magnet.evaluate("host => host.matches(':hover')"):
+        raise AssertionError(f"{label}: the pointer did not reach the magnet sample")
     # 자석은 프레임마다 조금씩 따라간다 — 부하가 크면 400ms에 한 프레임도 안 돌 수 있어 밀릴 때까지 기다린다
     pushed = poll(page, """() => [...document.querySelectorAll('#fx-magnet font-kku [part~="jamo"]')]
       .filter((n) => n.style.translate.split(' ').some((v) => Math.abs(parseFloat(v)) >= 0.5)).length""",
                   lambda value: value >= 1, timeout=5)
-    page.mouse.move(5, 5)
     if pushed < 1:
-        raise AssertionError(f"{label}: the cursor magnet should push nearby jamo, moved {pushed}")
+        state = magnet.evaluate("""host => ({
+          hover: host.matches(':hover'), paused: Boolean(host.closest('[data-kku-paused]')),
+          reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          positions: [...host.querySelectorAll('[part~="jamo"]')].map(n => n.style.translate),
+        })""")
+        raise AssertionError(f"{label}: the cursor magnet should push nearby jamo, moved {pushed}, {state!r}")
+    page.mouse.move(5, 5)
 
     # 씨앗 섞기(FontKkuFx.shuffle): 두 줄이 같은 새 씨앗을 받고, 처음 씨앗으로 돌아간다
     page.click("#fx-shuffle [data-reseed]")
@@ -2265,8 +2277,13 @@ def assert_app_chrome(page, label: str, where: str) -> None:
           current: document.querySelector('[data-demo-nav] [aria-current="page"]')?.dataset.demoNavLink,
         })"""
     )
-    if nav["nav"] != public_nav(page) or nav["current"] != where.split(".")[0]:
-        raise AssertionError(f"{label}: {where} menu should highlight the current app, got {nav!r}")
+    if nav["nav"] != public_nav(page) or nav["current"] != "apps":
+        raise AssertionError(f"{label}: {where} should highlight the tool directory, got {nav!r}")
+    # 주소와 실제 화면 모두 선택한 도구에 맞는지 별도로 확인한다.
+    slug = where.split(".")[0]
+    assert page.evaluate("location.pathname.split('/').pop()") == slug + ".html"
+    expect_selector = f"[data-{slug}-app]:not([hidden])"
+    page.wait_for_selector(expect_selector, state="visible")
     for width in (1280, 390, 360):
         page.set_viewport_size({"width": width, "height": 860})
         overflow = poll(page, "() => document.documentElement.scrollWidth - innerWidth", lambda value: value <= 0, timeout=5)

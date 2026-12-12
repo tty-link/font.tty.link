@@ -36,128 +36,46 @@ WorldStage.define("anatomy", ctx => {
 });
 
 window.WorldFilm?.define("anatomy", {
-  title: "사라진 네모",
-  duration: 18,
+  example: "봄밤",
   cues: [
-    [0, "‘마음에 봄’에서 네모 세 개가 사라졌어요."],
-    [2.9, "‘마’의 첫소리와 ‘음’, ‘봄’의 받침을 따라가 볼까요?"],
-    [6.1, "손이나 AI로 그린 여덟 칸 중 한 곳에서 만나요."],
-    [9.1, "ㅁ 한 칸만 다시 그리면 세 곳이 함께 바뀌어요."],
-    [12, "폰꾸는 이 여덟 칸으로 한글 11,172자를 조립해요."],
-    [14.9, "웹에서 자모마다 색을 입혀 움직여도 원문이 복사돼요."]
+    [0, "‘봄’과 ‘밤’은 모두 ㅂ으로 시작해요."],
+    [2.3, "‘봄’은 ㅗ가 아래에 있어서 ㅂ이 위로 넓게 펼쳐져요."],
+    [5, "‘밤’은 ㅏ가 옆에 있어서 ㅂ이 왼쪽으로 좁아져요."],
+    [7.6, "모음의 자리에 맞게 같은 자음도 너비와 위치가 달라집니다."]
   ],
-  setup({root, text, cell, motion}) {
+  setup({root, text, motion}) {
     root.innerHTML = `
-      <div class="ta-desk">
-        <div class="ta-folder"></div>
-        <div class="ta-note">
-          <div class="ta-clip"></div>
-          <div class="ta-word"></div>
-          <svg class="ta-trace" viewBox="-250 -120 500 240">
-            <path d="M-208 -11C-212 -64 -143 -62 -148 -15S-216 19 -208 -25" />
-            <path d="M-85 19C-25 6 -19 59 -68 63S-128 20 -72 18" />
-            <path d="M121 43C120 11 198 8 189 43S112 67 122 33" />
-          </svg>
-          <span class="ta-number">메모　03</span><span class="ta-question">?</span>
-          <div class="ta-glass"><div></div></div>
-        </div>
-        <svg class="ta-thread" viewBox="-250 -150 500 300">
-          <path d="M-148 -58Q-152 9 -90 67"/>
-          <path d="M-58 -14Q-58 34 -90 67"/>
-          <path d="M127 -14Q120 43 -90 67"/>
-        </svg>
-        <div class="ta-kit"></div>
-        <div class="ta-total">8<em>→</em>11,172</div>
-        <svg class="ta-pen" viewBox="0 0 270 26">
-          <path fill="#f2c185" d="M0 13 37 0H242V26H37Z"/>
-          <path fill="#222f48" d="M0 13 12 8V18Z"/>
-          <path fill="#d33637" d="M37 0H225V26H37Z"/>
-          <path fill="#ff7b58" d="M37 0H225V6H37Z"/>
-          <path fill="#98232d" d="M37 19H225V26H37Z"/>
-          <path fill="#ec9695" d="M240 0H260Q270 0 270 10V16Q270 26 260 26H240Z"/>
-          <path fill="#23354b" d="M225 0H246V26H225Z"/>
-          <path stroke="#ffe1ad" stroke-width="2" d="M229 0V26M242 0V26"/>
-        </svg>
-        <div class="ta-web">
-          <div class="ta-browser"><i></i>font.tty.link</div>
-          <div class="ta-web-title"></div>
-          <div class="ta-copy"><i></i>꿈이 피는 봄</div>
-        </div>
-      </div>`;
-    const get = key => root.querySelector(".ta-" + key);
-    const easing = "cubic-bezier(.36,0,.22,1)";
-    const travel = (node, points) => {
-      const start = points[0][0], span = points.at(-1)[0] - start;
-      motion(node, points.map(([t, transform, opacity = 1]) => ({
-        offset:(t-start)/span, transform, opacity, easing
-      })), start, span);
-    };
-    const note = get("note");
-    const word = set => text(get("word"), "마음에 봄", {set, size:"1em", width:".087em"});
-    const original = word("world-square"), rounded = word("world-round");
-    motion(rounded, [{opacity:0}, {offset:.04,opacity:1}, {offset:.97,opacity:1}, {opacity:0}], 1, 9);
-    // 크기와 가로세로 비율이 다른 ㅁ도 펜이 모서리에 닿는 시각은 같다.
-    const corners = ["-50% -50%","150% -50%","150% 150%","-50% 150%","-50% -50%"];
-    const draw = corners.map((_,i) => {
-      const edge = corners.map((point,j) => j <= i ? point : corners[i]);
-      return {easing, clipPath:"polygon(50% 50%," + edge.join(",") + ")"};
+      <div class="draft-side"><b>ㅗ　아래로</b><div class="draft-page"></div><span>ㅂ　위쪽에 넓게</span></div>
+      <div class="draft-side"><b>ㅏ　옆으로</b><div class="draft-page"></div><span>ㅂ　왼쪽에 좁게</span></div>`;
+    const pages = [...root.querySelectorAll(".draft-page")];
+    const items = pages.map((page, i) => {
+      const host = text(page, "봄밤"[i], {size:"36cqw",width:".106em"});
+      return {
+        page, host,
+        lead:host.querySelector('[part~="choseong"]'),
+        vowel:host.querySelector('[part~="jungseong"]')
+      };
     });
-    for (const shape of original.querySelectorAll('[data-cell="ㅁ"] path')) {
-      motion(shape, [{...draw[4],opacity:1}, {...draw[4],offset:.04,opacity:0}, {...draw[0],offset:.8,opacity:0},
-        ...draw.map((mask,i) => ({...mask,offset:(8.95+i*1.18/4)/10.13,opacity:1}))], 1, 10.13);
-    }
-    for (const line of get("trace").children) {
-      line.setAttribute("pathLength","1");
-      motion(line, [{strokeDashoffset:0}, {strokeDashoffset:-1}], 1.8, .9);
-    }
-    const lens = get("glass");
-    lens.firstChild.append(cell("ㅁ", "world-round"));
-    motion(lens.firstChild, [{opacity:0}, {offset:.1,opacity:1}, {opacity:1}], 2.5, 3.1);
-    travel(lens, [
-      [0,"translate(2.31em,-.82em) rotate(35deg)"], [1.8,"translate(2.3em,-.76em) rotate(42deg)"],
-      [2.82,"translate(-1.78em,-.2em) rotate(15deg)"], [3.4,"translate(-1.78em,-.2em) rotate(21deg)"],
-      [3.94,"translate(-.69em,.4em) rotate(-3deg)"], [4.48,"translate(-.69em,.4em) rotate(5deg)"],
-      [5.15,"translate(1.53em,.4em) rotate(18deg)"], [5.8,"translate(1.53em,.4em) rotate(12deg)"],
-      [6.6,"translate(2.8em,1.68em) rotate(32deg)",0]
-    ]);
-    travel(note, [[0,"rotate(-3deg)"], [5.8,"rotate(-1deg)"], [6.85,"translateY(-.62em) scale(.83)"],
-      [11.8,"translateY(-.62em) scale(.83)"], [12.68,"translateY(-2em) rotate(7deg) scale(.68)",0]]);
-    for (const [index, key] of [..."ㄱㄴㅁㅅㅇㆍㅡㅣ"].entries()) {
-      const tile = document.createElement("div");
-      tile.append(cell(key));
-      get("kit").append(tile);
-      const start = 6.36 + index * .09;
-      travel(tile, [[start,"translateY(.52em) rotate(-8deg)",0], [start+.55,"none"]]);
-      if (key === "ㅁ") {
-        const round = cell(key,"world-round");
-        tile.append(round);
-        motion(round, [{opacity:1},{opacity:0}], 9.73, .22);
-        motion(tile.querySelector("path"), draw, 9.95, 1.18);
-      }
-    }
-    [...get("thread").children].forEach((line,i) => {
-      line.setAttribute("pathLength","1");
-      motion(line, [{strokeDashoffset:1},{strokeDashoffset:0}], 6.95 + i*.26, .84);
+    // ㅂ의 외곽선에 그린 안내선이 실제 자모 배치에서 따라오도록 글자 상자의 상대 위치로 잰다.
+    const bounds = items.map(({page, lead}) => {
+      const frame = page.getBoundingClientRect();
+      const rects = Array.from(lead.querySelectorAll("path"), node => node.getBoundingClientRect());
+      const inset = parseFloat(getComputedStyle(lead.querySelector("svg")).strokeWidth) / 2;
+      return ["top", "right", "bottom", "left"].map((side, i) => {
+        const offsets = rects.map(rect => Math.abs(rect[side] - frame[side]));
+        return (100 * (Math.min(...offsets) - inset) / (i%2 ? frame.width : frame.height)) + "%";
+      }).join(" ");
     });
-    travel(get("pen"), [
-      [0,"translate(-1.95em,1.11em) rotate(4deg)"], [5.7,"translate(-1.95em,1.11em) rotate(4deg)"],
-      [6.65,"translate(-1.65em,2em) rotate(6deg)",0], [8.6,"translate(1.7em,1.5em) rotate(-16deg)",0],
-      [9.55,"translate(-1.05em,.75em) rotate(-22deg)"], [9.95,"translate(-1.05em,.75em) rotate(-26deg)"],
-      [10.25,"translate(-.75em,.75em) rotate(-26deg)"], [10.54,"translate(-.75em,1.05em) rotate(-26deg)"],
-      [10.83,"translate(-1.05em,1.05em) rotate(-26deg)"], [11.13,"translate(-1.05em,.75em) rotate(-26deg)"],
-      [11.96,"translate(3.1em,1.4em) rotate(-10deg)",0]
-    ]);
-    motion(get("thread"), [{opacity:1},{opacity:0}], 11.65,.43);
-    travel(get("kit"), [[11.91,"none"], [12.6,"translateY(-1.46em)"], [14.26,"translateY(-1.46em)"],
-      [14.9,"translateY(-2.5em)",0]]);
-    travel(get("total"), [[12.3,"scale(1.4) rotate(-9deg)",0], [12.7,"scale(.97) rotate(-4deg)"],
-      [14.24,"scale(1) rotate(-2deg)"], [14.91,"translateY(1.6em)",0]]);
-
-    const headline = text(get("web-title"),"꿈이 피는 봄",{size:".79em", width:".086em"});
-    travel(get("web"), [[14.4,"scale(.72) rotate(5deg)",0], [15.16,"none"]]);
-    for (const [i,jamo] of [...headline.querySelectorAll('[data-sprite-jamo="ㅁ"]')].entries()) {
-      motion(jamo,[{translate:"0 0"}, {translate:"0 .14em",color:"#ea4432"}, {translate:"0 0"}], 15.22 + i*.26,.68);
-    }
-    travel(get("copy"), [[16.08,"translateY(-.7em)",0],[16.68,"none"]]);
+    items.forEach(({page, lead, vowel}, i) => {
+      const outline = document.createElement("span");
+      outline.className = "draft-measure";
+      outline.style.inset = bounds[i];
+      page.append(outline);
+      const when = 1.6 + 2.7*i;
+      motion(vowel, [{color:"#f0faff"}, {color:"#ffe081"}, {color:"#f0faff"}], when, 2.3);
+      motion(lead, [{color:"#f0faff"}, {color:"#9bffe1"}], when+.68, .77);
+      motion(outline, [{clipPath:"inset(0 100% 0 0)"}, {clipPath:"inset(0 0% 0 0)"}], when+.5, .85);
+      motion(page.nextElementSibling, [{opacity:0,translate:"0 8px"}, {opacity:1,translate:"0 0"}], when+1, .75);
+    });
   }
 });

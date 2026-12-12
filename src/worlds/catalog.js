@@ -234,7 +234,7 @@
         <span class="wc-progress"></span>
         ${modal ? '<button type="button" class="wc-close" autofocus>닫기 <span aria-hidden="true">×</span></button>' : ""}
       </div>
-      <p class="wc-lead">같은 한글이 어떻게 달라질까요? 마음에 드는 세계에서 폰꾸를 만나 보세요.</p>
+      <p class="wc-lead">손편지부터 활자 공장까지, 서로 다른 이야기로 폰꾸의 원리를 만나 보세요.</p>
       <div class="wc-nav">
         <button type="button" class="wc-random">무작위로 열기</button>
         <span class="wc-pinned"></span>
@@ -352,10 +352,11 @@
       for (const stage of grid.querySelectorAll(".wc-preview")) root.WorldPreview?.cancel?.(stage);
     }
     function draw(stage) {
-      if (!preview) { stage.textContent = text || "꿈이 피는 봄"; return; }
       const world = catalog.resolve(stage.closest("[data-world-id]").dataset.worldId);
-      try { preview(stage, world, text); }
-      catch (_) { stage.textContent = text || "꿈이 피는 봄"; }
+      const line = text || world.teaser || world.story[0].sample;
+      if (!preview) { stage.textContent = line; return; }
+      try { preview(stage, world, line); }
+      catch (_) { stage.textContent = line; }
     }
     function tileFor(world, state) {
       const tile = element("li", "wc-card");
@@ -583,7 +584,7 @@
   });
   if (direct && worlds.length) {
     function showPage() {
-      const text = session("font-kku:world-text") || "꿈이 피는 봄";
+      const text = session("font-kku:world-text") || "";
       const currentId = catalog.resolve(session("font-kku:world-id"))?.id;
       return mount(direct, { currentId, text, preview: root.WorldPreview?.render });
     }

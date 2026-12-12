@@ -1,4 +1,4 @@
-/* 웹 앱(전광판·메모장) 공용 부품 — 한글 입력기도 한글 글꼴도 없는 기기에서 쓰는 화면.
+/* 웹 앱(입력기·전광판·메모장) 공용 부품 — 한글 입력기도 한글 글꼴도 없는 기기에서 쓰는 화면.
  *
  * - 글꼴 없는 모드   기기 글꼴이 한글을 못 그리면(FontKku.hasHangulFont() === false, 또는
  *                    주소에 ?hangul-font=none) 화면 글을 영어로 바꾸고, 원소 획·기기 글꼴
@@ -64,6 +64,7 @@
     }
     var scope = root || document;
     document.documentElement.setAttribute("data-hangul-font", "none");
+    document.documentElement.lang = "en";
     var home = document.querySelector(".k-brand");
     if (home) home.setAttribute("aria-label", "font-kku home");
     ensureTint("kk-tint-cho", ROLE_COLORS.cho);
@@ -73,7 +74,11 @@
     Array.prototype.forEach.call(scope.querySelectorAll("[data-en-placeholder]"), function (node) {
       node.setAttribute("placeholder", node.getAttribute("data-en-placeholder"));
     });
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-en-label]"), function (node) {
+      node.setAttribute("aria-label", node.getAttribute("data-en-label"));
+    });
     Array.prototype.forEach.call(scope.querySelectorAll("font-kku, .font-kku"), function (host) {
+      if (host.hasAttribute("jamo-set")) return; /* 그린 자모는 기기 글꼴을 쓰지 않는다 */
       var target = host.getAttribute("data-nofont-font");
       if (!target && SYSTEM_FONTS.indexOf(currentFont(host)) !== -1) {
         target = "sprite-system";
@@ -142,8 +147,10 @@
   /* options:
    *   multiline   true면 <textarea>(여러 줄), 아니면 <input>
    *   font        그릴 글꼴(그림 자소 글꼴 권장)
+   *   penId       손글씨 세트 이름. 글꼴을 바꾸거나 줄을 추가해도 같은 모양을 쓴다.
    *   layout      입력기 배열 id
    *   value       처음 글
+   *   replaceExample  처음 받은 예문은 첫 편집 때 모두 선택한다
    *   label       숨은 입력 필드의 접근성 이름
    *   placeholder 비었을 때 보일 글(폰꾸로 그린다)
    *   maxLength   최대 글자 수
@@ -151,7 +158,9 @@
   function createEditor(mount, options) {
     var opts = options || {};
     var multiline = opts.multiline !== false;
+    var example = Boolean(opts.replaceExample && opts.value);
     var font = opts.font || "sprite-system";
+    var penId = opts.penId || "";
     var maxLength = opts.maxLength || 4000;
 
     var root = el("div", "kk-editor" + (multiline ? " kk-editor--multi" : " kk-editor--single"));
@@ -205,6 +214,7 @@
         } else {
           var line = makeLine(parts[i]);
           lines.push(line);
+          if (penId) window.PenKit.apply(line.host, penId);
           linesBox.appendChild(line.host);
         }
       }
@@ -424,6 +434,13 @@
         return;
       }
       var rect = caret.getBoundingClientRect();
+      var viewport = viewRect();
+      if (rect.bottom > viewport.bottom) {
+        view.scrollTop += rect.bottom - viewport.bottom;
+      } else if (rect.top < viewport.top) {
+        view.scrollTop -= viewport.top - rect.top;
+      }
+      rect = caret.getBoundingClientRect();
       if (rect.bottom > window.innerHeight - 8 || rect.top < 72) {
         caret.scrollIntoView({ block: "nearest" });
       }
@@ -460,10 +477,8 @@
         normalized = normalized.replace(/[\r\n]+/g, " ");
       }
       if (normalized.length > maxLength) {
-        /* 서로게이트 쌍을 반으로 자르지 않는다 */
-        normalized = Array.from(normalized).reduce(function (out, ch) {
-          return out.length + ch.length <= maxLength ? out + ch : out;
-        }, "");
+        /* 서로게이트 쌍을 반으로 자르거나 뒤의 글자를 앞으로 당기지 않는다. */
+        normalized = normalized.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, "");
       }
       return normalized;
     }
@@ -492,7 +507,7 @@
         record(reason);
       }
       paintOverlay();
-      if (reason === "input") {
+      if (reason === "input" || reason === "history" || reason === "select") {
         keepCaretVisible();
       }
       var state = ime.state();
@@ -680,8 +695,10 @@
       }
       event.preventDefault();
       ime.commit();
+      var selectExample = example;
       var index = indexAtPoint(event.clientX, event.clientY);
       field.focus({ preventScroll: true });
+      if (selectExample) return; /* 첫 초점에서 예문 전체를 골라 뒀다. */
       if (event.shiftKey) {
         moveTo(index, true);
       } else {
@@ -732,6 +749,10 @@
     }
     field.addEventListener("focus", function () {
       root.classList.add("is-focused");
+      if (example) {
+        example = false;
+        setSelection(0, field.value.length);
+      }
     });
     field.addEventListener("blur", function () {
       root.classList.remove("is-focused");
@@ -739,6 +760,7 @@
 
     function setValue(value) {
       ime.commit();
+      if (value !== opts.value) example = false;
       lastRecord = 0;
       field.value = clean(String(value == null ? "" : value));
       field.setSelectionRange(field.value.length, field.value.length);
@@ -748,11 +770,19 @@
       update(ime.state(), "set");
     }
 
-    function setFont(next) {
+    function setFont(next, nextPenId) {
+      if (next === font && (nextPenId || "") === penId) return;
+      var hadPen = Boolean(penId);
       font = next;
+      penId = nextPenId || "";
       placeholder.setAttribute("font", next);
       lines.forEach(function (line) {
-        line.host.setAttribute("font", next);
+        if (penId) {
+          window.PenKit.apply(line.host, penId);
+        } else {
+          if (hadPen) window.PenKit.clear(line.host);
+          line.host.setAttribute("font", next);
+        }
       });
       root.setAttribute("data-font", next);
       relayout();
@@ -836,7 +866,7 @@
             "data-key": latin,
             "data-code": cap.code,
             "data-role": value.role || "sym",
-            "aria-label": (value.role ? value.compat + " " : "") + "(" + latin + ")"
+            "aria-label": ime.getMode() === "hangul" && value.role ? value.compat + " (" + latin + ")" : latin
           });
           button.appendChild(keyFace(value));
           var tag = el("span", "kk-key-latin");
@@ -874,6 +904,8 @@
 
     /* 포인터로 누를 때 숨은 필드의 초점을 뺏지 않는다(모바일 기기 키보드가 뜨지 않게) */
     function keepFocus(event) {
+      // WebKit은 터치 pointerdown을 막으면 이어지는 click까지 취소한다.
+      if (event.pointerType === "touch") return;
       if (event.target.closest(".kk-key")) {
         event.preventDefault();
       }

@@ -1,0 +1,243 @@
+.type-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.35rem, 3vw, 2.4rem);
+}
+
+.type-head p {
+  max-inline-size: 62ch;
+  margin: 0;
+  color: var(--k-ink-2);
+}
+
+.type-example {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem;
+  padding: .95rem 1.1rem;
+  border: 1px solid #e2dbc9;
+  border-radius: .7rem;
+  background: #fffaf0;
+  color: var(--k-ink);
+  font: 700 .85rem/1.2 var(--k-sans);
+  cursor: pointer;
+}
+
+.type-example:hover {
+  border-color: var(--k-red);
+}
+
+.type-example [data-type-keys] {
+  display: inline-flex;
+  gap: .22rem;
+}
+
+.type-example kbd {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  font: 600 1rem/1 var(--k-mono);
+  color: #af2033;
+  border: 1px solid #dfcfc3;
+  box-shadow: 0 2px 0 #e4d6cb;
+  border-radius: .36rem;
+  background: white;
+}
+
+.type-example kbd:nth-child(3n + 2) {
+  color: var(--k-blue);
+}
+
+.type-example kbd:nth-child(3n + 3) {
+  color: #087345;
+}
+
+.type-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem);
+  gap: clamp(1.45rem, 4vw, 3.75rem);
+  align-items: start;
+}
+
+.type-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.type-work [data-keyboard-toggle] {
+  margin-inline-start: auto;
+}
+
+.type-paper {
+  padding: 1.3rem 1.2rem .55rem;
+  border: 1.5px solid #262321;
+  border-radius: var(--k-radius);
+  background: linear-gradient(#fffdf9, white);
+  box-shadow: 0 3px 0 var(--k-line);
+}
+
+.type-paper:focus-within {
+  border-color: var(--k-blue);
+  box-shadow: 0 0 0 3px #dde5ff;
+}
+
+.type-paper .kk-editor {
+  --kk-editor-size: clamp(28px, 3.5vw, 42px);
+}
+
+.type-paper .kk-editor--multi .kk-editor-view {
+  min-block-size: calc(2.4 * var(--kk-editor-size));
+  max-block-size: min(31vh, calc(6 * var(--kk-editor-size)));
+}
+
+.type-paper .kk-editor-placeholder {
+  opacity: .4;
+}
+
+.type-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: .6rem;
+  font-size: .8rem;
+  color: var(--k-muted);
+}
+
+.type-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding-top: .35rem;
+  scroll-margin-block-start: 6rem;
+}
+
+.type-out h2 {
+  margin: 0;
+  font-size: 1.22rem;
+}
+
+.type-out > p:not(.writing-status) {
+  margin: 0;
+  color: var(--k-muted);
+  font-size: .88rem;
+  line-height: 1.65;
+}
+
+.type-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .45rem;
+}
+
+.type-out .k-btn {
+  justify-content: center;
+  flex: 1 1 auto;
+  padding-inline: .8rem;
+}
+
+.type-next {
+  display: grid;
+  border-top: 1px solid var(--k-line);
+}
+
+.type-next button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  border: 0;
+  border-bottom: 1px solid var(--k-line);
+  background: none;
+  color: var(--k-ink);
+  font: 700 .95rem/1.4 var(--k-sans);
+  padding: .85rem 0;
+  cursor: pointer;
+}
+
+.type-next button:hover:enabled {
+  color: var(--k-red);
+}
+
+.type-next button span:last-child {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 910px) {
+  .type-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .type-next {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .type-next button {
+    text-align: start;
+  }
+
+  .type-meta [data-write-clear] {
+    margin-inline-start: auto;
+  }
+
+  .type-meta .k-btn {
+    min-block-size: 2.25rem;
+    padding: .4rem .85rem;
+  }
+}
+
+@media (max-width: 650px) {
+  .type-head {
+    gap: .7rem;
+    margin-bottom: 1rem;
+  }
+
+  .type-head p {
+    font-size: .88rem;
+  }
+
+  .type-example {
+    gap: .5rem;
+    padding: .55rem .65rem;
+    font-size: .8rem;
+  }
+
+  .type-example kbd {
+    inline-size: 1.3rem;
+    block-size: 1.4rem;
+    font-size: .8rem;
+  }
+
+  .type-work {
+    gap: .75rem;
+  }
+
+  .type-work [data-layouts] {
+    order: 3;
+    flex: 1 1 100%;
+  }
+
+  .type-work [data-layouts] button {
+    flex: 1;
+  }
+
+  .type-paper {
+    padding: .9rem .85rem .3rem;
+  }
+
+  .type-meta {
+    margin-top: 0;
+  }
+
+  .type-out {
+    gap: .75rem;
+  }
+}

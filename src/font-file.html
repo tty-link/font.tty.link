@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/font-file.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>글꼴 파일 받기 — 폰꾸 font-kku</title>
+    <meta name="description" content="기기에 설치할 TTF나 웹에 올릴 WOFF를 브라우저에서 만드세요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="글꼴 파일 받기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="기기에 설치할 TTF나 웹에 올릴 WOFF를 브라우저에서 만드세요." />
+    <meta property="og:image" content="tool-covers/font-file.png" />
+    <meta property="og:image:alt" content="웹용 WOFF와 설치용 TTF 글꼴 파일." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./creative.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main class="k-wrap cr-page" data-creative="font-file">
+      <header class="cr-head">
+        <div>
+          <a class="cr-back" href="./apps.html">← 도구 모음</a>
+          <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">글꼴 파일 받기</h1>
+          <p>기기에 설치할 TTF나 웹에 올릴 WOFF를 브라우저에서 만드세요.</p>
+        </div>
+        <button type="button" id="cr-open-share" aria-controls="cr-share">링크 공유 ↗</button>
+      </header>
+      <div class="cr-workspace">
+        <section class="cr-column cr-stick" aria-label="내보낼 글꼴">
+          <div class="cr-card cr-proof">
+            <div class="cr-plate">
+              <div class="cr-row">
+                <span class="cr-pill" id="file-source-label">세벌식</span>
+                <span id="file-scope-label" class="cr-serial">한글 전체</span>
+              </div>
+              <div class="cr-preview" tabindex="0" role="region" aria-label="내보낼 글씨 미리보기">
+                <font-kku id="file-preview" size="clamp(40px, 7vw, 80px)" wrap-unit="glyph">시작하는 봄</font-kku>
+              </div>
+              <div class="cr-row">
+                <span id="file-caption">문서에서 찾을 글꼴 이름</span>
+              </div>
+            </div>
+            <div class="cr-compose">
+              <div>
+                <label class="cr-label" for="cr-text">미리 볼 문구</label>
+                <textarea id="cr-text" maxlength="60000" rows="2" placeholder="필요한 글자를 입력해 보세요.">시작하는 봄</textarea>
+              </div>
+              <p class="cr-note" id="file-count"></p>
+            </div>
+            <details class="cr-source">
+              <summary>다른 곳에서 쓰는 방법</summary>
+              <p><b>문서에는 TTF</b>를 기기에 설치한 뒤 문서 앱에서 글꼴 이름을 찾으세요. 새 문장을 쓴다면 한글 전체를 담으세요.</p>
+              <p><b>웹에는 WOFF</b>를 올리고 CSS의 @font-face로 연결하세요. 한 문구에만 쓸 때는 필요한 글자만 담아도 돼요.</p>
+              <p class="cr-note">글꼴 파일에는 한글 모양이 단색으로 담겨요. 자모별 색과 움직임은 <a href="./title.html">웹 제목</a>에서 넣을 수 있어요.</p>
+            </details>
+          </div>
+        </section>
+        <div class="cr-column">
+          <section class="cr-card" aria-labelledby="file-options">
+            <h2 id="file-options">어떤 글꼴을 받을까요?</h2>
+            <div>
+              <label class="cr-label" for="file-source">글꼴 또는 그림 세트</label>
+              <select id="file-source"></select>
+            </div>
+            <div class="cr-actions">
+              <input type="file" hidden id="file-input" accept=".json,application/json" aria-label="편집 원본 파일" />
+              <button type="button" id="file-open">원본 JSON 열기</button>
+              <button type="button" id="file-edit" hidden>이어서 고치기 →</button>
+            </div>
+            <p class="cr-note" id="file-help">손글씨, AI 글꼴, 섞기 원본을 열 수 있어요. 작업실에서 저장한 묶음은 <a href="./font-studio.html">글꼴 작업실</a>에서 여세요.</p>
+            <div class="cr-sub">
+              <label class="cr-label" for="file-name">글꼴 이름</label>
+              <input type="text" id="file-name" maxlength="60" placeholder="예를 들어 나의 봄" value="폰꾸 세벌식" />
+            </div>
+            <div>
+              <label class="cr-label" for="file-scope">담을 글자</label>
+              <select id="file-scope">
+                <option value="all">한글 전체 · 11,172자와 자모 51자</option>
+                <option value="text">내 문구 속 한글만</option>
+              </select>
+            </div>
+            <p id="file-limit" class="cr-note">한글 외의 영문, 숫자, 문장 부호는 담지 않아요.</p>
+            <div class="cr-actions">
+              <button type="button" id="file-ttf" class="cr-solid">TTF 받기 ↓</button>
+              <button type="button" id="file-woff">WOFF 받기 ↓</button>
+            </div>
+            <p class="cr-note" id="file-woff-note" hidden>이 브라우저에서는 TTF로 받아 주세요.</p>
+            <div class="cr-inline" id="file-work" hidden>
+              <progress value="0" max="100" id="file-progress" aria-label="글꼴 파일 만들기"></progress>
+              <span id="file-percent" aria-hidden="true"></span>
+              <button type="button" id="file-cancel">취소</button>
+            </div>
+            <p id="file-status" role="status"></p>
+            <div id="file-report" hidden>
+              <h3>글꼴 파일 보고서</h3>
+              <dl id="file-stats"></dl>
+              <div class="cr-actions">
+                <button type="button" id="file-report-save">보고서 JSON ↓</button>
+                <button type="button" id="file-css" hidden>웹용 CSS 복사</button>
+              </div>
+            </div>
+          </section>
+          <section class="cr-card" aria-labelledby="file-save-title">
+            <h2 id="file-save-title">다음에 다시 고치려면</h2>
+            <p class="cr-note" id="file-preserve"></p>
+            <button type="button" id="file-save">편집 원본 JSON ↓</button>
+          </section>
+        </div>
+      </div>
+      <details id="cr-share" class="cr-share cr-card">
+        <summary>링크로 공유하기</summary>
+        <p id="cr-share-scope"></p>
+        <p class="cr-note">서버에 저장하지 않고 주소에 담아요. 주소를 아는 사람은 누구나 열어 자기 화면에서 고칠 수 있어요. 도구 주소만 복사하면 예문으로 열립니다.</p>
+        <div class="cr-actions">
+          <button type="button" id="cr-copy-result" class="cr-solid">공유 주소 복사</button>
+          <button type="button" id="cr-copy-tool">도구 주소만 복사</button>
+        </div>
+      </details>
+      <div id="cr-feedback" role="status"></div>
+      <dialog id="cr-dialog" aria-labelledby="cr-manual-title">
+        <h2 id="cr-manual-title">아래 내용을 직접 복사해 주세요</h2>
+        <textarea id="cr-manual" aria-label="복사할 내용" rows="5" readonly></textarea>
+        <form method="dialog"><button type="submit">닫기</button></form>
+      </dialog>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT</span>
+        <nav aria-label="바닥 링크">
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+          <a href="lib/docs/GLOSSARY.md">용어집</a>
+          <a href="./docs.html#dev-tools">개발 도구</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="./creative.js"></script>
+    <script src="./lib/authoring/font-studio-util.js"></script>
+    <script src="./lib/authoring/font-studio-draw-model.js"></script>
+    <script src="./pen-kit.js"></script>
+    <script src="./lib/profiles/pilgi-box.jamo.js"></script>
+    <script src="./lib/profiles/dunggeun-box.jamo.js"></script>
+    <script src="./lib/profiles/butgeul-box.jamo.js"></script>
+    <script src="./lib/profiles/pixel.jamo.js"></script>
+    <script src="./creative-mix.js"></script>
+    <script src="./lib/font-kku-export.js"></script>
+    <script src="./font-file.js"></script>
+  </body>
+</html>

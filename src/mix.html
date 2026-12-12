@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/mix.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>기존 글꼴 섞기 — 폰꾸 font-kku</title>
+    <meta name="description" content="첫소리는 붓글로, 받침은 둥글게. 자모나 글자마다 마음에 드는 모양을 골라 보세요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="기존 글꼴 섞기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="첫소리는 붓글로, 받침은 둥글게. 자모나 글자마다 마음에 드는 모양을 골라 보세요." />
+    <meta property="og:image" content="tool-covers/mix.png" />
+    <meta property="og:image:alt" content="봄밤 두 글자에 서로 다른 글꼴과 색을 섞었습니다." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./creative.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main class="k-wrap cr-page" data-creative="mix">
+      <header class="cr-head">
+        <div>
+          <a class="cr-back" href="./apps.html">← 도구 모음</a>
+          <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">기존 글꼴 섞기</h1>
+          <p>첫소리는 붓글로, 받침은 둥글게. 자모나 글자마다 마음에 드는 모양을 골라 보세요.</p>
+        </div>
+        <button type="button" id="cr-open-share" aria-controls="cr-share">링크 공유 ↗</button>
+      </header>
+      <div class="cr-workspace">
+        <section class="cr-column cr-stick" aria-label="섞은 글꼴">
+          <div class="cr-card cr-proof">
+            <div class="cr-plate">
+              <div class="cr-row">
+                <span class="cr-pill" id="mix-caption">자모별로 섞은 글씨</span>
+                <span class="cr-serial" id="mix-seed-label"></span>
+              </div>
+              <div id="mix-preview" class="cr-preview" tabindex="0" role="region" aria-label="섞은 글씨 미리보기"></div>
+              <div class="cr-row">
+                <span id="mix-description"></span>
+              </div>
+            </div>
+            <div class="cr-compose">
+              <div>
+                <label class="cr-label" for="cr-text">내 문구로 비교하기</label>
+                <input id="cr-text" type="text" maxlength="80" value="봄비 오는 날" placeholder="문구를 입력하세요" />
+              </div>
+              <div class="cr-actions">
+                <button type="button" class="cr-solid" id="mix-export">글꼴 파일 만들기 →</button>
+                <button type="button" id="mix-copy">원문 복사</button>
+              </div>
+              <p id="mix-use" class="cr-note"></p>
+            </div>
+          <details class="cr-source" id="cr-code">
+            <summary>내 웹페이지에 쓰기</summary>
+            <p class="cr-note">이 파일을 브라우저로 열면 폰꾸를 불러와 같은 모습으로 그려요. 인터넷 연결이 필요해요.</p>
+            <div class="cr-actions">
+              <button type="button" id="cr-save-code">HTML 받기 ↓</button>
+              <button type="button" id="cr-copy-code">코드 복사</button>
+            </div>
+            <pre tabindex="0"><code id="cr-snippet"></code></pre>
+          </details>
+          </div>
+        </section>
+        <section class="cr-card" aria-label="섞기 설정">
+          <div class="cr-row">
+            <h2>어떻게 섞을까요?</h2>
+            <button type="button" id="mix-reset" class="cr-bare">규칙 초기화</button>
+          </div>
+          <div class="cr-choices cr-pair" role="group" aria-label="섞는 단위">
+            <button type="button" data-unit="jamo" aria-pressed="true">자모별로</button>
+            <button type="button" data-unit="syllable" aria-pressed="false">한 글자씩</button>
+          </div>
+          <div class="cr-options cr-pair" role="group" aria-label="고르는 방법">
+            <label><input type="radio" name="mix-method" value="fixed" checked />직접 선택</label>
+            <label><input type="radio" name="mix-method" value="shuffle" />무작위</label>
+          </div>
+          <div id="mix-roles" class="cr-column"></div>
+          <div id="mix-random" class="cr-block" hidden>
+            <span class="cr-label">뽑을 글꼴</span>
+            <div class="cr-options" role="group" aria-label="무작위로 뽑을 글꼴">
+              <label><input type="checkbox" name="mix-pool" value="pilgi" checked />필기</label>
+              <label><input type="checkbox" name="mix-pool" value="dunggeun" checked />둥근</label>
+              <label><input type="checkbox" name="mix-pool" value="butgeul" checked />붓글</label>
+            </div>
+            <div>
+              <label class="cr-label" for="mix-seed">같은 모양을 다시 뽑는 씨앗</label>
+              <div class="cr-inline">
+                <input type="text" id="mix-seed" maxlength="24" value="봄비" />
+                <button type="button" id="mix-shuffle">다시 뽑기 ↻</button>
+              </div>
+            </div>
+            <p class="cr-note">글꼴과 씨앗이 같으면 같은 자모나 글자는 항상 같은 모양으로 나와요. 고정한 항목은 바뀌지 않아요.</p>
+            <button type="button" id="mix-previous" hidden>이전 씨앗으로 비교하기</button>
+          </div>
+          <div class="cr-sub cr-block">
+            <h3 id="mix-lock-title">이 자모만 따로 고정하기</h3>
+            <div class="cr-inline">
+              <select id="mix-letter" aria-label="고정할 자모나 글자"></select>
+              <select id="mix-face" aria-label="고정할 글꼴"></select>
+              <button type="button" id="mix-pin">고정</button>
+            </div>
+            <div id="mix-pins" class="cr-actions"></div>
+            <p id="mix-pin-note" class="cr-note"></p>
+          </div>
+          <details class="cr-sub cr-block">
+            <summary>섞은 규칙 보관하기</summary>
+            <p class="cr-note">문구, 글꼴 선택, 씨앗과 고정한 항목을 함께 담아요. 자모별 규칙은 글꼴 파일 도구에서도 열 수 있습니다.</p>
+            <div class="cr-actions">
+              <button type="button" id="mix-settings">섞기 원본 JSON ↓</button>
+              <button type="button" id="mix-open">다시 열기</button>
+              <input id="mix-input" type="file" hidden accept=".json,application/json" aria-label="섞기 원본 파일" />
+            </div>
+          </details>
+        </section>
+      </div>
+      <details id="cr-share" class="cr-share cr-card">
+        <summary>링크로 공유하기</summary>
+        <p id="cr-share-scope"></p>
+        <p class="cr-note">서버에 저장하지 않고 주소에 담아요. 주소를 아는 사람은 누구나 열어 자기 화면에서 고칠 수 있어요. 도구 주소만 복사하면 예문으로 열립니다.</p>
+        <div class="cr-actions">
+          <button type="button" id="cr-copy-result" class="cr-solid">공유 주소 복사</button>
+          <button type="button" id="cr-copy-tool">도구 주소만 복사</button>
+        </div>
+      </details>
+      <div id="cr-feedback" role="status"></div>
+      <dialog id="cr-dialog" aria-labelledby="cr-manual-title">
+        <h2 id="cr-manual-title">아래 내용을 직접 복사해 주세요</h2>
+        <textarea id="cr-manual" aria-label="복사할 내용" rows="5" readonly></textarea>
+        <form method="dialog"><button type="submit">닫기</button></form>
+      </dialog>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT</span>
+        <nav aria-label="바닥 링크">
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+          <a href="lib/docs/GLOSSARY.md">용어집</a>
+          <a href="./docs.html#dev-tools">개발 도구</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="./creative.js"></script>
+    <script src="./lib/profiles/pilgi-box.jamo.js"></script>
+    <script src="./lib/profiles/dunggeun-box.jamo.js"></script>
+    <script src="./lib/profiles/butgeul-box.jamo.js"></script>
+    <script src="./creative-mix.js"></script>
+    <script src="./mix.js"></script>
+  </body>
+</html>

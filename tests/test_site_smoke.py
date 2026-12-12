@@ -171,6 +171,7 @@ def test_showcase_gallery_source_copy_and_download(gallery):
 
 def test_showcase_apps_keyboard_and_sign(page, server_url):
     page.goto(server_url.replace("index.html", "apps.html"))
+    page.locator(".dir-keyboard > summary").click()
     keys = page.locator("[data-ime-keys]")
     output = page.locator("[data-ime-out]")
     expect(output).to_have_attribute("data-source", "안녕하세요")
@@ -186,6 +187,7 @@ def test_showcase_apps_keyboard_and_sign(page, server_url):
         expect(keys).to_have_value("jfs")
         expect(output).to_have_attribute("data-source", "안")
     page.click("[data-ime-sign]")
+    page.wait_for_url("**/sign.html#from=*")
     expect(page.locator("[data-sign-text]")).to_have_attribute("data-source", "안")
     assert page.evaluate("FontKkuSign.editor.ime.getLayout()") == "sebeol-final"
 
@@ -449,7 +451,7 @@ def test_worlds_history_and_reading(request, server_url, engine):
         assert not errors
 
 
-TOPICS = {"build", "edit", "make", "express", "use"}
+TOPICS = {"build", "edit", "make", "express", "use", "export"}
 
 
 def expect_topic(page, world, topic):
@@ -481,7 +483,8 @@ def test_worlds_stages_and_maker(page, smoke_target):
         key = ids[(ids.index("universe") + i) % len(ids)]
         expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
         start_experience(page)
-        assert page.locator(".wh-story, [data-maker], .wh-tabs, #maker-line").count() == 0
+        expect(page.locator(".wh-story .wf-line")).to_be_visible()
+        assert page.locator("[data-maker], .wh-tabs, #maker-line").count() == 0
         cards = page.locator("a.wh-feature[data-topic]")
         assert cards.count() == len(TOPICS)
         links = cards.evaluate_all("nodes => nodes.map(a => [a.dataset.topic, a.href])")
@@ -545,16 +548,21 @@ def test_worlds_idle_rotation(page, server_url):
 
     start_experience(page)
     # 단추를 눌러도 초점을 주지 않는 터치 브라우저에서 메뉴를 읽는 중인 상황.
-    page.locator("[data-nav-group=make] button").click()
+    page.locator("[data-nav-group=read] button").click()
     page.evaluate("document.activeElement.blur()")
     idle()
-    expect(page.locator("#nav-make")).to_be_visible()
+    expect(page.locator("#nav-read")).to_be_visible()
     expect(home).to_have_attribute("data-world", "museum")
     page.keyboard.press("Escape")
     page.locator(".wh-input input").fill("달이 뜨면")
     idle()
     expect(home).to_have_attribute("data-world", "museum")
-    page.evaluate("document.activeElement.blur(); window.scrollTo(0, 0)")
+    page.evaluate("""() => new Promise(done => {
+        document.activeElement.blur();
+        if (scrollY === 0) return done();
+        document.addEventListener("scroll", () => done(), {once:true});
+        window.scrollTo({top:0, behavior:"instant"});
+    })""")
     page.clock.fast_forward(51000)
     expect(page.locator(".wh-counting")).to_be_visible()
     page.clock.fast_forward(11000)
@@ -683,16 +691,17 @@ def test_worlds_first_screen_per_world(page, server_url):
             }""", key)
             expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
             expect(page.locator(".wh-all")).to_be_in_viewport(ratio=1)
-            if page.locator(".wf-skip").is_visible():
-                expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
-                expect(page.locator(".wh-input")).to_be_hidden()
-            start_experience(page)
+            expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".wh-input")).not_to_be_in_viewport()
             expect(page.locator(".wh-portal b")).to_be_in_viewport(ratio=1)
+            start_experience(page)
             expect(page.locator(".wh-action")).to_be_in_viewport(ratio=1)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (key, viewport)
             if viewport["width"] == 390:
-                assert page.evaluate("document.documentElement.scrollHeight <= 3 * innerHeight"), (key, viewport)
-                expect(page.locator(".wh-feature").first).to_be_in_viewport()
+                # 도입·공통 소개·직접 체험이 순서대로 있고 원리 설명에서 세부 소개로 연결된다.
+                assert page.evaluate("""() => [".wh-cover",".pk-opening",".pk-rule",".pk-hand",".pk-learn",".wh-try"]
+                  .map(s => document.querySelector(s).getBoundingClientRect().top)
+                  .every((y,i,all) => i === 0 || y > all[i-1])"""), key
                 page.locator(".wh-feature[data-topic=build]").click()
                 expect(page.locator("main[data-maker]")).to_have_attribute("data-world", key)
                 expect(page.locator("[data-maker-cells]")).to_be_in_viewport(ratio=1)

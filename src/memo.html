@@ -6,12 +6,22 @@
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 설명서" />
     <link rel="canonical" href="https://font.tty.link/memo.html" />
     <title>메모장 — 폰꾸 font-kku</title>
-    <meta name="description" content="영문 자판으로 두벌식·세벌식 한글을 쓰는 메모장. 한글 입력기도 한글 글꼴도 없는 기기에서 폰꾸 그림 자소로 그려 편집하고, 브라우저에 저장하고, 유니코드 글로 복사·내려받습니다." />
+    <meta name="description" content="영문 자판으로 한글을 쓰고 내 손글씨로 꾸며 보세요. 기기에 메모를 저장하거나 받는 사람이 설치 없이 읽을 수 있는 링크를 만듭니다." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="메모장 — 폰꾸 font-kku" />
+    <meta property="og:description" content="영문 자판으로 한글을 쓰고 내 손글씨로 꾸며 보세요. 기기에 메모를 저장하거나 받는 사람이 설치 없이 읽을 수 있는 링크를 만듭니다." />
+    <meta property="og:image" content="tool-covers/memo.png" />
+    <meta property="og:image:alt" content="쪽지에 손글씨로 적은 고마워." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- 제목은 글꼴을 비운 기본 세벌식이라 sebul을 적는다(setup.md) -->
     <script src="lib/font-kku.js" data-fonts="sebul sprite-system pixel dojang chalk"></script>
     <script src="lib/font-kku-ime.js"></script>
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./apps.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./writing.css" />
   </head>
 
   <body>
@@ -25,95 +35,102 @@
       </div>
     </header>
 
-    <main>
-      <section class="k-wrap k-page-head app-head" aria-labelledby="memo-title">
-        <span class="k-kicker" data-en="Web app · works without a Korean font or IME">웹 앱 · 한글 글꼴·입력기 없이</span>
-        <h1 id="memo-title" class="font-kku k-h1 k-mark" data-nofont-font="sprite-system" data-size="clamp(44px, 7vw, 88px)">메모장</h1>
-        <p class="k-lead" data-en="Write Korean with an English keyboard in 2-set or 3-set. Every character on the page is drawn by font-kku from image jamo, so you can read and edit Korean on a device with no Korean font. Notes stay in this browser; copy or download them as ordinary Unicode text.">
-          영문 자판으로 두벌식·세벌식 한글을 씁니다. 편집면의 글자는 모두 폰꾸가 자소판 그림으로 그려, 한글 글꼴이 없는
-          기기에서도 읽고 고칩니다. 메모는 이 브라우저에 저장되고, 복사·내려받기는 보통 유니코드 글입니다.
-        </p>
-        <p class="app-nofont" role="note">
-          <strong>No Korean font on this device.</strong>
-          <span>Korean is drawn by font-kku from image jamo, and the interface is in English.</span>
-        </p>
-      </section>
+    <main class="k-wrap writing-page">
+      <noscript>이 도구를 사용하려면 자바스크립트를 켜 주세요. Please enable JavaScript to use this tool.</noscript>
+      <a class="writing-crumb" href="./apps.html" data-en="← All tools">← 도구 모음</a>
+      <h1 id="memo-title" data-en-label="Notepad" class="font-kku k-h1 k-mark" data-nofont-font="sprite-system" data-size="clamp(36px, 5vw, 64px)">메모장</h1>
+      <p class="writing-lead" data-memo-intro></p>
+      <div class="writing-error" data-writing-error role="alert" hidden>
+        <p></p><a href="./memo.html" data-en="Open my own note">내 메모 열기</a>
+      </div>
 
-      <section class="k-wrap app-layout" aria-label="메모장" data-memo-app>
-        <div class="app-toolbar">
-          <button type="button" class="app-mode" data-ime-toggle aria-label="한/영 전환">
-            <span class="app-mode-badge" data-ime-badge></span>
-            <span data-ime-mode-label></span>
-          </button>
-          <div class="k-chips" role="group" aria-label="자판 배열" data-layouts></div>
-          <span class="app-status" data-memo-status aria-live="polite"></span>
+      <section class="app-layout" aria-label="메모장" data-en-label="Notepad" data-writing data-memo-app hidden>
+        <div class="writing-note" data-memo-only-read>
+          <strong data-en="Shared note · Read only">공유 메모 · 읽기 전용</strong>
+          <button type="button" class="k-btn k-btn--primary" data-send="memo.html" data-memo-edit data-en="Edit a copy">사본으로 편집</button>
         </div>
+        <div class="writing-note" data-memo-temporary hidden>
+          <p data-en="This draft stays in this tab until you close it. Your saved note is separate.">이 초안은 탭을 닫을 때까지 남아요. 기기에 저장한 메모는 그대로예요.</p>
+          <a href="./memo.html" data-en="Open saved note">저장한 메모 열기</a>
+        </div>
+        <div class="memo-content">
+          <div class="memo-work">
+            <div class="app-toolbar" data-memo-only-edit>
+              <button type="button" class="app-mode" data-ime-toggle aria-label="한/영 전환" data-en-label="Korean / English">
+                <span class="app-mode-badge" data-ime-badge></span>
+                <span data-ime-mode-label></span>
+              </button>
+              <div class="k-chips" role="group" aria-label="자판 배열" data-en-label="Keyboard layout" data-layouts></div>
+              <button type="button" class="writing-quiet" aria-controls="screen-keys" data-keyboard-toggle aria-expanded="true" data-en="On-screen keys">화면 자판</button>
+              <span class="app-status" data-memo-status></span>
+            </div>
 
-        <div class="app-toolbar">
-          <div class="k-chips" role="group" aria-label="글꼴" data-font-choices>
-            <button type="button" data-font="sprite-system" aria-pressed="true" data-en="Plain">실측판</button>
-            <button type="button" data-font="pixel" aria-pressed="false" data-en="Dot">도트</button>
-            <button type="button" data-font="dojang" aria-pressed="false" data-en="Stamp">도장</button>
-            <button type="button" data-font="chalk" aria-pressed="false" data-en="Chalk">분필</button>
+            <div class="memo-paper" data-memo-paper></div>
+
+            <div class="app-toolbar" data-memo-only-edit>
+              <div class="k-chips" role="group" aria-label="글꼴" data-en-label="Font" data-font-choices>
+                <button type="button" data-font="handwriting" aria-pressed="false" data-en="Handwriting" hidden>손글씨</button>
+                <button type="button" data-font="sprite-system" aria-pressed="true" data-en="Plain">실측판</button>
+                <button type="button" data-font="pixel" aria-pressed="false" data-en="Dot">도트</button>
+                <button type="button" data-font="dojang" aria-pressed="false" data-en="Stamp">도장</button>
+                <button type="button" data-font="chalk" aria-pressed="false" data-en="Chalk">분필</button>
+              </div>
+              <div class="k-chips" role="group" aria-label="글자 크기" data-en-label="Text size" data-sizes>
+                <button type="button" data-size="24" aria-pressed="false" data-en="S">작게</button>
+                <button type="button" data-size="34" aria-pressed="true" data-en="M">보통</button>
+                <button type="button" data-size="46" aria-pressed="false" data-en="L">크게</button>
+              </div>
+              <button type="button" class="writing-quiet" data-write-clear data-memo-clear data-en="Clear">지우기</button>
+            </div>
+
+            <div class="app-field" data-keyboard-wrap id="screen-keys" data-memo-only-edit>
+              <a class="writing-skip" href="#memo-actions" data-en="Skip keys to copy or share">자판 건너뛰고 복사·공유로</a>
+              <div data-keyboard></div>
+              <ul class="kk-legend">
+                <li><i style="background: #d62839"></i><span data-en="Initial">초성</span></li>
+                <li><i style="background: #1f4fd1"></i><span data-en="Vowel">중성</span></li>
+                <li><i style="background: #12965f"></i><span data-en="Final">종성</span></li>
+                <li><kbd>Shift + Space</kbd><span data-en="Korean / English">한/영 전환</span></li>
+              </ul>
+            </div>
+
           </div>
-          <div class="k-chips" role="group" aria-label="글자 크기" data-sizes>
-            <button type="button" data-size="24" aria-pressed="false" data-en="S">작게</button>
-            <button type="button" data-size="34" aria-pressed="true" data-en="M">보통</button>
-            <button type="button" data-size="46" aria-pressed="false" data-en="L">크게</button>
-          </div>
-        </div>
-
-        <div class="memo-paper" data-memo-paper></div>
-
-        <div class="app-actions">
-          <button type="button" class="k-btn k-btn--primary" data-memo-copy data-en="Copy text">글 복사</button>
-          <button type="button" class="k-btn" data-memo-download data-en="Download .txt">.txt 내려받기</button>
-          <button type="button" class="k-btn" data-memo-clear data-en="Clear">지우기</button>
-          <button type="button" class="k-btn" data-keyboard-toggle aria-expanded="true" data-en="On-screen keys">화면 자판</button>
-        </div>
-
-        <div class="app-field" data-keyboard-wrap>
-          <ul class="kk-legend">
-            <li><i style="background: #d62839"></i><span data-en="initial">초성</span></li>
-            <li><i style="background: #1f4fd1"></i><span data-en="medial">중성</span></li>
-            <li><i style="background: #12965f"></i><span data-en="final">종성</span></li>
-            <li><span data-en="Shift+Space: Korean / English">Shift+Space: 한/영</span></li>
-          </ul>
-          <div data-keyboard></div>
+          <aside class="memo-out" aria-label="메모 활용" data-en-label="Use note">
+            <div class="app-actions" id="memo-actions" tabindex="-1">
+              <button type="button" class="k-btn k-btn--primary" data-write-copy data-memo-copy data-en="Copy text">글 복사</button>
+              <button type="button" class="k-btn" data-write-download data-memo-download data-en="Download .txt">.txt 내려받기</button>
+              <button type="button" class="k-btn" data-memo-image data-en="Save image (.png)" hidden>그림으로 저장 (.png)</button>
+              <button type="button" class="k-btn" data-send="sign.html" data-memo-only-edit data-en="Show on LED sign">전광판에 띄우기</button>
+            </div>
+            <div class="writing-preview" data-sign-preview hidden>
+              <p data-en="Line breaks become spaces on a sign.">전광판에는 줄바꿈이 공백으로 바뀌어요.</p>
+              <font-kku font="pixel" size="28" wrap-unit="glyph"></font-kku>
+              <button type="button" class="k-btn" data-send="sign.html" data-confirm-line data-en="Send as one line">한 줄로 보내기</button>
+            </div>
+            <details class="writing-share" data-writing-share data-memo-only-edit></details>
+            <p class="writing-status" data-write-status role="status"></p>
+            <textarea data-copy-fallback readonly hidden aria-label="직접 복사할 글" data-en-label="Copy manually"></textarea>
+          </aside>
         </div>
       </section>
 
-      <section class="k-section k-section--tint" aria-labelledby="memo-how">
-        <div class="k-wrap">
-          <header class="k-section-head">
-            <span class="k-num" aria-hidden="true" data-en="How">쓰는 법</span>
-            <span class="k-kicker" data-en="How it works">쓰는 법</span>
-            <h2 id="memo-how" class="font-kku k-h2" data-nofont-font="sprite-system" data-size="clamp(30px, 4.4vw, 52px)">글꼴 없이 쓰고 고치기</h2>
-          </header>
-          <ul class="memo-help">
-            <li><span data-en="Keys go to a hidden text field; the page composes Hangul itself (font-kku-ime) and font-kku draws the visible page, with the caret and the syllable being composed underlined.">키는 숨은 입력 칸이 받고, 한글 조합은 페이지가 직접 하며(font-kku-ime), 보이는 면은 폰꾸가 그립니다. 캐럿과 조합 중인 음절(밑줄)도 그 위에 그립니다.</span></li>
-            <li><span data-en="Arrows, Home/End, Shift to select, Cmd/Ctrl+Z to undo. Click or drag on the page to move the caret.">화살표·Home·End로 옮기고 Shift로 고르며, Cmd/Ctrl+Z로 되돌립니다. 면을 누르거나 끌어 캐럿을 옮깁니다.</span></li>
-            <li><span data-en="On a touch screen, use the on-screen keys: each key shows the jamo it types in the chosen layout.">터치 화면에서는 화면 자판을 씁니다. 키마다 고른 배열에서 치는 자모가 보입니다.</span></li>
-            <li><span data-en="Copy and download give real Unicode text — paste it anywhere.">복사와 내려받기는 진짜 유니코드 글입니다. 어디에나 붙여 넣습니다.</span></li>
-          </ul>
-        </div>
-      </section>
+      <details class="writing-tips">
+        <summary data-en="Editing and saving notes">메모 편집과 저장 방법</summary>
+        <ul>
+          <li data-en="Use the arrow keys or Home and End. Hold Shift to select, drag over the text, or press Ctrl or Cmd + Z to undo.">화살표나 Home·End로 옮기고 Shift를 누른 채 선택하세요. 글을 끌어 선택하거나 Ctrl 또는 Cmd + Z로 되돌릴 수도 있어요.</li>
+          <li data-en="This page composes Hangul from English keys and draws it using images. Copy and download keep the original Unicode text.">폰꾸가 영문 키를 한글로 조합하고 자모 그림으로 그려요. 복사와 내려받기는 꾸밈이 없는 유니코드 글이에요.</li>
+          <li data-en="Your own note is saved in this browser. Imported notes and editable copies use tab storage. Download a file before closing the tab or clearing browser data.">내 메모는 이 브라우저에 저장해요. 다른 도구에서 받은 글과 공유 메모의 사본은 이 탭에만 남아요. 탭을 닫거나 브라우저 데이터를 지우기 전에 파일로 받아 두세요.</li>
+        </ul>
+      </details>
     </main>
 
-    <footer class="k-footer">
-      <div class="k-wrap k-footer-inner">
-        <span data-en="font-kku · MIT-licensed code">폰꾸 font-kku · 코드는 MIT</span>
-        <nav aria-label="바닥 링크">
-          <a href="./sign.html" data-en="LED sign">전광판</a>
-          <a href="./apps.html" data-en="Hangul tools">한글 도구</a>
-          <a href="./docs.html#nofont" data-en="Docs: no Korean font">문서 · 글꼴 없는 기기</a>
-        </nav>
-      </div>
-    </footer>
-
     <script src="./demo.js"></script>
-    <script src="./kk.js"></script>
     <script src="./app-kit.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="lib/authoring/font-studio-util.js"></script>
+    <script src="lib/authoring/font-studio-draw-model.js"></script>
+    <script src="./pen-kit.js"></script>
+    <script src="./writing.js"></script>
     <script src="./memo.js"></script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "id": "factory",
   "name": "한글 공장",
-  "description": "여덟 도장에서 한글 한 벌이 나오는 과정을 봅니다.",
+  "description": "ㅁ 하나를 둥글리면 같은 자모를 쓴 글자들이 함께 바뀝니다.",
   "order": 20,
   "category": [
     "만들기",
@@ -12,15 +12,16 @@
     "edit",
     "make",
     "express",
-    "use"
+    "use",
+    "export"
   ],
   "lead": "build",
   "appearance": "light",
   "releasedOn": "2026-12-12",
   "status": "published",
   "aliases": [],
-  "title": "여덟 칸으로\n한글 11,172자",
-  "intro": "폰꾸는 여덟 칸에 그린 모양으로 한글 글꼴을 만들어요. ㅁ 도장 하나로 ‘꿈’과 ‘봄’을 바꿔 보세요.",
+  "title": "세 글자를 바꾸는 한 도장",
+  "intro": "ㅁ 하나를 둥글리면 같은 자모를 쓴 글자들이 함께 바뀝니다.",
   "action": "ㅁ 도장 바꾸기",
   "colors": [
     "#ffe7b4",
@@ -28,5 +29,6 @@
     "#ad2b14",
     "#f05421",
     "#fac470"
-  ]
+  ],
+  "teaser": "마음봄"
 }

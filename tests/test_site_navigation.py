@@ -16,7 +16,7 @@ def test_navigation_destinations_and_keyboard(page, server_url):
     assert nav.locator("[data-demo-nav-link]").evaluate_all(
         "links => links.map(a => [a.dataset.demoNavLink, a.getAttribute('href')])"
     ) == [[slug, f"./{slug}.html"] for slug in PUBLIC_NAV]
-    assert nav.locator("[data-nav-group] > button").all_text_contents() == ["폰꾸 소개", "글꼴과 효과", "만들기", "문서"]
+    assert nav.locator("[data-nav-group] > button").all_text_contents() == ["폰꾸 소개", "개발 문서"]
     expect(nav.locator("[data-demo-nav-ai]")).to_have_attribute("href", "lib/skill/SKILL.md")
     for button in nav.locator("[data-nav-group] > button").all():
         panel = nav.locator("#" + button.get_attribute("aria-controls"))
@@ -33,17 +33,17 @@ def test_navigation_destinations_and_keyboard(page, server_url):
         expect(button).to_be_focused()
 
     nav.locator('[data-nav-group="intro"] button').click()
-    nav.locator('[data-nav-group="make"] button').click()
+    nav.locator('[data-nav-group="read"] button').click()
     expect(nav.locator(".nav-panel:visible")).to_have_count(1)
-    expect(nav.locator("#nav-make")).to_be_visible()
-    page.locator(".wh-home :is(.wf-title,h1):visible").click()
+    expect(nav.locator("#nav-read")).to_be_visible()
+    page.locator(".wh-home h1:visible").click()
     expect(nav.locator(".nav-panel:visible")).to_have_count(0)
     page.keyboard.press("Escape")
     click_nav(page, "showcase")
     expect(page).to_have_url(urljoin(server_url, "showcase.html"))
     expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "showcase")
     click_nav(page, "create")
-    expect(nav.locator("[data-nav-group=make]")).to_have_attribute("data-current", "")
+    expect(nav.locator("[data-nav-group=read]")).to_have_attribute("data-current", "")
     expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "create")
 
 
@@ -60,6 +60,7 @@ def test_navigation_adapts_without_losing_links(request, engine, server_url):
             page.set_viewport_size({"width": w, "height": h})
             expect(toggle).to_be_visible()
             expect(menu).to_be_hidden()
+            expect(nav.locator("[data-demo-nav-link=apps]")).to_be_visible()
             expect(nav.locator("[data-demo-nav-link=showcase]")).to_be_visible()
             expect(nav.locator("[data-demo-nav-link=font-studio]")).to_be_visible()
             toggle.click()
@@ -107,8 +108,9 @@ def test_no_font_navigation_uses_english_for_labels_and_hints(page, server_url):
     nav = page.locator("[data-demo-nav]")
     expect(nav).to_have_attribute("aria-label", "Site navigation")
     assert not re.search("[가-힣]", nav.text_content())
-    expect(nav.locator("[data-demo-nav-link=sign]")).to_have_text("LED sign")
-    expect(nav.locator("[data-demo-nav-link=memo]")).to_have_text("Notepad")
+    expect(nav.locator("[data-demo-nav-link=apps]")).to_have_text("Tools")
+    expect(page.locator("#open-sign")).to_have_text("LED sign")
+    expect(page.locator("#open-memo")).to_have_text("Notepad")
     expect(nav.locator("[data-demo-nav-link=font-studio]")).to_have_text("Studio")
 
 
