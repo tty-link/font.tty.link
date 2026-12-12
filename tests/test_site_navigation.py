@@ -1,0 +1,131 @@
+"""사이트 공통 메뉴의 경로, 키보드 이동, 반응형 전환을 실제 브라우저에서 확인한다."""
+
+import re
+from urllib.parse import urljoin
+
+import pytest
+from playwright.sync_api import expect
+
+from playwright_smoke import PUBLIC_NAV, click_nav, public_nav
+
+
+def test_navigation_destinations_and_keyboard(page, server_url):
+    page.goto(server_url + "#world=factory")
+    nav = page.locator("header [data-demo-nav]")
+    expect(page.locator("header .k-brand")).to_have_attribute("aria-current", "page")
+    assert nav.locator("[data-demo-nav-link]").evaluate_all(
+        "links => links.map(a => [a.dataset.demoNavLink, a.getAttribute('href')])"
+    ) == [[slug, f"./{slug}.html"] for slug in PUBLIC_NAV]
+    assert nav.locator("[data-nav-group] > button").all_text_contents() == ["폰꾸 소개", "글꼴과 효과", "만들기", "문서"]
+    expect(nav.locator("[data-demo-nav-ai]")).to_have_attribute("href", "lib/skill/SKILL.md")
+    for button in nav.locator("[data-nav-group] > button").all():
+        panel = nav.locator("#" + button.get_attribute("aria-controls"))
+        expect(panel).to_be_hidden()
+        button.focus()
+        page.keyboard.press("Enter")
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(panel).to_be_visible()
+        expect(nav.locator(".nav-panel:visible")).to_have_count(1)
+        page.keyboard.press("Tab")
+        expect(panel.locator("a").first).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+
+    nav.locator('[data-nav-group="intro"] button').click()
+    nav.locator('[data-nav-group="make"] button').click()
+    expect(nav.locator(".nav-panel:visible")).to_have_count(1)
+    expect(nav.locator("#nav-make")).to_be_visible()
+    page.locator(".wh-home h1").click()
+    expect(nav.locator(".nav-panel:visible")).to_have_count(0)
+    page.keyboard.press("Escape")
+    click_nav(page, "showcase")
+    expect(page).to_have_url(urljoin(server_url, "showcase.html"))
+    expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "showcase")
+    click_nav(page, "create")
+    expect(nav.locator("[data-nav-group=make]")).to_have_attribute("data-current", "")
+    expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "create")
+
+
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_navigation_adapts_without_losing_links(request, engine, server_url):
+    instance = request.getfixturevalue(engine)
+    page = instance.new_page(reduced_motion="reduce", viewport={"width": 320, "height": 640})
+    try:
+        page.goto(urljoin(server_url, "worlds.html"))
+        nav = page.locator("[data-demo-nav]")
+        toggle = nav.locator(".nav-toggle")
+        menu = nav.locator("#nav-sections")
+        for w, h in [(320, 640), (375, 667), (390, 844), (740, 320), (880, 610)]:
+            page.set_viewport_size({"width": w, "height": h})
+            expect(toggle).to_be_visible()
+            expect(menu).to_be_hidden()
+            expect(nav.locator("[data-demo-nav-link=showcase]")).to_be_visible()
+            expect(nav.locator("[data-demo-nav-link=font-studio]")).to_be_visible()
+            toggle.click()
+            expect(toggle).to_have_attribute("aria-expanded", "true")
+            expect(menu).to_be_visible()
+            assert nav.locator("[data-demo-nav-link]:visible").evaluate_all(
+                "items => items.map(item => item.dataset.demoNavLink)") == public_nav(page)
+            expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "worlds")
+            assert nav.evaluate("""nav => [...nav.querySelectorAll('a, button')].every(node => {
+              const box = node.getBoundingClientRect();
+              return !box.width || (box.left >= 0 && box.right <= innerWidth && box.height >= 38);
+            })""")
+            assert menu.evaluate("el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().bottom <= innerHeight")
+            nav.locator("[data-demo-nav-ai]").focus()
+            expect(nav.locator("[data-demo-nav-ai]")).to_be_in_viewport()
+            page.keyboard.press("Escape")
+            expect(toggle).to_be_focused()
+            expect(menu).to_be_hidden()
+
+        toggle.click()
+        page.set_viewport_size({"width": 881, "height": 750})
+        expect(toggle).to_be_hidden()
+        expect(nav.locator(".nav-panel:visible")).to_have_count(0)
+        expect(nav.locator("[aria-expanded=true]")).to_have_count(0)
+        assert nav.locator("[data-demo-nav-link]").evaluate_all(
+            "items => items.map(item => item.dataset.demoNavLink)") == PUBLIC_NAV
+        nav.locator("[data-nav-group=read] button").click()
+        expect(nav.locator("#nav-read")).to_be_visible()
+        page.set_viewport_size({"width": 360, "height": 700})
+        expect(menu).to_be_hidden()
+        click_nav(page, "terminal")
+        expect(page).to_have_url(urljoin(server_url, "terminal.html"))
+        expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "terminal")
+        click_nav(page, "font-studio")
+        expect(page).to_have_url(re.compile(r"/font-studio\.html"))
+        expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "font-studio")
+        toggle.click()
+        expect(nav.locator("[data-demo-boundary-toggle]")).to_be_visible()
+    finally:
+        page.close()
+
+
+def test_no_font_navigation_uses_english_for_labels_and_hints(page, server_url):
+    page.goto(urljoin(server_url, "apps.html?hangul-font=none"))
+    nav = page.locator("[data-demo-nav]")
+    expect(nav).to_have_attribute("aria-label", "Site navigation")
+    assert not re.search("[가-힣]", nav.text_content())
+    expect(nav.locator("[data-demo-nav-link=sign]")).to_have_text("LED sign")
+    expect(nav.locator("[data-demo-nav-link=memo]")).to_have_text("Notepad")
+    expect(nav.locator("[data-demo-nav-link=font-studio]")).to_have_text("Studio")
+
+
+@pytest.mark.parametrize("anchor, destination", [
+    ("remix", "remix"),
+    ("new", "create"),
+    ("like-prompt", "create"),
+    ("apps", "apps"),
+    ("bot", "terminal"),
+])
+def test_old_gallery_bookmarks_keep_the_query_and_back_button(page, server_url, anchor, destination):
+    start = urljoin(server_url, "worlds.html")
+    page.goto(start)
+    page.goto(urljoin(server_url, f"showcase.html?from=bookmark#{anchor}"), wait_until="commit")
+    expect(page).to_have_url(re.compile(rf"/{destination}\.html\?from=bookmark(?:#.*)?$"))
+    expect(page.locator("[data-demo-nav] [aria-current=page]")).to_have_attribute("data-demo-nav-link", destination)
+    if anchor == "like-prompt":
+        expect(page.locator("#like-prompt")).to_be_in_viewport()
+    page.go_back()
+    expect(page).to_have_url(start)

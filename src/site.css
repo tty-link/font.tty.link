@@ -1,3 +1,5 @@
+@import url("./navigation.css");
+
 /* 폰꾸 공개 사이트(소개·사례·글꼴·문서) 디자인 시스템.
  *
  * 흰 종이 위의 먹색 글자, 오방색(적·청·황·녹)을 강조색으로 쓰고, 원고지 칸과 도장을
@@ -100,6 +102,7 @@ code {
 }
 
 .k-header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -143,67 +146,6 @@ code {
   color: var(--k-muted);
   font-family: var(--k-mono);
   font-size: 0.7rem;
-}
-
-.k-nav {
-  display: flex;
-  flex: 1;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.k-nav::-webkit-scrollbar {
-  display: none;
-}
-
-.k-nav a {
-  position: relative;
-  flex: none;
-  padding: 0.45rem 0.8rem;
-  color: var(--k-ink-2);
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.k-nav a:hover {
-  color: var(--k-ink);
-}
-
-/* 지금 페이지: 붓으로 그은 듯한 적색 밑줄 */
-.k-nav a[aria-current="page"] {
-  color: var(--k-ink);
-}
-
-.k-nav a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0.65rem;
-  inset-block-end: 0.15rem;
-  block-size: 3px;
-  border-radius: 3px;
-  background: var(--k-red);
-  transform: rotate(-1deg);
-}
-
-.k-nav a[data-demo-category="Create"] {
-  margin-inline-start: 0.4rem;
-  border: 1px solid var(--k-ink);
-  border-radius: 999px;
-}
-
-.k-nav a[data-demo-category="Create"][aria-current="page"]::after {
-  display: none;
-}
-
-/* AI 에이전트용 설명서 — 페이지가 아니라 문서라 점선 알약으로 구분한다 */
-.k-nav a[data-demo-nav-ai] {
-  margin-inline-start: 0.4rem;
-  border: 1px dashed var(--k-ink-2);
-  border-radius: 999px;
-  font-size: 0.85rem;
 }
 
 /* ── 공통 부품 ────────────────────────────────────────── */
@@ -1165,36 +1107,8 @@ code {
   }
 
   .k-header-inner {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    padding-block: 0.5rem;
-    position: relative;
-  }
-
-  /* 메뉴는 줄을 바꿔 다 보인다 — 옆으로 밀면 끝의 'AI 설명서'가 화면 밖에 숨었다 */
-  .k-nav {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.15rem 0.1rem;
-    overflow: visible;
-  }
-
-  .k-nav a {
-    padding: 0.42rem clamp(0.27rem, 1.35vw, 0.55rem);
-    font-size: clamp(0.8rem, 3.6vw, 0.92rem);
-  }
-
-  .k-nav a[data-demo-category="Create"],
-  .k-nav a[data-demo-nav-ai] {
-    margin-inline-start: 0.2rem;
-  }
-
-  .k-nav a[data-demo-nav-ai] {
-    position: absolute;
-    top: 0.45rem;
-    right: var(--k-gutter);
-    padding: 0.32rem 0.8rem;
+    min-block-size: 58px;
+    gap: 0.5rem;
   }
 
   .k-section-head {

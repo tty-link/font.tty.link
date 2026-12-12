@@ -3,7 +3,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from playwright_smoke import studio_content
+from playwright_smoke import click_nav, studio_content
 
 
 def test_copy_immediately_keeps_the_full_phrase(page, server_url):
@@ -26,7 +26,7 @@ def test_copy_immediately_keeps_the_full_phrase(page, server_url):
     escaped = preview + " &lt;꽃&gt; &amp; 새싹  "
     assert escaped in code
     assert page.evaluate("s => FontKkuDemo.previewText(s, 1)", "각다") == "각"
-    page.click("[data-demo-nav-link=fonts]")
+    click_nav(page, "fonts")
     expect(page.locator("[data-picks-text]")).to_have_value(original)
     expect(page.locator("[data-phrase-limit]")).to_be_visible()
     expect(page.locator(".fp-stage .font-kku").first).to_have_attribute("data-source", preview)

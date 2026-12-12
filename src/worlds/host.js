@@ -72,6 +72,7 @@
   let pace = catalog.pace();
   function canRotate() {
     if (!active || worlds.length < 2 || paused || !Number(pace) || document.hidden ||
+        document.querySelector("[data-demo-nav][data-open]") ||
         active.main.querySelector(".wh-options").open || catalog.isOpen() || !notice.hidden || held || window.scrollY > 4 ||
         document.getSelection()?.isCollapsed === false) return false;
     const focus = document.activeElement;

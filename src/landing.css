@@ -1369,12 +1369,7 @@
 @media (max-width: 720px) {
   /* 폰에서는 메뉴보다 글꼴 바가 쓸모 있다 — 머리말은 흘려보내고 글꼴 바만 붙인다 */
   .k-header {
-    position: static;
-  }
-
-  .k-nav {
-    flex-wrap: wrap;
-    justify-content: space-between;
+    position: relative;
   }
 
   .k-fontbar {

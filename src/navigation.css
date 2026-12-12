@@ -1,0 +1,211 @@
+/* 공개 페이지와 작업실이 같은 메뉴를 쓴다. 좁은 화면의 두 바로가기는
+ * demo.js에서 목록 밖으로 옮긴다. 각 목적지에는 링크가 하나뿐이다. */
+[data-demo-nav] {
+  --nav-red: #bc2033;
+  --nav-paper: #faf8f5;
+  --nav-line: #e9e4dc;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 3vw, 2.8rem);
+  margin-inline-start: auto;
+  color: #2c2926;
+  font: 650 0.94rem/1.4 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+[data-demo-nav] :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0.55rem 0.8rem;
+  min-height: 42px;
+  border-radius: 0.65rem;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+[data-demo-nav] :is(button, a):hover {
+  background: var(--nav-paper);
+  color: #110e0c;
+}
+[data-demo-nav] :is(a, button, input):focus-visible {
+  outline: 2px solid #1f4fd1;
+  outline-offset: 1px;
+}
+.nav-icon { display: block; flex: none; pointer-events: none; }
+.nav-sections { display: flex; gap: clamp(0.2rem, 1vw, 1.1rem); }
+.nav-group { position: relative; }
+.nav-down { width: 14px; height: 14px; opacity: 0.65; stroke-width: 2.4; }
+[aria-expanded="true"] > .nav-down { transform: rotate(180deg); }
+[data-demo-nav] :is([aria-current="page"], [data-current] > button, [aria-expanded="true"]) {
+  background: #fff0ef;
+  color: var(--nav-red);
+}
+
+[data-demo-nav] [data-demo-nav-link="font-studio"] {
+  padding-inline: 1.1rem;
+  border-radius: 999px;
+  font-weight: 720;
+  color: white;
+  background: #ce2538;
+}
+[data-demo-nav] [data-demo-nav-link="font-studio"]:is(:hover, [aria-current]) {
+  color: white;
+  background: #a1182b;
+}
+
+[data-demo-nav] .nav-toggle,
+.nav-heading,
+.nav-panel,
+.nav-toggle[aria-expanded="true"] .nav-menu,
+.nav-toggle[aria-expanded="false"] .nav-close { display: none; }
+
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 0.72rem);
+  left: -0.7rem;
+  width: 20.5rem;
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.6rem;
+  border-radius: 1rem;
+  background: white;
+  border: 1px solid var(--nav-line);
+  box-shadow: 0 16px 38px #3728161a, 0 3px 7px #3728160a;
+}
+:is([data-nav-group="make"], [data-nav-group="read"]) .nav-panel {
+  left: auto;
+  right: -0.7rem;
+}
+[aria-expanded="true"] + .nav-panel { display: block; }
+[data-demo-nav] .nav-panel > a {
+  display: flex;
+  justify-content: start;
+  gap: 0.8rem;
+  padding: 0.75rem;
+  white-space: normal;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.nav-hint {
+  display: block;
+  margin-block-start: 0.15rem;
+  color: #69635c;
+  font-size: 0.805rem;
+  font-weight: 450;
+}
+.nav-swatch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: #ffefed;
+  color: #c22439;
+}
+[data-nav-group="style"] .nav-swatch { background: #fff3ce; color: #845008; }
+[data-nav-group="make"] .nav-swatch { background: #e9f8f1; color: #08764b; }
+[data-nav-group="read"] .nav-swatch { background: #eff3ff; color: #224ec1; }
+.nav-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.25rem 0.5rem 0.4rem;
+}
+[data-demo-nav] .nav-shortcuts a {
+  font-size: 0.86rem;
+  border: 1px solid var(--nav-line);
+}
+.nav-panel .demo-debug-toggle { margin: 0.5rem; }
+
+/* 메뉴를 열면 모든 하위 링크가 한 번에 보인다. 짧은 가로 화면에서도
+ * 마지막 링크까지 스크롤할 수 있도록 머리말 아래 높이만 쓴다. */
+[data-demo-nav][data-compact] { gap: 0.55rem; font-size: 0.9rem; }
+[data-compact] .nav-toggle { display: inline-flex; }
+[data-compact] .nav-sections { display: none; }
+[data-compact][data-open] .nav-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 0.75rem;
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100vh - 6rem);
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem clamp(0.6rem, 3vw, 1.75rem);
+  background: white;
+  border-block: 1px solid var(--nav-line);
+  border-radius: 0 0 1.3rem 1.3rem;
+  box-shadow: 0 14px 25px #2318091a, 0 100vmax 0 100vmax #2118112e;
+}
+[data-compact] .nav-panel {
+  display: block;
+  position: static;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+[data-compact] .nav-group > button,
+[data-compact] .nav-hint { display: none; }
+[data-compact] .nav-heading {
+  display: block;
+  margin: 0 0.4rem 0.35rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--nav-line);
+  font-size: 0.82rem;
+  color: #6a625c;
+}
+[data-compact] .nav-panel > a { min-height: 46px; padding: 0.4rem; gap: 0.5rem; }
+[data-compact] .nav-swatch { width: 1.9rem; height: 1.9rem; border-radius: 0.55rem; }
+[data-compact] .nav-icon { width: 18px; height: 18px; }
+[data-compact] .nav-shortcuts { margin: 0.3rem; }
+[data-compact] .nav-shortcuts a { padding-inline: 0.1rem; }
+
+@media (max-width: 30em) {
+  [data-demo-nav][data-compact] { gap: 0.15rem; font-size: 0.87rem; }
+  [data-compact] > :is(button, a) { padding-inline: 0.55rem; }
+  [data-compact] [data-demo-nav-link="font-studio"] { padding-inline: 0.8rem; min-height: 40px; }
+  [data-compact] .nav-toggle { padding-inline: 0; width: 42px; }
+  [data-compact] .nav-toggle .nav-icon { width: 22px; height: 22px; }
+  [data-compact] .nav-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .demo-topbar .demo-brand { padding-inline: 0; }
+}
+@media (max-width: 23.5em) {
+  [data-compact] .nav-font-studio { display: none; }
+  .k-header .k-brand, .demo-topbar .demo-brand { gap: 0.35rem; }
+  [data-compact] .nav-panel { font-size: 0.8rem; }
+  [data-compact] .nav-panel > a { gap: 0.38rem; padding-inline: 0.25rem; }
+  [data-compact] .nav-shortcuts { margin-inline: 0.1rem; }
+  [data-compact] .nav-shortcuts a { font-size: 0.77rem; }
+}
+@media (max-width: 21em) {
+  .k-header .k-brand-name span, .demo-topbar .demo-brand-text span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-compact][data-open] .nav-sections,
+  [aria-expanded="true"] + .nav-panel { animation: reveal-nav 140ms ease-out; }
+  @keyframes reveal-nav {
+    from { opacity: 0; transform: translateY(-5px); }
+  }
+}

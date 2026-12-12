@@ -1,22 +1,41 @@
 (function () {
   "use strict";
 
-  /* 로고는 홈, 메뉴는 폰꾸란?·갤러리·글꼴·움직임·문서·작업실. category는 내비 링크의 data-demo-category 값
-   * (스타일이 읽는 계약)이라 영어로 두고, 화면에는 title을 쓴다. */
-  var pages = [
-    { slug: "about", href: "./about.html", title: "폰꾸란?", category: "Start", desc: "한 문장으로 알아보는 폰꾸의 원리와 쓰임" },
-    { slug: "showcase", href: "./showcase.html", title: "갤러리", category: "Explore", desc: "청첩장에서 게임까지 — 그대로 쓰고, 고쳐 쓰고, 새로 만드는 사례" },
-    { slug: "fonts", href: "./fonts.html", title: "글꼴", category: "Read", desc: "여섯 축과 테마 — 테마 갤러리, 조합기, 글꼴 견본, 내 글꼴 만들기" },
-    { slug: "effects", href: "./effects.html", title: "움직임", category: "Explore", desc: "자모 단위 움직임(animate)과 상호작용(data-kku-fx)" },
-    { slug: "docs", href: "./docs.html", title: "문서", category: "Docs", desc: "설치·속성·꾸미기·API 레퍼런스" },
-    {
-      slug: "font-studio",
-      href: "./font-studio.html",
-      title: "작업실",
-      category: "Create",
-      desc: "디자인·고치기·자소판·검수 — 재료와 글꼴 모양을 고르고 8칸부터 그려 글꼴 묶음으로 저장"
-    }
+  /* 공개 메뉴는 한 곳에서 관리한다. 글꼴이 없는 기기에서도 같은 링크를 쓸 수 있도록
+   * app-kit이 읽는 영어 이름과 한 줄 설명을 함께 둔다. */
+  var AI_GUIDE_HREF = "lib/skill/SKILL.md";
+  var navigation = [
+    { id: "intro", title: "폰꾸 소개", en: "Discover", items: [
+      { slug: "about", title: "폰꾸란?", en: "About", desc: "여덟 칸으로 한글을 만드는 원리", hint: "How eight drawings form Hangul" },
+      { slug: "worlds", title: "모든 세계", en: "All themes", desc: "첫 화면을 둘러보고 시작 화면 고르기", hint: "Browse all home themes" }
+    ] },
+    { slug: "showcase", title: "갤러리", en: "Gallery" },
+    { id: "style", title: "글꼴과 효과", en: "Style", items: [
+      { slug: "fonts", title: "글꼴", en: "Fonts", desc: "내 문장으로 글꼴을 비교하고 조합하기", hint: "Compare and combine fonts" },
+      { slug: "effects", title: "움직임", en: "Motion", desc: "자음과 모음에 움직임 더하기", hint: "Animate parts of a letter" }
+    ] },
+    { id: "make", title: "만들기", en: "Create", items: [
+      { slug: "remix", title: "작품 고쳐 쓰기", en: "Remix", desc: "작품의 글꼴을 바꾸고 HTML 받기", hint: "Change fonts and download HTML" },
+      { slug: "create", title: "새 페이지 만들기", en: "New page", desc: "AI에 요청하거나 직접 코드 쓰기", hint: "Start with AI or write your own code" },
+      { slug: "apps", title: "한글 도구", en: "Hangul tools", desc: "영문 자판으로 한글 입력하기", hint: "Type Korean with Latin keys" },
+      { slug: "sign", title: "전광판", en: "LED sign", shortcut: true },
+      { slug: "memo", title: "메모장", en: "Notepad", shortcut: true }
+    ] },
+    { id: "read", title: "문서", en: "Docs", items: [
+      { slug: "docs", title: "사용 설명서", en: "Guide", desc: "설치부터 꾸미기와 API까지", hint: "Installation, styling and API" },
+      { slug: "terminal", title: "터미널과 봇", en: "Terminal & bots", desc: "텍스트 배너와 봇 예제", hint: "Text banners and bot examples" },
+      { slug: "skill", title: "AI 설명서", en: "AI guide", desc: "AI에게 건네는 사용법 · SKILL.md", hint: "Instructions for agents · SKILL.md" }
+    ] }
   ];
+  var studioPage = { slug: "font-studio", title: "글꼴 작업실", en: "Studio" };
+  var pages = [];
+  navigation.concat(studioPage).forEach(function (entry) {
+    (entry.items || [entry]).forEach(function (page) {
+      if (page.slug === "skill") return;
+      page.href = "./" + page.slug + ".html";
+      pages.push(page);
+    });
+  });
 
   /* 메뉴에 없는 이름이 어느 메뉴를 밝히는지 — 자소판 그리기는 작업실의 자소판 페이지다. */
   var aliases = { "sprite-draw": "font-studio" };
@@ -58,25 +77,120 @@
     }
   }
 
-  /* AI 에이전트용 사용 설명서 — 페이지 이동이 아니라 문서 링크라 data-demo-nav-link 없이 메뉴 끝에 둔다.
-   * JS 없이 페이지를 글로 읽는 도구를 위해 공개 페이지의 <nav> 원본과 <head>(rel="alternate")에도 같은
-   * 링크를 적어 두었다 — 메뉴를 그리면 이 함수가 원본 링크를 덮는다. 사이트 루트의 llms.txt도 같은 곳을 가리킨다. */
-  var AI_GUIDE_HREF = "lib/skill/SKILL.md";
+  var paths = {
+    about: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    worlds: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z",
+    fonts: "M3 5h10c0 6-3 11-10 14M18 3v18m0-10h4",
+    effects: "M2 12q5-13 10 0t10 0M3 19h4M17 5h4",
+    remix: "M4 8a9 9 0 0 1 16 0l1 2m0-6v6h-6M3 14l1 2a9 9 0 0 0 16 0M3 20v-6h6",
+    create: "M5 2.5h9L19 8v13.5H5zM14 3v5h5m-7 3v7m-3.5-3.5h7",
+    apps: "M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15.5h8",
+    docs: "M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15",
+    terminal: "M2 4h20v16H2zM6 9l3 3-3 3m6 0h5",
+    skill: "M11 4q0 8 8 8-8 0-8 9 0-9-9-9 9 0 9-8M19 2v6m-3-3h6",
+    "font-studio": "M4 20l1-5L17 3l4 4L9 19zM14 6l4 4M5 15l4 4m4 1h8",
+    down: "M5 9l7 7 7-7",
+    menu: "M3 5h18M3 12h18M3 19h18",
+    close: "M5 5l14 14M19 5 5 19"
+  };
 
-  function navMarkup(activeSlug) {
-    var activeNav = aliases[activeSlug] || activeSlug;
-    return pages
-      .map(function (page) {
-        var current = page.slug === activeNav ? ' aria-current="page"' : "";
-        return (
-          '<a href="' + page.href + '" data-demo-nav-link="' + page.slug + '" data-demo-category="' + page.category + '"' + current + ">" +
-          '<span class="demo-nav-label">' + page.title + "</span>" +
-          "</a>"
-        );
-      })
-      .join("") +
-      '<a href="' + AI_GUIDE_HREF + '" data-demo-nav-ai title="AI 에이전트용 사용 설명서(SKILL.md) — AI에게 이 주소를 주세요">' +
-      '<span class="demo-nav-label">AI 설명서</span></a>';
+  function icon(name) {
+    return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="nav-icon nav-' + name +
+      '"><path d="' + paths[name] + '"/></svg>';
+  }
+
+  function navMarkup(activeSlug, debug) {
+    var current = aliases[activeSlug] || activeSlug;
+    function link(page) {
+      // AI 설명서는 HTML 페이지가 아니다. JS 없이 읽는 도구를 위해 각 페이지 원본에도 링크를 둔다.
+      var attrs = page.slug === "skill" ? 'href="' + AI_GUIDE_HREF + '" data-demo-nav-ai' :
+        'href="' + page.href + '" data-demo-nav-link="' + page.slug + '"';
+      if (page.slug === current) attrs += ' aria-current="page"';
+      var label = '<span class="demo-nav-label" data-en="' + page.en + '">' + page.title + '</span>';
+      if (page.desc) {
+        label = '<span>' + label + '<span class="nav-hint" data-en="' + page.hint + '">' + page.desc + '</span></span>';
+        label = '<span class="nav-swatch">' + icon(page.slug) + '</span>' + label;
+      }
+      if (page.slug === "font-studio") label = icon(page.slug) + label;
+      return '<a ' + attrs + '>' + label + '</a>';
+    }
+    function group(entry) {
+      if (!entry.items) return link(entry);
+      var id = "nav-" + entry.id;
+      var title = '<span data-en="' + entry.en + '">' + entry.title + '</span>';
+      var selected = entry.items.some(function (item) { return item.slug === current; });
+      var shortcuts = entry.items.filter(function (item) { return item.shortcut; });
+      return '<div class="nav-group" data-nav-group="' + entry.id + '"' + (selected ? " data-current" : "") + '>' +
+        '<button type="button" aria-expanded="false" aria-controls="' + id + '">' + title + icon("down") + '</button>' +
+        '<div class="nav-panel" id="' + id + '"><strong class="nav-heading">' + title + '</strong>' +
+        entry.items.filter(function (item) { return !item.shortcut; }).map(link).join("") +
+        (shortcuts.length ? '<div class="nav-shortcuts">' + shortcuts.map(link).join("") + '</div>' : '') +
+        (entry.id === "read" ? debug : "") + '</div></div>';
+    }
+    return '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-sections">' +
+      icon("menu") + icon("close") + '<span data-en="Menu">메뉴</span></button>' +
+      '<div class="nav-sections" id="nav-sections">' + navigation.map(group).join("") + '</div>' +
+      link(studioPage);
+  }
+
+  function setupNavigation(nav) {
+    var toggle = nav.querySelector(".nav-toggle");
+    var sections = nav.querySelector(".nav-sections");
+    var gallery = nav.querySelector('[data-demo-nav-link="showcase"]');
+    var beforeGallery = gallery.previousElementSibling;
+    var studio = nav.querySelector('[data-demo-nav-link="font-studio"]');
+    var compact = window.matchMedia("(max-width: 55em)");
+    var open = null;
+
+    function setOpen(button) {
+      if (open) open.setAttribute("aria-expanded", "false");
+      open = button;
+      if (open) open.setAttribute("aria-expanded", "true");
+      nav.toggleAttribute("data-open", Boolean(open));
+    }
+
+    function layout() {
+      // 작은 화면에서도 갤러리와 작업실은 바로 연다. 보이는 순서와 탭 순서를 일치시킨다.
+      var focus = document.activeElement;
+      var inside = sections.contains(focus) || focus === toggle;
+      setOpen(null);
+      nav.toggleAttribute("data-compact", compact.matches);
+      if (compact.matches) {
+        nav.prepend(gallery, studio);
+      } else {
+        beforeGallery.after(gallery);
+        nav.append(studio);
+      }
+      if (inside && focus !== gallery) (compact.matches ? toggle : sections.querySelector("button")).focus();
+      if (focus === gallery || focus === studio) focus.focus();
+    }
+
+    layout();
+    compact.addEventListener("change", layout);
+    nav.addEventListener("click", function (event) {
+      var button = event.target.closest("button");
+      if (button) setOpen(button === open ? null : button);
+      else if (event.target.closest("a")) setOpen(null);
+    });
+    function closeOutside(event) {
+      if (!open) return;
+      if (open === toggle && (toggle.contains(event.target) || sections.contains(event.target))) return;
+      if (open !== toggle && open.parentElement.contains(event.target)) return;
+      setOpen(null);
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    // 작업실과 작품 미리보기의 iframe 안에서 누른 포인터 이벤트는 부모에 전해지지 않는다.
+    window.addEventListener("blur", function () { setOpen(null); });
+    document.addEventListener("keydown", function (event) {
+      if (open && event.key === "Escape") {
+        event.preventDefault();
+        open.focus();
+        setOpen(null);
+      }
+    });
+    window.addEventListener("pagehide", function () { setOpen(null); });
   }
 
   function debugToggleMarkup(enabled) {
@@ -231,9 +345,13 @@
     applyBoundaryState(enabled);
     /* 경계 보기는 검증용 — 개발 도구와 작업실에서만 보인다. */
     var tooling = Boolean(findDevPage(activeSlug)) || (aliases[activeSlug] || activeSlug) === "font-studio";
-    mount.innerHTML = navMarkup(activeSlug) + (tooling ? debugToggleMarkup(enabled) : "");
+    mount.innerHTML = navMarkup(activeSlug, tooling ? debugToggleMarkup(enabled) : "");
+    setupNavigation(mount);
     var home = document.querySelector(".k-brand, .demo-brand");
-    if (home) home.setAttribute("aria-label", "폰꾸 홈");
+    if (home) {
+      home.setAttribute("aria-label", "폰꾸 홈");
+      if (activeSlug === "index") home.setAttribute("aria-current", "page");
+    }
     renderPageContext(activeSlug);
     setupTopbarScrollState();
     setupScrollReveal();

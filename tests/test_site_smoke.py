@@ -12,7 +12,7 @@ from playwright.sync_api import expect
 import playwright_smoke
 from conftest import missing_engine
 from playwright_smoke import (
-    assert_demo, assert_public_pages, assert_showcase_page, assert_fonts_themes,
+    click_nav, assert_demo, assert_public_pages, assert_showcase_page, assert_fonts_themes,
     assert_landing_problems, assert_effects_page, assert_basic_page, assert_gothic_context_page,
     assert_api_studio, assert_studio_presets, assert_sprite_demo, assert_faces_page, assert_animation_catalog,
     assert_sign_app, assert_memo_app, assert_studio_page_shell, launch_browser,
@@ -441,7 +441,7 @@ def test_worlds_history_and_reading(request, server_url, engine):
         expect_topic(page, other, "make")
         expect(page.locator("#maker-line")).to_have_value("열매가 맺힌 가을")
         page.goto(server_url.replace("index.html", "worlds.html"))
-        expect(page.locator("[data-demo-nav-link][aria-current=page]")).to_have_count(0)
+        expect(page.locator("[data-demo-nav-link][aria-current=page]")).to_have_attribute("data-demo-nav-link", "worlds")
         page.locator("header .k-brand").click()
         expect(home).to_be_visible()
         expect(home).not_to_have_attribute("data-world", other)
@@ -540,6 +540,13 @@ def test_worlds_idle_rotation(page, server_url):
         page.clock.fast_forward(51000)
         page.clock.fast_forward(11000)
 
+    # 단추를 눌러도 초점을 주지 않는 터치 브라우저에서 메뉴를 읽는 중인 상황.
+    page.locator("[data-nav-group=make] button").click()
+    page.evaluate("document.activeElement.blur()")
+    idle()
+    expect(page.locator("#nav-make")).to_be_visible()
+    expect(home).to_have_attribute("data-world", "museum")
+    page.keyboard.press("Escape")
     page.locator(".wh-input input").fill("달이 뜨면")
     idle()
     expect(home).to_have_attribute("data-world", "museum")
@@ -717,16 +724,16 @@ def test_about_legacy_links_and_reading(page, smoke_target):
 def test_phrase_survives_navigation_without_leaking_into_url(page, server_url):
     page.goto(server_url + "#world=anatomy")
     page.locator(".wh-input input").fill("겹받침 값 🌼")
-    page.click("[data-demo-nav-link=about]")
+    click_nav(page, "about")
     expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "anatomy")
     expect(page.locator("#maker-line")).to_have_value("겹받침 값 🌼")
     original = "꽃 한 송이 <나> & 봄"
     page.fill("#maker-line", original)
-    page.click("[data-demo-nav-link=effects]")
+    click_nav(page, "effects")
     expect(page.locator("#fx-text")).to_have_value(original)
     long_phrase = "봄🌱" * 24
     page.fill("#fx-text", long_phrase)
-    page.click("[data-demo-nav-link=fonts]")
+    click_nav(page, "fonts")
     expect(page.locator("[data-picks-text]")).to_have_value(long_phrase)
     expect(page.locator("[data-phrase-limit]")).to_be_visible()
     expect(page.locator(".fp-stage > .font-kku").first).to_have_attribute("data-source", long_phrase[:40])

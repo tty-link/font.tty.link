@@ -923,7 +923,7 @@
       runtime: options.runtime || options.cdn + "font-kku.js",
       copyText: options.copyText
     };
-    // 고정 머리 높이(좁은 화면에서는 메뉴가 둘째 줄로 내려간다) — 조합기 견본이 그 아래에 붙는다
+    // 고정 머리 높이 — 조합기 견본이 그 아래에 붙는다
     var header = $(".k-header");
     function measureHeader() {
       if (header) document.documentElement.style.setProperty("--ft-header", header.offsetHeight + "px");

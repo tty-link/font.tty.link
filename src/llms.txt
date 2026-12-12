@@ -76,12 +76,14 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 
 ## 데모
 
-- [소개](https://font.tty.link/): 8칸으로 만드는 한글 글꼴(직접 그리기 데모), 글꼴 모양 × 재료와 짓는 방식, AI에게 8칸을 맡기는 프롬프트와 실제 답, 씨앗 변주, 자모 단위 칠과 움직임, 내 페이지에 쓰는 코드, 맞지 않는 곳
-- [사례](https://font.tty.link/showcase.html): 완성 템플릿(소스를 본보기로 읽는다)
-- [글꼴](https://font.tty.link/fonts.html): 테마 갤러리, 조합기, 글꼴 견본
-- [움직임](https://font.tty.link/effects.html): 자모 움직임과 상호작용
-- [문서](https://font.tty.link/docs.html): 설치·속성·꾸미기·API
-- [작업실](https://font.tty.link/font-studio.html): 디자인·고치기·자소판·검수 네 페이지
+- [홈](https://font.tty.link/)과 [모든 세계](https://font.tty.link/worlds.html)에서 폰꾸를 소개하는 여러 첫 화면을 볼 수 있다.
+- [폰꾸란?](https://font.tty.link/about.html)에서 여덟 칸 조립 원리, 직접 그리기와 AI 제작, 자모별 표현과 웹에 쓰는 법을 알아본다.
+- [갤러리](https://font.tty.link/showcase.html)에서 완성 작품을 검색하고 크게 본다.
+- [글꼴](https://font.tty.link/fonts.html)에서 글꼴과 테마를 비교하고 [움직임](https://font.tty.link/effects.html)에서 자모 단위 효과를 시험한다.
+- [작품 고쳐 쓰기](https://font.tty.link/remix.html)에서 작품의 글꼴을 바꾸거나 [새 페이지 만들기](https://font.tty.link/create.html)에서 AI 요청 글과 HTML을 만든다.
+- [한글 도구](https://font.tty.link/apps.html)에서 입력기를 사용하고 전광판이나 메모장을 연다.
+- [사용 설명서](https://font.tty.link/docs.html)에서 설치·속성·꾸미기·API를 읽고 [터미널과 봇](https://font.tty.link/terminal.html)에서 텍스트 배너를 만든다.
+- [글꼴 작업실](https://font.tty.link/font-studio.html)에서 글꼴을 그리고 수정하고 검수한다.
 
 ## Optional
 

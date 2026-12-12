@@ -14,7 +14,34 @@ from browser_launch import browser_flavor, launch_browser
 
 ROOT_DIR = Path(os.environ.get("FONT_KKU_SITE_DIST", str(Path(__file__).resolve().parents[1] / "dist"))).resolve()
 DEMO_FILE = ROOT_DIR / "index.html"
-PUBLIC_NAV = ["about", "showcase", "fonts", "effects", "docs", "font-studio"]
+PUBLIC_NAV = [
+    "about", "worlds", "showcase", "fonts", "effects", "remix", "create", "apps", "sign", "memo",
+    "docs", "terminal", "font-studio",
+]
+
+
+def public_nav(page):
+    if page.evaluate("matchMedia('(max-width: 55em)').matches"):
+        direct = ["showcase", "font-studio"]
+        return direct + [slug for slug in PUBLIC_NAV if slug not in direct]
+    return PUBLIC_NAV
+
+
+def open_nav_for(page, target):
+    """화면에 보이는 메뉴로 이동한다. 데스크톱과 모바일의 실제 단추를 누른다."""
+    if target.is_visible():
+        return
+    toggle = page.locator("[data-demo-nav] .nav-toggle")
+    if toggle.is_visible():
+        toggle.click()
+    else:
+        page.locator("[data-nav-group]").filter(has=target).locator("button").click()
+
+
+def click_nav(page, slug):
+    link = page.locator(f'[data-demo-nav-link="{slug}"]')
+    open_nav_for(page, link)
+    link.click()
 
 
 def assert_legacy_core_cases(page, label: str) -> None:
@@ -213,12 +240,13 @@ def assert_demo(page, label: str) -> None:
         raise AssertionError(f"{label}: expected upgraded hosts, got {upgraded.count()}")
 
     nav_links = page.locator("[data-demo-nav] [data-demo-nav-link]")
-    assert nav_links.evaluate_all("links => links.map(a => a.dataset.demoNavLink)") == PUBLIC_NAV
-    assert nav_links.all_text_contents()[:2] == ["폰꾸란?", "갤러리"]
+    assert nav_links.evaluate_all("links => links.map(a => a.dataset.demoNavLink)") == public_nav(page)
+    assert page.locator('[data-demo-nav-link="about"] .demo-nav-label').text_content() == "폰꾸란?"
+    assert page.locator('[data-demo-nav-link="showcase"]').text_content() == "갤러리"
     assert page.locator("[data-demo-nav-link][aria-current=page]").count() == 0
     assert page.locator(".k-brand").first.get_attribute("href") == "./index.html"
 
-    # AI 에이전트용 설명서: 그린 메뉴 끝 링크와 <head>의 rel=alternate. 페이지를 글로만 읽는 도구(JS 없음)를
+    # AI 에이전트용 설명서: 문서 메뉴 링크와 <head>의 rel=alternate. 페이지를 글로만 읽는 도구(JS 없음)를
     # 위해 모든 공개 페이지의 HTML 원본에도 같은 링크가 있다 — 사이트 주소만 받은 에이전트가 설명서를 찾는다
     skill = "lib/skill/SKILL.md"
     ai = page.evaluate(
@@ -227,7 +255,7 @@ def assert_demo(page, label: str) -> None:
     )
     if [value.removeprefix("./") if value else value for value in ai] != [skill, skill]:
         raise AssertionError(f"{label}: the menu and <head> should link the AI guide {ai!r}")
-    for slug in ["index", "worlds", *PUBLIC_NAV]:
+    for slug in ["index", *PUBLIC_NAV]:
         source = (ROOT_DIR / f"{slug}.html").read_text(encoding="utf-8")
         if not re.search(r'data-demo-nav[^>]*>\s*<a[^>]+href=[\"\'](?:\./)?' + re.escape(skill) + r'[\"\'][^>]*data-demo-nav-ai', source) or not re.search(r'rel=\"alternate\" type=\"text/markdown\" href=\"(?:\./)?' + re.escape(skill) + r'\"', source):
             raise AssertionError(f"{label}: site/{slug}.html must carry the AI guide link without JS (static <nav> and <head>)")
@@ -253,7 +281,7 @@ def assert_demo(page, label: str) -> None:
             raise AssertionError(f"{label}: {page.url} should fetch only a few font CSS files up front {first!r}")
 
     check_initial_profiles()
-    page.click("[data-demo-nav-link=about]")
+    click_nav(page, "about")
     page.wait_for_selector("main[data-maker]")
     assert page.evaluate("location.pathname.endsWith('/about.html')")
     assert page.locator("[data-demo-nav-link][aria-current=page]").get_attribute("data-demo-nav-link") == "about"
@@ -437,7 +465,7 @@ def scroll_and_wait_fonts(page, selector="font-kku, .font-kku", timeout=20000) -
 
 
 def assert_public_pages(page, url: str, label: str) -> None:
-    """공개 페이지(사례·글꼴·문서): 메뉴 6개와 현재 표시, 폰꾸 요소 업그레이드·CSS 도착,
+    """공개 페이지(사례·글꼴·문서): 공통 메뉴와 현재 표시, 폰꾸 요소 업그레이드·CSS 도착,
     가로 넘침 없음, 페이지별 핵심 동작(글꼴 시험대의 그림 자소 글꼴 파일 받기 포함)."""
 
     def open_public(name: str, slug: str) -> None:
@@ -457,8 +485,8 @@ def assert_public_pages(page, url: str, label: str) -> None:
               overflow: document.documentElement.scrollWidth - innerWidth,
             })"""
         )
-        if state["nav"] != PUBLIC_NAV or state["current"] != slug:
-            raise AssertionError(f"{label}: {name} menu should be {PUBLIC_NAV!r} with {slug} current, got {state!r}")
+        if state["nav"] != public_nav(page) or state["current"] != slug:
+            raise AssertionError(f"{label}: {name} menu should be {public_nav(page)!r} with {slug} current, got {state!r}")
         if state["overflow"] > 0:
             raise AssertionError(f"{label}: {name} overflows horizontally by {state['overflow']}px")
 
@@ -1518,7 +1546,7 @@ def assert_effects_page(page, url: str, label: str) -> None:
           return {
             nav: [...document.querySelectorAll('[data-demo-nav] [data-demo-nav-link]')].map((a) => a.dataset.demoNavLink),
             current: document.querySelector('[data-demo-nav] [aria-current="page"]')?.dataset.demoNavLink,
-            navLabel: document.querySelector('[data-demo-nav] [data-demo-nav-link="effects"]')?.textContent.trim(),
+            navLabel: document.querySelector('[data-demo-nav] [data-demo-nav-link="effects"] .demo-nav-label')?.textContent.trim(),
             title: document.title,
             motionCss: [...document.styleSheets].some((sheet) => (sheet.href || '').endsWith('/font-kku-motion.css')),
             cards: document.querySelectorAll('[data-fx]').length,
@@ -1550,7 +1578,7 @@ def assert_effects_page(page, url: str, label: str) -> None:
           };
         }"""
     )
-    if state["nav"] != PUBLIC_NAV or state["current"] != "effects" or state["navLabel"] != "움직임" or "움직임" not in state["title"]:
+    if state["nav"] != public_nav(page) or state["current"] != "effects" or state["navLabel"] != "움직임" or "움직임" not in state["title"]:
         raise AssertionError(f"{label}: the effects page should be the '움직임' menu entry, got {state!r}")
     if not state["motionCss"] or state["cards"] != 16 or state["groups"] != [11, 4, 1] or not all(state["codes"]):
         raise AssertionError(f"{label}: addons / cards / CDN snippets with data-addons broken: {state!r}")
@@ -1683,8 +1711,8 @@ def assert_shared_demo_chrome(page, label: str, slug: str, next_slug: str) -> No
     """개발 도구 페이지: 공개 메뉴(5개)에는 없고, 개발 도구 머리말이 이전·다음으로 잇는다."""
     nav_links = page.locator(".demo-nav [data-demo-nav-link]")
     links = nav_links.evaluate_all("(nodes) => nodes.map((node) => node.dataset.demoNavLink)")
-    if links != PUBLIC_NAV:
-        raise AssertionError(f"{label}: shared demo nav should list the public pages {PUBLIC_NAV!r}, got {links!r}")
+    if links != public_nav(page):
+        raise AssertionError(f"{label}: shared demo nav should list the public pages {public_nav(page)!r}, got {links!r}")
 
     active = page.locator(".demo-nav [aria-current='page']")
     if active.count() != 0:
@@ -2214,7 +2242,7 @@ def assert_no_system_hangul(page, label: str, where: str) -> None:
 
 
 def assert_app_chrome(page, label: str, where: str) -> None:
-    """웹 앱 공통: 메뉴 6개(갤러리가 현재), 폰꾸 요소 CSS 도착, 1280/390/360 가로 넘침 없음."""
+    """웹 앱 공통: 공통 메뉴와 앱의 현재 표시, 폰꾸 요소 CSS 도착, 1280/390/360 가로 넘침 없음."""
     page.wait_for_function(
         """() => {
           const hosts = [...document.querySelectorAll('font-kku, .font-kku')];
@@ -2228,8 +2256,8 @@ def assert_app_chrome(page, label: str, where: str) -> None:
           current: document.querySelector('[data-demo-nav] [aria-current="page"]')?.dataset.demoNavLink,
         })"""
     )
-    if nav["nav"] != PUBLIC_NAV or nav["current"] != "showcase":
-        raise AssertionError(f"{label}: {where} menu should stay at 6 with 갤러리 current, got {nav!r}")
+    if nav["nav"] != public_nav(page) or nav["current"] != where.split(".")[0]:
+        raise AssertionError(f"{label}: {where} menu should highlight the current app, got {nav!r}")
     for width in (1280, 390, 360):
         page.set_viewport_size({"width": width, "height": 860})
         overflow = poll(page, "() => document.documentElement.scrollWidth - innerWidth", lambda value: value <= 0, timeout=5)
@@ -2380,7 +2408,7 @@ def assert_sign_app(page, url: str, label: str) -> None:
     page.wait_for_function("() => document.documentElement.dataset.hangulFont === 'none'")
     assert_app_chrome(page, label, "sign.html?hangul-font=none")
     chrome = page.evaluate(
-        "() => [document.title, document.querySelector('[data-demo-nav-link=\"about\"]').textContent,"
+        "() => [document.title, document.querySelector('[data-demo-nav-link=\"about\"] .demo-nav-label').textContent,"
         " document.querySelector('[data-demo-nav-link=\"showcase\"]').textContent,"
         " document.querySelector('#sign-title').dataset.fyFont]"
     )
@@ -2511,7 +2539,7 @@ def assert_studio_page_shell(page, url: str, label: str) -> None:
       context: Boolean(document.querySelector('[data-demo-context]')),
       entry: document.querySelector('.demo-nav [data-demo-nav-link="font-studio"]').getAttribute('href'),
     })""")
-    if chrome != {"nav": PUBLIC_NAV, "current": "font-studio", "context": False, "entry": "./font-studio.html"}:
+    if chrome != {"nav": public_nav(page), "current": "font-studio", "context": False, "entry": "./font-studio.html"}:
         raise AssertionError(f"{label}: 작업실 should be the current public menu item without a dev header {chrome!r}")
     frame = studio_content(page)
     if not frame.url.split('?')[0].endswith('/lib/studio/index.html'):
@@ -2522,6 +2550,7 @@ def assert_studio_page_shell(page, url: str, label: str) -> None:
     if abs(geometry["bottom"] - geometry["viewport"]) > 2:
         raise AssertionError(f"{label}: the studio should fill the space below the site header {geometry!r}")
     boundary_glyph = "document.querySelector('[data-studio-preview-root]').shadowRoot.querySelector('[part=\"glyph\"]')"
+    open_nav_for(page, page.locator("[data-demo-boundary-toggle]"))
     page.check('[data-demo-boundary-toggle]')
     frame.wait_for_function("() => getComputedStyle(" + boundary_glyph + ").outlineStyle === 'solid'")
     page.reload(wait_until="load")
@@ -2529,6 +2558,7 @@ def assert_studio_page_shell(page, url: str, label: str) -> None:
     if not page.is_checked('[data-demo-boundary-toggle]'):
         raise AssertionError(f"{label}: the site should restore its saved boundary toggle")
     frame.wait_for_function("() => getComputedStyle(" + boundary_glyph + ").outlineStyle === 'solid'")
+    open_nav_for(page, page.locator("[data-demo-boundary-toggle]"))
     page.uncheck('[data-demo-boundary-toggle]')
     frame.wait_for_function("() => getComputedStyle(" + boundary_glyph + ").outlineStyle === 'none'")
     page.goto(studio_url(url, "?font=sprite-example#studio-material"), wait_until="load")

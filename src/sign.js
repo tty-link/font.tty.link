@@ -8,7 +8,7 @@
   var Apps = window.FontKkuApps;
   var Site = window.FontKkuSite;
 
-  window.FontKkuDemo.renderNav("showcase");
+  window.FontKkuDemo.renderNav("sign");
 
   var FONTS = ["pixel", "sprite-system", "dojang", "chalk"];
   var MODES = ["scroll", "blink", "static"];
