@@ -472,26 +472,40 @@ def assert_public_pages(page, url: str, label: str) -> None:
                         r'data-fonts="neon"><link href="https://cdn\.jsdelivr\.net/npm/@tty\.link/font-kku@[^/]+/profiles/neon\.css">',
                         to_cdn):
         raise AssertionError(f"{label}: template code is not rewritten to the CDN runtime {to_cdn!r}")
+    page.wait_for_selector("[data-showcase] [data-case]")
     if label == "server":
-        page.wait_for_function("() => document.querySelectorAll('[data-showcase] [data-case]').length > 0")
-        cards = page.evaluate(
-            """async () => {
-              const data = await (await fetch('./examples/index.json')).json();
-              const nodes = [...document.querySelectorAll('[data-showcase] [data-case]')];
-              return {
-                expected: data.examples.map((item) => item.file),
-                cards: nodes.map((card) => card.dataset.case),
-                actions: nodes.every((card) =>
-                  card.querySelectorAll('[data-template]').length === 2 && Boolean(card.querySelector('[data-copy-text]'))),
-              };
-            }"""
-        )
-        if cards["cards"] != cards["expected"] or not cards["actions"]:
-            raise AssertionError(f"{label}: showcase cards do not match examples/index.json {cards!r}")
+        examples = page.evaluate("async () => (await (await fetch('./examples/index.json')).json()).examples")
     else:
         # file://에서는 빌드에 담은 목록을 읽어 카드와 출처 안내를 함께 표시한다.
         page.wait_for_function("() => document.querySelector('[data-showcase]').textContent.includes('index.json')")
-        page.wait_for_selector("[data-showcase] [data-case]")
+        examples = json.loads((ROOT_DIR / "examples/index.json").read_text(encoding="utf-8"))["examples"]
+    cards = page.locator("[data-showcase] [data-case]")
+    files = cards.evaluate_all("nodes => nodes.map(card => card.dataset.case)")
+    if files != [item["file"] for item in examples] or not cards.evaluate_all(
+        "cards => cards.every(card => card.querySelectorAll('[data-view-case]').length === 1)"
+    ):
+        raise AssertionError(f"{label}: showcase cards do not match examples/index.json {files!r}")
+    # 목록은 작품을 고르는 곳이다. 제작법·복사·내려받기는 작품을 연 뒤 검사한다.
+    assert not cards.locator("[data-template], [data-copy-text], [data-made], [data-remix-pick], .sc-tags").count()
+    assert not page.locator("[data-remix], [data-builder], #apps, #bot").count()
+    assert not page.locator('script[src$="/showcase-remix.js"], script[src$="/landing-ai-sets.js"], '
+                            'script[src$="/remix.js"], script[src$="/create.js"]').count()
+
+    open_public("remix.html", "remix")
+    page.wait_for_function(REMIX_PREVIEW_READY_JS, timeout=20000)
+    open_public("create.html", "create")
+    page.wait_for_selector("[data-builder-load]")
+    open_public("apps.html", "apps")
+    links = page.locator("#apps .k-app-card").evaluate_all(
+        "cards => cards.map(a => [a.dataset.app, a.getAttribute('href')])"
+    )
+    assert links == [["sign", "./sign.html"], ["memo", "./memo.html"]]
+    open_public("terminal.html", "terminal")
+    snippets = page.locator("#bot [data-bot-example]")
+    assert snippets.count() == 3
+    for name in ("slack", "actions", "shell"):
+        assert snippets.locator(f"pre#case-{name}").text_content().strip()
+        assert snippets.locator(f'[data-copy="#case-{name}"]').count() == 1
 
     # 글꼴: 글꼴 축(FontKkuThemes.fonts)마다 견본 행, 시험대 문장이 모든 견본에 닿고, 모든 행에 꾸미기가 있다
     # (테마 갤러리·조합기는 assert_fonts_themes)
@@ -684,26 +698,46 @@ REMIX_PREVIEW_READY_JS = """() => {
 
 
 def assert_showcase_page(page, url: str, label: str) -> None:
-    """사례(사례 모음·고쳐 쓰기·새로 만들기): 요청 글 만들기(buildPrompt)는 정해진 글을 바이트까지 그대로 만들고, 화면의 고르기도
-    같은 글을 낸다. 쓰임 고르기는 그 쓰임 카드만 남기고(차례는 그대로) 셈이 index.json과 맞다. 카드의 글꼴 표는 index.json의
-    fonts이고 "fixed"(글꼴 이름을 비운 곳)는 '세벌식' → fonts.html#layout이다. 'AI에게 고쳐 달라기'는 공개 사이트의 사례
-    주소를 담는다. 고쳐 쓰기는 마커 세트를 고르면 미리보기의 바탕 요소가 모두 그 세트(SVG 그림)로 그려지고(이름 있는 글꼴은
-    네모꼴 sebul로 — 사례가 짠 글자 폭을 지킨다), 복사할 HTML에 registerJamo와 jsDelivr 런타임이 들며, '원래 글꼴'이면
-    'HTML 복사'와 같은 글이다. 폰꾸에 든 그림 세트(pilgi-box)는 등록 코드 없이 이름만 걸고 런타임이 필요할 때 받아 그린다.
-    글꼴 이름이 없는 바탕 요소는 제 칩 '세벌식'으로 켜고 끄며 그림 세트만 걸어 글꼴 모양 세벌식을 지킨다. 세트를 골랐는데 켠
-    칩이 없으면 '바꿀 글꼴을 하나 이상 켜세요'와 함께 복사·내려받기가 막힌다. 다른 탭에서 그린 칸을 지우면 '내가 그린 8칸'으로
-    만든 글도 마커로 다시 만든다. 폭을 바꿔도 미리보기 틀이 window 오류(ResizeObserver loop)를 내지 않는다. 요청 글 만들기 옆
-    '이 설정 불러오기'는 AI 첫 답의 요청 글(made.prompt)을 그대로 다시 만든다. 카드의 펼침 제목과 증거 줄이 같은 말을 쓰고,
-    쓰임 고르기로 숨은 카드를 가리키는 링크는 고르기를 풀고 간다. 주소의 #apps·#case-<이름>은 카드가 늦게 서도 그 자리(머리말
-    밑)에 닿는다. made(AI에게 받은 답 기록)가 있는 항목은 카드에 'AI 답' 표지만 두고, 받은 내력(몇 번째 답·손봤는지·모델·날짜)은
-    카드의 펼침 안에만 보인다 — 카드 몸과 요청 글 만들기 옆 증거에는 모델·날짜가 없다. file://에서는 고쳐 쓰기 대신 안내가 보인다."""
+    """새 페이지의 요청 글과 작품 내력이 일치하고, 같은 작품을 갤러리에서 열어 고쳐 쓸 수 있다.
+    예전 북마크와 로컬 파일에서 시작해도 해당 작품과 도구를 찾는다."""
     errors, stop = collect_page_errors(page)
     showcase_url = url.replace("index.html", "showcase.html")
+    create_url = url.replace("index.html", "create.html")
+    remix_url = url.replace("index.html", "remix.html")
     page.add_init_script(
         "window.__fkWindowErrors = []; addEventListener('error', (event) => window.__fkWindowErrors.push(String(event.message)));"
     )
-    page.goto(showcase_url, wait_until="load")
-    page.wait_for_function("() => Boolean(window.FontKkuShowcase)")
+    try:
+        page.goto(create_url, wait_until="load")
+        page.wait_for_selector("[data-builder-load]")
+        data = page.evaluate("async () => (await FontKkuSite.exampleIndex()).examples")
+        evidence, case_id = _check_prompt_builder(page, label, data)
+
+        # 요청 글을 만들 때 참고한 작품으로 바로 이동한다.
+        page.click(f"[data-evidence] a[href='./showcase.html#{case_id}']")
+        page.wait_for_url(showcase_url + "#" + case_id)
+        _wait_for_gallery_card(page, case_id)
+        if label == "server":
+            _check_gallery(page, label, data, evidence, case_id)
+            _check_remix(page, label, remix_url, showcase_url)
+            _check_showcase_links(page, url, case_id)
+            _check_added_answer(page, label, data[0], showcase_url, create_url)
+        else:
+            # 로컬 목록은 작품 HTML 전체를 읽지 않는다. 고쳐 쓰기를 열 때 사본을 읽고 바로 시작한다.
+            assert not page.evaluate("Boolean(window.FontKkuLocalSources)")
+            page.goto(remix_url + "#remix=cafe-menu", wait_until="load")
+            page.wait_for_function(REMIX_PREVIEW_READY_JS, timeout=20000)
+            assert page.locator("[data-remix]").is_visible()
+            assert page.evaluate("FontKkuShowcase.remixState().file") == "cafe-menu.html"
+            assert page.evaluate("Boolean(window.FontKkuLocalSources['./examples/cafe-menu.html'])")
+    finally:
+        stop()
+    if errors:
+        raise AssertionError(f"{label}: showcase console errors {errors!r}")
+
+
+def _check_prompt_builder(page, label: str, data: list[dict]) -> tuple[str, str]:
+    """AI 요청 원문과 설정 불러오기, 빈 페이지 시작 코드를 확인한다."""
     for options, expected in SHOWCASE_PROMPT_GOLDEN:
         built = page.evaluate("(options) => FontKkuShowcase.buildPrompt(options)", options)
         if built != expected:
@@ -722,16 +756,60 @@ def assert_showcase_page(page, url: str, label: str) -> None:
     if "- 폰꾸 글꼴은 이것으로: 네온(neon). fonts.md에 적힌 그 글꼴의 바탕 조건을 지켜 줘." not in picked:
         raise AssertionError(f"{label}: picking a font should name it in the prompt {picked!r}")
 
-    if label != "server":
-        stop()
-        # file://에서는 고쳐 쓰기를 직접 열 때만 작품 원본 사본을 읽는다.
-        state = page.evaluate("() => [document.querySelector('[data-remix-off]').hidden, document.querySelector('[data-remix]').hidden]")
-        if state != [False, True]:
-            raise AssertionError(f"{label}: file:// should show the remix note instead of the workbench {state!r}")
-        return
+    # 요청 글 만들기 옆 증거: made.builder가 있는 AI 답마다 '이 설정 불러오기'가 그 답을 받은 요청 글을 그대로 다시 만든다
+    made_items = [item for item in data if isinstance(item.get("made"), dict) and item["made"].get("builder")]
+    if not made_items or page.locator("[data-builder-load]").count() != len(made_items):
+        raise AssertionError(f"{label}: every made answer with builder settings should offer '이 설정 불러오기'")
+    for item in made_items:
+        page.click(f"[data-builder-load='{item['file']}']")
+        loaded = page.evaluate("() => [document.querySelector('[data-builder-out]').textContent, document.querySelector('[data-builder-made-status]').textContent]")
+        if loaded[0] != item["made"]["prompt"] or "한 글자도 같습니다" not in loaded[1]:
+            raise AssertionError(f"{label}: '이 설정 불러오기' for {item['file']} should rebuild made.prompt exactly {loaded!r}")
 
-    page.wait_for_function("() => document.querySelectorAll('[data-showcase] [data-case]').length > 0")
-    data = page.evaluate("async () => (await (await fetch('./examples/index.json')).json()).examples")
+    evidence = page.locator("[data-evidence]").text_content()
+    outside = evidence + " " + page.locator("[data-builder-made]").text_content()
+    for item in data:
+        made = item.get("made")
+        if isinstance(made, dict):
+            case_id = "case-" + item["file"].removesuffix(".html")
+            assert page.locator(f"[data-evidence] a[href='./showcase.html#{case_id}']").text_content() == item["title"]
+            assert not any(mark and mark in outside for mark in (made.get("by"), made.get("date")))
+
+    page.click("[data-like] summary")
+    for item in made_items:
+        page.select_option("[data-like-template]", item["file"])
+        assert page.locator("[data-like-out]").text_content() == item["made"]["prompt"]
+    starter = page.locator("[data-start-code]").text_content()
+    runtime = page.evaluate("FontKkuSite.RUNTIME")
+    assert f'<script src="{runtime}"' in starter and 'FontKku.registerJamo("my-font"' in starter
+    page.locator("[data-start-host]").scroll_into_view_if_needed()
+    page.wait_for_selector('[data-start-host][data-fy-face="svg"][data-source="오늘의 기록"]')
+
+    hidden = next(item for item in made_items if item.get("kind") != "학교·배움")
+    return evidence, "case-" + hidden["file"].removesuffix(".html")
+
+
+def _wait_for_gallery_card(page, case_id: str) -> None:
+    page.wait_for_function(
+        """(id) => {
+          const card = document.getElementById(id);
+          if (!card || card.hidden) return false;
+          const top = card.getBoundingClientRect().top;
+          const header = document.querySelector('.k-header').getBoundingClientRect().bottom;
+          return top >= header - 1 && top < header + 120;
+        }""", arg=case_id,
+    )
+
+
+def _check_gallery(page, label: str, data: list[dict], evidence: str, case_id: str) -> None:
+    """검색·필터는 카드에, 제작법과 원본은 선택한 작품의 상세 보기에 있다."""
+    page.evaluate("location.hash = 'cases'")
+    page.click("[data-showcase-kinds] button[data-kind='학교·배움']")
+    assert page.locator("#" + case_id).is_hidden()
+    page.evaluate("id => { location.hash = id; }", case_id)
+    _wait_for_gallery_card(page, case_id)
+    if page.locator('[data-showcase-kinds] [aria-pressed="true"]').get_attribute("data-kind") != "":
+        raise AssertionError(f"{label}: following a link to a filtered-out card should clear the filter")
     # 쓰임 고르기: 모두 + 쓰임마다 버튼, 셈이 목록과 같고, 누르면 그 쓰임만(hidden만 주므로 차례는 그대로)
     buttons = page.evaluate(
         "() => [...document.querySelectorAll('[data-showcase-kinds] button')].map((b) => [b.dataset.kind, Number(b.querySelector('.sc-n').textContent)])"
@@ -751,26 +829,70 @@ def assert_showcase_page(page, url: str, label: str) -> None:
     order = page.evaluate("() => [...document.querySelectorAll('[data-showcase] [data-case]')].filter((card) => !card.hidden).map((card) => card.dataset.case)")
     if order != [item["file"] for item in data]:
         raise AssertionError(f"{label}: 모두 should show every card in index.json order {order!r}")
-    # 카드의 글꼴 표: index.json의 fonts 차례대로, "fixed"(글꼴 이름을 비운 곳)는 '세벌식' → 글꼴 페이지의 배치 설명
-    tags = page.evaluate(
-        "() => [...document.querySelectorAll('[data-case] .sc-tags a')].map((a) => [a.closest('[data-case]').dataset.case, a.textContent, a.getAttribute('href')])"
-    )
-    expected_tags = [[item["file"], "세벌식", "./fonts.html#layout"] if font == "fixed" else [item["file"], font, f"./fonts.html#{font}"]
-                     for item in data for font in item.get("fonts", [])]
-    if tags != expected_tags or not any(tag[1] == "세벌식" for tag in tags):
-        raise AssertionError(f"{label}: card font tags should follow index.json fonts (fixed → 세벌식) {tags!r}")
-    # 'AI에게 고쳐 달라기' — 설명서 주소로 시작하고 공개 사이트의 사례 주소를 담는다
+
+    # 다음 작품으로 넘길 때 글꼴과 복사·내려받기 대상도 함께 바뀐다.
+    assert any("fixed" in item.get("fonts", []) for item in data)
     site_url = page.evaluate("FontKkuSite.SITE_URL")
-    asks = page.evaluate(
-        "() => [...document.querySelectorAll('[data-showcase] [data-case]')].map((card) => [card.dataset.case, card.querySelector('[data-ask-ai]')?.dataset.copyText || ''])"
-    )
-    for file, text in asks:
+    page.locator("[data-case] [data-view-case]").first.click()
+    for i, item in enumerate(data):
+        if i:
+            page.click("[data-viewer-next]")
+        file = item["file"]
+        path = "./examples/" + file
+        assert page.locator("[data-viewer-open]").get_attribute("href") == path
+        shown = _viewer_details(page)
+        assert shown["targets"] == [[path, False], [path, True]], file
+        expected_tags = [["세벌식", "./fonts.html#layout"] if font == "fixed" else [font, f"./fonts.html#{font}"]
+                         for font in item.get("fonts", [])]
+        if shown["tags"] != expected_tags:
+            raise AssertionError(f"{label}: {file} font tags should follow index.json fonts (fixed → 세벌식) {shown['tags']!r}")
+        text = shown["ask"]
         if not text.startswith("이 설명서를 읽고 따라 해 줘: https://") or f"{site_url}examples/{file}" not in text:
             raise AssertionError(f"{label}: {file} 'AI에게 고쳐 달라기' should carry the public template address {text!r}")
+        made = item.get("made")
+        if not isinstance(made, dict):
+            assert shown["summary"] is None and shown["badge"] is None, file
+            continue
+        # 모델·날짜는 작품 정보의 요청 글 펼침 안에서만 보인다.
+        assert shown["badge"] == "AI 답" and shown["prompt"] == made["prompt"], file
+        assert shown["summary"] == "이 페이지를 받은 요청 글" and f"'{shown['summary']}'" in evidence
+        card = page.locator(f'[data-case="{file}"]').evaluate(
+            "el => el.textContent + ' ' + [...el.querySelectorAll('[title]')].map(n => n.title).join(' ')"
+        )
+        for mark in (made.get("by"), made.get("date")):
+            if mark:
+                assert mark in shown["meta"] and mark not in card and mark not in shown["outside"], file
+    page.click("[data-viewer-close]")
+    overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+    if overflow > 0:
+        raise AssertionError(f"{label}: showcase overflows horizontally by {overflow}px")
 
-    # 고쳐 쓰기: 카페 메뉴판 × 마커
-    page.evaluate("() => document.getElementById('remix').scrollIntoView()")
-    page.evaluate("() => FontKkuShowcase.pickTemplate('cafe-menu.html')")
+
+def _viewer_details(page) -> dict:
+    details = page.locator("[data-viewer-details]")
+    if not details.is_visible():
+        page.click("[data-viewer-info]")
+    details.wait_for(state="visible")
+    return details.evaluate("""el => {
+      const copy = el.cloneNode(true);
+      copy.querySelectorAll('[data-made]').forEach(node => node.remove());
+      return {
+        tags: [...el.querySelectorAll('.sc-tags a')].map(a => [a.textContent, a.getAttribute('href')]),
+        targets: [...el.querySelectorAll('[data-template]')].map(b => [b.dataset.template, b.hasAttribute('data-template-download')]),
+        ask: el.querySelector('[data-ask-ai]')?.dataset.copyText || '',
+        badge: el.querySelector('.sc-badge')?.textContent || null,
+        summary: el.querySelector('[data-made] summary')?.textContent || null,
+        prompt: el.querySelector('.sc-made-prompt')?.textContent,
+        meta: el.querySelector('[data-made] .k-note')?.textContent || '',
+        outside: copy.textContent + ' ' + [...copy.querySelectorAll('[title]')].map(n => n.title).join(' ')
+      };
+    }""")
+
+
+def _check_remix(page, label: str, remix_url: str, showcase_url: str) -> None:
+    """그림 세트·글꼴별 선택·초안의 변화가 미리보기와 복사본 양쪽에 반영된다."""
+    page.goto(remix_url + "#remix=cafe-menu", wait_until="load")
+    page.wait_for_function("() => FontKkuShowcase.remixState().ready")
     page.check("[data-remix-sets] input[value='claude-marker-1']")
     page.wait_for_function(
         "() => { const s = FontKkuShowcase.remixState(); return s.ready && s.file === 'cafe-menu.html' && s.set === 'claude-marker-1'; }"
@@ -819,7 +941,8 @@ def assert_showcase_page(page, url: str, label: str) -> None:
 
     # 집들이 쪽지 × 마커: 글꼴 이름을 비운 제목(세벌식)은 제 칩 '세벌식'으로 켜고 끄고, 그림 세트만 걸어 세벌식
     # 배치를 지킨다. 쓰지 않게 된 AI 자신의 세트 등록(pencil-quick)은 빠지고, 제목을 그대로 두면 남는다
-    page.evaluate("() => FontKkuShowcase.pickTemplate('house-warming-note.html')")
+    page.select_option("[data-remix-template]", "house-warming-note.html")
+    page.wait_for_url(remix_url + "#remix=house-warming-note")
     page.check("[data-remix-sets] input[value='claude-marker-1']")
     page.wait_for_function(
         "() => { const s = FontKkuShowcase.remixState(); return s.ready && s.file === 'house-warming-note.html' && s.set === 'claude-marker-1'; }"
@@ -866,8 +989,10 @@ def assert_showcase_page(page, url: str, label: str) -> None:
     page.evaluate("""() => { const a = FontKkuLandingSets.read(FontKkuLandingSets.byId('claude-pen-1'));
       localStorage.setItem('font-kku:landing-draft', JSON.stringify({ v: 1, from: 'claude-pen-1', width: '0.12em', edited: ['ㄱ'], cells: a.cells })); }""")
     page.goto("about:blank")
-    page.goto(showcase_url + "#remix=cafe-menu", wait_until="load")
+    page.goto(showcase_url + "#remix=house-warming-note", wait_until="commit")
+    page.wait_for_url(remix_url + "#remix=house-warming-note")
     page.wait_for_function("() => FontKkuShowcase.remixState().ready && !document.querySelector('[data-remix-draft]').hidden")
+    assert page.evaluate("FontKkuShowcase.remixState().file") == "house-warming-note.html"
     page.check("[data-remix-sets] input[value='draft']")
     page.wait_for_function("() => { const s = FontKkuShowcase.remixState(); return s.ready && s.set === 'draft' && s.html.includes('내가 그린 칸'); }")
     # 다른 문서(같은 출처의 빈 iframe)에서 지워야 이 창에 storage 사건이 온다
@@ -877,92 +1002,58 @@ def assert_showcase_page(page, url: str, label: str) -> None:
         "() => { const s = FontKkuShowcase.remixState(); return s.ready && s.set === 'claude-marker-1' && !s.html.includes('내가 그린 칸'); }"
     )
 
-    # 요청 글 만들기 옆 증거: made.builder가 있는 AI 답마다 '이 설정 불러오기'가 그 답을 받은 요청 글을 그대로 다시 만든다
-    made_items = [item for item in data if isinstance(item.get("made"), dict) and item["made"].get("builder")]
-    if not made_items or page.locator("[data-builder-load]").count() != len(made_items):
-        raise AssertionError(f"{label}: every made answer with builder settings should offer '이 설정 불러오기'")
-    for item in made_items:
-        page.click(f"[data-builder-load='{item['file']}']")
-        loaded = page.evaluate("() => [document.querySelector('[data-builder-out]').textContent, document.querySelector('[data-builder-made-status]').textContent]")
-        if loaded[0] != item["made"]["prompt"] or "한 글자도 같습니다" not in loaded[1]:
-            raise AssertionError(f"{label}: '이 설정 불러오기' for {item['file']} should rebuild made.prompt exactly {loaded!r}")
-    # 카드의 펼침 제목을 증거 줄이 그대로 옮긴다
-    summaries, evidence = page.evaluate(
-        "() => [[...document.querySelectorAll('[data-made] summary')].map((s) => s.textContent), document.querySelector('[data-evidence]').textContent]"
-    )
-    if not summaries or any(text != "이 페이지를 받은 요청 글" or f"'{text}'" not in evidence for text in summaries):
-        raise AssertionError(f"{label}: the evidence line should quote the card label exactly {summaries!r} {evidence!r}")
-    # 받은 내력(모델·날짜)은 카드의 made 펼침 안에만 — 카드 몸(펼침 밖), 증거 줄, 요청 글 만들기 옆 증거에는 없다
-    places = page.evaluate("""() => ({
-      cards: Object.fromEntries([...document.querySelectorAll('[data-showcase] [data-case]')].map((card) => {
-        const copy = card.cloneNode(true); copy.querySelectorAll('[data-made], iframe').forEach((node) => node.remove());
-        return [card.dataset.case, copy.textContent + ' ' + [...copy.querySelectorAll('[title]')].map((n) => n.title).join(' ')];
-      })),
-      inside: Object.fromEntries([...document.querySelectorAll('[data-made]')].map((d) => [d.closest('[data-case]').dataset.case, d.textContent])),
-      outside: document.querySelector('[data-evidence]').textContent + ' ' + document.querySelector('[data-builder-made]').textContent })""")
-    for item in data:
-        made = item.get("made") if isinstance(item.get("made"), dict) else None
-        if not made:
-            continue
-        marks = [mark for mark in (made.get("by"), made.get("date")) if mark]
-        leaked = [mark for mark in marks if mark in places["cards"][item["file"]] or mark in places["outside"]]
-        if leaked or any(mark not in places["inside"].get(item["file"], "") for mark in marks):
-            raise AssertionError(f"{label}: {item['file']} should show its model and date only inside the made disclosure (leaked {leaked!r})")
-    # 쓰임 고르기로 숨은 카드를 가리키는 증거 줄 링크는 고르기를 풀고 그 카드로 간다
-    hidden = next(item for item in made_items if item.get("kind") != "학교·배움")
-    case_id = "case-" + hidden["file"].removesuffix(".html")
-    page.click("[data-showcase-kinds] button[data-kind='학교·배움']")
-    page.click(f"[data-evidence] a[href='#{case_id}']")
-    page.wait_for_function(
-        """(id) => { const card = document.getElementById(id); const top = card.getBoundingClientRect().top;
-          const header = document.querySelector('.k-header').getBoundingClientRect().bottom;
-          return !card.hidden && top >= header - 1 && top < header + 120; }""",
-        arg=case_id,
-    )
-    if page.evaluate("() => document.querySelector('[data-showcase-kinds] [aria-pressed=\"true\"]').dataset.kind") != "":
-        raise AssertionError(f"{label}: following a link to a filtered-out card should clear the filter")
-
     page.wait_for_function(REMIX_PREVIEW_READY_JS, timeout=20000)
-    overflow = page.evaluate("document.documentElement.scrollWidth - innerWidth")
-    if overflow > 0:
-        raise AssertionError(f"{label}: showcase overflows horizontally by {overflow}px")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
-    # 주소의 #…: 카드가 늦게 서도 구획(#apps)과 카드(#case-)가 제자리(scroll-margin, 카드는 머리말 밑)에 닿는다.
-    # 고정 sleep 뒤 한 번 읽지 않는다 — 최대 8초 동안 다시 읽어 제자리에 두 번 내리 있으면 통과, 끝내 오지 않으면 실패
+
+def _check_showcase_links(page, url: str, case_id: str) -> None:
+    """이전 도구 주소는 새 페이지의 맨 위로, 작품 주소는 해당 카드의 스크롤 여백으로 이동한다."""
+    showcase_url = url.replace("index.html", "showcase.html")
     try:
         for width, height in ((1280, 720), (390, 844)):
             page.set_viewport_size({"width": width, "height": height})
-            for target in ("apps", "new", case_id):
-                page.goto("about:blank")
-                page.goto(f"{showcase_url}#{target}", wait_until="load")
-                page.wait_for_function("() => document.querySelectorAll('[data-showcase] [data-case]').length > 0")
-                seen: dict = {}
+            for target, name in (("apps", "apps"), ("new", "create"), ("bot", "terminal"), ("remix", "remix")):
+                page.goto(f"{showcase_url}#{target}", wait_until="commit")
+                page.wait_for_url(url.replace("index.html", name + ".html"))
+                page.wait_for_selector("main h1")
+                state = page.evaluate("""() => ({
+                  scroll: scrollY, overflow: document.documentElement.scrollWidth - innerWidth,
+                  top: document.querySelector('main h1').getBoundingClientRect().top,
+                  header: document.querySelector('.k-header').getBoundingClientRect().bottom
+                })""")
+                assert state["scroll"] == 0 and state["header"] - 1 <= state["top"] < height, (name, width, state)
+                assert state["overflow"] <= 0, (name, width, state)
 
-                def landed(value, target=target, seen=seen) -> bool:
-                    top, header, margin = value
-                    ok = abs(top - margin) <= 4 and not (target.startswith("case-") and top < header - 1)
-                    steady = ok and seen.get("top") is not None and abs(seen["top"] - top) < 1
-                    seen["top"] = top if ok else None
-                    return steady
+            # 카드가 늦게 서도 두 번 내리 위치가 안정되고 머리말에 가리지 않아야 한다.
+            page.goto(f"{showcase_url}#{case_id}", wait_until="load")
+            page.wait_for_selector("#" + case_id)
+            seen = []
 
-                top, header, margin = poll(
-                    page,
-                    """(id) => { const node = document.getElementById(id);
-                      return [node.getBoundingClientRect().top, document.querySelector('.k-header').getBoundingClientRect().bottom,
-                              parseFloat(getComputedStyle(node).scrollMarginTop)]; }""",
-                    landed,
-                    arg=target,
-                )
-                if abs(top - margin) > 4 or (target.startswith("case-") and top < header - 1):
-                    raise AssertionError(f"{label}: showcase.html#{target} at {width}px should land at its scroll margin "
-                                         f"(top {top:.0f}, margin {margin:.0f}, header {header:.0f})")
+            def landed(value) -> bool:
+                top, header, margin = value
+                if not (abs(top - margin) <= 4 and top >= header - 1):
+                    seen.clear()
+                    return False
+                seen.append(top)
+                return len(seen) >= 2 and abs(seen[-1] - seen[-2]) < 1
+
+            position = poll(
+                page,
+                """id => {
+                  const node = document.getElementById(id);
+                  return [node.getBoundingClientRect().top, document.querySelector('.k-header').getBoundingClientRect().bottom,
+                          parseFloat(getComputedStyle(node).scrollMarginTop)];
+                }""",
+                landed,
+                arg=case_id,
+            )
+            assert len(seen) >= 2 and abs(seen[-1] - seen[-2]) < 1, (case_id, width, position)
     finally:
         page.set_viewport_size({"width": 1280, "height": 720})
-    stop()
-    if errors:
-        raise AssertionError(f"{label}: showcase console errors {errors!r}")
 
-    # made — 요청 글로 AI에게 받은 답이라는 기록: 표지('AI 답'만), 펼침 안의 받은 내력과 요청 원문, 새로 만들기의 증거 줄
+
+def _check_added_answer(page, label: str, first: dict, showcase_url: str, create_url: str) -> None:
+    """새로 추가한 AI 답의 제목은 만들기에, 내력과 요청 원문은 해당 작품 정보에 나타난다."""
     made = {"by": "Claude Opus 5.5", "where": "Claude Code — 설명서 링크만", "date": "2026-10-13", "attempt": "1번째 답",
             "edited": False, "prompt": SHOWCASE_PROMPT_GOLDEN[0][1]}
 
@@ -973,19 +1064,15 @@ def assert_showcase_page(page, url: str, label: str) -> None:
 
     page.route("**/examples/index.json", with_made)
     try:
+        page.goto(create_url, wait_until="load")
+        page.wait_for_selector("[data-evidence] a[href*='#case-']")
+        evidence = page.locator("[data-evidence]").text_content()
         page.goto(showcase_url, wait_until="load")
-        page.wait_for_function("() => document.querySelector('[data-showcase] [data-made]')")
-        first = data[0]
-        shown = page.evaluate(
-            """(file) => { const card = document.querySelector(`[data-case="${file}"]`);
-              return { badge: card.querySelector('.sc-badge')?.textContent, prompt: card.querySelector('.sc-made-prompt')?.textContent,
-                       meta: card.querySelector('[data-made] .k-note')?.textContent || '',
-                       evidence: document.querySelector('[data-evidence]').textContent }; }""",
-            first["file"],
-        )
+        page.click(f'[data-case="{first["file"]}"] [data-view-case]')
+        shown = _viewer_details(page)
     finally:
         page.unroute("**/examples/index.json", with_made)
-    if (shown["badge"] != "AI 답" or shown["prompt"] != made["prompt"] or first["title"] not in shown["evidence"]
+    if (shown["badge"] != "AI 답" or shown["prompt"] != made["prompt"] or first["title"] not in evidence
             or not shown["meta"].startswith("첫 답 · 고치지 않음 · Claude Opus 5.5 · Claude Code — 설명서 링크만 · 2026-10-13")):
         raise AssertionError(f"{label}: a made entry should show its badge, provenance, request and evidence {shown!r}")
 

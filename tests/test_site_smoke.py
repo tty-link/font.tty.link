@@ -78,13 +78,18 @@ def test_showcase_gallery_filters_and_anchor(gallery):
     visible = gallery.locator("[data-case]:not([hidden])")
     total = visible.count()
     search.fill(unicodedata.normalize("NFD", "달빛 도트"))
-    assert visible.first.get_attribute("data-case") == "moon-cinema.html"
+    expect(visible.first).to_have_attribute("data-case", "moon-cinema.html")
     gallery.click('[data-showcase-kinds] [data-kind="학교·배움"]')
-    assert visible.count() == 0
+    expect(visible).to_have_count(0)
     gallery.click("[data-showcase-reset]")
     assert visible.count() == total
     assert search.input_value() == ""
+    # 작품 설명에 없는 한글 글꼴 이름도 지연 로드된 이름표에서 찾는다.
+    search.fill("고딕 house-warming-note")
+    expect(visible).to_have_count(1)
+    expect(visible.first).to_have_attribute("data-case", "house-warming-note.html")
     search.fill("PiXeL")
+    expect(gallery.locator("#case-house-warming-note")).to_be_hidden()
     gallery.evaluate("location.hash = 'case-house-warming-note'")
     expect(gallery.locator("#case-house-warming-note")).to_be_visible()
     expect(search).to_have_value("")
@@ -101,12 +106,21 @@ def test_showcase_gallery_pages_within_results_and_remixes(gallery):
     expect(gallery.locator("[data-viewer-open]")).to_have_attribute("href", "./examples/" + names[-1])
     gallery.click("[data-viewer-next]")
     expect(gallery.locator("[data-viewer-count]")).to_have_text(f"1 / {len(names)}")
+    target = "./remix.html#remix=" + names[0].removesuffix(".html")
+    expect(gallery.locator("[data-viewer-remix]")).to_have_attribute("href", target)
     gallery.click("[data-viewer-remix]")
+    gallery.wait_for_url("**/" + target[2:])
     expect(dialog).not_to_be_visible()
     gallery.wait_for_function(
         "file => FontKkuShowcase.remixState().ready && FontKkuShowcase.remixState().file === file", arg=names[0]
     )
-    assert gallery.url.endswith("#remix=" + names[0].removesuffix(".html"))
+    expect(gallery.locator("[data-remix-template]")).to_have_value(names[0])
+    gallery.check("[data-remix-sets] input[value='pilgi-box']")
+    gallery.wait_for_function(playwright_smoke.REMIX_PREVIEW_READY_JS)
+    gallery.go_back()
+    expect(gallery.locator('[data-showcase-kinds] [data-kind="행사·초대"]')).to_have_attribute("aria-pressed", "true")
+    expect(cards).to_have_count(len(names))
+    expect(dialog).not_to_be_visible()
 
 
 def test_showcase_gallery_interactive_preview_keeps_edits_across_widths(gallery):
@@ -128,6 +142,79 @@ def test_showcase_gallery_interactive_preview_keeps_edits_across_widths(gallery)
     field.press("Escape")
     expect(gallery.locator("[data-viewer]")).not_to_be_visible()
     expect(gallery.locator("#case-moon-cinema [data-view-case]")).to_be_focused()
+
+
+def test_showcase_gallery_source_copy_and_download(gallery):
+    gallery.evaluate("""Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async text => { window.copied = text; } }
+    })""")
+    gallery.click("#case-cafe-menu [data-view-case]")
+    details = gallery.locator("[data-viewer-details]")
+    expect(details).to_be_hidden()
+    gallery.click("[data-viewer-info]")
+    expect(details).to_be_visible()
+    gallery.click("[data-viewer-source] summary")
+    expected = gallery.evaluate("""async () => FontKkuSite.toCdn(
+        await (await fetch("./examples/cafe-menu.html")).text()
+    )""")
+    gallery.wait_for_function("html => document.querySelector('[data-viewer-source] pre').textContent === html", arg=expected)
+    assert gallery.evaluate("FontKkuSite.RUNTIME") in expected
+    gallery.click("[data-template]:not([data-template-download])")
+    gallery.wait_for_function("html => window.copied === html", arg=expected)
+    with gallery.expect_download() as download:
+        gallery.click("[data-template-download]")
+    assert download.value.suggested_filename == "cafe-menu.html"
+    assert download.value.path().read_text(encoding="utf-8") == expected
+    gallery.click("[data-ask-ai]")
+    assert gallery.evaluate("window.copied") == details.locator("[data-ask-ai]").get_attribute("data-copy-text")
+
+
+def test_showcase_apps_keyboard_and_sign(page, server_url):
+    page.goto(server_url.replace("index.html", "apps.html"))
+    keys = page.locator("[data-ime-keys]")
+    output = page.locator("[data-ime-out]")
+    expect(output).to_have_attribute("data-source", "안녕하세요")
+    keys.fill("")
+    expect(page.locator("[data-ime-sign]")).to_be_hidden()
+    keys.fill("gksrmf")
+    expect(output).to_have_attribute("data-source", "한글")
+    keys.fill("jfs")
+    for layout in ("sebeol-390", "sebeol-final"):
+        button = page.locator(f'[data-ime-layout="{layout}"]')
+        button.click()
+        expect(button).to_have_attribute("aria-pressed", "true")
+        expect(keys).to_have_value("jfs")
+        expect(output).to_have_attribute("data-source", "안")
+    page.click("[data-ime-sign]")
+    expect(page.locator("[data-sign-text]")).to_have_attribute("data-source", "안")
+    assert page.evaluate("FontKkuSign.editor.ime.getLayout()") == "sebeol-final"
+
+
+def test_showcase_terminal_banner_and_copy(page, server_url):
+    page.add_init_script("""Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async text => { window.copied = text; } }
+    })""")
+    page.goto(server_url.replace("index.html", "showcase.html?from=docs#case-shell"), wait_until="commit")
+    page.wait_for_url(server_url.replace("index.html", "terminal.html?from=docs#case-shell"))
+    expect(page.locator("#case-shell")).to_be_in_viewport()
+    field = page.locator("[data-banner-input]")
+    preview = page.locator("[data-bot-preview]")
+    plain = page.locator('[data-copy="#banner-output"]')
+    fenced = page.locator("[data-banner-fenced]")
+    expect(field).to_have_value("배포 완료")
+    page.locator("[data-banner-preset]").filter(has_text="빌드 성공").click()
+    expect(field).to_have_value("빌드 성공")
+    field.fill("한글 123")
+    expected = page.evaluate(r"""() => FontKku.renderText("한글 123").join("\n")""")
+    assert preview.text_content() == expected
+    plain.click()
+    assert page.evaluate("window.copied") == expected
+    fenced.click()
+    assert page.evaluate("window.copied") == "```\n" + expected + "\n```"
+    field.fill(" ")
+    expect(preview).to_be_empty()
+    expect(plain).to_be_disabled()
+    expect(fenced).to_be_disabled()
 
 
 def test_showcase_prompts_name_only_documented_api() -> None:
@@ -290,15 +377,18 @@ def test_real_file_showcase_without_flag(playwright_driver):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto((playwright_smoke.ROOT_DIR / "showcase.html").as_uri(), wait_until="load")
         page.wait_for_function("() => window.FontKkuShowcase && document.querySelector('[data-showcase]').textContent.includes('index.json')", timeout=15000)
-        notes = page.evaluate("() => [document.querySelector('[data-remix-off]').hidden, document.querySelector('[data-remix]').hidden]")
-        assert notes == [False, True] and not errors, (notes, errors)
+        assert not page.evaluate("Boolean(window.FontKkuLocalSources)")
+        assert not page.locator("[data-remix], [data-remix-off]").count()
         first = page.locator("[data-case]").first
         expect(first).to_be_visible()
+        file = first.get_attribute("data-case")
         first.locator("[data-view-case]").click()
         page.click("[data-viewer-remix]")
+        page.wait_for_url((playwright_smoke.ROOT_DIR / "remix.html").as_uri() + "#remix=" + file.removesuffix(".html"))
         page.wait_for_function("FontKkuShowcase.remixState().ready", timeout=10000)
         expect(page.locator("[data-remix]")).to_be_visible()
-        assert first.get_attribute("data-case") == page.evaluate("FontKkuShowcase.remixState().file")
+        assert file == page.evaluate("FontKkuShowcase.remixState().file")
+        assert page.evaluate("file => Boolean(window.FontKkuLocalSources['./examples/' + file])", file)
         assert not errors, errors
     finally:
         browser.close()
