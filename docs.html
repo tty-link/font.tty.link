@@ -72,7 +72,7 @@
 
     <div class="k-prose">
       <header class="d-intro">
-        <span class="k-kicker">폰꾸 font-kku · 버전 <span data-fk-version>0.1.4</span></span>
+        <span class="k-kicker">폰꾸 font-kku · 버전 <span data-fk-version>0.1.5</span></span>
         <h1 class="font-kku k-h1 k-mark" data-size="clamp(40px, 6vw, 64px)">문서</h1>
         <p class="k-lead">
           폰꾸는 한글 글꼴을 직접 만드는 도구입니다. 원형 8칸(ㄱ ㄴ ㅁ ㅅ ㅇ ㆍ ㅡ ㅣ)만 그리면 — 직접 그리든 AI에게 맡기든 — 나머지 자모와
@@ -106,7 +106,7 @@
         </p>
         <div class="k-code k-code--wrap">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-oneline">복사</button></div>
-          <pre id="c-oneline"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sebul" data-addons="looks"&gt;&lt;/script&gt;
+          <pre id="c-oneline"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul" data-addons="looks"&gt;&lt;/script&gt;
 
 &lt;font-kku class="kku-look-neon" size="64"&gt;을지로 네온&lt;/font-kku&gt;</code></pre>
         </div>
@@ -120,7 +120,7 @@
           <li>네온 칠은 꾸러미 글꼴 <code>font="neon"</code>으로도 냅니다 — 확장 없이 CSS 한 장이지만 방문자 기기의 한글 글꼴로 그려 한글 글꼴이 없는 기기에서는 네모로 보입니다. 위처럼 꾸밈 클래스(<code>class="kku-look-neon"</code>)로 기본 세벌식에 걸면 CSS 획에 칠해 어느 기기에서나 보이고, 칠을 여럿 써도 CSS를 덜 받습니다(<a href="#compose-looks">꾸밈</a>).</li>
           <li>주소의 <code>font-kku.min.js</code>는 jsDelivr가 원본에서 즉석으로 만든 압축본(소스 맵 포함)입니다. 런타임은 그 이름을 보고 CSS·글꼴·확장도 <code>.min</code> 압축본으로 받습니다. 소스를 읽거나 오류를 따라갈 때는 <code>.min</code>을 뺀 <code>font-kku.js</code>를 씁니다. unpkg는 압축본을 만들지 않으므로 <code>font-kku.js</code>를 쓰고, 즉석 압축본에는 SRI(<code>integrity</code>)를 걸지 않습니다.</li>
           <li>CSS가 도착할 때까지(늦어도 3초) 조립 전 자소가 보이지 않게 가려 둡니다.</li>
-          <li>파일 이름이 없는 CDN 짧은 주소(<code>https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4</code>)도 패키지 폴더로 보고 같은 방식으로 풉니다.</li>
+          <li>파일 이름이 없는 CDN 짧은 주소(<code>https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5</code>)도 패키지 폴더로 보고 같은 방식으로 풉니다.</li>
           <li><code>data-addons</code>에는 <code>looks</code>(꾸밈 <code>kku-look-*</code>·변주 <code>kku-vary-*</code>), <code>motion</code>(자모 움직임), <code>fx</code>(상호작용)를 적습니다 — <a href="#compose-addons">확장 붙이기</a>.</li>
           <li><code>data-fonts</code>·<code>data-addons</code>·<code>data-jamo-sets</code> 가운데 하나만 있어도 한 줄 설치로 동작합니다(바탕 CSS를 붙이고 필요할 때 받기를 켭니다). <code>&lt;link&gt;</code>로 CSS를 붙인 페이지도 <code>data-jamo-sets</code>로 세트 모듈을 받습니다.</li>
           <li>글·위젯마다 한 줄 설치를 붙여 한 페이지에 태그가 여럿이어도 런타임은 하나입니다. 뒤 태그의 <code>data-fonts</code>·<code>data-addons</code>·<code>data-jamo-sets</code>도 먼저 실린 런타임이 받습니다(이미 받은 것은 다시 받지 않고, 판이 다르면 먼저 실린 판 자리에서 받습니다).</li>
@@ -143,11 +143,11 @@
         </p>
         <div class="k-code">
           <div class="k-code-bar"><span>터미널</span><button type="button" data-copy="#c-npm">복사</button></div>
-          <pre id="c-npm"><code>npm install @tty.link/font-kku@0.1.4
+          <pre id="c-npm"><code>npm install @tty.link/font-kku@0.1.5
 
 # 저장소 checkout에서 시험할 때: tarball을 만들어 설치
 npm pack
-npm install /path/to/tty.link-font-kku-0.1.4.tgz</code></pre>
+npm install /path/to/tty.link-font-kku-0.1.5.tgz</code></pre>
         </div>
         <p>
           번들러에는 스크립트 태그가 없으므로 한 줄 설치(<code>data-fonts</code>)가 동작하지 않습니다. 바탕 CSS와 글꼴 CSS를 직접
@@ -222,13 +222,20 @@ FontKku.renderText("안녕하세요").forEach((line) =&gt; console.log(line));</
         <h3 id="start-version">버전 — 0.1.x는 작게 올립니다</h3>
         <p>
           폰꾸는 0.1.x 동안 페이지 모양이 바뀌는 변경도 패치(0.1.0 → 0.1.1)로 올립니다. 그래서 이 문서의 CDN 주소는 범위(<code>@0.1</code>)가
-          아닌 정확한 판(<code>@<span data-fk-version>0.1.4</span></code>)으로 적습니다 — 모양은 주소를 직접 올릴 때만 바뀝니다. npm은 <code>^0.1.0</code>으로 받으면 다음 0.1.x를 저절로 받으므로, 모양을 묶어 두려면 정확한 판으로 설치합니다.
+          아닌 정확한 판(<code>@<span data-fk-version>0.1.5</span></code>)으로 적습니다 — 모양은 주소를 직접 올릴 때만 바뀝니다. npm은 <code>^0.1.0</code>으로 받으면 다음 0.1.x를 저절로 받으므로, 모양을 묶어 두려면 정확한 판으로 설치합니다.
         </p>
         <div class="k-code k-code--wrap">
           <div class="k-code-bar"><span>터미널</span><button type="button" data-copy="#c-exact">복사</button></div>
-          <pre id="c-exact"><code>npm install --save-exact @tty.link/font-kku@0.1.4</code></pre>
+          <pre id="c-exact"><code>npm install --save-exact @tty.link/font-kku@0.1.5</code></pre>
         </div>
-        <p>판을 올릴 때 보이는 차이와 예전 모양을 지키는 법입니다. 최근 판부터 적었습니다(0.1.3 → 0.1.4, 0.1.1 → 0.1.2, 0.1.0 → 0.1.1). 첫 표는 0.1.3에서 <span data-fk-version>0.1.4</span>까지 바뀐 것입니다. 예전 판 그대로 그리려면 CDN 주소를 <code>@0.1.3</code>으로 둡니다.</p>
+        <p>이전 동작을 유지하려면 CDN 주소와 설치 버전을 <code>@0.1.4</code>로 고정하세요. <span data-fk-version>0.1.5</span>의 주요 변경은 다음과 같습니다.</p>
+        <ul>
+          <li><code>font="auto"</code>를 쓰면 글꼴을 비운 것과 같이 기본 세벌식으로 그립니다. <code>font="sebul"</code>은 계속 네모꼴입니다.</li>
+          <li>화면에서 떼어 둔 글자를 다시 붙이면 그동안 바꾼 그림 세트를 반영합니다. <a href="#api-fonts">글꼴 CSS</a>를 받는 중에 링크를 지우거나 바꾸면 요청이 취소되고 다시 시도할 수 있습니다.</li>
+          <li><a href="#make-font-file">글꼴 파일</a>에 등록한 디자인을 반영할 수 있습니다. 일부 자모가 빠진 글자는 파일에 남기고 보고서에서 알려 줍니다.</li>
+          <li>타자 효과 도중 움직임 줄이기를 켜면 현재 문장을 완성하고 멈춥니다. 문장을 섞고 반복을 끄면 모든 문장을 한 번씩 보여 줍니다. <code>Intl.Segmenter</code> 지원 환경에서는 타자 효과와 화면 자판의 지우기가 확정된 결합 문자와 복합 이모지를 한 글자로 처리합니다.</li>
+        </ul>
+        <p>이전 판에서 바뀐 모양과 예전처럼 그리는 방법은 아래 표에서 확인하세요.</p>
         <div class="k-table-scroll">
           <table class="k-table d-table-wide">
             <thead><tr><th>0.1.4에서 바뀐 것</th><th>예전처럼 그리려면</th></tr></thead>
@@ -338,7 +345,7 @@ FontKku.renderText("안녕하세요").forEach((line) =&gt; console.log(line));</
           <table class="k-table d-table-wide">
             <thead><tr><th>전용 태그</th><th>클래스 방식</th><th>기본값</th><th>값</th></tr></thead>
             <tbody>
-              <tr><td><code>font</code></td><td data-label="클래스 방식"><code>data-font</code></td><td data-label="기본값">없음 — 기본 세벌식(<code>sebul</code> 글꼴 CSS 위에 짓습니다)</td><td data-label="값">글꼴 이름(<a href="#fonts">글꼴 고르기</a>). 밝히면 그 글꼴의 모양으로 그립니다 — <code>jikgyeol</code>은 직결식, <code>sebul</code>·<code>gothic</code> 같은 세벌·고딕 계열은 글꼴 CSS의 네모꼴(<a href="#fonts-layout">글꼴 모양</a>). 앞뒤 공백과 대소문자를 무시하고, 옛 별칭 <code>default</code>·<code>classic</code>은 <code>sebul</code>, <code>gothic2</code>는 <code>gothic</code>으로 읽습니다.</td></tr>
+              <tr><td><code>font</code></td><td data-label="클래스 방식"><code>data-font</code></td><td data-label="기본값">생략 또는 <code>auto</code> — 기본 세벌식(<code>sebul</code> 글꼴 CSS 위에 짓습니다)</td><td data-label="값">글꼴 이름(<a href="#fonts">글꼴 고르기</a>). 밝히면 그 글꼴의 모양으로 그립니다 — <code>jikgyeol</code>은 직결식, <code>sebul</code>·<code>gothic</code> 같은 세벌·고딕 계열은 글꼴 CSS의 네모꼴(<a href="#fonts-layout">글꼴 모양</a>). 앞뒤 공백과 대소문자를 무시하고, 옛 별칭 <code>default</code>·<code>classic</code>은 <code>sebul</code>, <code>gothic2</code>는 <code>gothic</code>으로 읽습니다.</td></tr>
               <tr><td><code>size</code></td><td data-label="클래스 방식"><code>data-size</code></td><td data-label="기본값"><code>24px</code></td><td data-label="값">숫자(px) 또는 CSS 길이 — <code>48</code>, <code>3rem</code>, <code>clamp(28px, 4vw, 48px)</code></td></tr>
               <tr><td><code>spacing</code></td><td data-label="클래스 방식"><code>data-spacing</code></td><td data-label="기본값">없음</td><td data-label="값">CSS 길이. 공백 폭(<code>--fy-space-width</code>)과 낱말 간격(<code>--fy-word-gap</code>)을 함께 정합니다.</td></tr>
               <tr><td><code>wrap-unit</code></td><td data-label="클래스 방식"><code>data-wrap-unit</code></td><td data-label="기본값"><code>word</code></td><td data-label="값"><code>glyph</code> · <code>word</code> · <code>line</code> (<a href="#wrap">줄바꿈</a>)</td></tr>
@@ -539,6 +546,7 @@ document.querySelector("h2.font-kku").dataset.size = "48";</code></pre>
         <p>
           조립 구조와 글꼴 모양은 그대로 두고 자모를 무엇으로 그리느냐만 고릅니다. 한 페이지에서 섞어 써도 됩니다. 세벌·고딕 계열의 재료를 같은 문장으로
           비교하는 개발 도구는 <a href="./faces.html">재료와 그릴 범위</a>입니다.
+          한 번 그려 두는 제목에는 자소판 글꼴이 가볍습니다. 자모를 움직이거나 색을 자주 바꿀 때는 칸 계약 그림 세트(<code>jamo-set="pilgi-box"</code> 등)를 써 보세요.
         </p>
         <div class="k-table-scroll">
           <table class="k-table d-table-wide">
@@ -843,7 +851,7 @@ document.querySelector("h2.font-kku").dataset.size = "48";</code></pre>
         </p>
         <div class="k-code k-code--wrap">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-addons">복사</button></div>
-          <pre id="c-addons"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sebul gothic chalk" data-addons="looks motion fx"&gt;&lt;/script&gt;
+          <pre id="c-addons"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul gothic chalk" data-addons="looks motion fx"&gt;&lt;/script&gt;
 
 &lt;!-- 고장 난 네온: 기본 세벌식 + 네온 꾸밈 + 깜빡임 (어두운 바탕) --&gt;
 &lt;font-kku class="kku-look-neon" animate="flicker"&gt;을지로 네온&lt;/font-kku&gt;
@@ -990,7 +998,7 @@ document.querySelector("h2.font-kku").dataset.size = "48";</code></pre>
 &lt;font-kku class="origin" font="sprite-system" jamo-set="sprite-system" stroke-depth="stroke"&gt;한글&lt;/font-kku&gt;</code></pre>
         </div>
         <ul>
-          <li>획 노드: <code>[part="hoek"]</code>, 차례 <code>data-hoek</code>·<code>--fy-hoek-index</code>(자모 안)·<code>--fy-hoek-order</code>(읽는 차례 전체), 종류 <code>data-hoek-kind</code>(<code>h</code> <code>v</code> <code>hv</code> <code>vh</code> <code>lf</code> <code>rf</code> <code>dot</code> <code>ring</code>), 들여온 글자 <code>data-hoek-from</code>, 속한 자모 <code>data-hoek-letter</code>, 역할 <code>data-hoek-role</code>.</li>
+          <li>획 노드: <code>[part="hoek"]</code>, 차례 <code>data-hoek</code>·<code>--fy-hoek-index</code>(자모 안)·<code>--fy-hoek-order</code>(읽는 차례 전체), 종류 <code>data-hoek-kind</code>(<code>h</code> <code>v</code> <code>hv</code> <code>vh</code> <code>lf</code> <code>rf</code> <code>dot</code> <code>ring</code>), 들여온 글자 <code>data-hoek-from</code>, 속한 홑자모 <code>data-hoek-letter</code>(ㄼ은 ㄹ×3·ㅂ×4 — 원소 획과, 0.1.4부터는 8칸 세트의 천지인 그림 획에도), 역할 <code>data-hoek-role</code>.</li>
           <li>획만 옮기기: <code>--fy-hoek-dx</code>·<code>--fy-hoek-dy</code>(칸 0–100 단위), <code>--fy-hoek-rotate</code>, <code>--fy-hoek-scale-x</code>·<code>--fy-hoek-scale-y</code>.</li>
           <li>페이지 CSS <code>--fy-stroke-depth: stroke</code>로도 켭니다 — <code>animate="draw"</code>와 <code>kku-vary-hoek</code>가 이렇게 켭니다. 자모 하나가 획 1–7개가 되므로 긴 글에는 쓰지 않습니다.</li>
         </ul>
@@ -1288,7 +1296,7 @@ FontKku.renderText("안녕하세요").forEach((line) =&gt; console.log(line));
 npx font-kku-text "배포 완료"
 
 # 설치 없이 한 번만
-npx -p @tty.link/font-kku@0.1.4 font-kku-text "배포 완료"
+npx -p @tty.link/font-kku@0.1.5 font-kku-text "배포 완료"
 
 # 저장소에서
 node ./bin/font-kku-text.js "안녕하세요 반갑습니다"
@@ -1402,7 +1410,7 @@ render_html("광화문", composition="syllable")  # 짓는 방식 — 고르지 
         </p>
         <div class="k-code">
           <div class="k-code-bar"><span>HTML — 글꼴 없는 기기면 원소 획으로</span><button type="button" data-copy="#c-nofont">복사</button></div>
-          <pre id="c-nofont"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sebul neon"&gt;&lt;/script&gt;
+          <pre id="c-nofont"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul neon"&gt;&lt;/script&gt;
 &lt;script&gt;
   // 런타임 바로 뒤, 바탕 요소를 그리기 전에
   if (FontKku.hasHangulFont() === false) {
@@ -1438,7 +1446,7 @@ render_html("광화문", composition="syllable")  # 짓는 방식 — 고르지 
         </div>
         <div class="k-code">
           <div class="k-code-bar"><span>JavaScript</span><button type="button" data-copy="#c-ime">복사</button></div>
-          <pre id="c-ime"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku-ime.js"&gt;&lt;/script&gt;
+          <pre id="c-ime"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku-ime.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   FontKkuIme.convert("dkssudgktpdy");                // "안녕하세요"
   FontKkuIme.convert("jfsheamfncj4", "sebeol-final"); // "안녕하세요"
@@ -1641,7 +1649,7 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
         </ul>
         <div class="k-code">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-register-jamo">복사</button></div>
-          <pre id="c-register-jamo"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sprite-system"&gt;&lt;/script&gt;
+          <pre id="c-register-jamo"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sprite-system"&gt;&lt;/script&gt;
 &lt;script&gt;
   FontKku.registerJamo("brush", {
     "r0-ㄱ": "M5 12 H45 V28 Q45 54 11 65",        // 획 중심선(칸 0–100)
@@ -1668,24 +1676,27 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
 
         <h3 id="make-font-file">글꼴 파일로 내보내기</h3>
         <p>
-          그림 자소 글꼴과 벡터 자소는 보통 글꼴 파일(TTF·WOFF)로 내보낼 수 있습니다. 폰꾸가 조립한 자리와 칸 그림으로
-          한글 11,172자를 브라우저에서 바로 만들고, 손으로 그린 PNG 자소판도 외곽선을 따서 같은 길로 갑니다.
-          런타임 없이 워드·디자인 도구·다른 사이트에서 씁니다. 다만 칸 계약(<code>frame: "box"</code>)으로 등록한 그림 세트(8칸 세트와 AI 답)는
-          아직 글꼴 파일로 내보내지 못합니다.
+          원소 획, 그림 세트, 그림 자소판과 벡터 자소를 TTF·WOFF로 만들어 워드나 디자인 도구에서 쓸 수 있습니다.
+          직접 그리거나 AI가 만든 8칸 그림 세트(<code>frame: "box"</code>)도 됩니다. 브라우저에서 한글 11,172자를 조립하므로 별도 서버에 그림을 보내지 않습니다.
         </p>
         <ul>
           <li><a href="./fonts.html#pixel">글꼴 시험대</a>의 그림 자소 글꼴마다 "글꼴 파일 받기 (TTF)"가 있습니다.</li>
-          <li>글꼴 작업실의 '내보내기 ▾ ▸ 글꼴 파일(TTF)'은 지금 고치고 있는 자소판으로 만듭니다.</li>
+          <li><a href="./font-studio.html">글꼴 작업실</a>에서 ‘내보내기 ▾ → 글꼴 파일(TTF)’을 누르면 내보내기를 시작한 시점의 디자인이나 자소판을 사용합니다.</li>
           <li>자소판은 페이지와 같은 출처여야 픽셀을 읽을 수 있습니다. 파일을 더블클릭해 연 페이지(<code>file://</code>)에서는 안 됩니다.</li>
           <li>글꼴 파일은 단색입니다. 재료 색·질감 필터의 색은 빠지고 모양만 남으며, 영문·숫자는 기기 글꼴로 대체됩니다.</li>
-          <li><code>text</code>를 주면 그 글자만 넣습니다. NFC로 맞춘 뒤 한글 음절·호환 자모만 쓰고, 나머지는 <code>report.skipped</code>에 적습니다.</li>
+          <li><code>exportFont</code>의 <code>font</code>를 비우거나 <code>"auto"</code>를 주면 기본 세벌식으로 만듭니다. <code>jamoSet</code>에는 등록한 그림 세트 이름을, <code>design</code>에는 등록한 디자인 이름을 넣습니다.</li>
+          <li><code>text</code>를 주면 그 글자만 넣습니다. NFC로 맞춘 뒤 한글 음절·호환 자모만 쓰고, 그 밖의 문자는 공백을 제외하고 <code>report.skipped</code>에 적습니다.</li>
+          <li>칸 그림이 모두 비어 파일에서 빠진 글자는 <code>report.missing</code>에 나옵니다. 일부 자모만 빠진 글자는 파일에 남고 <code>report.partial</code>에 글자(<code>char</code>)와 해당 칸(<code>cells</code>)이 표시됩니다. 작업실에서도 어느 칸을 고칠지 알려 줍니다.</li>
           <li>글꼴 CSS가 아직 없으면 런타임이 받는 동안 기다립니다. 그래도 넣을 글자가 하나도 없으면 빈 글꼴 파일 대신 <code>code</code>가 달린 오류로 거절합니다.</li>
         </ul>
         <div class="k-table-scroll">
           <table class="k-table d-table-wide">
             <thead><tr><th><code>error.code</code></th><th>까닭</th></tr></thead>
             <tbody>
-              <tr><td><code>EXPORT_UNSUPPORTED_FACE</code></td><td data-label="까닭">재료가 그림 자소·벡터 자소가 아닙니다 — 원소 획(<code>sebul</code>·<code>gothic</code>), 8칸 그림 세트(<code>jamo-set="pilgi-box"</code>), 기기 글꼴. <code>error.face</code>가 재료입니다.</td></tr>
+              <tr><td><code>EXPORT_UNSUPPORTED_FACE</code></td><td data-label="까닭">기기 글꼴 등 내보낼 수 없는 재료입니다. <code>error.face</code>로 재료를 확인합니다.</td></tr>
+              <tr><td><code>EXPORT_DESIGN_UNSUPPORTED</code></td><td data-label="까닭">디자인 객체를 직접 넘겼거나 지정한 이름의 디자인을 적용하지 못했습니다.</td></tr>
+              <tr><td><code>EXPORT_GLYPH_MAPPING_UNSUPPORTED</code></td><td data-label="까닭">문자 매핑을 사용한 글자는 글꼴 파일로 만들 수 없습니다.</td></tr>
+              <tr><td><code>EXPORT_SOURCE_CHANGED</code></td><td data-label="까닭">글자를 조립하는 동안 시트·디자인·그림 세트가 바뀌었습니다. 편집을 마친 뒤 다시 내보내세요.</td></tr>
               <tr><td><code>EXPORT_FONT_NOT_LOADED</code></td><td data-label="까닭">그 글꼴 CSS가 문서에 없습니다(받기 실패, 필요할 때 받기를 끔, 글꼴 이름 오타).</td></tr>
               <tr><td><code>EXPORT_JAMO_SET_NOT_LOADED</code></td><td data-label="까닭"><code>jamoSet</code>이 등록되지 않았습니다.</td></tr>
               <tr><td><code>EXPORT_NO_HANGUL</code></td><td data-label="까닭"><code>text</code>에 한글이 없습니다(빈 문자열 포함).</td></tr>
@@ -1693,19 +1704,32 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
             </tbody>
           </table>
         </div>
+        <p>아래 예제는 기본 제공 그림 세트로 ‘한글’ 두 글자만 담은 TTF를 만듭니다. 전체 한글을 담으려면 <code>text</code> 줄을 빼세요.</p>
         <div class="k-code">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-font-file">복사</button></div>
-          <pre id="c-font-file"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sprite-system"&gt;&lt;/script&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku-export.js"&gt;&lt;/script&gt;
+          <pre id="c-font-file"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/profiles/pilgi-box.jamo.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku-export.js"&gt;&lt;/script&gt;
+&lt;button type="button" id="save-font"&gt;TTF 받기&lt;/button&gt;
 &lt;script&gt;
-  const { ttf, woff, report } = await FontKkuExport.exportFont({
-    font: "sprite-system",          // 그림 자소 글꼴
-    jamoSet: "brush",               // 벡터 자소면 세트 이름(없으면 자소판)
-    familyName: "내 손글씨",
-    onProgress: (f) =&gt; console.log(Math.round(f * 100) + "%")
-  });
-  FontKkuExport.download(ttf, "my-hangul.ttf");
-  // 넣을 글자가 없으면 거절한다: catch (error) { error.code === "EXPORT_UNSUPPORTED_FACE" … }
+  const button = document.getElementById("save-font");
+  button.onclick = async () =&gt; {
+    button.disabled = true;
+    try {
+      const { ttf, report } = await FontKkuExport.exportFont({
+        font: "sebul",
+        jamoSet: "pilgi-box",
+        text: "한글",
+        familyName: "내 손글씨"
+      });
+      console.log(report.partial, report.missing);
+      FontKkuExport.download(ttf, "my-hangul.ttf");
+    } catch (error) {
+      console.error(error.code, error.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
 &lt;/script&gt;</code></pre>
         </div>
         <p>
@@ -1774,7 +1798,7 @@ npm test</code></pre>
         </p>
         <div class="k-code">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-design">복사</button></div>
-          <pre id="c-design"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+          <pre id="c-design"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
 &lt;script&gt;
   FontKku.registerDesign("hand", {
     version: "1.2",
@@ -1892,7 +1916,7 @@ FontKku.designs();                <span class="d-out">// 등록된 이름들</sp
               <tr><td><code>upgradeAll(root?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일"><code>root</code> <strong>자손</strong>의 <code>font-kku, .font-kku</code>를 한꺼번에 그립니다. <code>root</code> 자신은 빼므로 <code>root</code>가 바탕 요소면 <code>upgrade(root)</code>.</td></tr>
               <tr><td><code>bootstrap(root?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일"><code>define()</code> + <code>upgradeAll(root || document)</code>. 자동으로 돌므로 자동 시작을 끈 경우에만 부릅니다.</td></tr>
               <tr><td><code>define()</code></td><td data-label="돌려줌" class="d-sig"><code>void</code></td><td data-label="하는 일">전용 태그 <code>font-kku</code>를 등록합니다.</td></tr>
-              <tr><td><code>refreshAll(root?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일">현재 스타일로 글꼴 메타데이터를 다시 해석합니다. 구조가 바뀌면 다시 만들고, 벡터 자소의 행만 바뀌면 해당 SVG를 교체하며 자모 트리는 유지합니다. shadow root 안도 포함하고, 메타데이터·구조·벡터 칠이 바뀐 바탕 요소를 돌려줍니다.</td></tr>
+              <tr><td><code>refreshAll(root?, { materialCSS? })</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일">현재 스타일로 글꼴 메타데이터를 다시 해석합니다. 구조가 바뀌면 다시 만들고, 벡터 자소의 행만 바뀌면 해당 SVG를 교체하며 자모 트리는 유지합니다. shadow root 안도 포함하고, 메타데이터·구조·벡터 칠이 바뀐 바탕 요소를 돌려줍니다. <code>materialCSS: true</code>는 구조화 글꼴 잎의 CSS 글자 재료 선택(<code>--fy-glyph-text</code>·<code>--fy-glyph-candidate</code>)을 다시 읽고, <code>false</code>는 풉니다(생략하면 마지막 선택 그대로).</td></tr>
               <tr><td><code>retryFont(host)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement | null</code></td><td data-label="하는 일">현재 URL의 글꼴·자모 세트 자동 로딩을 다시 시도합니다. 연결된 진행 중 요청은 공유합니다. 관리 중인 바탕 요소와 자동 로딩 기준 주소가 있으면 그 요소, 없으면 <code>null</code>을 돌려줍니다.</td></tr>
               <tr><td><code>loadFont(href, { root }?)</code></td><td data-label="돌려줌" class="d-sig"><code>Promise&lt;HTMLElement[]&gt;</code></td><td data-label="하는 일">글꼴 CSS를 <code>&lt;link&gt;</code>로 넣고 도착하면 다시 해석합니다.</td></tr>
               <tr><td><code>fontInfo(host)</code></td><td data-label="돌려줌" class="d-sig"><code>FontInfo | null</code></td><td data-label="하는 일">직전 그리기의 <code>{ font, id, contract, material, face, design, designStatus, layout, loaded }</code> — 재료(<code>element</code>·<code>device</code>·<code>svg</code>), 디자인과 못 쓴 까닭, 글꼴 모양(<code>{ profile, revision, model }</code>, 글꼴 이름만 밝힌 네모꼴이면 <code>null</code>). 그리기 전이면 <code>null</code>.</td></tr>
@@ -1914,7 +1938,7 @@ FontKku.designs();                <span class="d-out">// 등록된 이름들</sp
               <tr><td><code>hasHangulFont(options?)</code></td><td data-label="돌려줌" class="d-sig"><code>boolean | null</code></td><td data-label="하는 일">기기 글꼴이 한글을 그릴 수 있는지(<a href="#nofont">글꼴·입력기 없는 기기</a>). 판단할 수 없으면 <code>null</code>.</td></tr>
               <tr><td><code>placementTables</code></td><td data-label="돌려줌" class="d-sig"><code>Record&lt;JamoDepth, PlacementTable&gt;</code></td><td data-label="하는 일">음절 나누기(<code>atomic</code>·<code>composite</code>·<code>syllable</code>)별 네모꼴 자리 표(짜임 열쇠 9가지). 동결된 사본.</td></tr>
               <tr><td><code>placementTable</code></td><td data-label="돌려줌" class="d-sig"><code>PlacementTable</code></td><td data-label="하는 일"><code>atomic</code> 자리 표. 예전 이름 호환용.</td></tr>
-              <tr><td><code>version</code></td><td data-label="돌려줌" class="d-sig"><code>string</code></td><td data-label="하는 일">런타임 버전 (지금 <code>"<span data-fk-version>0.1.4</span>"</code>).</td></tr>
+              <tr><td><code>version</code></td><td data-label="돌려줌" class="d-sig"><code>string</code></td><td data-label="하는 일">런타임 버전 (지금 <code>"<span data-fk-version>0.1.5</span>"</code>).</td></tr>
             </tbody>
           </table>
         </div>
@@ -1967,8 +1991,11 @@ FontKku.upgrade(newHost);    // 바탕 요소 하나를 넣었을 때</code></pr
         <h3 id="api-fonts">글꼴 CSS 불러오기 — <code>loadFont</code> · <code>refreshAll</code> · <code>retryFont</code> · <code>fontInfo</code></h3>
         <p>
           <code>loadFont(href, { root })</code>는 <code>&lt;link rel="stylesheet"&gt;</code>를 <code>root</code>(기본은 현재 문서의
-          <code>&lt;head&gt;</code>, ShadowRoot면 그 안)에 넣고, 도착하면 바탕 요소를 다시 해석합니다. 같은 URL·root면 같은 Promise를
-          돌려주고(이미 로드된 링크는 재사용), 실패하면 넣은 링크를 지우고 reject하므로 다음 호출이 다시 시도합니다.
+          <code>&lt;head&gt;</code>, ShadowRoot면 그 안)에 넣고, 도착하면 바탕 요소를 다시 해석합니다.
+          같은 루트와 URL의 스타일시트 링크가 유효하면 진행 중이거나 호출자가 보관한 성공 Promise를 공유합니다.
+          완료된 Promise가 회수된 뒤에는 처음 결과에 포함됐던 요소 중 살아 있는 요소만 돌려줍니다.
+          잘못된 주소는 <code>TypeError</code>로, 대기 중에 링크를 지우거나 주소·루트·용도를 바꾸면 <code>AbortError</code>로 Promise를 거절합니다.
+          요청 실패 때는 직접 삽입한 링크만 지웁니다. 실패하거나 취소된 뒤 다시 호출할 수 있습니다.
           <code>&lt;link&gt;</code>의 <code>load</code>는 런타임이 자동으로 처리하므로, <code>refreshAll()</code>은
           <code>adoptedStyleSheets</code>나 <code>&lt;style&gt;</code> 내용 교체처럼 <code>load</code> 이벤트가 없는 스타일 변경 뒤에만
           부릅니다. <code>--fy-sprite-row</code>를 바꾼 뒤에도 부르면 벡터 SVG를 현재 행으로 갱신하고,
@@ -2120,7 +2147,8 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
         <p class="d-kicker">레퍼런스</p>
         <h2 class="font-kku k-h2" data-size="clamp(28px, 3.4vw, 38px)">속성·part·CSS 변수</h2>
         <p>
-          그린 뒤의 DOM에서 페이지 CSS와 스크립트가 기댈 수 있는 표면입니다. 생성 DOM 전체 계약은
+          렌더링한 DOM에서 읽을 수 있는 값입니다. <strong>내부</strong> 표시는 버전에 따라 바뀔 수 있으니 페이지 CSS와 스크립트에서는 피하세요.
+          이름별 구분은 <a href="lib/docs/ARCHITECTURE/public-surface.md">공개 표면 지도</a>, 생성 DOM 전체 계약은
           <a href="lib/skills/font-kku/references/dom-contract.md">DOM 계약</a>, 공개 CSS 변수 전체 목록은
           <a href="lib/spec/css-variables.json"><code>spec/css-variables.json</code></a>이 정본입니다.
         </p>
@@ -2132,9 +2160,9 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
             <thead><tr><th>속성</th><th>값</th></tr></thead>
             <tbody>
               <tr><td><code>data-fy-upgraded</code></td><td><code>"true"</code> — 런타임이 관리하는 바탕 요소</td></tr>
-              <tr><td><code>data-fy-font-pending</code></td><td>필요할 때 받는 글꼴 CSS·자모 모듈이 오는 동안만. 조립 전 자모를 가립니다(늦어도 3초)</td></tr>
+              <tr><td><code>data-fy-font-pending</code></td><td><strong>내부</strong> · 필요할 때 받는 글꼴 CSS·자모 모듈이 오는 동안만. 조립 전 자모를 가립니다(늦어도 3초)</td></tr>
               <tr><td><code>data-fy-host</code></td><td><code>custom-element</code>(전용 태그) · <code>decorator</code>(클래스 방식)</td></tr>
-              <tr><td><code>data-fy-font</code>, <code>data-fy-profile</code></td><td>정규화한 글꼴 이름(소문자, 별칭을 푼 이름). 글꼴을 밝히지 않았으면 <code>sebul</code></td></tr>
+              <tr><td><code>data-fy-font</code>, <code>data-fy-profile</code>(폐기 예고)</td><td>정규화한 글꼴 이름(소문자, 별칭을 푼 이름). 글꼴을 밝히지 않았으면 <code>sebul</code></td></tr>
               <tr><td><code>data-fy-layout</code>, <code>data-fy-layout-status</code></td><td>글꼴 모양 — 글꼴을 밝히지 않았으면 <code>sebul-cases-v1</code>(세벌식), <code>font="jikgyeol"</code>이면 <code>sebul-fixed-v1</code>(직결식), 페이지 <code>--fy-layout</code>이나 1.2 디자인이면 그 모양. 글꼴 CSS의 네모꼴이면 없음. 모양 이름(<code>case-fixed</code> …)은 <code>fontInfo(host).layout.model</code>로 읽습니다. 고른 모양을 쓰지 못하면 <code>-status</code>에 까닭(<code>LAYOUT_NOT_REGISTERED</code>·<code>LAYOUT_UNSUPPORTED_FONT</code>) — <a href="#fonts-layout">글꼴 모양</a></td></tr>
               <tr><td><code>data-fy-face</code></td><td>재료 — <code>element</code>(원소 획) · <code>device</code>(기기 글꼴) · <code>svg</code>(그림 세트). 세벌·고딕 계열에만</td></tr>
               <tr><td><code>data-fy-element-cap</code></td><td>원소 획 끝이 <code>round</code>·<code>butt</code>일 때</td></tr>
@@ -2146,14 +2174,14 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
               <tr><td><code>data-fy-animate</code></td><td><code>animate</code>를 준 경우. 움직임 규칙이 이 속성을 읽습니다</td></tr>
               <tr><td><code>data-fy-seed</code></td><td><code>seed</code>를 준 경우, 해석한 숫자</td></tr>
               <tr><td><code>data-fy-jamo-seeds</code></td><td><code>"true"</code> — <code>jamo-seeds</code>를 켰을 때만</td></tr>
-              <tr><td><code>data-fy-expression</code></td><td><code>sebeol</code> · <code>general</code> — 글꼴 CSS가 정한 표현 방식</td></tr>
+              <tr><td><code>data-fy-expression</code>(폐기 예고)</td><td><code>sebeol</code> · <code>general</code> — 글꼴 CSS가 정한 표현 방식</td></tr>
               <tr><td><code>data-fy-vowel-depth</code>, <code>data-fy-coda-depth</code></td><td><code>split</code>·<code>whole</code>·<code>syllable</code> / <code>split</code>·<code>whole</code> — 해석한 음절 나누기</td></tr>
               <tr><td><code>data-fy-material</code>, <code>data-fy-sprite-kinds</code></td><td><code>sprite</code> · <code>vector</code> · <code>bundled</code> / <code>consonant vowel [coda-cluster]</code> — 재료가 <code>system</code>이 아닐 때만</td></tr>
               <tr><td><code>data-fy-sprite-paint</code></td><td><code>mask</code> — 그림 자소에 마스크 칠(<code>--fy-sprite-paint: mask</code>)을 걸었을 때</td></tr>
               <tr><td><code>data-fy-glow</code></td><td><code>filter</code> — 기기 글꼴 재료에 빛 칠(<code>--fy-glow</code>)을 걸었을 때</td></tr>
               <tr><td><code>data-fy-jamo-set</code></td><td>벡터 자소로 그릴 때 자모 세트 이름. 자모 노드마다 <code>&lt;svg part="vector" data-cell="r0-ㄱ"&gt;</code>이 붙습니다</td></tr>
               <tr><td><code>data-fy-jamo-set-status</code></td><td><code>JAMO_SET_FRAME_MISMATCH</code> — 건 그림 세트의 칸 계약이 글꼴 재료와 맞지 않아 쓰지 않았을 때(<code>fontInfo(host).jamoSetStatus</code>)</td></tr>
-              <tr><td><code>data-fy-look</code></td><td>바탕 요소 class에 꾸밈(<code>kku-look-*</code>)이 있을 때만(빈 값). 움직임 CSS가 이것으로 고릅니다</td></tr>
+              <tr><td><code>data-fy-look</code></td><td><strong>내부</strong> · 바탕 요소 class에 꾸밈(<code>kku-look-*</code>)이 있을 때만(빈 값). 움직임 CSS가 이것으로 고릅니다</td></tr>
               <tr><td><code>data-fy-stroke-depth</code></td><td>획 깊이를 요청했을 때만. 벡터 자소면 <code>stroke</code>(획마다 <code>part="hoek"</code>), 쪼갤 수 없는 재료(원소 획·그림 세트·기기 글꼴·자소판)면 <code>jamo</code></td></tr>
               <tr><td><code>data-source</code></td><td>원문 기록. 바탕 요소에 <code>aria-label</code>은 쓰지 않습니다(작성자 라벨은 그대로)</td></tr>
             </tbody>
@@ -2173,7 +2201,7 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
               <tr><td>묶음</td><td><code>cluster</code> <code>jungseong-cluster</code> <code>jongseong-cluster</code></td></tr>
               <tr><td>자소</td><td><code>jamo</code> <code>choseong</code> <code>jungseong</code> <code>jungseong-base</code> <code>jungseong-tail</code> <code>jongseong</code> <code>jongseong-left</code> <code>jongseong-right</code></td></tr>
               <tr><td>완성형 머리</td><td><code>head</code> — 머리 음절(<code>syllable</code>)로 나눌 때만 (<code>part="jamo head"</code>). 세벌식·직결식도 음절 나누기나 <a href="#fonts-composition">짓는 방식</a>으로 고르면 생깁니다. 그 안의 원소 획·그림은 <code>data-fy-head-part</code>(<code>initial</code>·<code>medial</code>)로 나뉩니다</td></tr>
-              <tr><td>획과 그림</td><td><code>hoek</code> 획(원소 획·그림 세트는 늘, 벡터 자소는 획 깊이 <code>stroke</code>일 때) · <code>element</code> 획 마디(<code>data-element="line|ring|box"</code>) · <code>vector</code> SVG 그림 · <code>leaf</code> 글꼴 팔레트 조각(실험)</td></tr>
+              <tr><td>획과 그림</td><td><code>hoek</code> 획(원소 획·그림 세트는 늘, 벡터 자소는 획 깊이 <code>stroke</code>일 때) · <code>element</code> 획 마디(<strong>내부</strong> · <code>data-element="line|ring|box"</code>) · <code>vector</code> SVG 그림 · <code>leaf</code> 글꼴 팔레트 조각(실험)</td></tr>
               <tr><td>접근성</td><td><code>sr-source</code> — 관리 root의 형제, 원문, 화면에서는 숨김</td></tr>
             </tbody>
           </table>
@@ -2191,10 +2219,10 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
               <tr><td>자소</td><td data-label="속성"><code>data-jamo</code></td><td data-label="뜻">조합형 자모 값 (<code>ᄀ</code>, <code>ᅡ</code>, <code>ᆼ</code>)</td></tr>
               <tr><td>자소</td><td data-label="속성"><code>data-fy-role</code></td><td data-label="뜻"><code>choseong</code> <code>jung-main</code> <code>jung-base</code> <code>jung-tail</code> <code>jong-main</code> <code>jong-left</code> <code>jong-right</code> (<code>head</code>)</td></tr>
               <tr><td>자소</td><td data-label="속성"><code>data-fy-pos</code></td><td data-label="뜻">자리 토큰 (<code>tlo</code>, <code>trc</code>, <code>bbrs</code> …). 세벌식·직결식에서는 정보로만 남습니다</td></tr>
-              <tr><td>자소</td><td data-label="속성"><code>data-fy-draw</code></td><td data-label="뜻">그림 문맥 — 세벌식 받침과 겹받침 낱자는 <code>sebeol</code> 겹받침 뼈대, 직결식 초성은 늘 <code>bar</code>. 역할은 <code>part</code>(<code>choseong</code>·<code>jungseong</code>·<code>jongseong</code>)로 고릅니다 — 세벌식·직결식이 자모에 적던 <code>data-fy-stamp</code>와 인라인 <code>--fy-stamp-*</code>는 0.1.4-rc.3에서 없앴습니다</td></tr>
+              <tr><td>자소</td><td data-label="속성"><code>data-fy-draw</code></td><td data-label="뜻"><strong>내부</strong> · 그림 문맥 — 세벌식 받침과 겹받침 낱자는 <code>sebeol</code> 겹받침 뼈대, 직결식 초성은 늘 <code>bar</code>. 역할은 <code>part</code>(<code>choseong</code>·<code>jungseong</code>·<code>jongseong</code>)로 고릅니다 — 세벌식·직결식이 자모에 적던 <code>data-fy-stamp</code>와 인라인 <code>--fy-stamp-*</code>는 0.1.4-rc.3에서 없앴습니다</td></tr>
               <tr><td>자소</td><td data-label="속성"><code>data-jamo-base</code></td><td data-label="뜻">완성형 머리(<code>head</code>)를 만든 바탕 모음 — ㅗ계·ㅜ계 머리를 가를 때</td></tr>
-              <tr><td>획</td><td data-label="속성"><code>data-hoek-kind</code>, <code>data-hoek-from</code>, <code>data-hoek-letter</code>, <code>data-hoek-role</code>, <code>data-fy-head-part</code></td><td data-label="뜻">획 종류·들여온 글자·속한 자모·제자원리 역할(<a href="#stroke-depth">획 깊이</a>), 머리 음절 안의 초성·모음 묶음(<code>initial</code>·<code>medial</code>)</td></tr>
-              <tr><td>낱자</td><td data-label="속성"><code>data-fy-standalone</code></td><td data-label="뜻">음절이 아닌 자모 글자(ㅋㅋ의 ㅋ)를 원소 획·그림 세트로 그릴 때 그 자모</td></tr>
+              <tr><td>획</td><td data-label="속성"><code>data-hoek-kind</code>, <code>data-hoek-from</code>, <code>data-hoek-letter</code>, <code>data-hoek-role</code>, <code>data-fy-head-part</code></td><td data-label="뜻">획 종류·들여온 글자·속한 홑자모(원소 획과 8칸 세트의 천지인 그림 획)·제자원리 역할(<a href="#stroke-depth">획 깊이</a>), 머리 음절 안의 초성·모음 묶음(<code>initial</code>·<code>medial</code>)</td></tr>
+              <tr><td>낱자</td><td data-label="속성"><code>data-fy-standalone</code></td><td data-label="뜻"><strong>내부</strong> · 음절이 아닌 자모 글자(ㅋㅋ의 ㅋ)를 원소 획·그림 세트로 그릴 때 그 자모</td></tr>
               <tr><td>줄·낱말·글자·자소</td><td data-label="속성"><code>data-line-index</code>, <code>data-word-index</code>, <code>data-glyph-index</code>, <code>data-jamo-index</code></td><td data-label="뜻">순번 (같은 값이 <code>--fy-*-index</code> 변수로도 들어감)</td></tr>
             </tbody>
           </table>
@@ -2249,10 +2277,10 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
               <tr><td><code>--fy-space-count</code></td><td data-label="위치">공백</td><td data-label="뜻">이어진 공백 수</td></tr>
               <tr><td><code>--fy-jamo-seed</code></td><td data-label="위치">자소</td><td data-label="뜻"><code>jamo-seeds</code>·<code>applyJamoSeeds()</code>가 넣는 0~1 값</td></tr>
               <tr><td><code>--fy-sprite-jamo-index</code></td><td data-label="위치">자소</td><td data-label="뜻">그림 자소의 자소판 열 번호</td></tr>
-              <tr><td><code>--fy-vector-stroke-cells</code></td><td data-label="위치">벡터 칸 그림</td><td data-label="뜻">자모 세트의 획 굵기(칸 100 기준)</td></tr>
-              <tr><td><code>--fy-face-width</code></td><td data-label="위치">자소·낱자</td><td data-label="뜻">원소·기기 글꼴·그림 세트 재료의 표준 전진폭</td></tr>
-              <tr><td><code>--fy-el-density</code></td><td data-label="위치">자소·낱자</td><td data-label="뜻">밀도 굵기 계수 0.75–1 — 획이 촘촘한 자모(ㄹ·ㅌ·겹받침 …)의 원소 획을 그만큼 가늘게</td></tr>
-              <tr><td><code>--fy-el-*</code></td><td data-label="위치">획 마디</td><td data-label="뜻">원소 획의 자리·길이·각도와 굵기 되돌림(<code>--fy-el-k</code> …). 페이지가 고치는 값이 아닙니다</td></tr>
+              <tr><td><code>--fy-vector-stroke-cells</code></td><td data-label="위치">벡터 칸 그림</td><td data-label="뜻"><strong>내부</strong> · 자모 세트의 획 굵기(칸 100 기준)</td></tr>
+              <tr><td><code>--fy-face-width</code></td><td data-label="위치">자소·낱자</td><td data-label="뜻"><strong>내부</strong> · 원소·기기 글꼴·그림 세트 재료의 표준 전진폭</td></tr>
+              <tr><td><code>--fy-el-density</code></td><td data-label="위치">자소·낱자</td><td data-label="뜻"><strong>내부</strong> · 밀도 굵기 계수 0.75–1 — 획이 촘촘한 자모(ㄹ·ㅌ·겹받침 …)의 원소 획을 그만큼 가늘게</td></tr>
+              <tr><td><code>--fy-el-*</code></td><td data-label="위치">획 마디</td><td data-label="뜻"><strong>내부</strong> · 원소 획의 자리·길이·각도와 굵기 되돌림(<code>--fy-el-k</code> …). 페이지가 고치는 값이 아닙니다</td></tr>
               <tr><td><code>--fy-shape-*</code></td><td data-label="위치">자소</td><td data-label="뜻">세벌식·직결식의 모양 값(자리·크기·배율·굵기·밀도) — 코어 CSS가 짜임마다 줍니다(<code>@layer font-kku.shape</code>). 페이지가 고치지 않습니다 — 자모를 옮기려면 페이지 전용 변수를 씁니다. 글꼴 CSS는 손 보정 <code>--fy-shape-left</code>·<code>top</code>·<code>size</code>·<code>scale-x</code>·<code>scale-y</code>만 <code>@layer font-kku.tune</code>에 둡니다. 0.1.4-rc.2까지의 <code>--fy-stamp-*</code>를 대신합니다</td></tr>
               <tr><td><code>--fy-hoek-index</code>, <code>--fy-hoek-order</code></td><td data-label="위치">획</td><td data-label="뜻">자모 안 획 차례, 바탕 요소 전체의 읽는 차례 — 획순 움직임에</td></tr>
             </tbody>
@@ -2315,6 +2343,15 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
         <p>
           이 문서와 글꼴 작업실에서 쓰는 말을 모았습니다. 화면과 문서는 한글 용어를 쓰고, CSS 변수·속성·API 이름은 계약이라 영어
           그대로 둡니다. 코드 이름까지 담은 전체 목록은 <a href="lib/docs/GLOSSARY.md">용어집</a>에 있습니다.
+        </p>
+
+        <p>
+          <strong>쓰는 계약</strong>은 페이지에서 쓸 때 이름과 뜻이 유지되는 기능입니다. <strong>제작 계약</strong>은 글꼴을 만들 때 같은 글꼴 계약 판 안에서 유지되는 기능입니다.
+          <strong>내부</strong> 값은 예고 없이 바뀔 수 있습니다. <strong>실험</strong>은 이름과 형식이 바뀔 수 있다는 표시이고, <strong>폐기 예고</strong>는 호환을 위해 남긴 옛 이름입니다.
+        </p>
+        <p>
+          <strong>고르지 않음</strong>은 기본 설정에 맡기는 것입니다. 글꼴을 생략하거나 <code>font="auto"</code>로 쓰면 기본 세벌식 모양을 쓰고,
+          <code>font="sebul"</code>로 지정하면 네모꼴을 씁니다.
         </p>
 
         <h3 id="terms-hangul">한글을 나누는 말</h3>
@@ -2401,8 +2438,9 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
               <tr><td>관계 자료 (계획)</td><td data-label="뜻">문자 결합·제자 설명·그림 재사용·획순을 구별해 기록한 자료</td></tr>
               <tr><td>조립 계획 확장 (계획)</td><td data-label="뜻">현재 자모 하나의 원본·조립식·조각을 푸는 계획을 텍스트 전체와 원문 대응으로 넓히는 것</td></tr>
               <tr><td>표현 재료</td><td data-label="뜻">기존 재료들을 통틀어 설명하는 말. 새 재료 계열이나 face 값은 아닙니다</td></tr>
-              <tr><td>문자 매핑</td><td data-label="뜻">한글 원문을 바꾸지 않고 그릴 글자만 ㅇ→O 등으로 지정하는 것. 글자는 자모 획을 닮게 늘이고 돌리고 마디에서 잘라 놓습니다</td></tr>
-              <tr><td>재료 후보</td><td data-label="뜻">고를 문자열·그림·글꼴·맞춤 설정의 묶음(지금은 글꼴 원본의 문자 후보). 후보를 고정하거나 기존 자모 씨앗값으로 변주합니다</td></tr>
+              <tr><td>문자 매핑</td><td data-label="뜻">한글 원문을 바꾸지 않고 그릴 글자만 ㅇ→O 등으로 지정하는 것. 글자는 자모 획을 닮게 늘이고 돌리고 마디에서 잘라 놓습니다. 고정 글꼴 모양의 통짜 모음은 CSS 문자열(<code>--fy-glyph-text</code>)이나 후보 ID(<code>--fy-glyph-candidate</code>)로 그립니다</td></tr>
+              <tr><td>재료 후보</td><td data-label="뜻">고를 문자열·그림·글꼴·맞춤 설정의 묶음(지금은 글꼴 원본의 문자 후보). 후보 ID는 저장·잠금용이고, 변주는 기존 자모 씨앗값으로 합니다</td></tr>
+              <tr><td>CSS 글자 재료 선택</td><td data-label="뜻">페이지·글꼴 CSS가 자모 자리마다 그릴 글자(<code>--fy-glyph-text</code>)나 후보 ID(<code>--fy-glyph-candidate</code>)를 고르는 것. 구조화 글꼴 잎에서는 <code>FontKku.refreshAll(root, { materialCSS: true })</code>로 다시 읽고 <code>false</code>로 풉니다</td></tr>
               <tr><td>의미 ID (계획)</td><td data-label="뜻">선택·편집과 원문 요소의 대응을 유지하는 식별자. 기존 씨앗 계산의 순번을 대신하지 않습니다</td></tr>
             </tbody>
           </table>

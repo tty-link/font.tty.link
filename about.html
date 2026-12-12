@@ -340,7 +340,7 @@
             <li class="k-tile">
               <div class="k-tile-stage" aria-hidden="true"><font-kku size="clamp(30px, 2.8vw, 40px)" data-follow-set jamo-set="claude-marker-1" style="--fy-element-width: 0.13em">자소판</font-kku></div>
               <strong>작업실과 글꼴 파일</strong>
-              <span>그리기·고치기·검수를 브라우저에서. 워드·피그마용 TTF·WOFF는 자소판 40칸으로 만듭니다.</span>
+              <span>브라우저에서 그리기·고치기·검수까지. 그린 8칸으로 워드·피그마용 글꼴도 만드세요.</span>
               <a href="./font-studio.html">작업실 →</a>
             </li>
           </ul>
@@ -376,8 +376,8 @@
               <p class="k-note" data-web-limit hidden>앞 40자만 미리 보여요. 코드에는 문장 전체가 들어갑니다.</p>
               <ul class="k-ways">
                 <li><strong>작업실</strong> 그리기·고치기·자소판·검수. '내보내기'로 붙일 코드와 글꼴 CSS를 받습니다. <a href="./font-studio.html">열기</a> · <a href="./docs.html#make-studio">문서</a></li>
-                <li><strong>글꼴 파일</strong> 워드·키노트·피그마용 TTF·WOFF는 자소판으로 만듭니다. <a href="./docs.html#make-font-file">문서</a></li>
-                <li><strong>설치</strong> <code>npm install --save-exact @tty.link/font-kku@0.1.4</code> — 이 페이지의 코드와 같은 판. <a href="./docs.html#start">문서 · 설치</a></li>
+                <li><strong>글꼴 파일</strong> 원소 획, 그림 세트, 자소판으로 TTF·WOFF를 만듭니다. <a href="./docs.html#make-font-file">내보내는 방법</a></li>
+                <li><strong>설치</strong> <code>npm install --save-exact @tty.link/font-kku@0.1.5</code> — 이 페이지의 코드와 같은 판. <a href="./docs.html#start">문서 · 설치</a></li>
               </ul>
             </div>
           </div>
@@ -417,15 +417,15 @@
               <li><strong>Eight cells, not thousands of glyphs.</strong> Redrawing one cell changes every syllable that uses it.</li>
               <li><strong>An AI answer is a font.</strong> The cells fit in one chat reply, so a model that reads the <a href="lib/skill/SKILL.md">usage guide</a> returns a complete font as one HTML file.</li>
               <li><strong>Every jamo is a node.</strong> Initial, medial and final are separate elements: color, animate or vary them with page CSS.</li>
-              <li><strong>Scope.</strong> Titles and short phrases, JavaScript in the browser; TTF/WOFF comes from the 40-cell sprite path.</li>
+              <li><strong>Scope.</strong> Use JavaScript for titles and short phrases on the web. Export TTF or WOFF from strokes, SVG sets or sprite sheets for use in other apps.</li>
             </ul>
             <div class="k-stack">
               <div class="k-code">
                 <div class="k-code-bar"><span>index.html</span><button type="button" data-copy="#english-code">Copy</button></div>
-                <pre id="english-code"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+                <pre id="english-code"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
 &lt;h1&gt;&lt;font-kku size="48"&gt;안녕, 폰꾸&lt;/font-kku&gt;&lt;/h1&gt;</code></pre>
               </div>
-              <p class="k-note">The documentation is in Korean. AI agents should start from <a href="lib/skill/SKILL.md">SKILL.md</a>; <a href="llms.txt">llms.txt</a> and the package <a href="lib/README.md">README</a> summarize the contract. Install the exact version with <code>npm install --save-exact @tty.link/font-kku@0.1.4</code>.</p>
+              <p class="k-note">The documentation is in Korean. AI agents should start from <a href="lib/skill/SKILL.md">SKILL.md</a>; <a href="llms.txt">llms.txt</a> and the package <a href="lib/README.md">README</a> summarize the contract. Install the exact version with <code>npm install --save-exact @tty.link/font-kku@0.1.5</code>.</p>
             </div>
           </div>
         </div>

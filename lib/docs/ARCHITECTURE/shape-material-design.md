@@ -21,13 +21,18 @@
 그 밖의 축 — 꾸밈·변주·움직임·상호작용·바탕 — 은 조합 체계(ADR-017)가 맡는다.
 ```
 
+<!-- BEGIN GENERATED host-options: scripts/build_host_options.js from spec/host-options.json — 손으로 고치지 않는다 -->
 | 고르는 것 | 페이지 CSS | 글꼴 CSS | 디자인 JSON | 바탕 요소 표시 | 고르지 않으면 |
 | --- | --- | --- | --- | --- | --- |
-| 글꼴 모양 | `--fy-layout` | `--fy-font-layout` | `layout` | `data-fy-layout` | 글꼴을 밝히지 않으면 세벌식(`sebul-cases-v1`), 밝히면 그 글꼴 CSS 자신의 모양 |
-| 재료 | `--fy-face` | `--fy-font-face` | `sources` | `data-fy-face` | 글꼴이 밝힌 재료. 기본 제공 `sebul`·`gothic`·`malang`·`jikgyeol`은 원소(`element`) |
-| 디자인 | `--fy-design` | `--fy-font-design` | — | `data-fy-design-status`(못 고른 까닭) | 디자인 없음 |
-| 짓는 방식 | `--fy-composition` | `--fy-font-composition` | `composition` | `data-fy-composition` | `auto`(모양대로) |
-| 음절 나누기(세세하게) | `--fy-vowel-depth`·`--fy-coda-depth`·`--fy-jamo-depth` | `--fy-font-vowel-depth` 등 | `composition.vowel`·`coda` | `data-fy-vowel-depth`·`data-fy-coda-depth` | 글꼴·모양의 기본 |
+| 글꼴 모양 | `--fy-layout` | `--fy-font-layout` | `layout` | `data-fy-layout`, `data-fy-layout-status`(못 고른 까닭) | 글꼴을 밝히지 않으면 세벌식(`sebul-cases-v1`), 밝히면 그 글꼴 CSS 자신의 모양 |
+| 재료 | `--fy-face` | `--fy-font-face` | `sources` | `data-fy-face`, `data-fy-face-status`(못 고른 까닭) | 글꼴이 밝힌 재료. 기본 제공 `sebul`·`gothic`·`malang`·`jikgyeol`은 원소(`element`) |
+| 디자인 | `--fy-design` | `--fy-font-design` | — | `data-fy-design`, `data-fy-design-status`(못 고른 까닭) | 디자인 없음 |
+| 짓는 방식 | `--fy-composition` | `--fy-font-composition` | `composition` | `data-fy-composition`, `data-fy-composition-status`(못 고른 까닭) | `auto`(모양대로) |
+| 모음 나누기(세세하게) | `--fy-vowel-depth` | `--fy-font-vowel-depth` | `composition.vowel` | `data-fy-vowel-depth` | 글꼴·모양의 기본 |
+| 겹받침 나누기(세세하게) | `--fy-coda-depth` | `--fy-font-coda-depth` | `composition.coda` | `data-fy-coda-depth` | 글꼴·모양의 기본 |
+| 나누기 줄임(모음·겹받침을 한 번에) | `--fy-jamo-depth` | `--fy-font-jamo-depth` | — | — | 낱 나누기 변수나 짓는 방식이 정한다 |
+| 나누기 맞춤(네모꼴) | `--fy-split-fit` | `--fy-font-split-fit` | — | — | `auto` — 글꼴의 기본이 아닌 나누기를 기본 나누기의 조각 자리에 맞춘다. `none`이면 글꼴 CSS의 자리 그대로 |
+<!-- END GENERATED host-options -->
 
 - 페이지 값이 글꼴 값을 이긴다(ADR-031 페이지 우선). 페이지 전용 변수는 글꼴이 쓰지 않는다.
 - 푼 결과는 `FontKku.fontInfo(host)`의 `layout`·`face`·`design`·`composition`과 각 `…Status`로 읽는다.
@@ -93,6 +98,22 @@
 - 재료(축)는 글꼴이 표준 잉크 상자(`--fy-font-ink-boxes: standard`, 페이지 `--fy-ink-boxes`)를 밝힐 때만 정해진다. 차례는 페이지 `--fy-face` > 글꼴 `--fy-font-face` > `device`다. 알 수 없는 이름은 `FACE_TOKEN_INVALID`, 잉크 상자가 없는 글꼴에 명시하면 `FACE_UNSUPPORTED_FONT`다.
 - 세 재료가 같은 자리에 그리도록 맞추는 정본은 표준 잉크 상자 `spec/jamo-ink-boxes.json`, 원소의 뼈대는 `spec/jamo-skeletons.json`이다. 정적 렌더러는 원소 획을 `spec/element-layer.json` 표로 받는다(ADR-027).
 - 자소판 재료는 [그림 자소 글꼴](./image-sprite-fonts.md)이 다룬다. 표준 잉크 상자·모양·디자인을 받지 않는다.
+
+재료(그리는 길)마다 받는 것은 아래 표와 같다(정본 `spec/materials.json`). 못 받는 것을 고르면 지금 설정으로 그리고 표의 진단을 바탕 요소 표시(`data-fy-*-status`)와 `FontKku.fontInfo(host)`에 남긴다. 말없이 다른 것으로 바꾸지 않는다. 글꼴 CSS가 아직 닿지 않은 바탕 요소(맨 아랫줄)는 재료를 모르는 때라 진단을 남기지 않는다 — 닿으면 그 재료의 줄로 다시 본다. 값 자체가 틀린 것(`LAYOUT_NOT_REGISTERED`·`FACE_TOKEN_INVALID`·`DESIGN_TOKEN_INVALID`·`COMPOSITION_INVALID`)은 글꼴과 상관없이 알린다.
+
+<!-- BEGIN GENERATED materials: scripts/build_materials.js from spec/materials.json — 손으로 고치지 않는다 -->
+| 재료(그리는 길) | 언제 | 글꼴 모양 | 재료 고르기 | 디자인 | 나누기 맞춤(네모꼴에서 글꼴 기본이 아닌 나누기) | 조각 깊이(`pieces`·`origins`) | 문자 재료 매핑(`--fy-glyph-text`) | 획 깊이(`stroke`) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 원소 획(`element`) | 표준 잉크 상자를 밝힌 글꼴의 재료가 `element` | 받음 | 받음 | 받음 | 받음 | 받음 | 받음 | `jamo`로 되돌림 |
+| 칸 계약 그림 세트(`svg`) | 표준 잉크 상자를 밝힌 글꼴에 칸 계약 세트(`jamo-set`, `frame: "box"`)나 그림 원본 디자인이 걸림 | 받음 | 받음 | 받음 | 받음 | 받음 | 받음 | `jamo`로 되돌림 |
+| 글꼴 글자(`device`) | 표준 잉크 상자를 밝힌 글꼴의 재료가 `device` | 받음 | 받음 | 받음 | 받음 | 글꼴 글자 디자인일 때만(아니면 `COMPOSITION_UNSUPPORTED`) | 받음 | `jamo`로 되돌림 |
+| 맞춤 없는 글자(`plain`) | 표준 잉크 상자를 밝히지 않은 글꼴(페이지 `--fy-ink-boxes: none` 포함) | `LAYOUT_UNSUPPORTED_FONT` | `FACE_UNSUPPORTED_FONT` | `DESIGN_UNSUPPORTED_FONT` | 글꼴의 기본 나누기일 때만(다른 나누기는 맞춤 없이 그리고 `COMPOSITION_SPLIT_UNSUPPORTED`) | `COMPOSITION_UNSUPPORTED` | `GLYPH_UNSUPPORTED_FONT` | `jamo`로 되돌림 |
+| 자소판(`sprite`) | 재료 계열 `--fy-material: sprite` | `LAYOUT_UNSUPPORTED_FONT` | `FACE_UNSUPPORTED_FONT` | `DESIGN_UNSUPPORTED_FONT` | `COMPOSITION_SPLIT_UNSUPPORTED` | `COMPOSITION_UNSUPPORTED` | `GLYPH_UNSUPPORTED_FONT` | `jamo`로 되돌림 |
+| 벡터 자소(`vector`) | 자소판 글꼴에 자소판 칸 계약 세트(`jamo-set`, `frame: "sprite"`)가 걸림 | `LAYOUT_UNSUPPORTED_FONT` | `FACE_UNSUPPORTED_FONT` | `DESIGN_UNSUPPORTED_FONT` | `COMPOSITION_SPLIT_UNSUPPORTED` | `COMPOSITION_UNSUPPORTED` | `GLYPH_UNSUPPORTED_FONT` | 받음 |
+| 글꼴 CSS 없음(`unloaded`) | 글꼴 CSS가 바탕 요소에 닿지 않음(받는 중이거나 받지 못함 — `--fy-font-id`가 없다). 글자는 맞춤 없이 그린다 | 기다림(진단 없음) | 기다림(진단 없음) | 기다림(진단 없음) | 기다림(진단 없음) | 기다림(진단 없음) | 기다림(진단 없음) | `jamo`로 되돌림 |
+<!-- END GENERATED materials -->
+
+- 고르는 기준(2026-11-14 측정, 음절 약 2,100개): 한 번 그리고 두는 제목은 자소판 글꼴이 가장 가볍다 — 첫 그리기가 가장 빠르고 DOM 요소가 칸 계약 세트·원소 획의 3분의 1이 안 된다. 움직이거나 색을 자주 바꾸는 글은 칸 계약 세트(`jamo-set="pilgi-box"` 등)나 원소 획이 낫다 — 자소판은 다시 칠할 때 엔진에 따라 크게 느려진다(Firefox의 마스크 칠, WebKit의 질감 자소판). 글꼴 모양·디자인·짓는 방식을 고르려면 표준 잉크 상자를 밝힌 글꼴(원소 획·그림 세트·글꼴 글자)이어야 한다. 수치는 [후속 노트](../NOTES/design-review-followup-2026-11.md)에 있다.
 
 ## 디자인
 

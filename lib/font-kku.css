@@ -271,19 +271,25 @@
   letter-spacing: 0;
 }
 
+/* 음절 상자는 쓰기 방향과 상관없이 폭 × 높이다 — 세로쓰기(writing-mode: vertical-rl·vertical-lr)에서는 음절이 바로 선 채 높이만큼
+ * 아래로 나아간다. 논리 크기(inline-size·block-size)로 두면 세로쓰기에서 상자가 눕는다(matrix-19). 글자 사이(--fy-glyph-gap)는
+ * 나아가는 축에 그대로 둔다. 한글이 아닌 글자 상자는 아래에서 나아가는 쪽 크기를 제 글자에 맡긴다(세로쓰기에서는 누워 흐른다) */
 :where(font-kku, .font-kku) [part="glyph"] {
   position: relative;
   display: inline-block;
-  inline-size: var(--fy-glyph-width, 1em);
-  block-size: var(--fy-glyph-height, 1.2em);
+  width: var(--fy-glyph-width, 1em);
+  height: var(--fy-glyph-height, 1.2em);
   vertical-align: top;
   margin-inline-end: var(--fy-glyph-gap, 0);
 }
 
+/* 음절 안(자리·자모·획)은 늘 가로쓰기 좌표로 놓는다 — 자리 값은 논리 속성(inset-inline-start …)이고 변환은 물리 축이라,
+ * 세로쓰기를 물려받으면 둘이 어긋나 자모가 흩어진다(matrix-19) */
 :where(font-kku, .font-kku) [part~="glyph-body"] {
   position: absolute;
   inset: 0;
   display: block;
+  writing-mode: horizontal-tb;
   inline-size: 100%;
   block-size: 100%;
   transform-origin:
@@ -495,6 +501,13 @@
     translate(var(--fy-leaf-x, 0em), var(--fy-leaf-y, 0em))
     rotate(var(--fy-leaf-rotate, 0deg))
     scale(var(--fy-leaf-scale-x, 1), var(--fy-leaf-scale-y, 1));
+}
+/* 기기 글꼴 잎도 노드 ::before처럼 노드의 배경 칠(그라데이션·shine의 background-clip: text)을 물려받는다 — 잎을 가진 노드는
+ * ::before를 그리지 않아, 물려받지 않으면 잎은 상속되는 투명 면만 받아 통짜 겹모음·겹받침이 비었다(0.1.4 탐색 round 2 records-20·api-38) */
+:where(font-kku, .font-kku)[data-fy-face="device"]:not([data-fy-material]) [part~="jamo"] > [part="leaf"] {
+  background-image: inherit;
+  -webkit-background-clip: inherit;
+  background-clip: inherit;
 }
 
 /* 문자 매핑은 측정이 끝난 잎만 표시한다. 저작 glyph-text를 content에 연결하지 않는다.
@@ -1525,6 +1538,37 @@
   :where(font-kku, .font-kku):is([data-fy-material="sprite"], [data-fy-material="vector"])[data-fy-sprite-paint="mask"][data-fy-sprite-kinds~="coda-cluster"] [data-sprite-jamo-kind="coda-cluster"]:not([data-fy-vector-cell]) {
     forced-color-adjust: none;
     background-image: linear-gradient(CanvasText, CanvasText);
+  }
+}
+/* 강제 색에서 원소 획(CSS 선은 background·box-shadow, 고리는 border·outline, 그림 세트는 SVG stroke)은 Canvas로 지워져 ㅇ 고리만
+ * 남았다(matrix-21, 0.1.3–). 마디의 강제 조정을 끄고 강제 글자색(CanvasText)으로 칠한다 — 글꼴·페이지의 원소 칠 색은 강제 색이 덮는다.
+ * 기기 글꼴·꾸밈의 자모 글자는 Chromium이 글자 뒤에 까는 Canvas 색 판(backplate)이 한 글자 안에서 겹치는 자모끼리 서로 가렸다 — 자모
+ * 노드·::before·::after·잎의 강제 조정을 끄고 글자색·외곽선 색을 CanvasText로 둔다(꾸밈·팔레트가 자모에 준 색보다 앞서도록 !important —
+ * 링크 안 바탕 요소도 LinkText가 아니라 CanvasText다). 빛(filter)·글자 그림자는 UA가 text-shadow·box-shadow를 지우는 뜻대로 끈다
+ * (neon은 CanvasText 외곽선만 남는다). 2026-11-08 */
+@media (forced-colors: active) {
+  :where(font-kku, .font-kku)[data-fy-face="element"] [part="element"][data-element="line"] {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: inset 0 0 0 calc(var(--fy-el-o) / 2) CanvasText, 0 0 0 calc(var(--fy-el-o) / 2) CanvasText;
+  }
+  :where(font-kku, .font-kku)[data-fy-face="element"] [part="element"][data-element="ring"] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    outline-color: CanvasText;
+  }
+  :where(font-kku, .font-kku)[data-fy-face="svg"] [part="element"] > [part="vector"] {
+    forced-color-adjust: none;
+    stroke: CanvasText;
+  }
+  :where(font-kku, .font-kku) :is([part~="jamo"], [part="leaf"], [part="content"][data-fy-standalone]),
+  :where(font-kku, .font-kku) [part~="jamo"]::before,
+  :where(font-kku, .font-kku) [part~="jamo"]::after {
+    forced-color-adjust: none;
+    color: CanvasText !important;
+    -webkit-text-stroke-color: CanvasText !important;
+    text-shadow: none !important;
+    filter: none !important;
   }
 }
 

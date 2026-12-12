@@ -307,6 +307,13 @@
   gap: 4px 8px;
 }
 
+.studio-draw-editor {
+  padding: 12px;
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  background: var(--studio-bg);
+}
+
 .studio-draw-key {
   font: 600 22px/1 var(--studio-sans);
 }
@@ -352,7 +359,39 @@
 .studio-draw-tool {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  flex: 1 0 auto;
+  gap: 4px;
+  padding-inline: 5px;
+  min-height: 36px;
+  border: 1px solid var(--studio-border);
+  border-radius: 6px;
+  background: var(--studio-surface);
+  cursor: pointer;
+}
+.studio-draw-tool input {
+  margin: 0;
+  accent-color: var(--studio-accent);
+}
+.studio-draw-tool:has(:checked) {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
+  font-weight: 700;
+}
+.studio-draw-actions button {
+  color: var(--studio-seal);
+  border: 1px solid currentColor;
+  background: var(--studio-surface);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: 600 12px var(--studio-sans);
+  cursor: pointer;
+}
+.studio-draw-actions button:disabled {
+  color: var(--studio-muted);
+  border-color: var(--studio-border);
+  cursor: default;
 }
 
 .studio-draw-canvas-frame {
@@ -601,9 +640,11 @@
   .studio-draw-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    grid-template-areas: "side" "editor" "sentences";
+    grid-template-areas: "editor" "sentences" "side";
   }
 
+  .studio-draw-tool, .studio-draw-context, .studio-draw-actions button { min-height: 44px; }
+  .studio-draw-part-tool, .studio-draw-part-pick { min-width: 36px; min-height: 38px; }
   .studio-draw-canvas-frame {
     max-inline-size: none;
   }

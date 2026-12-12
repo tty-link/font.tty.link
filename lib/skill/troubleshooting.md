@@ -17,6 +17,7 @@
 | 세벌식·직결식인데 같은 짜임의 같은 자모가 글자마다 다르게 놓인다 | 페이지 CSS가 이웃 자모나 짜임을 보고 자모를 옮겼다. `FontKku.layoutStability(host)`의 `drifted`가 어긋난 자모를 알려 준다 |
 | 제목이 자모가 흩어진 채(ㄱㅏ ㅇ…)로 보인다 | CSS가 붙지 않았다. 글꼴 이름이 맞는지(콘솔에 "was not found" 경고), 스크립트 주소가 맞는지, `data-fonts`·`data-addons`·`data-jamo-sets` 가운데 하나가 있는 한 줄 설치로 불렀는지 본다 — [setup.md](https://font.tty.link/lib/skill/setup.md) |
 | iframe 안에서만 원문과 자모가 겹친 작은 글(`한글한글`처럼)로 보인다 | iframe은 다른 문서라 부모 페이지의 CSS·런타임이 꾸미지 않는다(콘솔 "another document" 경고, `fontInfo(요소).loaded`가 false). iframe 문서에 한 줄 설치를 따로 넣는다. 웹 컴포넌트(shadow root) 안은 런타임이 기본 CSS를 넣으므로 그대로 된다 |
+| 모양·재료·디자인을 골랐는데 적용되지 않고 `data-fy-*-status`도 없다 | 글꼴 CSS가 바탕 요소에 닿지 않았을 수 있다 — `FontKku.fontInfo(host).loaded`가 `false`인지, `font-kku:loaderror` 사건이 났는지 본다(글꼴 이름·주소 오타). 재료에 달린 진단은 글꼴 CSS가 닿은 뒤에만 붙는다(0.1.5부터 — 0.1.4는 받는 동안에도 `…_UNSUPPORTED_FONT`를 잠깐 붙였다) |
 | 바탕 요소에 `data-fy-jamo-set-status="JAMO_SET_FRAME_MISMATCH"` | 세트의 칸 계약이 글꼴 재료와 맞지 않아 쓰지 않았다. 그림 자소 글꼴(`sprite-system` 등)에는 자소판 칸 세트(`registerJamo(이름, 칸, { frame: "sprite" })` — 기본, 칸 키 `r<행>-<자모>`), 세벌·고딕 계열에는 칸 계약 세트(`{ frame: "box" }`, 칸 키 `ㄱ`·`ㄱ@bar`)를 건다 |
 | 콘솔에 `jamo set "…" is not registered` | `jamo-set`에 적은 세트를 받을 곳이 없다(속성 없는 `<script>`, `data-autoload="false"`). 스크립트에 `data-jamo-sets="그 이름"`을 더하거나, `profiles/그이름.jamo.js`를 싣거나, `FontKku.registerJamo`로 등록한다 |
 | `registerJamo`가 `path data is not valid SVG path syntax`를 던진다 | 그 칸(`ㄱ[0]` 같은 열쇠)의 경로가 브라우저가 읽지 못하는 문법이다 — M/m으로 시작하는지, 명령마다 숫자 수(M·L·T 2, H·V 1, S·Q 4, C 6, A 7)가 맞는지, Z 뒤에 명령 없는 숫자가 없는지 본다 |

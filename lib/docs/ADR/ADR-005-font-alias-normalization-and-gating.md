@@ -44,6 +44,7 @@ deprecated alias(`default`/`classic`→`sebul`, `gothic2`→`gothic`)를 CSS 셀
 - Review: [docs/REVIEW/2026-07-09-deep-review.md](../REVIEW/2026-07-09-deep-review.md) (R-10, R-40)
 
 ## Change Log
+- 2026-11-14: '고르지 않음'의 이름 `auto`(결정 D34, `spec/fonts.json` `unchosenFont`). 별칭이 아니다 — 별칭은 그 글꼴을 밝힌 것이라 그 글꼴 CSS의 모양(네모꼴)으로 그리고, `auto`는 글꼴을 밝히지 않은 것이라 기본 글꼴을 기본 글꼴 모양(세벌식)으로 그린다. 이름은 다른 글꼴 이름처럼 trim + ASCII 대소문자 무시로 견주고, 쓴 속성은 그대로 두며, `data-fy-font`는 기본 글꼴이다. 글꼴 id로는 쓸 수 없다(린트 `font-id-reserved`, 정적 렌더러의 글꼴 정의 이름 검사). 런타임·내보내기·정적 렌더러 넷이 같은 규칙이고 html-cases 1.13이 사례를 싣는다
 - 2026-09-27: 폰트명과 alias는 trim + ASCII 대소문자 무시, canonical 출력은 소문자(`SEBUL`→`sebul`, ` Gothic2 `→`gothic`). 런타임은 미지 이름도 소문자로 접어 `data-fy-font`에 기록하고(게이트는 소문자 `[data-fy-font="x"]`로 쓴다), `FONT_ALIASES` 조회는 own property만 본다. `fontInfo().loaded`는 `--fy-font-id`를 같은 규칙으로 비교한다. 4개 사이드카도 같은 규칙으로 정규화하고 미지 폰트는 계속 에러다(Rust가 대문자 canonical 이름을 거부하던 차이 제거). `spec/html-cases.json` v1.7의 `fontInput` 케이스가 고정한다
 - 2026-09-25: Sprite Editor PoC 제거 — 같은 게이팅 관례를 쓰는 생성 경로를 Font Studio 템플릿으로 갱신
 - 2026-07-10: canonical `data-fy-font` 게이트와 decorator authored 입력 보존을 반영 (TRK-031)

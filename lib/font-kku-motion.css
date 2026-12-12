@@ -141,6 +141,9 @@
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    /* 글자 획(-webkit-text-stroke — 글꼴의 획 굵기 보정)은 글자색으로 그려져 띠 위에 선다. 투명하게 두면 오린 바탕이 획 폭까지
+     * 칠한다(세 엔진 모두 오리는 모양에 획이 든다). 그대로 두면 보정이 굵은 막대(기기 글꼴 재료의 ㅗ·ㅜ)는 띠가 보이지 않는다 */
+    -webkit-text-stroke-color: transparent;
   }
   :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material]):is([data-fy-look], [data-fy-glow]) :where([part~="jamo"]) {
     animation-name: kku-shine-glint;
@@ -161,6 +164,7 @@
     -webkit-background-clip: revert-layer;
     background-clip: revert-layer;
     -webkit-text-fill-color: revert-layer;
+    -webkit-text-stroke-color: revert-layer;
     animation-name: kku-shine-glint;
   }
   :where([data-fy-font="glitch"]) { --kku-shine-tone: rgb(0 236 255); }

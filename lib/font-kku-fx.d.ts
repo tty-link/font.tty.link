@@ -12,9 +12,9 @@ declare namespace FontKkuFx {
   }
 
   interface Transition {
-    /** 그대로 남기는 앞부분 글자 수 */
+    /** 그대로 남기는 앞부분의 코드 포인트 수. Intl.Segmenter를 지원하면 복합 문자의 중간에서 끊지 않는다. */
     keep: number;
-    /** 자모 단위로 거꾸로 지우는 화면들. 마지막은 `from.slice(0, keep)` */
+    /** 자모 단위로 거꾸로 지우는 화면들. 지울 부분이 있으면 마지막은 `Array.from(from).slice(0, keep).join("")` */
     erase: string[];
     /** 이어서 치는 화면들. 마지막은 `to` */
     write: string[];
@@ -25,7 +25,8 @@ declare namespace FontKkuFx {
     start?: number | "random";
     /** 다음 문장 고르는 차례: 순서대로(기본) 또는 섞기(같은 문장이 잇따라 나오지 않는다) */
     order?: "sequence" | "shuffle";
-    /** 문장을 다 돌면 처음부터. 문장이 둘 이상이면 기본 true */
+    /** 문장을 다 돌면 처음부터. 문장이 둘 이상이면 기본 true. false이면 섞기는 모든 문장 한 번,
+     * 순서 재생은 시작 위치부터 마지막 문장까지 보여 준다. */
     loop?: boolean;
     /** 빈 화면에서 첫 문장을 쳐 넣는다. 문장이 하나면 기본 true */
     intro?: boolean;
@@ -108,11 +109,12 @@ declare namespace FontKkuFx {
   }
 
   interface API {
-    /** 빈 화면에서 text를 두벌식으로 치는 동안의 화면들 */
+    /** 빈 화면에서 text를 두벌식으로 치는 동안의 화면들. Intl.Segmenter를 지원하면 복합 문자는 한 단계다. */
     typingFrames(text: string): string[];
     /** from에서 to로 자모 단위로 지웠다 다시 치는 화면들 */
     transitionFrames(from: string, to: string): Transition;
-    /** 문장들을 자모 단위로 지웠다 다시 친다. 바탕 요소가 여럿이면 문장의 "\n"이 줄을 나눈다 */
+    /** 문장들을 자모 단위로 지웠다 다시 친다. 바탕 요소가 여럿이면 문장의 "\n"이 줄을 나눈다.
+     * 움직임 줄이기를 켜면 지금 문장을 완성해 멈춘다. 설정을 되돌려도 자동으로 재생하지 않는다. */
     type(target: HostTarget, phrases: string | string[], options?: TypeOptions): TypeController;
     scatter(target: HostTarget, options?: ScatterOptions): ScatterController;
     magnet(target: HostTarget, options?: MagnetOptions): MagnetController;

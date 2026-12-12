@@ -78,6 +78,8 @@ Accepted
   - `prefers-reduced-motion`과 `data-kku-paused`에서 멈춘다.
   - 한 번 도는 움직임은 다시 그리면 다시 돈다.
 - `font-kku-fx.js`(`FontKkuFx`, npm `font-kku/fx`): `type`·`scatter`·`magnet`·`shuffle`·`replay`·`bind`. 선언형 `data-kku-fx="…"`는 `DOMContentLoaded`와 바탕 요소의 첫 `font-kku:render`에 자동으로 묶인다.
+  - D43(2026-12-12 승인)에 따라 타자 효과 재생 중 움직임 줄이기를 켜면 현재 문장을 완성하고 멈춘다. 설정을 되돌려도 자동으로 재생하지 않는다. 섞기에서 반복을 끄면 각 문장을 한 번씩 보여 준다.
+  - `Intl.Segmenter`가 있으면 타자 효과도 [입력기](ADR-012-hangul-ime-and-fontless-devices.md)처럼 복합 문자를 끊지 않는다. 중간 화면과 콜백 수는 줄어들 수 있다. `transitionFrames().keep`은 기존대로 코드 포인트 수다.
 - 효과 페이지는 '움직임'이 된다(주소 `effects.html`는 그대로). 카드의 '코드 복사'는 이 확장을 쓰는 짧은 형태다.
 
 ### 6. 한 줄 설치 확장 `data-addons`

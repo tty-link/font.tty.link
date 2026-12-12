@@ -45,9 +45,12 @@
 | 쓰는 법 | 글꼴 모양 |
 |---|---|
 | `<font-kku>한글</font-kku>` | 세벌식(기본) |
+| `<font-kku font="auto">한글</font-kku>` | 세벌식 — `auto`는 '고르지 않음'의 이름이라 글꼴을 비운 것과 같다(0.1.5부터) |
 | `<font-kku font="jikgyeol">한글</font-kku>` | 직결식 |
 | `<font-kku font="sebul">한글</font-kku>` | 네모꼴(세벌 글꼴 CSS 자리) |
 | `<font-kku font="gothic">한글</font-kku>` | 고딕 네모꼴 |
+
+글꼴을 고르는 화면이나 주소(`?font=`)처럼 기본을 값으로 적어야 하는 곳에서는 `auto`를 쓴다(0.1.5부터 — 0.1.4는 `auto`를 없는 글꼴로 본다). `font="sebul"`·`"default"`는 그 글꼴을 밝힌 것이라 네모꼴이다. `data-fy-font`와 `FontKku.fontInfo(host).font`는 두 경우 모두 `sebul`이고, 글꼴 모양은 `data-fy-layout`으로 가른다.
 
 꾸러미 칠을 세벌식에 얹으려면 글꼴 대신 꾸밈 클래스를 쓴다: `<font-kku class="kku-look-neon">`(확장 `data-addons="looks"`).
 
@@ -77,7 +80,7 @@
 - 페이지 CSS(`--fy-composition`)가 글꼴 CSS(`--fy-font-composition`)를 이긴다. 디자인 JSON에도 `composition`으로 적는다([draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)「디자인」).
 - **세세하게(선택):** 축을 따로 고르려면 깊이 변수를 쓴다 — `--fy-vowel-depth: split | whole | syllable`, `--fy-coda-depth: split | whole`. 한 계층 안에서는 이 낱 깊이가 프리셋을 이기고, 프리셋이 줄임 `--fy-jamo-depth`를 이긴다. 자모 하나만 다른 조립식으로 지으려면 디자인 규칙(`apply.recipe`)을 쓴다 — 늘 프리셋을 이긴다.
 - 고른 결과는 바탕 요소의 `data-fy-composition`(축을 섞었으면 `custom`)과 `FontKku.fontInfo(host).composition`으로 본다.
-- 못 짓는 경우는 몰래 바꾸지 않고 `data-fy-composition-status`로 알린다: 기기 글꼴 글자(꾸러미 글꼴, `--fy-face: device` — 글꼴 팔레트 디자인을 걸면 짓는다)와 그림 자소판 글꼴은 `pieces`·`origins`를 못 지어 `COMPOSITION_UNSUPPORTED`(나누기만 따른다), 옛한글 글자에는 아직 걸지 않아 `COMPOSITION_OLD_HANGUL`, 모르는 값은 `COMPOSITION_INVALID`.
+- 못 짓는 경우는 몰래 바꾸지 않고 `data-fy-composition-status`로 알린다: 기기 글꼴 글자(꾸러미 글꼴, `--fy-face: device` — 글꼴 팔레트 디자인을 걸면 짓는다)와 그림 자소판 글꼴은 `pieces`·`origins`를 못 짓고, 네모꼴에서 모음을 나누면(`jamo`·`pieces`·`origins`, `--fy-vowel-depth: split`) 나눈 조각을 자리에 맞추지 못해 앞 조각이 초성과 겹치므로 `COMPOSITION_SPLIT_UNSUPPORTED`(나누기대로 그리기는 한다 — 0.1.5부터, 작업실은 막지 않고 까닭만 보인다), 표준 잉크 상자를 밝히지 않은 글꼴(페이지 `--fy-ink-boxes: none` 포함)에서 글꼴 기본이 아닌 나누기를 고르면 나누기 맞춤이 돌지 않아 같은 코드(0.1.5부터 — 제 자리를 다 밝힌 글꼴은 `--fy-font-split-fit: none`으로 끈다), 옛한글 글자에는 아직 걸지 않아 `COMPOSITION_OLD_HANGUL`, 모르는 값은 `COMPOSITION_INVALID`.
 - 네모꼴 글꼴(`sebul`·`gothic` 등을 밝힌 글)에서 그 글꼴 기본이 아닌 나누기를 고르면, 런타임이 조각을 기본 나누기의 자리에 맞춘다. 글꼴 CSS가 그 자리 값을 밝혔으면 그것이 이기고, `--fy-split-fit: none`이면 맞추지 않는다.
 - 정적 렌더러(`render_html`)도 `composition`을 받는다 — 나누기는 같고, `pieces`·`origins`는 기본 획 그대로 `COMPOSITION_UNSUPPORTED`([terminal.md](https://font.tty.link/lib/skill/terminal.md)).
 
@@ -89,6 +92,7 @@
   - **그림 세트**: `jamo-set="pilgi-box"`(필기)·`"dunggeun-box"`(둥근)·`"butgeul-box"`(붓) 또는 직접 그린 세트 — [draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)「세벌·고딕에 그림 세트 걸기」.
   - **글꼴 팔레트(실험)**: 페이지가 실어 둔 여러 한글 글꼴을 역할·자모·조각마다 섞는다 — 디자인 `mode: "font"`, 예와 규칙은 [draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)「디자인」. 폰꾸는 글꼴 파일을 받지 않는다. 그 글꼴에 한글이 없으면 기본 한글 글꼴로 그려지고 `FontKku.traceOf(host)`가 `identity: "fallback-suspected"`로 알린다.
 - **그림 자소 재료**: `pixel`·`dojang`·`chalk`·`crayon`·`jasu`·`pilgi`·`dunggeun`·`butgeul`·`sprite-system`. 직접 그린 자모 그림으로 조립해 어느 기기에서나 같은 모양이다 — [no-hangul-device.md](https://font.tty.link/lib/skill/no-hangul-device.md).
+- **같은 그림을 두 길로 쓸 때 고르는 기준**(필기·둥근·붓은 그림 자소 글꼴 `pilgi`·`dunggeun`·`butgeul`과 그림 세트 `pilgi-box`·`dunggeun-box`·`butgeul-box`가 둘 다 있다): 한 번 그리고 두는 제목·간판은 **그림 자소 글꼴**이 가볍다 — 첫 그리기가 가장 빠르고 요소 수가 3분의 1이 안 된다. 움직이거나 색을 자주 바꾸는 글(테마 바꿈, `animate`, 꾸밈 전환)은 **그림 세트**나 원소 획이 낫다 — 그림 자소 글꼴은 다시 칠할 때 브라우저에 따라 크게 느려진다(Firefox의 마스크 칠 글꼴, Safari의 질감 글꼴). 글꼴 모양(세벌식·직결식)·디자인·짓는 방식을 고르려면 그림 세트 쪽이어야 한다(그림 자소 글꼴은 받지 않는다).
 
 ## 꾸러미 글꼴과 색
 

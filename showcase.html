@@ -82,7 +82,7 @@
             </div>
           </dialog>
           <p class="k-note sc-cdn-note">
-            HTML을 복사하거나 내려받으면 폰꾸를 jsDelivr에서 읽습니다(<code>@tty.link/font-kku@0.1.4/font-kku.min.js</code>).
+            HTML을 복사하거나 내려받으면 폰꾸를 jsDelivr에서 읽습니다(<code>@tty.link/font-kku@0.1.5/font-kku.min.js</code>).
             <a href="./fonts.html#layout">세벌식</a>은 글꼴 이름을 비워 기본 모양으로 그린 글자입니다.
           </p>
           <p class="k-note sc-cases-note">
@@ -165,7 +165,7 @@
           <ul class="sc-list k-after">
             <li><strong>바뀌는 것은 재료와 글꼴 이름입니다</strong> — 사례에서 이름 있는 글꼴(분필·도장·고딕 …)로 그린 곳은 사례가 짠 줄과 칸을 지키려고 글꼴을 <code>font="sebul"</code>로 바꿔 세트를 겁니다. 글꼴 이름을 비운 곳(세벌식)에는 세트만 겁니다. 세벌식으로 보려면 받은 HTML에서 <code>font="sebul"</code>을 지웁니다(<a href="./about.html#make-shape">글꼴 모양 × 재료</a>).</li>
             <li><strong>글꼴이 가진 꾸밈은 글꼴과 함께 바뀝니다</strong> — 네온의 빛, 금박의 금빛, 분필 가루가 그렇습니다. 페이지 CSS로 자모마다 준 색과 움직임(네온 간판의 받침 ㅂ 깜빡임 같은)은 그대로 남습니다.</li>
-            <li><strong>그림 세트는 아직 글꼴 파일(TTF·WOFF)이 되지 않습니다</strong> — 웹 페이지와 작업실 파일로 씁니다. 글꼴 파일이 필요하면 <a href="./font-studio.html?font=sprite-example&amp;page=sheet">작업실의 자소판</a>(40칸)으로 만듭니다.</li>
+            <li><strong>그림 세트로 글꼴 파일도 만들 수 있습니다.</strong> 작업실의 ‘내보내기’에서 TTF를 받거나, <a href="./docs.html#make-font-file">내보내기 코드</a>로 TTF와 WOFF를 만드세요. 파일에는 색과 움직임을 뺀 글자 모양이 담깁니다.</li>
             <li><strong>칸을 더 다듬으려면</strong> — 소개의 <a href="./about.html#maker-draw">8칸 만들기</a>에서 그리고, <a href="./font-studio.html#draw">글꼴 작업실의 그리기</a>(원형 8 · 기본 24 · 확장 40)에서 이어 그립니다. 소개에서 그린 칸은 이 브라우저에 남아 위의 '내가 그린 8칸'으로 고를 수 있습니다.</li>
           </ul>
         </div>
@@ -352,11 +352,11 @@ app.start(3000);</code></pre>
               <div class="k-code" data-bot-example>
                 <div class="k-code-bar"><span>GitHub Actions 로그</span><button type="button" data-copy="#case-actions">복사</button></div>
                 <pre id="case-actions"><code>- name: 배포 완료 배너
-  run: npx -p @tty.link/font-kku@0.1.4 font-kku-text "배포 완료"</code></pre>
+  run: npx -p @tty.link/font-kku@0.1.5 font-kku-text "배포 완료"</code></pre>
               </div>
               <div class="k-code" data-bot-example>
                 <div class="k-code-bar"><span>터미널 배너 (셸)</span><button type="button" data-copy="#case-shell">복사</button></div>
-                <pre id="case-shell"><code>echo "빌드 성공" | npx -p @tty.link/font-kku@0.1.4 font-kku-text</code></pre>
+                <pre id="case-shell"><code>echo "빌드 성공" | npx -p @tty.link/font-kku@0.1.5 font-kku-text</code></pre>
               </div>
             </div>
           </div>

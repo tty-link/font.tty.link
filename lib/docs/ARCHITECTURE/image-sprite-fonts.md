@@ -234,7 +234,7 @@ python3 scripts/build_sprite.py \
 
 ## 글꼴 파일로 내보내기
 
-그림 자소 글꼴과 벡터 자소는 보통 글꼴 파일(TTF·WOFF)로 내보낼 수 있다([ADR-015](../ADR/ADR-015-font-file-export.md)). 런타임 없이 워드·디자인 도구·다른 사이트에서 쓴다. 2026-11-06부터(0.1.4-rc.4 다음 공개판) 원소 획 글꼴(sebul·gothic·jikgyeol·malang)과 칸 계약 그림 세트(`jamoSet`, `frame: "box"`)를 건 글꼴도 된다([ADR-015 §7](../ADR/ADR-015-font-file-export.md)). 안 되는 것은 기기 글꼴 재료와 디자인으로 그린 바탕 요소다.
+그림 자소 글꼴과 벡터 자소는 보통 글꼴 파일(TTF·WOFF)로 내보낼 수 있다([ADR-015](../ADR/ADR-015-font-file-export.md)). 런타임 없이 워드·디자인 도구·다른 사이트에서 쓴다. 2026-11-06부터(0.1.4) 원소 획 글꼴(sebul·gothic·jikgyeol·malang)과 칸 계약 그림 세트(`jamoSet`, `frame: "box"`)를 건 글꼴도 된다([ADR-015 §7](../ADR/ADR-015-font-file-export.md)). 안 되는 것은 기기 글꼴 재료와 디자인으로 그린 바탕 요소다.
 
 ```html
 <script src=".../font-kku.js" data-fonts="sprite-system"></script>
@@ -248,8 +248,8 @@ python3 scripts/build_sprite.py \
 - **자리 변환**: 런타임이 조립한 결과에서 읽는다(숨긴 바탕 요소, 자모 노드마다 칸 모서리 표식 셋). 문맥 잘림 노드는 따로 글리프가 된다. 원소·그림 세트 재료는 마디(`[part="element"]`)마다 표식 셋을 넣고, 원점은 글자 칸이 아니라 바탕 요소 상자다(그 재료의 글자 칸은 바탕 요소 안에서 0.15em 내려앉아 있다).
 - **칸 외곽선**: 칸을 256px로 그려 알파에서 딴다(보간 마칭 스퀘어 + RDP). 자소판 PNG·SVG, 벡터 칸 모두 같은 길이다. 자소판은 같은 출처여야 한다(`file://` 불가). 원소 재료의 CSS 선·고리는 캔버스에 그리고, 그림 세트의 그림(`<svg part="vector">`)은 viewBox를 내용 상자와 획 굵기만큼 넓혀 화면 비례로 그린다(`overflow: visible`로 나간 획이 잘리지 않게).
 - **음절**: 칸 부품 + 아핀 복합 글리프다. WOFF2는 약 20KB(`scripts/export_font_file.py --woff2`).
-- **입구**: 글꼴 작업실 재료 탭 "글꼴 파일(TTF)로 내보내기"(편집 중인 자소판)와 머리 막대 내보내기 ▾의 '글꼴 파일(TTF)'(원소 획·그림 세트 글꼴은 미리보기의 글꼴 CSS로 — 디자인이 걸린 미리보기는 막힌다), 글꼴 시험대의 "글꼴 파일 받기"(그림 자소 글꼴), 저장소 CLI `python scripts/export_font_file.py --font pixel --out tmp/pixel.ttf --woff2 tmp/pixel.woff2 --compare`(원소 획은 `--font sebul`, 그림 세트는 `--font sebul --jamo-set pilgi-box`).
-- **한계**: 글꼴 파일은 단색이다. 획 보정과 벡터 자소의 `non-scaling-stroke`는 들어가지 않고, 영문·숫자는 넣지 않는다. 원소·그림 세트 재료는 획 묶음의 문맥 잘림(`clip-path`)을 적용하지 않고(`report.unclipped`가 센다), 속 빈 획(꾸밈의 outline)은 속이 찬 획으로 나간다. 원소 획 글꼴 전체는 50초쯤 걸린다(자소판 글꼴은 6–8초).
+- **입구**는 글꼴 작업실 재료 탭 "글꼴 파일(TTF)로 내보내기"(편집 중인 자소판)와 머리 막대 내보내기 ▾의 '글꼴 파일(TTF)'(원소 획·그림 세트 글꼴과 미리보기 디자인), 글꼴 시험대의 "글꼴 파일 받기"(그림 자소 글꼴), 저장소 CLI `python scripts/export_font_file.py --font pixel --out tmp/pixel.ttf --woff2 tmp/pixel.woff2 --compare`(원소 획은 `--font sebul`, 그림 세트는 `--font sebul --jamo-set pilgi-box`)다. 작업실은 시작할 때의 파일명·글꼴 CSS·자소판을 고정해 별도 그림자 트리에서 측정한다.
+- **한계**: 글꼴 파일은 단색이다. 획 보정과 벡터 자소의 `non-scaling-stroke`는 들어가지 않고, 영문·숫자는 넣지 않는다. 원소·그림 세트 재료의 획 묶음 문맥 잘림(`clip-path: inset`)은 2026-11-07부터 마디의 칸 좌표로 옮겨 볼록 사각형으로 자른다(잘린 칸은 `report.clipped`, inset이 아닌 모양만 `report.unclipped`). 속 빈 획(꾸밈의 outline)은 속이 찬 획으로 나간다. 원소 획 글꼴 전체는 50초쯤 걸린다(자소판 글꼴은 6–8초).
 - **거절**: 내보낼 글자가 없으면 빈 TTF를 돌려주지 않고 `error.code`가 달린 오류(`error.name` `"FontKkuExportError"`, `error.font`·`error.jamoSet`)를 던진다. 화면에는 코드를 보고 까닭을 쓴다(작업실·글꼴 시험대가 그렇다). CLI `scripts/export_font_file.py`는 거절이면 종료 코드 2다.
 
   | 코드 | 까닭 | 더 실린 값 |
@@ -258,11 +258,12 @@ python3 scripts/build_sprite.py \
   | `EXPORT_FONT_NOT_LOADED` | 그 글꼴 CSS가 문서(`root`)에 없다 — 필요할 때 받기가 실패했거나 꺼졌거나 글꼴 id 오타 | |
   | `EXPORT_JAMO_SET_NOT_LOADED` | `jamoSet`이 등록되지 않았다(`profiles/<세트>.jamo.js`·`FontKku.registerJamo`) | |
   | `EXPORT_NO_HANGUL` | `text`에 한글 음절(U+AC00–D7A3)·호환 자모가 없다(NFC로 맞춘 뒤, 빈 문자열 포함) | `error.skipped` |
+  | `EXPORT_SOURCE_CHANGED` | 묶음 사이에 측정 트리의 시트나 글꼴 변수, 표본의 디자인·그림 세트가 바뀌었다. 측정 트리와 등록 내용을 그대로 두고 다시 시도한다 | |
   | `EXPORT_NO_GLYPHS` | 쓰는 칸 그림에 잉크가 없다(빈 자소판, 읽지 못한 자소판) | `error.missing` |
-  | `EXPORT_DESIGN_UNSUPPORTED` | `design`을 넘겼거나, 원소·그림 세트 바탕 요소가 디자인으로 그려졌다 — 규칙·소스를 버리고 내보내지 않는다 | `error.design`(그린 바탕 요소의 디자인 이름) |
+  | `EXPORT_DESIGN_UNSUPPORTED` | `design`에 디자인 JSON(객체)을 넘겼거나, `design` 이름을 줬는데 표본 바탕 요소에 그 디자인이 걸리지 않았다(등록되지 않음·이름 문법·그림 자소 글꼴·페이지가 덮음). 0.1.4까지는 디자인으로 그린 원소·그림 세트 바탕 요소도 이 코드였다 — 0.1.5부터 `design: "<이름>"`으로 내보낸다 | `error.design`(넘긴 이름)·`error.designStatus`(`DESIGN_NOT_REGISTERED` 등) |
   | `EXPORT_GLYPH_MAPPING_UNSUPPORTED` | 문자 매핑(구조화 후보·잠금)이 있는 디자인이거나, 그린 바탕 요소에 문자 매핑이 보인다 | |
 
-  성공해도 `report.skipped`(`text`에서 한글이 아니라 넣지 않은 글자, 공백 빼고)와 `report.missing`(칸이 없거나 비어 넣지 못한 글자 — 다른 글꼴로 대체된다)을 본다. 원소·그림 세트 재료는 `report.unclipped`(문맥 잘림을 적용하지 않은 획 묶음 수)도 본다. 타입은 `font-kku-export.d.ts`의 `ExportErrorCode`·`ExportReport`.
+  성공해도 `report.skipped`(`text`에서 한글이 아니라 넣지 않은 글자, 공백 빼고)와 `report.missing`(칸이 없거나 비어 넣지 못한 글자 — 다른 글꼴로 대체된다)을 본다. 원소·그림 세트 재료는 `report.unclipped`(inset이 아니라 적용하지 못한 문맥 잘림 수)도 본다. 타입은 `font-kku-export.d.ts`의 `ExportErrorCode`·`ExportReport`.
 
 ## 재료만 바꾼 자소판 — 파생 그림 자소 글꼴
 
@@ -318,6 +319,7 @@ python3 scripts/build_sprite.py \
 - **로컬 글꼴 자동 탐색.** 실행 환경에서 쓸 수 있는 한글 글꼴을 자동으로 찾아 `--from-font` 기본값으로 쓴다.
 
 ## Change Log
+- 2026-11-08: 글꼴 파일로 내보내기 — `design` 이름 옵션(디자인으로 그린 원소·그림 세트 바탕 요소를 작업실 미리보기와 같은 글꼴로), `EXPORT_DESIGN_UNSUPPORTED`의 뜻을 '디자인 JSON 또는 걸리지 않은 디자인 이름'으로(`error.designStatus`)
 - 2026-11-06: 글꼴 파일로 내보내기 — 원소 획·칸 계약 그림 세트 재료(ADR-015 §7)의 입구·원점·한계, `EXPORT_UNSUPPORTED_FACE`는 기기 글꼴 재료만, `EXPORT_DESIGN_UNSUPPORTED`의 `error.design`, `report.unclipped`
 - 2026-10-31: 머리말을 공통 형식으로. CSS 글꼴의 재료를 원소 기본(ADR-024)으로 고치고, 자소판 재료가 모양·디자인을 받지 않는다는 경계(ADR-030 §1)를 적음(PLAN-DOCS-001)
 - 2026-10-17: 그림 자소 보기 페이지 경로를 사이트 저장소 `src/`로(ADR-029)

@@ -34,7 +34,7 @@ Accepted
   - 그 밖의 요소는 `IntersectionObserver`로 기다렸다가 다가올 때 받는다.
   - 크기가 0인 요소(닫힌 탭·접힌 패널, `display: none`)는 보일 때 받는다.
 - **받는 동안**: 바탕 요소에 `data-fy-font-pending`을 단다. 코어 CSS가 조립 전 자모를 `visibility: hidden`으로 가리고, 자리는 그대로 둔다. 도착·실패·3초 경과 중 먼저 오는 때에 뗀다.
-- **한 번만 받기**: 같은 주소는 문서·shadow root마다 한 번만 받는다. 런타임의 진행 중 표 + `loadFont`가 맡는다.
+- 같은 루트·URL의 유효한 글꼴 CSS 링크가 있으면 런타임이 요청을 공유한다. 링크가 바뀌면 [D41](ADR-008-font-contract-v2.md)에 따라 다시 확인한다. 자모 모듈 요청은 문서와 URL별로 공유한다.
 - **실패하면**: 경고와 `font-kku:loaderror`를 남기고 가림막을 해제한다. 실패는 CSS의 root·URL별(자모 모듈은 document·URL별)로 관리하며, 같은 주소를 무한 반복하지 않는다. 기준 주소가 바뀌거나 `FontKku.retryFont(host)`를 호출하면 다시 시도한다([ADR-020](ADR-020-rendering-boundaries-and-recovery.md)).
 - `data-fonts`의 뜻은 '처음부터 받을 글꼴(미리 받기)'이 된다. 첫 화면에 보이는 글꼴만 적는다. 기존 페이지는 그대로 동작한다. 적힌 것은 미리 받고, 적히지 않은 것도 이제는 받는다.
 

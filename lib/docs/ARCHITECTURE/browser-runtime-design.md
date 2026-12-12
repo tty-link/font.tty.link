@@ -79,7 +79,7 @@
 - 우선순위: **속성(또는 `data-*`)이 지속되는 옵션의 출처다.** `refresh()`와 모든 자동 다시 그리기(속성 변경, 원문 변경, 늦게 도착한 글꼴 CSS의 재해석)는 매번 속성을 다시 읽고, JS 옵션(`render`/`refresh`의 `options`)은 해당 호출 1회에만 적용된다. 같은 호출 안에서는 JS 옵션 > 속성 > 기본값. JS 옵션의 `undefined`·`null`·빈 문자열은 "지정 안 함"이라 속성 값으로 돌아간다. ([ADR-002](../ADR/ADR-002-option-priority-contract.md))
 - 예외 하나: 바탕 요소가 분리(detached)된 상태에서 한 그리기는 글꼴 스타일을 해석하지 못한 채 끝난다. 연결될 때 그 해석을 마치는 다시 그리기는 **같은 호출의 완료**라 그 호출의 JS 옵션을 그대로 쓴다(아래 요소 생애 주기).
 - `font`: 별칭을 정규화한 뒤(`default`/`classic`→`sebul`, `gothic2`→`gothic`) 바탕 요소의 `data-fy-font`/`data-fy-profile`에 기록하고, 정본 `data-fy-font`로 CSS 적용 범위를 건다. 사용자가 쓴 원본 속성/`data-*`는 건드리지 않는다. ([ADR-005](../ADR/ADR-005-font-alias-normalization-and-gating.md))
-  - 글꼴을 밝히지 않으면(속성·JS 옵션 모두 없거나 빈 문자열) 기본 글꼴 `sebul`을 쓰고 글꼴 모양은 세벌식 `sebul-cases-v1`이다. 이름을 밝히면(별칭 포함) 그 글꼴 CSS가 정한 모양이다 — `sebul`은 네모꼴(문맥) 배치다. 판정은 `fontExplicit = Boolean(authoredFont)`다([ADR-028](../ADR/ADR-028-sebeol-cases-and-jikgyeol.md), 아래 '글꼴 모양·재료·디자인').
+  - 글꼴을 밝히지 않으면(속성·JS 옵션 모두 없거나 빈 문자열) 기본 글꼴 `sebul`을 쓰고 글꼴 모양은 세벌식 `sebul-cases-v1`이다. 이름을 밝히면(별칭 포함) 그 글꼴 CSS가 정한 모양이다 — `sebul`은 네모꼴(문맥) 배치다. '고르지 않음'의 이름 `auto`(`spec/fonts.json` `unchosenFont`, 결정 D34)를 쓴 것도 밝히지 않은 것이다 — 쓴 속성은 그대로 두고, JS 옵션의 `font: "auto"`는 속성의 글꼴을 그 호출 동안 제쳐 둔다. 판정은 `fontExplicit`(쓴 글꼴이 있고 `auto`가 아님)이다([ADR-028](../ADR/ADR-028-sebeol-cases-and-jikgyeol.md), 아래 '글꼴 모양·재료·디자인').
 - `profile`: `font`의 하위 호환 별칭. 입력으로 읽지만 바탕 요소 계약은 `font` 기준으로 정규화한다.
 - `expression mode`: 글꼴 CSS가 `--fy-expression-mode`로 선언하며, 런타임은 이를 `data-fy-expression="sebeol|general"`으로 정규화한다.
 - `size` / `data-size`:
@@ -332,9 +332,9 @@ document.addEventListener("font-kku:render", (event) => {
 - `FontKku.loadFont(href, { root }?)`는 정적 stylesheet 로더다. 서버 동작은 없다.
   - `root`는 Document(기본: 현재 document, link는 `<head>`) 또는 ShadowRoot(link는 shadow root 안 — document stylesheet는 shadow tree를 스타일하지 않는다)다.
   - 같은 URL의 `<link rel="stylesheet">`가 `root`에 있고 규칙을 읽을 수 있는 sheet로 이미 로드돼 있으면 재사용하고 곧바로 `refreshAll(root)` 결과로 resolve한다. 아직 로드 중이면 그 load를 기다린다. 로드가 끝났는데 규칙을 읽을 수 없는 링크(실패했거나 — Chromium은 실패한 링크에도 빈 sheet를 준다 — 비어 있거나 cross-origin)는 믿지 않고 새 link로 다시 요청한다.
-  - 성공 여부는 이 호출이 붙인 load/error 리스너로 판단한다. load가 끝나면 `refreshAll(root)`를 실행하고 해석 결과가 바뀐 바탕 요소 목록으로 resolve한다(그 사이 stylesheet watcher가 먼저 해석했다면 빈 목록일 수 있다).
-  - 같은 URL·`root`의 호출은 대기 중이거나 성공한 동안 **같은 Promise**를 돌려준다. 캐시한 link가 문서에서 빠졌으면(글꼴 전환기가 제거) 새 link를 삽입한다.
-  - 실패하면 이 호출이 삽입한 link를 지우고 reject하며, 다음 호출은 다시 요청한다. 문서가 없는 환경(Node)에서는 reject된 Promise를 돌려준다.
+  - 새로 받는 스타일시트의 성공 여부는 링크의 load/error 이벤트로 판단한다. 요청 뒤 해석 결과가 바뀐 바탕 요소 목록을 돌려주며, load 직전에 자동으로 다시 해석된 요소도 포함한다.
+  - 같은 URL·`root`에 같은 스타일시트 링크가 유지되면 대기 중이거나 호출자가 보관한 성공 Promise를 공유한다. `WeakRef` 지원 환경에서 완료된 Promise가 회수되면 당시 목록에서 아직 살아 있는 요소로 결과를 복원한다.
+  - 해석할 수 없는 주소는 `TypeError`, 대기 중 링크 제거·교체는 `AbortError`로 거절한다. 링크의 루트·주소·스타일시트 관계를 확인하며 이전 요청의 실패가 새 요청을 지우지 않는다. 요청 실패 때는 직접 삽입한 링크만 지우며 다시 호출할 수 있다. 문서가 없는 환경(Node)에서도 거절된 Promise를 돌려준다.
 - `--fy-contract`가 런타임이 지원하는 값(2)보다 크면 글꼴별로 한 번 console 경고만 하고 그리기는 계속한다.
 - 기본 시각 설정은 CSS 글꼴(`font`)로 제공한다.
 - `font`는 글꼴 이름이다. 노드 갈래(`sebeol|general`)는 글꼴 CSS가 선언하는 `--fy-expression-mode`가, 글꼴 모양(세벌식·직결식·네모꼴)과 재료는 아래 '글꼴 모양·재료·디자인'이 맡는다.
@@ -377,10 +377,11 @@ document.addEventListener("font-kku:render", (event) => {
 - 고르는 곳과 이기는 차례(높은 것부터): 자모마다 고른 디자인 규칙(`rules`·조각 binding) > 페이지 CSS(낱 깊이 변수 > `--fy-composition` > 줄임 `--fy-jamo-depth`) > 디자인 `composition` > 글꼴 CSS(낱 깊이 변수 > `--fy-font-composition` > 줄임 `--fy-font-jamo-depth`) > 모양의 기본. 순수 함수 `FontKku.resolveComposition({ page, design, font, shape })`가 차례를 풀고 `{ vowel, coda, pieces, preset, source }`를 돌려준다. 프리셋을 골랐는데 깊이 변수가 일부를 바꾸면 `preset`은 `"custom"`이다. 깊이 변수만 쓰고 프리셋을 고르지 않으면 짓는 방식을 고른 것이 아니다(`preset: null`, 지금 동작).
 - CSS: `--fy-composition`(페이지 전용, 레지스트리 `level: page`)과 `--fy-font-composition`(글꼴 레벨, 모양 레이어가 `initial`로 지우고 tune이 다시 선언) 둘이다. 값은 프리셋 이름 하나다. 대소문자를 구분하지 않는다. 모르는 낱말이면 고르지 않은 것으로 그리고 진단만 남긴다.
 - 디자인: 최상위 `composition`에 프리셋 이름 하나나 `{ preset?, vowel?, coda?, pieces? }`를 쓴다(빠진 축은 프리셋 값). 어느 판의 디자인에도 더할 수 있다. 모르는 값은 `DESIGN_COMPOSITION_INVALID`(경로 `composition`·`composition.<축>`)로 등록을 막는다.
-- 바탕 요소 표시: 고른 것이 있을 때만 `data-fy-composition="<프리셋>|custom"`을 찍는다. 진단이 있으면 `data-fy-composition-status`에 공백으로 나눈 코드를 찍는다. 고르지 않으면 두 속성 모두 없다. 그래서 다른 언어 구현의 DOM 계약(html-cases)은 그대로다. `FontKku.fontInfo(host).composition`은 고른 것이 있을 때만 `{ preset, vowel, coda, pieces, status }`를 돌려준다.
+- 바탕 요소 표시: 고른 것이 있을 때만 `data-fy-composition="<프리셋>|custom"`을 찍는다. 진단이 있으면 `data-fy-composition-status`에 공백으로 나눈 코드를 찍는다. 고르지 않으면 두 속성 모두 없다. 그래서 다른 언어 구현의 DOM 계약(html-cases)은 그대로다. `FontKku.fontInfo(host).composition`은 고른 것이 있을 때만 `{ preset, vowel, coda, pieces, status }`를 돌려준다(프리셋을 골랐거나, 모르는 낱말이거나, 표준 잉크 상자 없는 글꼴에서 깊이 변수로 기본이 아닌 나누기를 골라 진단이 남았을 때).
 - 진단(몰래 다른 방식으로 바꾸지 않는다 — ADR-032 §6.1):
   - `COMPOSITION_INVALID`: 모르는 낱말이다. 고르지 않은 것으로 그린다.
   - `COMPOSITION_UNSUPPORTED`: 조각 깊이를 이 재료로 지을 수 없다. 기기 글꼴은 낱자를 통째로 그리고, 자소판도 같다. 나누기 두 축은 따르고 조각은 자모 그대로 둔다. 조각 계획이 재료 없이 실패하면 그 자모의 trace에도 같은 코드를 남긴다. 조각으로 지으려면 글꼴 디자인이나 원소·그림 재료를 쓴다.
+  - `COMPOSITION_SPLIT_UNSUPPORTED`: 고른 나누기를 자리에 맞추지 못한다. 나누기대로 그리기는 한다. 두 경우다 — 자소판·벡터 자소의 네모꼴에서 모음을 나눴을 때(앞 조각이 초성과 겹친다), 표준 잉크 상자를 밝히지 않은 글꼴에서 글꼴의 기본 나누기가 아닌 나누기를 골랐을 때(나누기 맞춤이 돌지 않아 그 나누기의 자리가 글꼴이 밝히지 않은 한 코어 기본값이다). 뒤의 것은 맞춤을 끈 쪽(`--fy-split-fit: none`, 글꼴 `--fy-font-split-fit: none`)에는 남기지 않는다. 재료에 달린 진단(이 코드와 `COMPOSITION_UNSUPPORTED`, `LAYOUT_`·`FACE_`·`DESIGN_UNSUPPORTED_FONT`, `GLYPH_UNSUPPORTED_FONT`, `JAMO_SET_FRAME_MISMATCH`)은 모두 글꼴 CSS가 바탕 요소에 닿은 뒤에만 남긴다 — 닿기 전에는 재료를 모른다(능력표의 '글꼴 CSS 없음' 줄). 능력표는 [모양·재료·디자인](./shape-material-design.md)에 있다.
   - `COMPOSITION_OLD_HANGUL`: 옛한글은 H6 전까지 짓는 방식을 걸지 않고 그대로 그린다(ADR-034 §7).
 - 재료마다:
   - 그림 세트·글꼴 디자인은 조각 자모를 그 자리에 맞춰 그린다.

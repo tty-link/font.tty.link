@@ -27,7 +27,7 @@
       <main class="studio" data-studio data-page="design">
         <header class="studio-head">
           <div class="studio-head-top">
-            <span class="studio-kicker">글꼴 작업실</span>
+            <span class="studio-kicker"><span class="studio-mark" aria-hidden="true">꾸</span>글꼴 작업실</span>
             <!-- 작업실 페이지(2026-10-17 사용자 결정 — 페이지 나누기). 주소 ?page=design|edit|sheet|review, 한 문서 안에서 바뀌어
                  고친 것·되돌리기 기록·mount 연결이 이어진다. 각 칸은 data-studio-pages로 보이는 페이지를 밝힌다 -->
             <nav class="studio-pages" data-studio-pages-nav aria-label="작업실 페이지">
@@ -226,13 +226,25 @@
             <div class="studio-preview" data-studio-preview tabindex="0" aria-label="미리보기. 자소를 클릭해 고르고 방향키로 옮긴다">
               <font-kku data-studio-host size="84px" wrap-unit="glyph"></font-kku>
             </div>
-            <label class="studio-text">
-              <span>미리보기 문장</span>
-              <input type="text" value="가 각 고 글 의 왕 읽 흙 괆 한글 조형" data-studio-text />
-            </label>
+            <div class="studio-specimen-tools">
+              <label class="studio-text">
+                <span>미리보기 문장</span>
+                <input type="text" value="가 각 고 글 의 왕 읽 흙 괆 한글 조형" data-studio-text list="studio-sentences" autocomplete="off" placeholder="내 문장을 적거나 예문을 골라 보세요" />
+              </label>
+              <datalist id="studio-sentences">
+                <option value="가 각 고 글 의 왕 읽 흙 괆 한글 조형"></option>
+                <option value="오늘도 반가워요"></option>
+                <option value="별빛 아래 걷는 밤"></option>
+                <option value="다람쥐 헌 쳇바퀴에 타고파"></option>
+                <option value="닭의 값과 삶의 몫"></option>
+              </datalist>
+              <label class="studio-zoom">
+                <span>보기 크기 <output data-studio-zoom-value>84px</output></span>
+                <input type="range" min="24" max="144" step="4" value="84" aria-label="미리보기 글자 크기" data-studio-zoom />
+              </label>
+            </div>
             <p class="studio-page-intro" data-studio-pages="design">
-              <strong>디자인</strong> 무엇으로(선·원 · 직접 그린 그림 · 기존 글꼴) 어떤 글꼴 모양(세벌식 · 직결식 · 네모꼴)으로 그릴지 정하고, 그림 세트를 그립니다.
-              자소를 누르면 오른쪽에 그 자모가 무엇으로 어디서 그려졌는지 보입니다. 끌어 고치기는 고치기 페이지에서 합니다.
+              <strong>디자인</strong> 아래에서 글꼴 모양과 재료를 고르세요. 미리보기의 획을 누르면 어떤 자모로 그렸는지 볼 수 있어요.
             </p>
             <p class="studio-page-intro" data-studio-pages="edit" data-studio-easy>
               <strong>고치기</strong> 미리보기에서 자모의 획을 눌러 고르고, 끌거나 아래 칸의 막대로 위치·크기·회전·굵기를 고칩니다.
@@ -259,6 +271,14 @@
           </div>
 
           <aside class="studio-inspector" data-studio-pages="design edit" aria-label="선택한 자소">
+            <section class="studio-parts" data-studio-parts hidden>
+              <h2>한 글자 뜯어보기</h2>
+              <div class="studio-parts-demo">
+                <strong data-parts-letter></strong><span aria-hidden="true">=</span><div data-parts-list></div>
+              </div>
+              <p>미리보기의 획을 눌러 자모를 고르세요. 좁은 획은 아래 목록에서 고를 수 있어요.</p>
+              <label>자모 선택<select data-parts-pick></select></label>
+            </section>
             <div class="studio-selection" data-studio-selection>자소를 클릭하세요.</div>
             <!-- 쉬운 고치기(PLAN-STUDIO-002 S3): 뜻 범위 셋 · 위치·크기·회전·굵기 막대와 숫자(지금 보이는 값) · 한국어 경고와 해결 단추.
                  휴대폰에서는 고르면 아래에서 올라오는 판이 된다. 편집은 정밀 모드의 값 칸·끌기와 같은 길(applyInput·nudge·키 한 걸음) -->

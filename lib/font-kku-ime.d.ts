@@ -85,7 +85,8 @@ declare namespace FontKkuIme {
     setLayout(layout: LayoutInput): LayoutId;
     /** 화면 키보드: QWERTY 글자 하나, `" "`, `"\n"`을 누른 것처럼 넣는다 */
     feed(key: string): void;
-    /** 조합 중이면 자모 하나, 아니면 캐럿 앞 글자(또는 선택 영역)를 지운다 */
+    /** 조합 중이면 자모 하나를 지운다. 확정된 글에서는 선택 영역 또는 캐럿 앞 글자 하나를 지운다.
+     * Intl.Segmenter를 지원하면 결합 문자와 복합 이모지를 한 글자로 본다. 미지원 환경에서는 코드 포인트 단위다. */
     backspace(): void;
     /** 조합 중인 음절을 확정한다(글은 이미 필드에 있다) */
     commit(): void;
@@ -99,7 +100,7 @@ declare namespace FontKkuIme {
     /** 별칭을 배열 id로. 모르는 이름은 RangeError */
     normalizeLayout(layout?: LayoutInput | null): LayoutId;
     createComposer(layout?: LayoutInput | null): Composer;
-    /** 키 문자열을 한글로. `"\b"`는 Backspace. `convert("dkssudgktpdy") === "안녕하세요"` */
+    /** 키 문자열을 한글로. `"\b"`는 화면 자판의 backspace()와 같은 단위로 지운다. `convert("dkssudgktpdy") === "안녕하세요"` */
     convert(keys: string, layout?: LayoutInput | null): string;
     lookup(layout: LayoutInput | null | undefined, key: string): KeyValue | null;
     /** 화면 자판 행(숫자 줄부터 4행) */

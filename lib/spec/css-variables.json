@@ -22,7 +22,7 @@
     "context": "L4 — accumulating corrections declared on jamo nodes in font-kku.context",
     "tune": "L5 — hand corrections over a fixed glyph shape (ADR-030): shape values declared on jamo nodes in font-kku.tune, after the generated font-kku.shape values",
     "page": "page-only overrides; fonts must not declare them",
-    "runtime": "written by font-kku.js; neither fonts nor pages declare them",
+    "runtime": "written by font-kku.js; neither fonts nor pages declare them. status stable = values a page may read (indexes, seeds, size — the use contract of ADR-038), status internal = plumbing between the runtime and the core CSS",
     "dispatch": "computed by the generated core dispatch; internal"
   },
   "variables": [
@@ -576,7 +576,7 @@
     },
     {
       "name": "--fy-vector-stroke-cells",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "7.2",
@@ -746,7 +746,7 @@
     },
     {
       "name": "--fy-face-glyph",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "string",
       "default": "attr(data-jamo)",
@@ -757,7 +757,7 @@
     },
     {
       "name": "--fy-face-size",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "1em",
@@ -768,7 +768,7 @@
     },
     {
       "name": "--fy-face-x",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "0em",
@@ -779,7 +779,7 @@
     },
     {
       "name": "--fy-face-y",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "0em",
@@ -790,7 +790,7 @@
     },
     {
       "name": "--fy-face-scale-x",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -801,7 +801,7 @@
     },
     {
       "name": "--fy-face-scale-y",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -812,7 +812,7 @@
     },
     {
       "name": "--fy-leaf-size",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "1em",
@@ -823,7 +823,7 @@
     },
     {
       "name": "--fy-leaf-x",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "0em",
@@ -834,7 +834,7 @@
     },
     {
       "name": "--fy-leaf-y",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "0em",
@@ -845,7 +845,7 @@
     },
     {
       "name": "--fy-leaf-scale-x",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -856,7 +856,7 @@
     },
     {
       "name": "--fy-leaf-scale-y",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -867,7 +867,7 @@
     },
     {
       "name": "--fy-leaf-rotate",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "angle",
       "default": "0deg",
@@ -878,7 +878,7 @@
     },
     {
       "name": "--fy-face-width",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": "auto",
@@ -1158,7 +1158,7 @@
     },
     {
       "name": "--fy-el-x",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1169,7 +1169,7 @@
     },
     {
       "name": "--fy-el-y",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1180,7 +1180,7 @@
     },
     {
       "name": "--fy-el-len",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1191,7 +1191,7 @@
     },
     {
       "name": "--fy-el-angle",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "angle",
       "default": null,
@@ -1202,7 +1202,7 @@
     },
     {
       "name": "--fy-el-s",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": null,
@@ -1213,7 +1213,7 @@
     },
     {
       "name": "--fy-el-e",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": null,
@@ -1224,7 +1224,7 @@
     },
     {
       "name": "--fy-el-k",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -1235,7 +1235,7 @@
     },
     {
       "name": "--fy-el-kd",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -1246,7 +1246,7 @@
     },
     {
       "name": "--fy-el-cx",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1257,7 +1257,7 @@
     },
     {
       "name": "--fy-el-cy",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1268,7 +1268,7 @@
     },
     {
       "name": "--fy-el-rx",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1279,7 +1279,7 @@
     },
     {
       "name": "--fy-el-ry",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1290,7 +1290,7 @@
     },
     {
       "name": "--fy-el-kx",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -1301,7 +1301,7 @@
     },
     {
       "name": "--fy-el-ky",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -1312,7 +1312,7 @@
     },
     {
       "name": "--fy-el-density",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "number",
       "default": "1",
@@ -1448,7 +1448,7 @@
     },
     {
       "name": "--fy-el-bw",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,
@@ -1459,7 +1459,7 @@
     },
     {
       "name": "--fy-el-bh",
-      "status": "stable",
+      "status": "internal",
       "kind": "runtime",
       "type": "length",
       "default": null,

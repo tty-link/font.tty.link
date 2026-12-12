@@ -76,7 +76,9 @@ v1의 `--fy-*` 변수 계층(role → 부모 slot → slot → 노드 직접값)
 - 런타임은 렌더할 때 depth·expression mode와 함께 메타데이터를 읽는다. stylesheet `load` 이벤트(capture 단계, bootstrap 또는 첫 렌더 때 document와 렌더한 host가 속한 shadow root마다 1회 등록)나 `FontKku.refreshAll()`에서 다시 해석한다. DOM 구조가 바뀌는 host(depth·expression·재료)는 attribute를 다시 읽어 재렌더하고(해석된 seed는 유지, ADR-002), `--fy-font-id`·`--fy-contract`만 바뀐 host는 DOM을 다시 만들지 않고 `fontInfo()` 상태만 갱신한다. DOM에 붙기 전에 렌더한 host는 미해석으로 표시했다가 연결될 때 해석한다.
 - **depth의 페이지 우선.** 이전 런타임은 선언된 longhand(`--fy-vowel-depth`/`--fy-coda-depth`)를 shorthand(`--fy-jamo-depth`)보다 선언 출처와 무관하게 우선해, longhand를 선언한 폰트에서는 페이지의 shorthand가 무시됐다(sprite-system — `font_equivalence.py`의 depth 4종이 같은 구성을 네 번 찍었다). 다른 페이지 전용 변수와 같은 이름 규약으로 정리했다: 평이한 이름(`--fy-jamo-depth`/`--fy-vowel-depth`/`--fy-coda-depth`)은 **페이지 레벨**(`declaredBy: page`), 폰트는 **`--fy-font-jamo-depth`/`--fy-font-vowel-depth`/`--fy-font-coda-depth`**로 선언한다(`--fy-weight` ↔ `--fy-font-weight`와 같은 짝). 해석: `page longhand ?? page shorthand ?? font longhand ?? font shorthand ?? 기본값` — 페이지가 폰트의 depth를 항상 이긴다. shipped 폰트는 sebul `--fy-font-jamo-depth: syllable`, sprite-system `--fy-font-jamo-depth: composite`로 옮겼고(렌더 불변), 린트는 폰트의 평이한 이름 선언을 페이지 전용 변수로 거부한다.
 - `FontKku.fontInfo(host)`는 직전 렌더의 메타데이터와 `loaded`(요청 폰트의 CSS가 host에 도달했는지)를 돌려준다. 이 상태를 DOM 속성으로 찍지 않는 이유는 사이드카 렌더러의 DOM 계약(html-cases)을 바꾸지 않기 위해서다.
-- `FontKku.loadFont(href, { root }?)`는 `<link>`를 삽입(이미 있으면 재사용)하고 load 뒤 모든 host를 다시 해석한다. 대기 중이거나 성공한 link가 연결돼 있는 동안 같은 Promise를 돌려주고, 실패하면 삽입한 link를 지우고 reject해 다음 호출이 재시도한다. `root`로 Document나 ShadowRoot를 지정할 수 있다. 서버 동작은 없다.
+- `FontKku.loadFont(href, { root }?)`는 글꼴 CSS 링크를 삽입하거나 재사용하고 불러온 뒤 해당 `Document` 또는 `ShadowRoot`의 바탕 요소를 다시 해석한다.
+  - D41(2026-12-12 승인)에서 링크가 같은 루트와 URL의 스타일시트로 유지되는 동안 진행 중이거나 호출자가 보관한 성공 Promise를 공유하기로 했다. `WeakRef` 지원 환경에서 완료된 Promise가 회수되면 살아 있는 요소로 결과를 복원한다. 문서의 캐시 때문에 오래전에 지운 화면까지 남는 일을 막는다.
+  - 해석할 수 없는 주소는 `TypeError`, 대기 중 링크 제거·주소 변경·루트 이동·스타일시트 관계 해제는 이름이 `AbortError`인 오류로 Promise를 거절한다. 요청 실패 때는 직접 삽입한 링크만 지운다. 실패·취소 뒤 다시 호출할 수 있다.
 - `--fy-contract`가 런타임이 지원하는 값(2)보다 크면 폰트별로 한 번 console 경고만 하고 렌더는 계속한다.
 
 ### 5. 폰트 패키지와 재료

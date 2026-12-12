@@ -110,11 +110,12 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
   고정 글꼴 모양에서는 자모 노드의 변환이 모양 값의 배율 하나라 굵기 되돌림이 모양 값 표만으로 정해진다 — `generate_sidecar_tables.js`가 획을
   런타임 문자열 그대로 굽고(`ELEMENT_NODES` 열쇠 477개: 모양 값(짜임·조각)마다 하나 232, 새 나누기 값마다 하나 194 — 통짜 모음 14·
   머리 음절 114·겹받침 낱자 66, 낱자 51), 렌더러는 붙이기만 한다. 머리 음절·통짜 모음 노드 안 두 묶음(초성·모음, 앞·뒤 조각)은
-  런타임 `fitFixedParts`처럼 낱으로 나눴을 때의 잉크 자리로 옮긴 획이다(생성기가 `fixedPartRegions`·`fitPartSpans`를 빌린다). 세벌식 초성은
+  런타임 `fitFixedParts`처럼 낱으로 나눴을 때의 잉크 자리로 옮긴 획이다(생성기가 런타임의 `fixedRegions`·`headTargets`·`partMove`를 부른다). 세벌식 초성은
   짜임의 모음 모양이 그림 문맥이고(세로 `@cho`, 가로·합자 `@bar`), 받침은 `@sebeol` 뼈대가 있으면 그것이다.
-  생성기는 셈을 옮겨 적지 않고 `font-kku.js`의 굵기 보정 함수(`balanceElementNode`·`strokeDensity`·`dotShifts` 등)를 이름으로 꺼내 그대로
-  돌린다 — 획 자리는 밀도 굵기 계수(모양 값, 낱자는 런타임 셈)의 굵기로 놓고 ㅎ·ㅊ 꼭지 틈을 연 자리다. 빌린 함수가 목록 밖 도우미를
-  부르거나, 모양 값의 밀도(`measure_layout_stamps.py` 파이썬 사본이 셈)가 런타임 `strokeDensity`와 다르면 생성기가 실패한다.
+  생성기는 셈을 옮겨 적지 않고 `font-kku.js`의 굵기·자리 셈(`elementStrokePlan`·`strokeDensity`·`dotShifts` 등 — DOM도 노드 열쇠 표도
+  읽지 않는 함수, 목록은 `scripts/runtime_kit.js`)을 이름으로 꺼내 그대로 부른다. DOM은 흉내 내지 않는다 — 획 자리는 밀도 굵기 계수(모양 값,
+  낱자는 런타임 셈)의 굵기로 놓고 ㅎ·ㅊ 꼭지 틈을 연 자리다. 빌린 함수가 목록 밖 도우미를 부르거나, 모양 값의 밀도가 런타임
+  `strokeDensity`와 다르면 생성기가 실패한다(도장 짓기 `measure_layout_stamps.py`도 같은 런타임 셈을 부른다 — 다르다면 도장을 다시 짓지 않은 것이다).
   1. host: `data-fy-layout` 바로 뒤에 `data-fy-face="element"`(한글이 없어도). `data-fy-element-cap`은 없다.
   2. 모양 값을 받는 노드: 인라인 style 끝에 `--fy-face-width:0.865em`(`ELEMENT_DENSITY`에 열쇠가 있으면 그 뒤 `--fy-el-density` — 지금은
      없다, 그 노드는 `--fy-shape-density`를 코어 CSS가 받는다), 글자 바로 뒤에 `[part="hoek"]`(`data-hoek`·`-kind`·`-from`·
@@ -128,13 +129,15 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
      런타임 굵기 보정이 밀도 굵기 계수를 노드에 적는 낱자(ㄻ·ㄼ·ㄾ·ㄿ·ㅃ 0.75, ㅞ 0.9571 — `ELEMENT_DENSITY`)는 style이
      `--fy-face-width:0.865em;--fy-el-density:<k>`다. glyph 겉 요소는 그대로다.
 
+  '고르지 않음'의 이름 `"auto"`(`spec/fonts.json` `unchosenFont`, trim + ASCII 대소문자 무시)를 넘긴 호출도 글꼴을 밝히지 않은 호출이다(결정 D34, html-cases 1.13). 출력은 같고 host에 `font="auto"`가 쓴 그대로 남는다 — 런타임이 작성자 속성을 건드리지 않는 것과 같다. 미러의 이름은 Python·Rust·Ruby `UNCHOSEN_FONT`, Go `UnchosenFont`이고, 글꼴 정의(`FontDefinition`)의 이름으로는 거절한다.
+
   `face="device"`는 원소 층(위 셋)만 뺀 출력이다. 글꼴을 밝힌 호출·`FontDefinition`은 언제나 기기
   글꼴 글자이고 `"element"`를 주면 오류다(조용히 내리지 않는다). 그 밖의 값도 오류이고, 오류 차례는 mode → 글꼴 이름·정의 → face → 깊이다.
   CSS·자산은 바뀌지 않았다(코어 CSS에 원소 재료 규칙이 이미 있다). 한계: 페이지가 `--fy-element-width`·`--fy-scale-x/y`·`--fy-rotate`를
   덮어쓰면 런타임은 굵기를 다시 맞추지만 정적 출력은 표 값 그대로다. 기기 글꼴 잉크 맞춤(ADR-023)은 브라우저가 필요하고, 글꼴을 밝힌
   네모꼴을 JS 없이 원소 획으로 내려면 `scripts/build_static_primitive.py`를 쓴다.
 - **패리티:**
-  1. DOM 계약: `spec/html-cases.json`(1.12)의 `implicitFont` 사례 12건이 짜임별 모양 값 열쇠 232개(자모마다 그 자모의 짜임 열쇠·모양 열쇠 —
+  1. DOM 계약: `spec/html-cases.json`(1.13)의 `implicitFont` 사례 14건이 짜임별 모양 값 열쇠 232개(자모마다 그 자모의 짜임 열쇠·모양 열쇠 —
      `spec/layout-profiles.json` `measured`), 새 나누기 값 열쇠 전부(`splits` — 깊이 composite·atomic·syllable 사례)와 밀도·꼭지 틈
      낱자(ㄻ ㅃ ㅞ ㅎ ㅊ)를 그린다. 바탕 요소의 `data-fy-vowel-depth`·`data-fy-coda-depth`는 고른 나누기다. 네 언어 시험이 바탕 요소·노드 속성과 기능성 style을 부재까지 대조한다.
   2. 좌표: `tests/static_html_parity.py`가 같은 사례를 런타임과 계산 위치·변환·경계 상자로 비교한다. `data-fy-layout`·

@@ -408,7 +408,7 @@ window.FontKku.upgradeAll(modal);
 ### `refreshAll(root)` / `loadFont(href, { root })` / `fontInfo(host)`
 
 - `refreshAll(root?)`: 현재 스타일로 글꼴 메타데이터를 다시 해석해 구조가 바뀐 바탕 요소만 다시 그린다(속성을 다시 읽음). 스타일시트 `load`는 자동 처리되므로 `adoptedStyleSheets`·`<style>` 텍스트 교체 뒤에만 부른다. shadow root 안의 바탕 요소도 포함한다.
-- `loadFont(href, { root }?)`: 글꼴 CSS를 `<link>`로 불러온 뒤 바탕 요소를 다시 해석하는 정적 도우미 함수. 같은 URL은 같은 Promise, 실패는 reject(다음 호출이 재시도). shadow root 안의 바탕 요소에 쓸 글꼴은 `{ root: shadowRoot }`로 그 root에 넣는다.
+- `loadFont(href, { root }?)`: 글꼴 CSS를 `<link>`로 불러온 뒤 바탕 요소를 다시 해석하는 정적 도우미 함수. 같은 루트·URL의 스타일시트 링크가 유효하면 진행 중이거나 보관 중인 성공 Promise를 공유한다. 완료된 Promise가 회수된 뒤에는 살아 있는 요소로 결과를 복원한다. 잘못된 주소는 `TypeError`, 대기 중 링크 제거·용도 변경·주소 변경·다른 루트로 이동은 `AbortError`로 거절한다. 실패 후 다시 호출할 수 있다. shadow root 안의 바탕 요소에 쓸 글꼴은 `{ root: shadowRoot }`로 그 root에 넣는다.
 - `fontInfo(host)`: 직전에 그린 결과의 글꼴 정보 — `{ font, id, contract, material, face, layout, design, composition?, loaded }`와 진단(`faceStatus`·`layoutStatus`·`designStatus`·`jamoSetStatus`). 필드 뜻은 `font-kku.d.ts`의 `FontInfo`가 정본이다.
 
 ### `decomposeGlyph(char)`

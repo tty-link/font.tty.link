@@ -1,6 +1,6 @@
 {
-  "version": "1.12",
-  "purpose": "사이드카 render_html의 DOM 계약 정본. 브라우저 레퍼런스 런타임(font-kku.js)이 실제로 생성한 DOM을 직렬화한 것으로, 각 케이스는 host의 data-* 계약과 기능성 host style(--fy-size 등), 문서 순서의 모든 descendant 요소(part + parentIndex/depth 계층 + 계약 속성 + jamo/content/sr-source 텍스트)를 기록한다. line/word/glyph/jamo 순번 data-*와 대응 --fy-*-index 변수, sprite index 변수, space의 --fy-space-count를 정규화된 기능성 style 계약으로 포함한다. hostAttrs/hostStyles/nodeAttrs/functionalStyles는 기록 대상 어휘다 — 케이스에 없는 어휘 항목은 '없어야 함'을 뜻하므로 사이드카는 부재까지 대조한다. font는 canonical 폰트명이고, fontInput이 있으면 host font 속성에 실제로 쓴 입력(대소문자·공백이 다른 이름)이다 — 사이드카는 fontInput을 폰트 인자로 넘긴다. 읽히는 글자는 [part=sr-source] 하나다(ADR-003) — aria-label과 role은 어휘에 있고 케이스에 없으므로 host에 쓰지 않아야 한다(1.8). host font 속성은 작성자가 쓴 그대로 기록한다. implicitFont가 true인 케이스는 font 속성을 쓰지 않은 바탕 요소다(ADR-026) — font는 기본 글꼴(spec/fonts.json defaultFont)이고, 사이드카는 폰트 인자 없이(None·nil·빈 문자열) 렌더한다. 그러면 기본 배치(spec/layout-profiles.json default)를 쓴다: host에 font 속성 없이 data-fy-layout을 쓰고, 깊이는 jamoDepth가 있으면 그 나누기, 없으면 프로파일 깊이다(1.11 — 그 전에는 jamoDepth를 검사만 하고 무시했다). 새 나누기(ADR-030 §4)의 머리 음절·통짜 모음·겹받침 낱자도 모양 값 규칙이 받고 data-fy-draw는 받침 낱자가 받는다. 초성·중성·종성 노드의 자리·크기·굵기는 함께 싣는 코어 CSS의 모양 값 규칙(@layer font-kku.shape)이 정하고 노드에는 프로파일이 밝힌 그림 문맥 data-fy-draw만 쓴다(직결식 초성 bar, 세벌식 받침 sebeol). 글꼴을 밝힌 케이스에는 배치 표면이 없어야 한다(1.9). 1.10(ADR-030)에서 data-fy-layout-model·data-fy-stamp·--fy-stamp-* 여덟을 뺐다 — 도장 열쇠를 덮는 사례 글은 원소 획 표 대조를 위해 그대로다. 1.12에서 한글 글자 칸의 문맥 표면을 더했다 — 자리마다 그 자리 자모 data-fy-at-<자리>(spec/tables.json 배치 표의 자리 30개가 어휘)와 자모 노드 차례의 자모 목록 data-fy-jamos. 글꼴 CSS가 이웃 자모를 조상 자리 :has() 대신 이 속성으로 고른다.",
+  "version": "1.13",
+  "purpose": "사이드카 render_html의 DOM 계약 정본. 브라우저 레퍼런스 런타임(font-kku.js)이 실제로 생성한 DOM을 직렬화한 것으로, 각 케이스는 host의 data-* 계약과 기능성 host style(--fy-size 등), 문서 순서의 모든 descendant 요소(part + parentIndex/depth 계층 + 계약 속성 + jamo/content/sr-source 텍스트)를 기록한다. line/word/glyph/jamo 순번 data-*와 대응 --fy-*-index 변수, sprite index 변수, space의 --fy-space-count를 정규화된 기능성 style 계약으로 포함한다. hostAttrs/hostStyles/nodeAttrs/functionalStyles는 기록 대상 어휘다 — 케이스에 없는 어휘 항목은 '없어야 함'을 뜻하므로 사이드카는 부재까지 대조한다. font는 canonical 폰트명이고, fontInput이 있으면 host font 속성에 실제로 쓴 입력(대소문자·공백이 다른 이름)이다 — 사이드카는 fontInput을 폰트 인자로 넘긴다. 읽히는 글자는 [part=sr-source] 하나다(ADR-003) — aria-label과 role은 어휘에 있고 케이스에 없으므로 host에 쓰지 않아야 한다(1.8). host font 속성은 작성자가 쓴 그대로 기록한다. implicitFont가 true인 케이스는 font 속성을 쓰지 않은 바탕 요소다(ADR-026) — font는 기본 글꼴(spec/fonts.json defaultFont)이고, 사이드카는 폰트 인자 없이(None·nil·빈 문자열) 렌더한다. 그러면 기본 배치(spec/layout-profiles.json default)를 쓴다: host에 font 속성 없이 data-fy-layout을 쓰고, 깊이는 jamoDepth가 있으면 그 나누기, 없으면 프로파일 깊이다(1.11 — 그 전에는 jamoDepth를 검사만 하고 무시했다). 새 나누기(ADR-030 §4)의 머리 음절·통짜 모음·겹받침 낱자도 모양 값 규칙이 받고 data-fy-draw는 받침 낱자가 받는다. 초성·중성·종성 노드의 자리·크기·굵기는 함께 싣는 코어 CSS의 모양 값 규칙(@layer font-kku.shape)이 정하고 노드에는 프로파일이 밝힌 그림 문맥 data-fy-draw만 쓴다(직결식 초성 bar, 세벌식 받침 sebeol). 글꼴을 밝힌 케이스에는 배치 표면이 없어야 한다(1.9). 1.10(ADR-030)에서 data-fy-layout-model·data-fy-stamp·--fy-stamp-* 여덟을 뺐다 — 도장 열쇠를 덮는 사례 글은 원소 획 표 대조를 위해 그대로다. 1.12에서 한글 글자 칸의 문맥 표면을 더했다 — 자리마다 그 자리 자모 data-fy-at-<자리>(spec/tables.json 배치 표의 자리 30개가 어휘)와 자모 노드 차례의 자모 목록 data-fy-jamos. 글꼴 CSS가 이웃 자모를 조상 자리 :has() 대신 이 속성으로 고른다. 1.13에서 '고르지 않음'의 이름 사례를 더했다(spec/fonts.json unchosenFont, font=\"auto\") — implicitFont이면서 fontInput이 있는 케이스다. 사이드카는 fontInput을 폰트 인자로 넘기고, 출력은 글꼴을 밝히지 않은 것과 같되 host에 그 font 속성이 쓴 그대로 남는다.",
   "generator": "scripts/generate_html_cases.py",
   "hostAttrs": [
     "data-fy-upgraded",
@@ -58294,6 +58294,383 @@
         }
       ],
       "jamoDepth": "syllable"
+    },
+    {
+      "input": "가",
+      "font": "sebul",
+      "implicitFont": true,
+      "fontInput": "auto",
+      "host": {
+        "tag": "font-kku",
+        "attrs": {
+          "data-fy-upgraded": "true",
+          "data-fy-host": "custom-element",
+          "data-fy-expression": "sebeol",
+          "data-fy-vowel-depth": "split",
+          "data-fy-coda-depth": "whole",
+          "data-fy-font": "sebul",
+          "data-fy-profile": "sebul",
+          "data-fy-size": "24px",
+          "data-fy-wrap-unit": "word",
+          "data-font": "sebul",
+          "data-profile": "sebul",
+          "data-size": "24px",
+          "data-wrap-unit": "word",
+          "data-source": "가",
+          "font": "auto",
+          "data-fy-layout": "sebul-cases-v1"
+        },
+        "styles": {
+          "--fy-size": "24px"
+        }
+      },
+      "nodes": [
+        {
+          "part": "root",
+          "parentIndex": -1,
+          "depth": 0,
+          "attrs": {
+            "data-fy-root": "true",
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "part": "line",
+          "parentIndex": 0,
+          "depth": 1,
+          "attrs": {
+            "data-line-index": "0"
+          },
+          "styles": {
+            "--fy-line-index": "0"
+          }
+        },
+        {
+          "part": "word",
+          "parentIndex": 1,
+          "depth": 2,
+          "attrs": {
+            "data-word-index": "0"
+          },
+          "styles": {
+            "--fy-word-index": "0"
+          }
+        },
+        {
+          "part": "glyph",
+          "parentIndex": 2,
+          "depth": 3,
+          "attrs": {
+            "data-jung-layout": "right",
+            "data-jong-layout": "none",
+            "data-layout-key": "right:none",
+            "data-fy-layout-bucket": "right-open",
+            "data-fy-axis": "right",
+            "data-fy-open": "open",
+            "data-fy-jong-count": "none",
+            "data-glyph-kind": "hangul",
+            "data-glyph-index": "0",
+            "data-hangul": "true",
+            "data-source": "가",
+            "data-fy-jamos": "ᄀ ᅡ",
+            "data-fy-at-tlo": "ᄀ",
+            "data-fy-at-tro": "ᅡ"
+          },
+          "styles": {
+            "--fy-glyph-index": "0"
+          }
+        },
+        {
+          "part": "glyph-body",
+          "parentIndex": 3,
+          "depth": 4,
+          "attrs": {
+            "data-jung-layout": "right",
+            "data-jong-layout": "none",
+            "data-layout-key": "right:none",
+            "data-fy-layout-bucket": "right-open",
+            "data-fy-axis": "right",
+            "data-fy-open": "open",
+            "data-fy-jong-count": "none"
+          }
+        },
+        {
+          "part": "jamo choseong",
+          "parentIndex": 4,
+          "depth": 5,
+          "attrs": {
+            "data-jamo": "ᄀ",
+            "data-jamo-index": "0",
+            "data-jamo-role": "choseong",
+            "data-fy-pos": "tlo",
+            "data-fy-role": "choseong",
+            "data-fy-axis": "right",
+            "data-fy-open": "open",
+            "data-fy-jong-count": "none",
+            "data-sprite-jamo": "ㄱ",
+            "data-sprite-jamo-kind": "consonant",
+            "data-sprite-jamo-index": "0"
+          },
+          "styles": {
+            "--fy-jamo-index": "0",
+            "--fy-sprite-jamo-index": "0"
+          },
+          "text": "ᄀ"
+        },
+        {
+          "part": "jamo jungseong",
+          "parentIndex": 4,
+          "depth": 5,
+          "attrs": {
+            "data-jamo": "ᅡ",
+            "data-jamo-index": "0",
+            "data-jamo-role": "jungseong",
+            "data-fy-pos": "tro",
+            "data-fy-role": "jung-main",
+            "data-fy-axis": "right",
+            "data-fy-open": "open",
+            "data-fy-jong-count": "none",
+            "data-sprite-jamo": "ㅏ",
+            "data-sprite-jamo-kind": "vowel",
+            "data-sprite-jamo-index": "0"
+          },
+          "styles": {
+            "--fy-jamo-index": "0",
+            "--fy-sprite-jamo-index": "0"
+          },
+          "text": "ᅡ"
+        },
+        {
+          "part": "sr-source",
+          "parentIndex": -1,
+          "depth": 0,
+          "attrs": {
+            "data-fy-sr": "true"
+          },
+          "text": "가"
+        }
+      ]
+    },
+    {
+      "input": "값",
+      "font": "sebul",
+      "implicitFont": true,
+      "fontInput": " AUTO ",
+      "host": {
+        "tag": "font-kku",
+        "attrs": {
+          "data-fy-upgraded": "true",
+          "data-fy-host": "custom-element",
+          "data-fy-expression": "sebeol",
+          "data-fy-vowel-depth": "split",
+          "data-fy-coda-depth": "split",
+          "data-fy-font": "sebul",
+          "data-fy-profile": "sebul",
+          "data-fy-size": "24px",
+          "data-fy-wrap-unit": "word",
+          "data-font": "sebul",
+          "data-profile": "sebul",
+          "data-size": "24px",
+          "data-wrap-unit": "word",
+          "data-source": "값",
+          "font": " AUTO ",
+          "data-fy-layout": "sebul-cases-v1"
+        },
+        "styles": {
+          "--fy-size": "24px"
+        }
+      },
+      "nodes": [
+        {
+          "part": "root",
+          "parentIndex": -1,
+          "depth": 0,
+          "attrs": {
+            "data-fy-root": "true",
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "part": "line",
+          "parentIndex": 0,
+          "depth": 1,
+          "attrs": {
+            "data-line-index": "0"
+          },
+          "styles": {
+            "--fy-line-index": "0"
+          }
+        },
+        {
+          "part": "word",
+          "parentIndex": 1,
+          "depth": 2,
+          "attrs": {
+            "data-word-index": "0"
+          },
+          "styles": {
+            "--fy-word-index": "0"
+          }
+        },
+        {
+          "part": "glyph",
+          "parentIndex": 2,
+          "depth": 3,
+          "attrs": {
+            "data-jung-layout": "right",
+            "data-jong-layout": "double",
+            "data-layout-key": "right:double",
+            "data-fy-layout-bucket": "right-closed",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double",
+            "data-glyph-kind": "hangul",
+            "data-glyph-index": "0",
+            "data-hangul": "true",
+            "data-source": "값",
+            "data-fy-jamos": "ᄀ ᅡ ᆸ ᆺ",
+            "data-fy-at-tlc": "ᄀ",
+            "data-fy-at-trc": "ᅡ",
+            "data-fy-at-blr": "ᆸ",
+            "data-fy-at-brd": "ᆺ"
+          },
+          "styles": {
+            "--fy-glyph-index": "0"
+          }
+        },
+        {
+          "part": "glyph-body",
+          "parentIndex": 3,
+          "depth": 4,
+          "attrs": {
+            "data-jung-layout": "right",
+            "data-jong-layout": "double",
+            "data-layout-key": "right:double",
+            "data-fy-layout-bucket": "right-closed",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double"
+          }
+        },
+        {
+          "part": "jamo choseong",
+          "parentIndex": 4,
+          "depth": 5,
+          "attrs": {
+            "data-jamo": "ᄀ",
+            "data-jamo-index": "0",
+            "data-jamo-role": "choseong",
+            "data-fy-pos": "tlc",
+            "data-fy-role": "choseong",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double",
+            "data-sprite-jamo": "ㄱ",
+            "data-sprite-jamo-kind": "consonant",
+            "data-sprite-jamo-index": "0"
+          },
+          "styles": {
+            "--fy-jamo-index": "0",
+            "--fy-sprite-jamo-index": "0"
+          },
+          "text": "ᄀ"
+        },
+        {
+          "part": "jamo jungseong",
+          "parentIndex": 4,
+          "depth": 5,
+          "attrs": {
+            "data-jamo": "ᅡ",
+            "data-jamo-index": "0",
+            "data-jamo-role": "jungseong",
+            "data-fy-pos": "trc",
+            "data-fy-role": "jung-main",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double",
+            "data-sprite-jamo": "ㅏ",
+            "data-sprite-jamo-kind": "vowel",
+            "data-sprite-jamo-index": "0"
+          },
+          "styles": {
+            "--fy-jamo-index": "0",
+            "--fy-sprite-jamo-index": "0"
+          },
+          "text": "ᅡ"
+        },
+        {
+          "part": "cluster jongseong-cluster",
+          "parentIndex": 4,
+          "depth": 5,
+          "attrs": {
+            "data-jamo-role": "jongseong-cluster",
+            "data-fy-role": "jong-cluster",
+            "data-layout-key": "right:double",
+            "data-fy-layout-bucket": "right-closed",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double"
+          }
+        },
+        {
+          "part": "jamo jongseong jongseong-left",
+          "parentIndex": 7,
+          "depth": 6,
+          "attrs": {
+            "data-jamo": "ᆸ",
+            "data-jamo-index": "17",
+            "data-jamo-role": "jongseong",
+            "data-fy-pos": "blr",
+            "data-fy-role": "jong-left",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double",
+            "data-sprite-jamo": "ㅂ",
+            "data-sprite-jamo-kind": "consonant",
+            "data-sprite-jamo-index": "7",
+            "data-fy-draw": "sebeol"
+          },
+          "styles": {
+            "--fy-jamo-index": "17",
+            "--fy-sprite-jamo-index": "7"
+          },
+          "text": "ᆸ"
+        },
+        {
+          "part": "jamo jongseong jongseong-right",
+          "parentIndex": 7,
+          "depth": 6,
+          "attrs": {
+            "data-jamo": "ᆺ",
+            "data-jamo-index": "19",
+            "data-jamo-role": "jongseong",
+            "data-fy-pos": "brd",
+            "data-fy-role": "jong-right",
+            "data-fy-axis": "right",
+            "data-fy-open": "closed",
+            "data-fy-jong-count": "double",
+            "data-sprite-jamo": "ㅅ",
+            "data-sprite-jamo-kind": "consonant",
+            "data-sprite-jamo-index": "9",
+            "data-fy-draw": "sebeol"
+          },
+          "styles": {
+            "--fy-jamo-index": "19",
+            "--fy-sprite-jamo-index": "9"
+          },
+          "text": "ᆺ"
+        },
+        {
+          "part": "sr-source",
+          "parentIndex": -1,
+          "depth": 0,
+          "attrs": {
+            "data-fy-sr": "true"
+          },
+          "text": "값"
+        }
+      ],
+      "jamoDepth": "atomic"
     }
   ]
 }

@@ -1,5 +1,7 @@
 declare namespace FontKku {
-  type FontName = "sebul" | "gothic" | "sprite-example" | (string & {});
+  /** 글꼴 이름. `"auto"`는 '고르지 않음'의 이름이다 — 글꼴을 밝히지 않은 것과 같게 기본 글꼴을 기본 글꼴 모양(세벌식)으로 그린다
+   * (0.1.4 다음 판부터, `data-fy-font`와 `fontInfo().font`는 그대로 `sebul`). `"sebul"`·`"default"`는 그 글꼴을 밝힌 것이라 네모꼴이다. */
+  type FontName = "auto" | "sebul" | "gothic" | "sprite-example" | (string & {});
   type HostMode = "custom-element" | "decorator";
   type ExpressionMode = "sebeol" | "general";
   /** 자모 분해 깊이 shorthand — 두 longhand 축을 한 번에 정한다. */
@@ -32,7 +34,7 @@ declare namespace FontKku {
     /**
      * 필요할 때 받기(ADR-019)의 기준 주소 — `profiles/<font>.css`·`profiles/<set>.jamo.js`가 그 아래에 있다.
      * 한 줄 설치(`<script src=".../font-kku.js" data-fonts=…>`)는 스크립트 주소에서 스스로 정한다.
-     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/").
+     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/").
      */
     fontBase?: string;
     /** false면 아직 받지 않은 글꼴·자소 세트를 스스로 받지 않는다(기본 true). */
@@ -141,6 +143,7 @@ declare namespace FontKku {
    */
   interface RenderOptions {
     text?: string | null;
+    /** 이 호출에 쓸 글꼴. `"auto"`는 attribute의 글꼴을 제쳐 두고 기본(글꼴을 밝히지 않은 것)으로 그린다 — 빈 값은 attribute로 폴백한다 */
     font?: FontName | null;
     /** @deprecated Use `font`. */
     profile?: FontName | null;
@@ -604,7 +607,7 @@ declare namespace FontKku {
     status: "ok" | "pending" | "degraded" | "error";
     diagnostic: string | null;
     effectiveSource?: string;
-    /** 짓는 방식의 조각 깊이가 고른 조립식이면 그 깊이(ADR-034). 지을 재료가 없어 자모 그대로 두면 diagnostic이 COMPOSITION_UNSUPPORTED */
+    /** 짓는 방식의 조각 깊이가 고른 조립식이면 그 깊이(ADR-034). 지을 재료가 없어 자모 그대로 두면 diagnostic이 COMPOSITION_UNSUPPORTED. 고른 나누기를 자리에 맞추지 못하면(그리기는 한다) COMPOSITION_SPLIT_UNSUPPORTED — 자소판·벡터 자소의 네모꼴에서 모음을 나눴을 때, 표준 잉크 상자를 밝히지 않은 글꼴에서 글꼴 기본이 아닌 나누기를 골랐을 때 */
     composition?: "pieces" | "origins";
   }
 
@@ -662,38 +665,47 @@ declare namespace FontKku {
   }
 
   interface API {
+    /** @contract use */
     readonly version: string;
-    /** atomic 표. 기존 이름 호환용. */
+    /** atomic 표. 기존 이름 호환용. @contract authoring @deprecated */
     readonly placementTable: PlacementTable;
+    /** @contract authoring */
     readonly placementTables: PlacementTables;
     /**
      * 배치 프로파일 표(ADR-026·028, spec/layout-profiles.json에서 생성, 얼린 사본). 고정 배치는 `stamps`에 조합용 자모마다 역할 도장
      * `[left %, top %, 글자 크기 em, scale-x, scale-y, 역할, font-weight, text-stroke em, 밀도 굵기 계수 0.75–1]`(합자 모음은 조각 도장 둘)을
      * 둔다 — 세벌식은 짜임마다(`LayoutProfile.stamps`). 밀도 굵기 계수는 원소·그림 재료의 획 굵기에 곱한다(ADR-024 §3).
      * 같은 값이 코어 CSS의 모양 값 규칙(`@layer font-kku.shape`, `--fy-shape-*`)으로 그려진다 — 런타임은 자모 노드에 값을 적지 않는다(ADR-030).
+     * @contract authoring
      */
     readonly layoutProfiles: Readonly<Record<string, LayoutProfile>>;
     /**
-     * 고정 배치가 그려진 결과에서도 지켜지는가(설계 v1.2 L22) — 같은 역할·자모(세벌식은 같은 짜임까지) 노드의 계산된 자리·크기·변환이
-     * 모두 같으면 stable true. 페이지 CSS가 문맥 선택자로 자모를 옮기면 false와 어긋난 열쇠(drifted — `"initial ᄀ"`, 세벌식
-     * `"initial ᄀ v1"`). 고정 배치가 아니면 stable null.
+     * 고정 배치가 그려진 결과에서도 지켜지는가(설계 v1.2 L22) — 같은 역할·자모(세벌식은 같은 짜임까지) 노드의 계산된 자리(top·left·
+     * margin)·크기(font-size)·변환(transform·translate·scale·rotate)이 모두 같으면 stable true. 페이지 CSS가 문맥 선택자로 자모를
+     * 옮기면 false와 어긋난 열쇠(drifted — `"initial ᄀ"`, 세벌식 `"initial ᄀ v1"`). 자모마다 씨앗만큼 옮기는 변주(kku-vary-tilt·
+     * kku-vary-bob)도 false다. 고정 배치가 아니면 stable null.
+     * @contract authoring
      */
     layoutStability(host: HTMLElement): { layout: string | null; stable: boolean | null; keys: number; nodes: number; drifted: string[] };
     /**
      * 네모꼴 나누기 맞춤(ADR-034 §5)이 지금 이 자모 노드를 옮겼으면 그 두 잉크 상자(노드 em `[x0, y0, x1, y1]`) — `from`은 CSS 자리
      * 그대로 그릴 상자, `to`는 맞춤이 그린 상자. 자리를 밝힌 노드나 맞추지 않은 노드는 null. 작업실이 그 노드의 자리를 처음 적을 때
      * 지금 보이는 자리에서 시작하려고 읽는다(ADR-035).
+     * @contract authoring
      */
     splitFit(node: Element): { kind: string; from: [number, number, number, number]; to: [number, number, number, number] } | null;
+    /** @contract use */
     define(): void;
+    /** @contract use */
     bootstrap(root?: ParentNode): HTMLElement[];
     /**
      * host를 즉시 렌더한다. 끝나면 host에서 `font-kku:render`(reason `"render"`)가 발생한다.
      * 분리된(detached) host는 font 스타일을 해석할 수 없어, 연결될 때 같은 호출 옵션으로
      * 마저 해석한다.
+     * @contract use
      */
     render(target: HTMLElement, options?: RenderOptions): HTMLElement;
-    /** `render`와 같은 동작. 이벤트 reason은 `"refresh"`. */
+    /** `render`와 같은 동작. 이벤트 reason은 `"refresh"`. @contract use */
     refresh(target: HTMLElement, options?: RenderOptions): HTMLElement;
     /**
      * 현재 스타일로 폰트 메타데이터(depth, expression mode, material, font id)를 다시
@@ -709,34 +721,46 @@ declare namespace FontKku {
      * 연결 전에 호출했으면 연결 뒤 true를 다시 호출한다.
      * 원문·design/revision·폰트/배치/깊이/조립 구조가 바뀌면 이전 선택을 폐기하고
      * GLYPH_MATERIAL_CSS_INVALIDATED를 알린다. 2026-10-26 D16으로 채택한 계약이다.
+     * @contract use
      */
     refreshAll(root?: ParentNode, options?: { materialCSS?: boolean }): HTMLElement[];
-    /** 현재 URL의 자동 로딩 실패를 지우고 다시 시도한다. 진행 중 요청은 공유한다. */
+    /** 현재 URL의 자동 로딩 실패를 지우고 다시 시도한다. 진행 중 요청은 공유한다. 받지 못한 자소판(잠깐의 5xx·네트워크)의 기억도
+     * 지우고 그림 자소 바탕 요소는 다시 그린다 — WebKit은 실패한 CSS 그림을 문서 동안 기억해 그때는 페이지를 다시 열어야 한다. */
+    /** @contract use */
     retryFont(host: HTMLElement): HTMLElement | null;
     /**
-     * font stylesheet를 `<link>`로 삽입(같은 URL의 링크가 이미 로드돼 있으면 재사용)하고
-     * load 뒤 `root`의 host를 다시 해석한다. 같은 URL·root의 호출은 대기 중이거나 성공한
-     * 동안(링크가 연결돼 있는 동안) 같은 Promise를 돌려준다. 실패하면 삽입한 링크를 지우고
-     * reject하며 다음 호출이 다시 시도한다. 서버 동작 없이 정적 파일만 쓴다.
-     * @returns load가 끝났을 때 해석 결과가 바뀐 host 목록
+     * 글꼴 CSS를 `<link>`로 불러온 뒤 `root`의 host를 다시 해석한다. 같은 루트에 같은 URL의
+     * 스타일시트 링크가 유지되면 진행 중이거나 호출자가 보관한 성공 Promise를 공유한다.
+     * WeakRef 지원 환경에서 완료된 Promise가 회수되면 살아 있는 host로 결과를 복원한다.
+     * 주소를 해석할 수 없으면 TypeError, 대기 중 링크가 제거되거나 다른 루트·주소·용도로
+     * 바뀌면 이름이 AbortError인 오류로 reject한다. 요청 실패 시 직접 삽입한 링크만 지운다.
+     * 실패하거나 취소한 뒤 다시 호출할 수 있다.
+     * @returns CSS를 불러와 해석 결과가 바뀐 host 목록
+     * @contract use
      */
     loadFont(href: string, options?: LoadFontOptions): Promise<HTMLElement[]>;
-    /** 직전 렌더 시점의 font 메타데이터. 렌더되지 않은 host면 null. */
+    /** 직전 렌더 시점의 font 메타데이터. 렌더되지 않은 host면 null. @contract use */
     fontInfo(host: HTMLElement): FontInfo | null;
-    /** 이 런타임이 아직 관리하지 않는 element를 렌더한다(clone·SSR 트리 포함). element가 아니면 null. */
+    /** 이 런타임이 아직 관리하지 않는 element를 렌더한다(clone·SSR 트리 포함). element가 아니면 null. @contract use */
     upgrade(target: unknown): HTMLElement | null;
-    /** `root`의 자손 `font-kku, .font-kku`를 한 번에(스타일 읽기를 모아) 업그레이드하고 전부 돌려준다. */
+    /** `root`의 자손 `font-kku, .font-kku`를 한 번에(스타일 읽기를 모아) 업그레이드하고 전부 돌려준다. @contract use */
     upgradeAll(root?: ParentNode): HTMLElement[];
+    /** @contract use */
     decomposeGlyph(char: string, index?: number, depth?: DepthInput): Glyph;
+    /** @contract use */
     createTextModel(text: string, depth?: DepthInput): TextModel;
+    /** @contract use */
     isHangulSyllable(char?: string | null): boolean;
+    /** @contract use */
     renderText(text: string): string[];
+    /** @contract use */
     hashSeed(value: unknown): number;
     /**
      * 각 `[data-jamo]` 노드에 `hash(jamo|role|index|salt[|host seed])`를 CSS 변수로 쓴다.
      * host에 해석된 seed(`data-fy-seed`)가 있으면 key에 들어가 host마다 값이 달라진다.
      * 재렌더가 지우므로 계속 유지하려면 `jamo-seeds` 옵션을 쓴다.
      * @returns 처리한 노드 수
+     * @contract use
      */
     applyJamoSeeds(
       target: HTMLElement | Document | DocumentFragment,
@@ -748,6 +772,7 @@ declare namespace FontKku {
      * false인 기기에서는 그림 자소 글꼴(pixel·sprite-system …)을 쓴다. 캔버스 글자 상자만
      * 재고(픽셀을 읽지 않는다) 결과는 font-family별로 캐시한다. 스스로 실행되지 않는다.
      * @returns 판단할 수 없으면(DOM·캔버스 없음) null
+     * @contract use
      */
     hasHangulFont(options?: HangulFontProbeOptions): boolean | null;
     /**
@@ -756,9 +781,10 @@ declare namespace FontKku {
      * 요소를 다시 그린다. 런타임보다 먼저 실린 모듈은 `globalThis.FontKkuJamo`에
      * `[name, cells, options]`를 push한다. 칸을 검증해 틀리면 칸 열쇠를 대며 `TypeError`를 던진다 — 경로는 브라우저가
      * `<path d>`로 읽는 문법이어야 한다(M/m으로 시작, 명령마다 인자 수: M·L·T 2, H·V 1, S·Q 4, C 6, A 7 — 호 깃발은 0/1, Z 0).
+     * @contract authoring
      */
     registerJamo(name: string, cells: JamoCells, options?: JamoSetOptions): { name: string; cells: number };
-    /** 등록된 벡터 자소 세트 이름 */
+    /** 등록된 벡터 자소 세트 이름 @contract authoring */
     jamoSets(): string[];
     /**
      * 디자인을 등록한다(ADR-025 §2). CSS `--fy-design: <name>`(글꼴은 `--fy-font-design`)을 고른 바탕 요소가 그
@@ -766,42 +792,47 @@ declare namespace FontKku {
      * (`DesignRegistrationError`, `validateDesign(design).errors[0]`과 같은 code·path). 같은 이름·같은 내용은 그대로 통과하고,
      * 같은 이름·다른 내용은 `{ replace: true }`일 때만 바꾼다(아니면 `DESIGN_NAME_TAKEN`). 등록·교체하면 그 이름을 고른
      * 바탕 요소가 다시 그린다.
+     * @contract authoring @experimental
      */
     registerDesign(name: string, design: Design, options?: RegisterDesignOptions): { name: string; revision: string; warnings?: DesignWarning[] };
     /**
      * 디자인 JSON을 registerDesign과 같은 규칙으로 검사해 오류를 모두 돌려준다(던지지 않고 등록하지 않는다, ADR-025 §2).
      * 이름 문법·같은 이름 충돌은 등록의 일이라 보지 않는다. 디자인은 JSON 데이터라, 자기를 가리키는 고리나 BigInt가 있으면
      * 그 자리를 path로 `DESIGN_NOT_OBJECT` 하나만 돌려준다.
+     * @contract authoring @experimental
      */
     validateDesign(design: unknown): DesignValidation;
     /**
      * 디자인 등록을 지운다. 그 이름을 고른 바탕 요소는 다시 그려 `DESIGN_NOT_REGISTERED`가 되고, 같은 이름을 다시 등록하면
      * 다시 그린다. 지운 것이 있으면 true. 이름 문법이 틀리면 `DESIGN_NAME_INVALID`를 던진다.
+     * @contract authoring @experimental
      */
     unregisterDesign(name: string): boolean;
-    /** 등록된 디자인 이름(등록한 차례). 부를 때마다 새 배열이고, `unregisterDesign`으로 지운 이름은 빠진다(ADR-025 §2) */
+    /** 등록된 디자인 이름(등록한 차례). 부를 때마다 새 배열이고, `unregisterDesign`으로 지운 이름은 빠진다(ADR-025 §2) @contract authoring @experimental */
     designs(): string[];
-    /** 자모 하나의 조립 계획과 출처 기록(ADR-025, 실험). 화면에 그리지 않는다. */
+    /** 자모 하나의 조립 계획과 출처 기록(ADR-025, 실험). 화면에 그리지 않는다. @contract authoring @experimental */
     planJamo(jamo: string, options?: JamoPlanOptions): JamoPlan;
-    /** 그린 바탕 요소의 자모 노드마다 조립 기록(ADR-025, 실험). 원소·그림 재료만 기록이 있다. 그리지 않은 요소는 null */
+    /** 그린 바탕 요소의 자모 노드마다 조립 기록(ADR-025, 실험). 원소·그림 재료만 기록이 있다. 그리지 않은 요소는 null @contract authoring @experimental */
     traceOf(host: Element): HostTrace | null;
     /**
      * 그림 세트를 덜 그린 셈 치는 미리보기 디자인 JSON(ADR-025 §7, 등록하지 않는다). `registerDesign(name, stagePreview(set, "origin8"))`.
      * 보이는 칸(`cells`)만 줄이고 규칙은 없다 — 그림이 없는 ㅎ은 기본 조립식 ㆍ + ㅡ + ㅇ, ㄹ·ㅂ·ㅍ은 ㅡ·ㅣ 선으로 만들어 그 단계까지 그린 실제 세트와 같다.
+     * @contract authoring @experimental
      */
     stagePreview(set: string, stage: "full40" | "basic24" | "origin8" | "elements"): Design;
-    /** 그림 세트가 원형 8 → 기본 24 → 확장 40 단계마다 그린 자모·남은 자모·단계 밖에 그린 자모(ADR-025 §7) */
+    /** 그림 세트가 원형 8 → 기본 24 → 확장 40 단계마다 그린 자모·남은 자모·단계 밖에 그린 자모(ADR-025 §7) @contract authoring @experimental */
     authoringProgress(target: string | string[]): AuthoringProgress;
-    /** 짓는 방식(ADR-034): 프리셋 표와 조각 깊이마다 자모 → 조립식(spec/jamo-recipes.json levels). 얼린 사본 */
+    /** 짓는 방식(ADR-034): 프리셋 표와 조각 깊이마다 자모 → 조립식(spec/jamo-recipes.json levels). 얼린 사본 @contract authoring */
     readonly compositionPresets: {
       presets: Readonly<Record<CompositionPreset, { vowel: string; coda: string; pieces: CompositionPieces } | null>>;
       levels: Readonly<Record<"pieces" | "origins", Readonly<Record<string, string>>>>;
     };
-    /** 짓는 방식 차례 풀기(순수 함수, ADR-034 §3): 페이지(깊이 변수 > 프리셋) > 디자인 > 글꼴(깊이 변수 > 프리셋) > 모양의 기본 */
+    /** 짓는 방식 차례 풀기(순수 함수, ADR-034 §3): 페이지(깊이 변수 > 프리셋) > 디자인 > 글꼴(깊이 변수 > 프리셋) > 모양의 기본 @contract authoring */
     resolveComposition(input: CompositionInput): CompositionResult;
     /**
      * 범위(`Range`·`StaticRange`)가 바탕 요소에서 고른 원문(ADR-003). 복사·잘라내기는 런타임이 문서마다 알아서 이 대응으로
      * 원문을 넣는다 — 이 함수는 "고른 글 복사" 단추처럼 페이지가 직접 원문을 꺼낼 때 쓴다. 고른 것이 없거나 그린 적 없는 요소면 null.
+     * @contract use
      */
     sourceRange(host: Element, range: AbstractRange): SourceRange | null;
   }

@@ -7,7 +7,7 @@
 `<head>`나 `<body>` 끝에 넣는다. `data-fonts`에 첫 화면에 보이는 글꼴 이름을 공백으로 나열하면 런타임이 기본 CSS와 그 글꼴 CSS를 처음부터 불러온다. 나열하지 않은 글꼴은 그 글꼴을 쓰는 요소가 화면 가까이 올 때 런타임이 CSS 한 장씩 받는다(필요할 때 받기).
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/font-kku.min.js" data-fonts="neon sticker"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="neon sticker"></script>
 ```
 
 | 스크립트 속성 | 하는 일 |
@@ -37,6 +37,7 @@
 - 클래스 방식은 `class="font-kku"`가 **반드시** 있어야 런타임이 알아본다. 속성은 `data-` 이름(`data-font`, `data-size` …)으로 준다.
 - 런타임이 바탕 요소 안의 글자를 자소 노드로 바꾸므로, 꾸밀 요소 안에는 **글자만** 넣는다(다른 태그·아이콘을 섞지 않는다).
 - 바탕 요소의 글은 태그에 **붙여서** 쓴다(`<h1 …>가을 신메뉴</h1>`). 태그 안의 줄바꿈·앞뒤 공백은 그대로 줄바꿈이 된다.
+- 세로쓰기(`writing-mode: vertical-rl`·`vertical-lr`) 안에 두면 음절이 바로 선 채 위에서 아래로 쌓이고, 줄은 옆으로 넘어간다. 영문·숫자는 보통 글처럼 누워 흐른다(0.1.4까지는 세로쓰기에서 자모가 흩어진다).
 
 ## 읽기·복사 (접근성)
 
@@ -97,7 +98,7 @@ import FontKkuFx from "@tty.link/font-kku/fx";     // 상호작용을 쓸 때
 import하지 않은 글꼴을 필요할 때 받게 하려면 런타임에 글꼴 파일의 자리를 알려 준다.
 
 ```js
-globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.4/" };
+globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/" };
 ```
 
 ## 인터넷이 막힌 곳

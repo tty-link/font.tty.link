@@ -55,9 +55,10 @@ Accepted — 일부 대체: ADR-028, ADR-030. 원소 획을 표로 굽고 네 �
 
 - `scripts/generate_sidecar_tables.js`의 `compileElements()`가 뼈대(`spec/jamo-skeletons.json`)·표준 잉크 상자(`spec/jamo-ink-boxes.json`)·
   획순(`spec/strokes.json`의 `hoekStrokes`)·컴파일된 `sebul-fixed-v1` 도장·`profiles/sebul.css`의 `--fy-font-element-width`로 노드를 짠다.
-  셈은 옮겨 적지 않고 런타임 함수를 빌린다: `font-kku.js`의 최상위 선언(`balanceElementNode`·`elementAxes`·`placeElement`·`appendStroke`·
+  셈은 옮겨 적지 않고 런타임 함수를 빌린다: `font-kku.js`의 최상위 선언(`elementStrokePlan`·`elementAxes`·`elementPlacement`·
   `densityLines`·`strokeDensity`·`dotSpan`·`dotOpening`·`dotShifts`·`remapUnit`·`hoekRow` 등)을 이름으로 꺼내(`element_edition.js`의
-  나누기) 새 vm 문맥에서 돌리고, 그 함수가 닿는 DOM(style의 CSSOM 선언 차례, `[part="element"]`·칠 그림 찾기)만 흉내 낸다. 세벌 고정에서
+  나누기) 새 vm 문맥에서 부른다(`scripts/runtime_kit.js`). 빌리는 것은 DOM도 노드 열쇠 표도 읽지 않는 함수뿐이라 DOM을 흉내 내지 않는다
+  (2026-11-14까지는 `balanceElementNode`를 빌려 그 함수가 닿는 DOM을 흉내 냈다). 세벌 고정에서
   `w = 0.1 / 도장 크기`, `m = [sx, 0, 0, sy]`, 도장의 `--fy-stamp-density`, 낱자는 `m = 단위`, `w = 0.1`, 도장 없음(밀도는 런타임 셈)이다.
   그래서 밀도 굵기 계수의 굵기로 놓은 자리와 ㅎ·ㅊ 꼭지 틈(ADR-024 §3)이 런타임과 같은 코드로 표에 온다.
 - 네 언어 미러 상수 여섯: `ELEMENT_LAYOUT`(`"sebul-fixed-v1"`), `ELEMENT_FACE_WIDTH`(`"0.865em"`), `ELEMENT_LINE_PROPS`(8),
@@ -66,8 +67,8 @@ Accepted — 일부 대체: ADR-028, ADR-030. 원소 획을 표로 굽고 네 �
   원소 층은 기본 배치가 `ELEMENT_LAYOUT`일 때만 낸다.
 - 가드(생성 거부): 기본 배치가 세벌 고정·자리 변주 없음·초성 그림 문맥 고정, sebul CSS가 원소 재료·standard 잉크 상자·끝 square,
   상자가 1/1000em 격자, 뼈대 획 수 = 획순 행 수 = 런타임 `HOEK_TABLE` 행, 열쇠 125개. 갈라짐 가드: 빌린 선언이 목록 밖 최상위 이름을
-  부르면(새 도우미), 흉내 내지 않은 선택자로 DOM을 찾으면, 노드가 `--fy-face-width` 뒤에 `--fy-el-density` 말고 다른 변수를 적으면,
-  도장 67개의 밀도(`measure_layout_stamps.py`의 파이썬 사본 `stroke_density`가 셈)가 런타임 `strokeDensity`와 다르면 실패한다.
+  부르면(새 도우미나 노드 열쇠 표), 획 계획이 노드에 밀도 굵기 계수 말고 다른 것을 주면, 원소의 선언 이름·차례가 표의 열과 다르면,
+  지어 둔 도장의 밀도가 런타임 `strokeDensity`와 다르면 실패한다(도장 짓기 `measure_layout_stamps.py`도 같은 런타임 셈을 부른다).
 - 런타임 정답 `spec/element-layer.json` 1.1을 `scripts/record_element_layer.py --write`가 헤드리스 Chromium 64px로 잰다(3,074노드,
   같은 열쇠는 같은 값인지 검사). 획과 노드 밀도(`density`, 열쇠 → `--fy-el-density`)를 적는다. 숫자 허용 차 1e-4.
 
@@ -158,6 +159,8 @@ Accepted — 일부 대체: ADR-028, ADR-030. 원소 획을 표로 굽고 네 �
 - Spec: [element-layer.json](../../spec/element-layer.json), [capabilities.json](../../spec/capabilities.json)
 
 ## Change Log
+- 2026-11-14: 생성기가 빌리는 것을 순수 함수로 좁혔다(PLAN-SIMPLIFY-001 R4b). 런타임이 노드 하나의 획 셈을 `elementStrokePlan`으로 가르고
+  DOM을 읽고 적는 쪽(`balanceElementNode`)은 그 결과를 적기만 한다. 생성기는 가짜 DOM 없이 그 함수를 부른다. 표의 값은 한 글자도 바뀌지 않았다
 - 2026-10-31: Status에 일부 대체(ADR-028 기본 배치, ADR-030 도장 경로)를 적고 Context에 '→' 표시(PLAN-DOCS-001 문서 정비)
 - 2026-10-17: ADR-030 2단계 정적 이식 — 원소 획 표에 통짜 모음·머리 음절·겹받침 낱자 열쇠를 더했다(283 → 477, html-cases 1.11). 노드 도장 대신 코어 CSS 모양 값
 - 2026-10-14: ADR-028 — 기본 배치가 세벌식(짜임 고정)이라 원소 획 표 열쇠에 고른 짜임 열쇠 `|<열쇠>`가 붙는다(283개 — 도장 232와 낱자 51).

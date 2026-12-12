@@ -10,6 +10,7 @@ export declare const download: API["download"];
 export declare const traceAlpha: API["traceAlpha"];
 export declare const simplify: API["simplify"];
 export declare const clipToRect: API["clipToRect"];
+export declare const clipToConvex: API["clipToConvex"];
 export declare const outlineFromAlpha: API["outlineFromAlpha"];
 export declare const buildTrueType: API["buildTrueType"];
 export declare const toWoff: API["toWoff"];

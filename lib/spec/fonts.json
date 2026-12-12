@@ -1,7 +1,8 @@
 {
  "version": "1.0",
- "purpose": "폰트 메타의 언어 공통 정본. 브라우저는 profiles/*.css의 CSS 변수를 읽지만, CSS 평가기가 없는 companion renderer는 이 파일에서 생성한 미러(scripts/generate_sidecar_tables.js)를 든다. 생성 미러의 staleness와 profiles/*.css 선언(폰트 레벨 --fy-font-*-depth)이 이 파일과 일치하는지 드리프트 검사가 대조한다. derivedFrom이 있는 폰트는 기반 폰트의 자모 배치를 scripts/build_derived_fonts.js가 복사한 파생 폰트다(표현 모드·depth는 기반과 같아야 하고 사이드카 대상이 아니다).",
+ "purpose": "폰트 메타의 언어 공통 정본. 브라우저는 profiles/*.css의 CSS 변수를 읽지만, CSS 평가기가 없는 companion renderer는 이 파일에서 생성한 미러(scripts/generate_sidecar_tables.js)를 든다. 생성 미러의 staleness와 profiles/*.css 선언(폰트 레벨 --fy-font-*-depth)이 이 파일과 일치하는지 드리프트 검사가 대조한다. derivedFrom이 있는 폰트는 기반 폰트의 자모 배치를 scripts/build_derived_fonts.js가 복사한 파생 폰트다(표현 모드·depth는 기반과 같아야 하고 사이드카 대상이 아니다). unchosenFont는 '고르지 않음'의 이름이다 — font 속성·인자가 이 이름이면(앞뒤 공백을 떼고 ASCII 대소문자를 가리지 않는다) 글꼴을 밝히지 않은 것과 같게 기본 글꼴을 기본 글꼴 모양으로 그린다. 글꼴 id와 별칭으로 쓸 수 없다.",
  "defaultFont": "sebul",
+ "unchosenFont": "auto",
  "aliases": {
   "default": "sebul",
   "classic": "sebul",
