@@ -146,7 +146,7 @@
           <pre id="c-npm"><code>npm install --save-exact @tty.link/font-kku@0.1.5</code></pre>
         </div>
         <p>
-          아래 두 파일을 같은 폴더에 저장하세요. 입력창에 ‘마음과 값’을 적으면 제목도 바뀝니다.
+          아래 두 파일을 같은 폴더에 저장하세요. ‘마음과 값’을 입력하면 화면과 탭 제목이 함께 바뀝니다. 입력을 지우면 ‘봄날’로 돌아옵니다.
           번들러에서는 바탕 CSS와 사용할 글꼴 CSS를 직접 가져옵니다. 글꼴 이름을 비운 기본 세벌식도 <code>sebul.css</code>를 씁니다.
         </p>
         <div class="k-code">
@@ -155,15 +155,16 @@
 &lt;html lang="ko"&gt;
 &lt;meta charset="utf-8"&gt;
 &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
-&lt;title&gt;내 제목&lt;/title&gt;
+&lt;title&gt;봄날&lt;/title&gt;
 &lt;link rel="stylesheet" href="./app.css"&gt;
 &lt;style&gt;
   body { display: grid; justify-items: start; gap: 1rem; max-width: 36rem;
          margin: 10vh auto; padding: 0 1rem; color: #263453; background: #fbf8f2; }
+  h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
   input { font: inherit; padding: .5rem; }
 &lt;/style&gt;
-&lt;label&gt;제목 &lt;input id="text" value="봄날"&gt;&lt;/label&gt;
-&lt;h1 id="title" class="font-kku" data-size="48"&gt;봄날&lt;/h1&gt;
+&lt;label&gt;제목 입력 &lt;input id="text" placeholder="예) 마음과 값"&gt;&lt;/label&gt;
+&lt;h1 id="title" class="font-kku" data-size="48" data-wrap-unit="glyph"&gt;봄날&lt;/h1&gt;
 &lt;script type="module" src="./app.js"&gt;&lt;/script&gt;
 &lt;/html&gt;</code></pre>
         </div>
@@ -175,8 +176,11 @@ import "@tty.link/font-kku/profiles/sebul.css";
 
 const input = document.querySelector("#text");
 const title = document.querySelector("#title");
+const initial = document.title;
 function update() {
-  FontKku.render(title, { text: input.value });
+  const text = input.value.trim() || initial;
+  document.title = text;
+  FontKku.refresh(title, { text });
 }
 input.addEventListener("input", update);
 update();</code></pre>
@@ -184,7 +188,7 @@ update();</code></pre>
         <p>예를 들어 esbuild로 묶으면 <code>app.js</code>와 <code>app.css</code>가 함께 생깁니다. 그 두 파일과 <code>index.html</code>을 같은 폴더에 두고 정적 서버로 엽니다.</p>
         <div class="k-code">
           <div class="k-code-bar"><span>터미널 · 예제 폴더</span><button type="button" data-copy="#c-bundler-run">복사</button></div>
-          <pre id="c-bundler-run"><code>npx esbuild main.js --bundle --format=esm --loader:.svg=file --outfile=app.js
+          <pre id="c-bundler-run"><code>npx esbuild@0.25.12 main.js --bundle --format=esm --loader:.svg=file --outfile=app.js
 python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
         </div>
         <p>
