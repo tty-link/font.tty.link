@@ -32,7 +32,6 @@
   var BAR_VOWELS = "ㅗㅛㅜㅠㅡ";
   var DRAW_SET = "landing-draw";
   var DRAFT_KEY = "font-kku:landing-draft";
-  var HANDOFF_KEY = "font-kku:studio-handoff";
   var DEFAULT_TEXT = "다람쥐 헌 쳇바퀴에 타고파";
   var SVG_NS = "http://www.w3.org/2000/svg";
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -713,7 +712,7 @@
     pressGroup("[data-try-paint]", "data-try-paint", paint);
   }
   $$("[data-try-paint]", maker).forEach(function (button) {
-    button.addEventListener("click", function () { paintSpecimen(button.dataset.tryPaint); });
+    button.addEventListener("click", function () { paintSpecimen(button.dataset.tryPaint); renderWeb(info()); });
   });
   paintSpecimen(specimen.dataset.try);
 
@@ -731,20 +730,28 @@
   }
 
   function heroText() {
-    return (input.value || "").trim() || DEFAULT_TEXT;
+    return input.value.trim() ? input.value : DEFAULT_TEXT;
+  }
+
+  function previewText() {
+    return window.FontKkuDemo.previewText(heroText());
   }
 
   function sendDrawing(cells, width, text) {
-    return storeWrite(HANDOFF_KEY, { v: 1, from: "landing", width: width, text: text, cells: cells, at: Date.now() });
+    return site.sendDrawing(cells, width, text);
   }
 
   function handoffToStudio(event) {
     if (!sendDrawing(currentCells(), state.width, heroText())) {
       event.preventDefault();
-      metaOut.textContent = "브라우저 저장 공간이 막혀 작업실에 옮기지 못했어요. 페이지 코드를 복사해 두세요.";
+      var message = event.currentTarget.hasAttribute("data-about-studio") ? $("[data-about-error]") : metaOut;
+      message.hidden = false;
+      message.textContent = "브라우저 저장 공간이 막혀 작업실에 옮기지 못했어요. 페이지 코드를 복사해 두세요.";
     }
   }
-  $("[data-maker-studio]", maker).addEventListener("click", handoffToStudio);
+  $$("[data-maker-studio], [data-about-studio]", maker).forEach(function (link) {
+    link.addEventListener("click", handoffToStudio);
+  });
   $("[data-maker-cta]", maker).addEventListener("click", function (event) {
     if (state.mode === "draw" && state.edited.length) handoffToStudio(event);
   });
@@ -800,27 +807,27 @@
     state.vary = !state.vary;
     varyButton.setAttribute("aria-pressed", String(state.vary));
     applyHeroOptions();
+    renderWeb(info());
   });
 
   // ── 문장 ────────────────────────────────────────────────────
   var form = $("[data-maker-form]", maker);
   var input = form.querySelector("input");
+  var exampleTimer = 0;
 
-  function applyText(event) {
-    FK.refresh(host, { text: heroText() });
-    if (event !== false && !(event && event.isComposing)) {
-      maker.dispatchEvent(new CustomEvent("maker-text", { detail: input.value }));
-    }
+  function applyText() {
+    FK.refresh(host, { text: previewText() });
+    scheduleExamples();
     renderCount();
   }
   form.addEventListener("submit", function (event) { event.preventDefault(); });
-  input.addEventListener("input", applyText);
-  input.addEventListener("compositionend", applyText);
+  window.FontKkuDemo.bindPhrase(input, applyText);
+  if (input.value !== input.defaultValue) applyText();
   var examples = ["봄밤에 쓴 손편지", "반가워, 나의 한글!", "별빛 아래 걷는 우리", DEFAULT_TEXT];
   var example = 0;
   $("[data-try-next]", maker).addEventListener("click", function () {
     input.value = examples[example++ % examples.length];
-    applyText();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 
   // ── 처음: 8칸이 획순대로 그어지는 동안에도 견본은 읽고 고칠 수 있다 ─────────
@@ -859,7 +866,7 @@
     setText: function (text) {
       if (input.value === text) return;
       input.value = text;
-      applyText(false);
+      applyText();
     },
     affected: function (key) { return affected(currentSet(), key); },
     deps: function () { return deps(currentSet()); },
@@ -868,18 +875,21 @@
     ORDER: ORDER
   };
 
-  // ── 다른 페이지에서 그리러 온 길: index.html#maker-draw ───────────────────
+  // ── 다른 페이지에서 그리러 온 길: about.html#maker-draw ───────────────────
   /* 사례·글꼴 페이지의 '8칸 그리러 가기'가 여기로 온다. 데모로 옮기고 '✎ 직접 그리기'(남겨 둔 그림이 있으면 '이어 그리기')를
    * 누른 것처럼 그리기 칸을 연다. #maker는 id라 브라우저가 옮긴다 — 둘 다 landing.css의 scroll-margin-top으로 붙은 머리말 아래 */
-  var DRAW_HASH = "#maker-draw";
+  function drawHash() {
+    return location.hash === "#maker-draw" || new URLSearchParams(location.hash.slice(1)).get("anchor") === "maker-draw";
+  }
   /* 8칸 줄을 붙은 머리말·글꼴 바 바로 아래에 세운다 — [data-maker]는 main 전체라 그 위치로는 옮길 수 없다 */
   function toMaker() {
     jumpTo(window.scrollY + cellsMount.getBoundingClientRect().top - stuckBottom() - 12);
     revealPad();
   }
   function followHash() {
-    if (location.hash !== DRAW_HASH) return false;
-    enterDraw(state.selected || "ㄱ");
+    if (!drawHash()) return false;
+    var cell = new URLSearchParams(location.hash.slice(1)).get("cell");
+    enterDraw(ORDER.indexOf(cell) >= 0 ? cell : state.selected || "ㄱ");
     toMaker();
     return true;
   }
@@ -898,7 +908,7 @@
       window.addEventListener(type, function () { userMoved = true; }, { passive: true, once: true });
     });
     var settle = function () {
-      if (location.hash !== DRAW_HASH || userMoved) return false;
+      if (!drawHash() || userMoved) return false;
       toMaker();
       return true;
     };
@@ -1030,12 +1040,29 @@
   var webSize = $("[data-web-size]");
   function renderWeb(current) {
     if (!webCode) return;
-    webCode.textContent = pageCode(current, "오늘의 기록");
+    webCode.textContent = pageCode(current, heroText());
     if (webSize) {
       var bytes = new Blob([JSON.stringify(current.cells)]).size;
       webSize.textContent = "그린 칸 " + Object.keys(current.cells).length + "개, 칸 자료 " + num(bytes) + "바이트 — 이것이 글꼴 전부입니다. 나머지는 런타임이 조립합니다.";
     }
   }
+
+  // 본문 견본은 조합이 끝나고 잠깐 쉰 뒤에만 바꿔, 첫 무대의 입력 반응을 늦추지 않는다.
+  function scheduleExamples() {
+    clearTimeout(exampleTimer);
+    exampleTimer = setTimeout(function () {
+      var text = previewText();
+      $$("[data-answer-host], [data-about-expression], [data-web-host]").forEach(function (node) {
+        if (node.dataset.source !== text) FK.refresh(node, { text: text });
+      });
+      // ㅅ이 쓰이지 않는 문장이라면 ㅅ 변화가 보이는 원래 예문을 유지한다.
+      var fix = $("[data-fix-host]");
+      var sample = textAffected(currentSet(), "ㅅ", text) ? text : "소소한 저녁, 찻집에서 쉬자";
+      if (fix && fix.dataset.source !== sample) FK.refresh(fix, { text: sample });
+      renderWeb(info());
+    }, 140);
+  }
+  scheduleExamples();
 
   var followTimer = 0;
   window.FontKkuLanding.on(function (current) {
