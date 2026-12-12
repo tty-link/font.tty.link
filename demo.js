@@ -232,17 +232,7 @@
     /* 경계 보기는 검증용 — 개발 도구와 작업실에서만 보인다. */
     var tooling = Boolean(findDevPage(activeSlug)) || (aliases[activeSlug] || activeSlug) === "font-studio";
     mount.innerHTML = navMarkup(activeSlug) + (tooling ? debugToggleMarkup(enabled) : "");
-    // 다른 메뉴에서 소개로 돌아올 때 이 탭에서 보던 세계만 이어 준다.
-    if (activeSlug !== "index") {
-      try {
-        var world = sessionStorage.getItem("font-kku:world-id");
-        if (world && /^[a-z][a-z0-9-]*$/.test(world)) {
-          document.querySelectorAll('[data-demo-nav-link="index"], .k-brand[href="./index.html"]').forEach(function (link) {
-            link.href = "./index.html?world=" + encodeURIComponent(world);
-          });
-        }
-      } catch (_) { /* 저장 공간이 없으면 원래 링크를 쓴다. */ }
-    }
+    // 소개 링크는 공통 입구로 둔다. 방문·고정·유지 설정의 판정은 홈에서 한 번만 한다.
     renderPageContext(activeSlug);
     setupTopbarScrollState();
     setupScrollReveal();

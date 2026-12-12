@@ -35,6 +35,20 @@
 .wh-home .wh-header {justify-content:space-between;padding:12px 0;border-bottom:1px solid color-mix(in srgb,currentColor 24%,transparent);font-size:.875rem;}
 .wh-home .wh-number {font:600 .84rem var(--k-mono);color:var(--world-hi)}
 .wh-home .wh-tools {gap:10px}
+.wh-home .wh-copy-link {display:grid; place-items:center; min-width:28px; min-height:32px; opacity:.85; margin-left:-7px}
+.wh-home .wh-copy-link:hover {opacity:1}
+.wh-current b,.wh-tools {white-space:nowrap}
+.wh-clock {position:relative; display:inline-grid; align-items:center}
+.wh-pace {
+  appearance:none; color:inherit; background:transparent; border:1px solid #8888;
+  cursor:pointer; border-radius:24px; padding:7px 24px 7px 12px; font:inherit; font-weight:650;
+}
+.wh-pace option {background:white; color:#202020}
+.wh-clock::after {content:""; position:absolute;right:12px; width:5px;height:5px;transform:translateY(-2px) rotate(45deg);border:solid currentColor;border-width:0 1.6px 1.6px 0;pointer-events:none}
+.wh-counting .wh-clock::before {content:"";position:absolute;inset:auto 12px 0;height:3px;border-radius:4px;background:var(--world-hi);transform-origin:left;animation:wh-until 10s linear forwards}
+@keyframes wh-until {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+.wh-home .wh-note {overflow-wrap:anywhere}
+.wh-under > span {min-width:0}
 .wh-home .wh-arrow {display:grid;place-items:center;inline-size:36px;block-size:36px;border-radius:50%;border:1px solid #8887;line-height:1;font-size:19px;}
 .wh-home .wh-all {background:var(--world-ink);color:var(--world-paper);border-radius:40px;padding:8px 16px;}
 .wh-grid {display:inline-block; margin:0 7px 6px 8px; width:5px; height:5px; background:currentColor; box-shadow:7px 0, 0 7px, 7px 7px; border-radius:1px}
@@ -127,6 +141,9 @@
 @media(max-width:720px){
   .wh-home .wh-header{padding:8px 0;font-size:13px;gap:6px}
   .wh-home .wh-current {gap:7px}
+  .wh-pace {font-size:12px; padding:6px 17px 6px 7px;min-height:32px}
+  .wh-clock::after {right:8px}
+  .wh-home .wh-copy-link {margin-left:-4px; min-width:22px}
   .wh-number {font-size:11px!important}
   .wh-home .wh-tools {gap:7px}
   .wh-home .wh-arrow,.wh-eyebrow {display:none}
@@ -169,6 +186,14 @@
   .wh-tabs button::before {display:block}
   .wh-read > div {grid-template-columns:1fr;gap:5px}
   .wh-cards .wh-window {height:112px}
+}
+@media(max-width:480px){
+  .wh-home .wh-number {display:none}
+  .wh-home .wh-all {padding-inline:10px}
+}
+@media(max-width:373px){
+  .wh-home .wh-random,.wh-grid {display:none}
+  .wh-home .wh-tools {gap:5px}
 }
 @media(max-width:355px){
   .wh-home .wh-random,.wh-input span {display:none}

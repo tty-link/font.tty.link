@@ -6,6 +6,7 @@
   const FAILED = "font-kku:worlds:failed";
   const LIST = "font-kku:worlds:list";
   const DAY = 86400000;
+  const speeds = { "60":"자동 1분", "180":"자동 3분", "300":"자동 5분", visit:"방문마다", keep:"그대로" };
 
   function parsed(raw) {
     try { return JSON.parse(raw) || {}; } catch (_) { return {}; }
@@ -37,7 +38,8 @@
       const raw = saved.version === 1 ? saved : {};
       return {
         seen: setOf(raw.seen), round: setOf(raw.round), favorites: setOf(raw.favorites),
-        pinned: clean(raw.pinned), last: clean(raw.last)
+        pinned: clean(raw.pinned), last: clean(raw.last),
+        pace: Object.hasOwn(speeds, raw.pace) ? String(raw.pace) : null
       };
     }
     let data = hydrate(read(store, RECORD));
@@ -45,7 +47,7 @@
     let nextRound = null;
     function snapshot() {
       return { version: 1, seen: [...data.seen], round: [...data.round], favorites: [...data.favorites],
-        pinned: data.pinned, last: data.last };
+        pinned: data.pinned, last: data.last, ...(data.pace ? { pace:data.pace } : {}) };
     }
     function save() { write(store, RECORD, snapshot()); }
     function isNew(world) {
@@ -71,6 +73,18 @@
       // 뒤로 돌아온 세계만 이번 바퀴에 남았을 수도 있다. 뽑은 곳을 실제로 열 때 새 바퀴를 시작한다.
       if (!remaining.length) nextRound = picked.id;
       return picked;
+    }
+    // 처음 열기·메뉴 복귀·새로고침에만 첫 화면 설정을 적용한다. 직접 고른 주소는 항상 우선한다.
+    function arrival(previousId) {
+      const start = data.pinned || (data.pace === "keep" && (clean(previousId) || data.last));
+      if (start && !failed.has(start)) return resolve(start);
+      return pick(clean(previousId) || data.last);
+    }
+    function setPace(value) {
+      if (!Object.hasOwn(speeds, value)) return;
+      data.pace = String(value);
+      data.pinned = null;
+      save();
     }
     function visit(value) {
       const id = clean(value);
@@ -115,7 +129,7 @@
         (!filters.favorites || data.favorites.has(w.id)) &&
         (!filters.fresh || isNew(w)));
     }
-    return { worlds, resolve, pick, visit, fail, favorite, pin, clear, search, isNew, snapshot,
+    return { worlds, resolve, pick, arrival, setPace, visit, fail, favorite, pin, clear, search, isNew, snapshot,
       sync: raw => { data = hydrate(parsed(raw)); } };
   }
 
@@ -143,7 +157,40 @@
     b.type = "button";
     return b;
   }
-  function destination(world) { return "./index.html?world=" + encodeURIComponent(world.id); }
+  const motion = root.matchMedia("(prefers-reduced-motion: reduce)");
+  function pace() {
+    const state = catalog.snapshot();
+    if (state.pinned) return "pinned";
+    const selected = state.pace || "60";
+    return motion.matches && Number(selected) ? "visit" : selected;
+  }
+  function changed() { root.dispatchEvent(new Event("world-preference")); }
+  function paceControl(select, onChange) {
+    if (!select.options.length) {
+      select.add(new Option("고정 중", "pinned"));
+      for (const [value, name] of Object.entries(speeds)) select.add(new Option(name, value));
+      select.onchange = () => {
+        catalog.setPace(select.value);
+        select.blur();
+        changed();
+        onChange?.();
+      };
+    }
+    const value = pace();
+    for (const option of select.options) {
+      option.hidden = option.value === "pinned" && value !== "pinned";
+      option.disabled = option.value === "pinned" || !!(Number(option.value) && motion.matches);
+    }
+    select.value = value;
+    select.title = value === "pinned" ? "첫 화면 고정 중 · 다른 방식을 선택하면 고정을 풀어요" :
+      value === "keep" ? "새로고침과 메뉴 복귀 때 보던 세계를 유지해요" :
+      value === "visit" ? "새로고침과 메뉴 복귀 때만 다른 세계를 열어요" :
+      "새로고침하거나 첫 화면에서 " + Number(value)/60 + "분 동안 쉬면 다음 세계를 열어요";
+  }
+  function destination(world, topic) {
+    const home = location.protocol === "file:" ? "./index.html" : "./";
+    return home + "#world=" + encodeURIComponent(world.id) + (topic ? "&topic=" + encodeURIComponent(topic) : "");
+  }
   const direct = document.querySelector("[data-world-catalog]");
   let dialog = null;
   let refresh = null;
@@ -178,6 +225,10 @@
         <button type="button" class="wc-random">무작위로 열기</button>
         <span class="wc-pinned"></span>
       </div>
+      <div class="wc-pace" ${worlds.length < 2 ? "hidden" : ""}>
+        <label>세계 전환 <select aria-label="세계 전환 방식"></select></label>
+        <p></p>
+      </div>
       <div class="wc-filters" role="search" aria-label="세계 찾기">
         <input type="search" placeholder="세계 이름 찾기" aria-label="세계 이름 찾기" autocomplete="off">
         <select aria-label="분류"><option value="">모든 분류</option></select>
@@ -204,7 +255,7 @@
     const pinned = find(".wc-pinned");
     const notice = find(".wc-notice");
     const search = find("input[type=search]");
-    const category = find("select");
+    const category = find(".wc-filters select");
     const checks = [...container.querySelectorAll(".wc-checks input")];
     const grid = find(".wc-grid");
     const reset = find(".wc-reset");
@@ -247,7 +298,13 @@
     function summary() {
       const state = catalog.snapshot();
       progress.textContent = "본 세계 " + state.seen.length + " / " + worlds.length;
-      pinned.textContent = "첫 화면 · " + (catalog.resolve(state.pinned)?.name || "무작위");
+      const control = find(".wc-pace select");
+      paceControl(control, summary);
+      pinned.textContent = "첫 화면 · " + (catalog.resolve(state.pinned)?.name ||
+        (pace() === "keep" ? "최근 세계" : "무작위"));
+      find(".wc-pace p").textContent = control.title + ". " +
+        (motion.matches ? "동작 줄이기가 켜져 있어 시간에 따른 전환은 쉬어요." :
+          Number(pace()) ? "입력 중이거나 아래로 내려가서 읽을 때는 바뀌지 않아요." : "주소로 들어오면 지정한 세계를 열어요.");
       find(".wc-storage").hidden = !limited;
       for (const tile of grid.children) {
         const id = tile.dataset.worldId;
@@ -308,7 +365,7 @@
             grid.lastElementChild?.querySelector(".wc-favorite") || reset).focus();
         } else summary();
       };
-      pin.onclick = () => { catalog.pin(world.id); summary(); };
+      pin.onclick = () => { catalog.pin(world.id); changed(); summary(); };
       copy.onclick = () => share(world);
       controls.append(fav, pin, copy);
       tile.append(anchor, controls);
@@ -370,8 +427,9 @@
       remember();
     };
     find(".wc-clear").onclick = () => {
-      if (!confirm("본 세계와 즐겨찾기, 첫 화면 고정을 모두 지울까요?")) return;
+      if (!confirm("본 세계와 즐겨찾기, 전환 설정, 첫 화면 고정을 모두 지울까요?")) return;
       catalog.clear();
+      changed();
       notice.textContent = "세계 기록을 지웠어요.";
       render();
     };
@@ -409,7 +467,7 @@
     // 주소를 직접 연 경우에도 닫기 한 번으로 현재 세계의 첫 화면이 나온다.
     const state = history.state || {};
     if (location.hash === "#worlds" && !state.worldCatalog) {
-      history.replaceState(state, "", location.pathname + location.search);
+      history.replaceState(state, "", currentId ? "#world=" + encodeURIComponent(currentId) : location.pathname + location.search);
     }
     if (location.hash !== "#worlds") history.pushState({ ...state, worldCatalog: true }, "", "#worlds");
     dialog = element("dialog", "wc-panel wc-dialog");
@@ -431,6 +489,7 @@
       panel.close();
       panel.remove();
       dialog = null;
+      changed();
       if (chosen) choose(chosen);
       else if (previous?.isConnected) previous.focus({ preventScroll: true });
     }
@@ -445,10 +504,12 @@
     const dispose = mount(panel, { currentId, text, preview, choose: back, close: () => back() });
     if (document.activeElement === panel) panel.querySelector(".wc-close").focus({ preventScroll: true });
   }
-  root.WorldCatalog = { ...catalog, open, isOpen: () => !!dialog };
+  root.WorldCatalog = { ...catalog, open, pace, paceControl, destination, isOpen: () => !!dialog };
+  motion.addEventListener("change", () => { changed(); refresh?.(); });
   root.addEventListener("storage", event => {
     if (event.key !== RECORD && event.key !== null) return;
     catalog.sync(event.newValue);
+    changed();
     refresh?.();
   });
   if (direct && worlds.length) {
