@@ -23,6 +23,11 @@
     <script src="./landing-ai-sets.js"></script>
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./landing.css" />
+    <link rel="preload" as="script" href="./worlds/registry.js" />
+    <link rel="preload" as="script" href="./worlds/host.js" />
+    <link rel="stylesheet" href="./worlds/preview.css" />
+    <link rel="stylesheet" href="./worlds/catalog.css" />
+    <link rel="stylesheet" href="./worlds/host.css" />
   </head>
 
   <body>
@@ -36,21 +41,24 @@
       </div>
     </header>
 
-    <!-- 소개는 다섯 화면이다: 무대 · 칸 하나를 고치면 · 대화창 답 하나가 글꼴 하나 · 자모마다(특장점 격자) · 내 페이지에.
+    <!-- 도입과 이야기 사이에 여덟 칸 제작기를 한 번만 둔다. 세계가 열리지 않아도 아래 소개는 그대로 작동한다.
          [data-maker]가 main 전체를 감싸 글꼴 바(세트 탭)가 페이지를 따라다니고, 고른 8칸으로 [data-follow-set] 제목과 견본이 모두
          다시 그려진다(landing-maker.js). 논증(비교표·무게·한계 표)은 문서로 보냈다 — 소개는 보여 주고 만지게 하는 데서 끝낸다.
          id="maker": 다른 페이지가 #maker-draw로 '✎ 직접 그리기'를 연 채로 데려온다 -->
-    <main class="k-maker" id="maker" data-maker>
+    <main class="k-maker" data-maker>
+      <div data-world-mount></div>
+      <p class="k-wrap" role="status" data-world-alert hidden></p>
+      <div id="maker"></div>
       <div class="k-fontbar">
         <div class="k-wrap k-fontbar-inner">
-          <span class="k-fontbar-label">이 페이지의 글꼴</span>
+          <span class="k-fontbar-label">여덟 칸 직접 써 보기</span>
           <div class="k-chips k-fontbar-sets" role="tablist" aria-label="8칸 그림 세트" data-maker-tabs>
             <button type="button" role="tab" aria-selected="true" data-maker-set="claude-marker-1">AI · 마커</button>
             <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="claude-balloon-2">AI · 풍선</button>
             <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="claude-pen-1">AI · 가는 펜</button>
             <button type="button" role="tab" aria-selected="false" tabindex="-1" data-maker-set="draw">✎ 직접 그리기</button>
           </div>
-          <p class="k-fontbar-note">제목과 견본이 모두 지금 고른 8칸으로 다시 그려집니다</p>
+          <p class="k-fontbar-note">아래 제목과 견본에 적용됩니다</p>
         </div>
       </div>
 
@@ -130,6 +138,8 @@
           <p class="k-note">그린 칸은 이 브라우저에 남습니다 — 다시 와서 '✎ 이어 그리기'를 누르면 그대로 열립니다. <button type="button" class="k-inline-btn" data-maker-forget>그린 칸 지우기</button></p>
         </div>
       </section>
+
+      <div data-world-story></div>
 
       <!-- 2. 칸 하나를 고치면 — ㅅ 칸만 바꿔 'landing-fix' 세트로 다시 등록한다(landing-sections.js). ㅅ 칸으로 그은 획만 빨갛다 -->
       <section class="k-section k-sec" id="fix" aria-labelledby="fix-title">
@@ -359,10 +369,10 @@
           <!-- 사례: 쓰임이 다른 셋을 실제 HTML을 줄여 보인다(landing-sections.js, examples/index.json) -->
           <div class="k-more" id="more">
             <h3 class="k-sub">그대로 쓰고, 고쳐 쓰고, 새로 만드는 사례</h3>
-            <p class="k-note">청첩장·네온 간판·예능 자막·한글 학습지처럼 쓰임이 다른 사례 <span data-cases-count>16</span>가지가 모두 HTML 한 장입니다. 글만 바꾸거나, 글씨를 내가 그린 8칸으로 갈아 끼우거나, 요청 글을 만들어 AI에게 새 페이지를 부탁합니다.</p>
+            <p class="k-note">청첩장·네온 간판·예능 자막·한글 학습지처럼 쓰임이 다른 사례가 모두 HTML 한 장입니다. 글만 바꾸거나, 글씨를 내가 그린 8칸으로 갈아 끼우거나, 요청 글을 만들어 AI에게 새 페이지를 부탁합니다.</p>
             <div class="k-cases" data-cases></div>
             <p class="k-case-links" data-case-links hidden></p>
-            <p class="k-after"><a class="k-btn" href="./showcase.html"><span>사례 <span data-cases-count>16</span>가지 모두 보기</span></a></p>
+            <p class="k-after"><a class="k-btn" href="./showcase.html"><span>활용 갤러리에서 모두 보기</span></a></p>
           </div>
 
           <p class="k-limits" id="limits"><strong>맞지 않을 때.</strong> 폰꾸는 제목·이름·짧은 문구용이고 브라우저에서 자바스크립트가 필요합니다. 긴 본문, 스크립트가 막힌 곳, 옛한글에는 맞지 않고, 고정된 제목 하나라면 웹폰트가 더 가볍습니다. <a href="./docs.html#start">문서 · 설치와 무게</a></p>
@@ -396,6 +406,11 @@
           </div>
         </div>
       </section>
+      <div class="k-wrap wh-end" data-world-end hidden>
+        <a href="./showcase.html">활용 작품 보기 ↗</a>
+        <a href="./worlds.html">모든 세계</a>
+        <a data-world-suggest></a>
+      </div>
     </main>
 
     <footer class="k-footer">
@@ -425,6 +440,11 @@
         }
       })();
     </script>
+    <script src="./worlds/registry.js"></script>
+    <script src="./worlds/preview.js"></script>
+    <script src="./worlds/catalog.js"></script>
+    <script src="./worlds/stage.js"></script>
+    <script src="./worlds/host.js"></script>
     <script src="./landing-maker.js"></script>
     <script src="./landing-sections.js"></script>
   </body>

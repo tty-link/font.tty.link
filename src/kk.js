@@ -110,7 +110,35 @@
     });
   }
 
+  var localFiles = {};
+  function localGallery(key) {
+    if (!localFiles[key]) {
+      localFiles[key] = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "./examples/" + key.toLowerCase() + ".local.js";
+        script.onload = function () { resolve(window["FontKkuLocal" + key]); };
+        script.onerror = reject;
+        document.head.append(script);
+      }).catch(function (error) {
+        delete localFiles[key];
+        throw error;
+      });
+    }
+    return localFiles[key];
+  }
+
+  function exampleIndex() {
+    if (location.protocol === "file:") return localGallery("Index");
+    return fetchText("./examples/index.json").then(JSON.parse);
+  }
+
   function fetchText(path) {
+    if (location.protocol === "file:" && /^\.\/examples\/[a-z0-9-]+\.html$/.test(path)) {
+      return localGallery("Sources").then(function (sources) {
+        if (typeof sources[path] !== "string") throw new Error(path);
+        return sources[path];
+      });
+    }
     return fetch(new URL(path, location.href).href).then(function (response) {
       if (!response.ok) {
         throw new Error(String(response.status));
@@ -167,6 +195,8 @@
     RUNTIME: RUNTIME,
     SKILL_URL: SKILL_URL,
     SITE_URL: SITE_URL,
+    exampleIndex: exampleIndex,
+    fetchText: fetchText,
     copyText: copyText,
     toCdn: toCdn,
     download: download,

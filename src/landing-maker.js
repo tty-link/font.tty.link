@@ -734,8 +734,12 @@
     return (input.value || "").trim() || DEFAULT_TEXT;
   }
 
+  function sendDrawing(cells, width, text) {
+    return storeWrite(HANDOFF_KEY, { v: 1, from: "landing", width: width, text: text, cells: cells, at: Date.now() });
+  }
+
   function handoffToStudio(event) {
-    if (!storeWrite(HANDOFF_KEY, { v: 1, from: "landing", width: state.width, text: heroText(), cells: currentCells(), at: Date.now() })) {
+    if (!sendDrawing(currentCells(), state.width, heroText())) {
       event.preventDefault();
       metaOut.textContent = "브라우저 저장 공간이 막혀 작업실에 옮기지 못했어요. 페이지 코드를 복사해 두세요.";
     }
@@ -802,12 +806,16 @@
   var form = $("[data-maker-form]", maker);
   var input = form.querySelector("input");
 
-  function applyText() {
+  function applyText(event) {
     FK.refresh(host, { text: heroText() });
+    if (event !== false && !(event && event.isComposing)) {
+      maker.dispatchEvent(new CustomEvent("maker-text", { detail: input.value }));
+    }
     renderCount();
   }
   form.addEventListener("submit", function (event) { event.preventDefault(); });
   input.addEventListener("input", applyText);
+  input.addEventListener("compositionend", applyText);
   var examples = ["봄밤에 쓴 손편지", "반가워, 나의 한글!", "별빛 아래 걷는 우리", DEFAULT_TEXT];
   var example = 0;
   $("[data-try-next]", maker).addEventListener("click", function () {
@@ -847,6 +855,12 @@
   window.FontKkuLanding = {
     on: function (fn) { listeners.push(fn); fn(info()); },
     state: info,
+    sendDrawing: sendDrawing,
+    setText: function (text) {
+      if (input.value === text) return;
+      input.value = text;
+      applyText(false);
+    },
     affected: function (key) { return affected(currentSet(), key); },
     deps: function () { return deps(currentSet()); },
     pageCode: function () { return pageCode(info(), heroText()); },

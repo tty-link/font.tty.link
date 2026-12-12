@@ -1,0 +1,32 @@
+{
+  "id": "vending",
+  "name": "글꼴 자판기",
+  "description": "여덟 칸의 필체와 변주를 골라 조합합니다.",
+  "order": 60,
+  "category": [
+    "만들기",
+    "상호작용"
+  ],
+  "features": [
+    "make",
+    "build",
+    "express",
+    "edit",
+    "use"
+  ],
+  "lead": "make",
+  "appearance": "light",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "어떤 글씨로\n뽑아 드릴까요?",
+  "intro": "폰꾸는 손으로 그린 여덟 칸도, AI에게 부탁한 여덟 칸도 한글 글꼴로 만듭니다.",
+  "action": "필체 바꿔 뽑기",
+  "colors": [
+    "#aaead6",
+    "#103f35",
+    "#9d1450",
+    "#ee6292",
+    "#6bcaac"
+  ]
+}

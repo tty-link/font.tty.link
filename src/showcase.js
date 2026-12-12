@@ -439,6 +439,12 @@
     var visible;
     var current;
 
+    function showFrame(path) {
+      // file: 문서끼리도 서로 다른 출처로 취급하는 브라우저가 있다.
+      if (location.protocol === "file:") frame.src = path;
+      else frame.contentWindow.location.replace(new URL(path, location.href).href);
+    }
+
     function show(index) {
       current = (index + visible.length) % visible.length;
       var item = byFile[visible[current].dataset.case];
@@ -452,7 +458,7 @@
       remixLink.dataset.remixPick = item.file;
       frame.title = item.title + " 미리보기";
       // 이전·다음 작품으로 넘길 때 브라우저 뒤로 가기에 프레임 주소를 쌓지 않는다.
-      frame.contentWindow.location.replace(new URL(path, location.href).href);
+      showFrame(path);
     }
 
     mount.addEventListener("click", function (event) {
@@ -471,7 +477,7 @@
     function close() { viewer.close(); }
     // 포커스가 작품 안에 있어도 Esc로 돌아갈 수 있다.
     frame.addEventListener("load", function () {
-      if (!viewer.open || !frame.contentDocument) return;
+      if (!viewer.open || location.protocol === "file:" || !frame.contentDocument) return;
       frame.contentDocument.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !event.defaultPrevented) close();
       });
@@ -479,11 +485,11 @@
     $("[data-viewer-close]", viewer).addEventListener("click", close);
     remixLink.addEventListener("click", close);
     viewer.addEventListener("close", function () {
-      if (!viewer.open) frame.contentWindow.location.replace("about:blank");
+      if (!viewer.open) showFrame("about:blank");
     });
   }
 
-  /* listed: 사례 목록을 읽었는지 — 못 읽었으면(file://) 받은 답이 있는지 모르니 그 말을 하지 않는다 */
+  /* listed: 사례 목록을 읽었는지 — 못 읽었으면 받은 답이 있는지 모르니 그 말을 하지 않는다 */
   function renderEvidence(listed) {
     var out = $("[data-evidence]");
     if (!out) return;
@@ -581,10 +587,7 @@
 
   function loadSource(file) {
     if (!sources[file]) {
-      sources[file] = fetch("./examples/" + file).then(function (response) {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.text();
-      });
+      sources[file] = site.fetchText("./examples/" + file);
       sources[file].catch(function () { delete sources[file]; });
     }
     return sources[file];
@@ -812,6 +815,10 @@
 
   function pickTemplate(file, focus) {
     if (!byFile[file] || !remixable(byFile[file])) return;
+    if (remixBox.hidden) {
+      remixBox.hidden = false;
+      $("[data-remix-off]").hidden = true;
+    }
     chooseTemplate(file);
     if (remix.started) updateRemix();
     else startRemix();
@@ -902,6 +909,10 @@
     });
 
     /* 미리보기 틀은 구획이 화면에 가까워질 때 처음 만든다 — 카드 미리보기 위에 런타임이 하나 더 뜨는 것을 늦춘다 */
+    if (location.protocol === "file:") {
+      $("[data-remix-local]").onclick = function () { pickTemplate(remix.file, true); };
+      return;
+    }
     var section = document.getElementById("remix");
     if (window.IntersectionObserver) {
       var seen = new IntersectionObserver(function (entries) {
@@ -993,16 +1004,18 @@
     $("[data-remix-off]").hidden = false;
   }
 
-  /* file://에서는 fetch가 막힌다(콘솔 오류만 남는다) — 묻지 않고 안내를 보인다 */
-  var listRequest = location.protocol === "file:" ? Promise.reject(new Error("file")) : fetch("./examples/index.json").then(function (response) {
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json();
-  });
-  listRequest.then(function (data) {
+  site.exampleIndex().then(function (data) {
     /* file은 주소·속성에 그대로 들어간다 — 사례 폴더의 파일 이름 꼴만 받는다 */
     items = (data.examples || []).filter(function (item) { return item && /^[a-z0-9-]+\.html$/.test(String(item.file)); });
     items.forEach(function (item) { byFile[item.file] = item; });
     mount.innerHTML = items.map(card).join("");
+    if (location.protocol === "file:") {
+      var note = document.createElement("p");
+      note.className = "k-note";
+      note.style.gridColumn = "1 / -1";
+      note.textContent = "이 기기에 저장한 작품 목록(examples/index.json)을 보고 있어요.";
+      mount.append(note);
+    }
     var kinds = kindsOf(data);
     renderFilter(kinds);
     setupViewer();
@@ -1010,7 +1023,7 @@
     renderEvidence(true);
     setupBuilderMade();
     setupLike();
-    if (location.protocol !== "file:") setupRemix();
+    setupRemix();
     followHash();
     window.addEventListener("hashchange", followHash);
   }).catch(function () {

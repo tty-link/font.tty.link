@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://font.tty.link/</loc></url>
+  <url><loc>https://font.tty.link/worlds.html</loc></url>
   <url><loc>https://font.tty.link/showcase.html</loc></url>
   <url><loc>https://font.tty.link/fonts.html</loc></url>
   <url><loc>https://font.tty.link/effects.html</loc></url>
@@ -24,4 +25,5 @@
   <url><loc>https://font.tty.link/examples/hangul-class.html</loc></url>
   <url><loc>https://font.tty.link/examples/game-notice.html</loc></url>
   <url><loc>https://font.tty.link/examples/certificate.html</loc></url>
+  <url><loc>https://font.tty.link/examples/moon-cinema.html</loc></url>
 </urlset>

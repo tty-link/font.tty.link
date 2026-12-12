@@ -473,8 +473,9 @@ def assert_public_pages(page, url: str, label: str) -> None:
         if cards["cards"] != cards["expected"] or not cards["actions"]:
             raise AssertionError(f"{label}: showcase cards do not match examples/index.json {cards!r}")
     else:
-        # file://에서는 fetch가 막힌다 — 목록 대신 안내가 보여야 한다
+        # file://에서는 빌드에 담은 목록을 읽어 카드와 출처 안내를 함께 표시한다.
         page.wait_for_function("() => document.querySelector('[data-showcase]').textContent.includes('index.json')")
+        page.wait_for_selector("[data-showcase] [data-case]")
 
     # 글꼴: 글꼴 축(FontKkuThemes.fonts)마다 견본 행, 시험대 문장이 모든 견본에 닿고, 모든 행에 꾸미기가 있다
     # (테마 갤러리·조합기는 assert_fonts_themes)
@@ -707,7 +708,7 @@ def assert_showcase_page(page, url: str, label: str) -> None:
 
     if label != "server":
         stop()
-        # file://에서는 사례 HTML을 읽을 수 없다 — 고쳐 쓰기 대신 안내, 카드 대신 index.json 안내
+        # file://에서는 고쳐 쓰기를 직접 열 때만 작품 원본 사본을 읽는다.
         state = page.evaluate("() => [document.querySelector('[data-remix-off]').hidden, document.querySelector('[data-remix]').hidden]")
         if state != [False, True]:
             raise AssertionError(f"{label}: file:// should show the remix note instead of the workbench {state!r}")

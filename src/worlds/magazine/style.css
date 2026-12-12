@@ -1,0 +1,9 @@
+.wh-magazine .wh-stage {grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+.wh-magazine .wh-lead {order:1}
+.wh-magazine h1 {font-family:"AppleMyungjo",serif; font-weight:600;}
+.wh-magazine .wh-frame {border-block:3px double;}
+.wh-magazine .wh-frame.oblique .wh-letters { rotate:-7deg; }
+.wh-magazine .wh-frame .wh-letters {transition:rotate .35s}
+.wh-magazine .wh-frame::before {content:"제 01 호　 ·　 오늘의 표제";position:absolute;top:9%;left:6%;font:600 11px var(--k-mono);letter-spacing:.14em}
+.wh-magazine .wh-frame::after {content:"폰꾸　 /　 한글 잡지";position:absolute;bottom:9%;right:6%;font:600 11px var(--k-mono);letter-spacing:.14em}
+@media(max-width:720px){.wh-magazine .wh-frame::before,.wh-magazine .wh-frame::after{font-size:9px;top:auto;bottom:2px}}

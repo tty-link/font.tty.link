@@ -1,0 +1,32 @@
+{
+  "id": "magazine",
+  "name": "한글 잡지",
+  "description": "내 문장을 잡지의 표제로 바꾸고 웹에 옮겨 봅니다.",
+  "order": 40,
+  "category": [
+    "활용",
+    "아트"
+  ],
+  "features": [
+    "use",
+    "build",
+    "edit",
+    "express",
+    "make"
+  ],
+  "lead": "use",
+  "appearance": "dark",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "제목을 바꿔도\n내 글씨 그대로",
+  "intro": "폰꾸로 만든 제목은 웹에서 바로 고칠 수 있는 한글입니다. 여기에 다른 제목을 넣어 보세요.",
+  "action": "다른 제목 넣기",
+  "colors": [
+    "#ca311c",
+    "#fff9ec",
+    "#fff7ae",
+    "#ffd18a",
+    "#a12010"
+  ]
+}

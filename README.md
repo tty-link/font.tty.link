@@ -26,6 +26,23 @@ python3 -m http.server 8494 --bind 127.0.0.1 --directory dist
 
 기존 공개 페이지 주소와 `/lib/` 주소를 유지한다. AI 설명서는 패키지의 `skills/font-kku-use/`를 `/lib/skill/`로 제공한다. 글꼴 작업실 페이지는 사이트 메뉴를 만들고 `FontKkuStudio.mount()`로 패키지의 독립 작업실을 연다. `font`, `src`, `text`와 기존 진입 hash를 전달한다. 기존 프로젝트·초안의 처리는 패키지가 맡는다.
 
+## 홈의 세계와 활용 갤러리
+
+같은 폰꾸를 여러 방식으로 소개한다. 첫 방문의 세계는 무작위로 고른다. 주소의 `?world=factory`, 기존 소개의 `#maker-draw` 같은 해시, 사용자가 고정한 첫 화면을 우선한다. `worlds.html`에서 목록을 바로 열 수 있다. 세계 사이에는 탭 안에서 입력한 문장을 이어 주고, 공유 링크에는 세계 이름과 선택한 주제만 담는다. 여덟 칸 제작기와 다른 메뉴는 공통이다.
+
+### 새 소개 방식 추가
+
+1. `src/worlds/`에 기존 세계 폴더를 복사하고 고유한 소문자 ID로 이름을 바꾼다. `world.json`의 `id`, `main.js`의 `WorldStage.define`, `preview.js`의 `WorldPreview.define`, `style.css`의 `.wh-<id>`를 일치시킨다. 작업 중이면 `status`를 `draft`로 둔다. 공개 목록과 빌드 결과에서 폴더 전체가 빠진다.
+2. `world.json`에 이름, 설명, 첫 문장, 대표 동작, 표시 순서, 분류와 색을 정한다. 색 순서는 바탕, 본문, 강조 글자, 장식, 보조 바탕이다. `story.json`에 장면을 쓰고 각 장면이 무엇을 설명하는지 `covers`에 넣는다. `topics.json`의 조립·수정·제작·표현·웹 활용을 모두 설명하면 순서와 문구는 자유롭다. 여러 주제를 한 장면에서 다룰 때는 대표 주제를 먼저 쓴다.
+3. 무대는 `ctx.show`로 실제 글자를 그리고 `render`와 `action`을 제공한다. `ctx.state`에는 문장이나 DOM을 담지 않는다. `ctx.listen`과 `ctx.animate`는 세계를 닫을 때 정리된다. 추가로 만든 자원은 `dispose`에서 정리한다. 작은 견본은 본편을 불러오지 않고도 그릴 수 있게 한다.
+4. `published`와 첫 공개일 `releasedOn`을 설정하고 빌드한다. `worlds/registry.js`와 목록의 정적 링크는 자동 생성된다. 주소가 바뀐 경우 이전 ID를 `aliases`에 남긴다. 아래 시험을 실행하고 데스크톱과 모바일에서 도입, 다섯 특징, 작업실 전달, 돌아오기를 확인한다.
+
+### 새 활용 작품 추가
+
+`src/examples/`에 단독으로 열리는 HTML을 넣고 `index.json`의 `examples`에 제목, 분류, 소개, 글꼴, 기능, 제작 요청문을 등록한다. `src/sitemap.xml`에 작품 주소를 추가한다. `showcase.html`에서 검색, 크게 보기, 크기 전환, 고쳐 보기와 복사를 확인한다. 작품을 늘려도 홈의 무작위 목록은 그대로다.
+
+웹에서는 작품 목록과 선택한 HTML을 각 주소에서 읽는다. 파일을 직접 열 때는 빌드가 생성한 `examples/index.local.js`를 쓰고, 고쳐 보거나 HTML을 가져갈 때만 `examples/sources.local.js`를 추가로 읽는다. 브라우저가 로컬 파일 사이의 접근을 제한하면 그림 글꼴 등 일부 자산이 보이지 않을 수 있다. 그때는 위의 로컬 서버에서 확인한다.
+
 ## 검증
 
 ```sh

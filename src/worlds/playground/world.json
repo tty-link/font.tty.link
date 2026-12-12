@@ -1,0 +1,31 @@
+{
+  "id": "playground",
+  "name": "한글 놀이터",
+  "description": "글자를 당기고 놓으며 자모의 움직임을 바꿉니다.",
+  "order": 30,
+  "category": [
+    "상호작용"
+  ],
+  "features": [
+    "express",
+    "use",
+    "build",
+    "make",
+    "edit"
+  ],
+  "lead": "express",
+  "appearance": "dark",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "한 글자 안에서\n따로 놀아요",
+  "intro": "폰꾸에서는 한글의 조각마다 움직임을 줄 수 있어요. 받침만 톡 튀어 오르면 어떻게 읽힐까요?",
+  "action": "받침 튕기기",
+  "colors": [
+    "#52239e",
+    "#fff9ec",
+    "#d5ff56",
+    "#ff9f8f",
+    "#8c55d6"
+  ]
+}

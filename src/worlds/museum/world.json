@@ -1,0 +1,32 @@
+{
+  "id": "museum",
+  "name": "한글 박물관",
+  "description": "점과 선을 따라 한글이 만들어지는 원리를 읽습니다.",
+  "order": 70,
+  "category": [
+    "아트",
+    "원리"
+  ],
+  "features": [
+    "build",
+    "make",
+    "edit",
+    "use",
+    "express"
+  ],
+  "lead": "build",
+  "appearance": "light",
+  "releasedOn": "2026-12-12",
+  "status": "published",
+  "aliases": [],
+  "title": "작은 점에서\n한글 한 벌까지",
+  "intro": "폰꾸에서 ㆍ는 ㅏ와 ㅗ를 만드는 짧은 획입니다. 작은 재료들이 어떻게 한 글자가 되는지 살펴보세요.",
+  "action": "여덟 칸 펼치기",
+  "colors": [
+    "#f1ebdc",
+    "#30291f",
+    "#a02b19",
+    "#637854",
+    "#d3cdb6"
+  ]
+}

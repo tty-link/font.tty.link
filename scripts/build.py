@@ -297,6 +297,16 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
             text = OG_IMAGE.sub(lambda m: m.group(1) + urljoin(site_url + name, m.group(2)) + m.group(3), text)
             data = text.encode()
         files[name] = data
+    # file://에서 fetch가 막히는 브라우저용 사본. 웹에서는 기존 JSON과 개별 HTML만 읽는다.
+    if "examples/index.json" in files:
+        sources = {"./" + name: data.decode() for name, data in files.items()
+                   if re.fullmatch(r"examples/[a-z0-9-]+\.html", name)}
+        for key, data in (("Index", json.loads(files["examples/index.json"])), ("Sources", sources)):
+            name = f"examples/{key.lower()}.local.js"
+            if name in files:
+                raise ValueError(f"src/{name} is reserved for the local gallery")
+            encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            files[name] = f"window.FontKkuLocal{key} = {encoded};\n".encode()
     payload = json.dumps(registry, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     files[WORLD_REGISTRY] = ("window.FontKkuWorlds = " + payload + ";\n").encode()
     if registry["worlds"] or "worlds.html" in files:
