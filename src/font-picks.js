@@ -21,7 +21,7 @@
 
     function updateActions() {
       var font = sheets[selected].font;
-      var query = new URLSearchParams({ text: text(), page: "edit" });
+      var query = new URLSearchParams({ page: "edit" });
       if (font.id) query.set("font", font.id);
       find("studio").href = "./font-studio.html?" + query.toString();
       find("about").href = "#" + (font.id || "sebeolsik");
@@ -59,7 +59,7 @@
         host.style.color = sheet.ink;
         host.style.setProperty("--fy-sprite-paint", "mask");
       }
-      host.textContent = text();
+      host.textContent = window.FontKkuDemo.previewText(text());
       sheet.node.querySelector(".fp-stage").replaceChildren(host);
       sheet.host = host;
     }
@@ -96,18 +96,22 @@
     });
 
     function write() {
-      var phrase = text();
+      var phrase = window.FontKkuDemo.previewText(text());
       sheets.forEach(function (sheet) {
         if (sheet.host.dataset.source !== phrase) window.FontKku.refresh(sheet.host, { text: phrase });
       });
       updateActions();
     }
 
-    input.addEventListener("input", write);
+    window.FontKkuDemo.bindPhrase(input, write);
+    // 기본 문장은 작업실에서 이 견본을 열기로 한 때에만 넘긴다.
+    find("studio").addEventListener("click", function () {
+      if (window.FontKkuDemo.readPhrase() === null) input.dispatchEvent(new Event("input"));
+    });
     find("next").addEventListener("click", function () {
       input.value = phrases[phraseIndex];
       phraseIndex = (phraseIndex + 1) % phrases.length;
-      write();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     buttons.forEach(function (button) {
       button.addEventListener("click", function () { switchPreset(button.dataset.picksPreset); });

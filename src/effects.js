@@ -137,10 +137,27 @@
     });
   }
 
+  var textForm = document.querySelector("[data-fx-text-form]");
+  var textInput = textForm && textForm.elements.text;
+  var textTimer = 0;
+  function readText() { return textInput ? textInput.value.trim() : ""; }
+  if (textInput) {
+    window.FontKkuDemo.bindPhrase(textInput, function () {
+      clearTimeout(textTimer);
+      textTimer = setTimeout(applyText, 250);
+    });
+  }
+  var shown = readText();
   cards.forEach(function (card) {
     var id = card.getAttribute("data-fx");
     var stage = card.querySelector("[data-fx-stage]");
-    stage.appendChild(card.querySelector("template[data-fx-html]").content.cloneNode(true));
+    var fragment = card.querySelector("template[data-fx-html]").content.cloneNode(true);
+    var text = card.hasAttribute("data-fx-fixed-text") ? "" : shown;
+    if (text) hostsIn(fragment).forEach(function (host) {
+      host.textContent = window.FontKkuDemo.previewText(text);
+      wrapByGlyph(host);
+    });
+    stage.appendChild(fragment);
 
     var actions = card.querySelector("[data-fx-actions]");
     var codeId = "fx-code-" + id;
@@ -158,7 +175,7 @@
       '<div class="k-code"><div class="k-code-bar"><span>HTML 한 장</span>' +
       '<button type="button" data-copy="#' + codeId + '">복사</button></div>' +
       '<pre id="' + codeId + '"><code></code></pre></div>';
-    details.querySelector("code").textContent = snippet(card);
+    details.querySelector("code").textContent = snippet(card, text);
     card.appendChild(details);
   });
 
@@ -167,9 +184,7 @@
 
   /* 내 문장으로 보기 — 받는 카드의 견본을 그 문장으로 다시 그리고(한 번 도는 움직임은 다시 돈다) 복사할 코드도
    * 같은 문장으로 바꾼다. 비우면 처음 견본 글로. 치는 동안은 잠깐 기다렸다 한 번 그린다. */
-  var textForm = document.querySelector("[data-fx-text-form]");
   if (textForm) {
-    var textInput = textForm.elements.text;
     var textCards = cards.filter(function (card) { return !card.hasAttribute("data-fx-fixed-text"); });
     var samples = new Map();
     textCards.forEach(function (card) {
@@ -183,9 +198,8 @@
         else host.removeAttribute(name);
       });
     };
-    var shown = "";
     var applyText = function () {
-      var text = (textInput.value || "").replace(/\s+/g, " ").trim();
+      var text = readText();
       if (text === shown) return;
       shown = text;
       textCards.forEach(function (card) {
@@ -193,16 +207,11 @@
           var original = samples.get(host);
           if (text) wrapByGlyph(host);
           else restoreWrap(host, original);
-          window.FontKku.refresh(host, { text: text || original.textContent });
+          window.FontKku.refresh(host, { text: window.FontKkuDemo.previewText(text) || original.textContent });
         });
         document.getElementById("fx-code-" + card.getAttribute("data-fx")).firstChild.textContent = snippet(card, text);
       });
     };
-    var textTimer = 0;
-    textInput.addEventListener("input", function () {
-      clearTimeout(textTimer);
-      textTimer = setTimeout(applyText, 250);
-    });
     textForm.addEventListener("submit", function (event) {
       event.preventDefault();
       clearTimeout(textTimer);

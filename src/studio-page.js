@@ -16,6 +16,16 @@
   ["font", "src", "text"].forEach(function (key) {
     if (params.has(key)) options[key] = params.get(key);
   });
+  // 입력한 문장은 새 미리보기에만 사용한다. 직접 지정한 값과 저장·복구할 작업을 우선한다.
+  if (options.text === undefined && !options.src) {
+    var phrase = window.FontKkuDemo.readPhrase();
+    try {
+      if (phrase && !localStorage.getItem("font-kku-font-studio-v2") &&
+          !localStorage.getItem("font-kku-font-studio-v2:pending")) {
+        options.text = window.FontKkuDemo.previewText(phrase);
+      }
+    } catch (_) { /* 저장 상태를 확인할 수 없으면 작업실의 기본 동작을 유지한다. */ }
+  }
   // ?page= and ?mode= open a studio page and view; mount() rejects unknown values, so pass only the ones it takes.
   if (["design", "edit", "sheet", "review"].indexOf(params.get("page")) >= 0) options.page = params.get("page");
   if (["easy", "precise"].indexOf(params.get("mode")) >= 0) options.mode = params.get("mode");

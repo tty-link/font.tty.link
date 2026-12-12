@@ -14,6 +14,17 @@
       .studio-host { flex: 1; width: 100%; min-height: 0; }
       .studio-host iframe { display: block; width: 100%; min-height: 0 !important; border: 0; }
       .studio-load-status { padding: 12px 0; }
+      /* 좁은 화면에서도 여섯 메뉴를 한눈에 보고 작업실을 넓게 쓸 수 있게 한다. */
+      @media (max-width: 720px) {
+        .demo-topbar { gap: 0.25rem; padding-block: 0.4rem; margin-bottom: 0.5rem; }
+        .demo-nav { justify-content: space-between; flex-wrap: wrap; overflow: visible; gap: 0.1rem; }
+        .demo-nav a { padding: 0.42rem clamp(0.27rem, 1.35vw, 0.55rem); font-size: clamp(0.8rem, 3.6vw, 0.92rem); }
+        .demo-debug-toggle, .demo-nav a[data-demo-nav-ai] {
+          position: absolute; top: 0.65rem; font-size: 0.75rem; padding-inline: 0.5rem;
+        }
+        .demo-debug-toggle { right: 0.75rem; gap: 0.25rem; }
+        .demo-nav a[data-demo-nav-ai] { right: 6.25rem; }
+      }
     </style>
   </head>
   <body>
