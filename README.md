@@ -64,7 +64,7 @@ FONT_KKU_JOBS=1 .venv/bin/python -m pytest tests/test_site_*.py -q -n 1
 
 전후 화면 검수는 `scripts/site_preview_check.py`가 맡는다. 공개 사이트에 접속하는 선택형 점검이므로 오프라인 시험과 별도로 실행한다. Chromium·WebKit·Firefox와 Pillow가 필요하다. 덜 그려진 바탕 요소를 셀 때 원문(`data-source`)이 빈 것(원고지 빈칸 등)은 그릴 글자가 없으므로 세지 않는다. 훑어 내리는 동안 열리지 않은 지연 iframe(사례·소개의 미리보기)은 하나씩 화면에 데려와 열고, 끝내 열리지 않으면 실패로 본다. 이 두 판정식은 `tests/preview_check.test.js`가 지킨다.
 
-기본 범위는 폰꾸의 모든 페이지, `tty.link` 홈, `lol.tty.link` 홈과 공개 카탈로그의 전체 페이지다. 외부 사이트는 `/lib/` 요청만 후보 패키지로 바꿔 비교한다. `--only tty`는 tty.link 홈과 이전된 LOL 페이지를 모두 고른다. 공개 카탈로그도 실제 브라우저로 읽는다.
+기본 범위는 폰꾸의 모든 페이지, `tty.link` 홈, `lol.tty.link` 홈과 공개 카탈로그의 전체 페이지다. 외부 사이트는 런타임 요청(`/lib/`와 jsDelivr 판 고정 주소 `@tty.link/font-kku@<판>/…`)만 후보 패키지로 바꿔 비교한다 — 홈·LOL은 2026-10-31부터 판 고정 주소를 쓴다. `--only tty`는 tty.link 홈과 이전된 LOL 페이지를 모두 고른다. 공개 카탈로그도 실제 브라우저로 읽는다.
 
 ```sh
 FONT_KKU_JOBS=2 .venv/bin/python scripts/site_preview_check.py \

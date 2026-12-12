@@ -7,7 +7,9 @@
 
 - 지금(after): `scripts/build.py --package-tarball <candidate.tgz>`로 빌드한 사본을 127.0.0.1에서 내준다(끝나면 닫는다).
   font.tty.link 모든 쪽(`*.html`, `examples/*.html`)을 Chromium 데스크톱·휴대폰, WebKit 데스크톱·휴대폰, Firefox 데스크톱으로 연다.
-  tty.link 홈과 lol.tty.link(홈·`pages/index.json`의 모든 쪽)는 공개 사이트를 그대로 열되 `https://font.tty.link/lib/**`만 이 사본으로 돌린다.
+  tty.link 홈과 lol.tty.link(홈·`pages/index.json`의 모든 쪽)는 공개 사이트를 그대로 열되 런타임 요청만 이 사본으로 돌린다 —
+  `https://font.tty.link/lib/**`와 jsDelivr 판 고정 주소 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@<판>/**`(홈·LOL은 2026-10-31부터
+  판 고정 주소를 쓴다 — `.min.js`·`.min.css`는 사본에 없으면 원본 파일로 답한다).
 - 전(before): 공개 font.tty.link·tty.link·lol.tty.link를 Chromium 데스크톱·휴대폰으로 연다.
 - 쪽마다 끝까지 훑어 내리고 그사이 열리지 않은 지연 iframe을 하나씩 연 뒤, 바탕 요소가 다 그려졌는지(`notReady`, 원문이 빈
   바탕 요소는 세지 않는다), 콘솔 오류·페이지 오류, 실패한 요청(4xx·5xx·끊김. 페이지가 취소했어도 같은 주소가 끝내 받아졌으면
@@ -121,10 +123,25 @@ def serve(root: Path, port: int) -> http.server.ThreadingHTTPServer:
     return httpd
 
 
+JSDELIVR = "https://cdn.jsdelivr.net/npm/@tty.link/font-kku"
+LIB_ROUTES = ("https://font.tty.link/lib/**", JSDELIVR + "@*/**", JSDELIVR + "/**")
+
+
+def lib_path(url: str) -> str:
+    """후보 사본 안의 경로 — `…/lib/<path>`나 jsDelivr `…/font-kku[@<판>]/<path>`. 물음표·해시는 뗀다."""
+    bare = url.split("?", 1)[0].split("#", 1)[0]
+    if bare.startswith(JSDELIVR):
+        rest = bare[len(JSDELIVR):]
+        return rest.split("/", 1)[1] if "/" in rest else ""
+    return bare.split("/lib/", 1)[1] if "/lib/" in bare else ""
+
+
 def lib_route(lib: Path):
     def handle(route):
-        path = route.request.url.split("/lib/", 1)[1].split("?", 1)[0].split("#", 1)[0]
+        path = lib_path(route.request.url)
         file = lib / path
+        if not file.is_file() and ".min." in file.name:
+            file = file.with_name(file.name.replace(".min.", ".", 1))  # jsDelivr가 만드는 압축본은 사본에 없다
         if file.is_file():
             ctype = "text/javascript" if file.suffix in (".js", ".mjs") else (mimetypes.guess_type(file.name)[0] or "application/octet-stream")
             route.fulfill(status=200, body=file.read_bytes(), headers={"content-type": ctype, "access-control-allow-origin": "*"})
@@ -178,7 +195,8 @@ def run_chunk(chunk: list[dict], shots: Path, lib: Path) -> list[dict]:
                 opts.pop("is_mobile", None)
             ctx = browsers[engine].new_context(**opts)
             if job["site"] in ("tty", "lol") and job["side"] == "after":
-                ctx.route("https://font.tty.link/lib/**", lib_route(lib))
+                for pattern in LIB_ROUTES:
+                    ctx.route(pattern, lib_route(lib))
             page = ctx.new_page()
             errors, dropped, bad_status, loaded = [], [], [], set()
             page.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
