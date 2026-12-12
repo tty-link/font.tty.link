@@ -4,6 +4,7 @@ import ast
 import unicodedata
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import expect, sync_playwright
@@ -402,21 +403,39 @@ def test_worlds_history_and_reading(request, server_url, engine):
         expect(home).to_have_attribute("data-world", first)
         page.go_forward()
         expect(home).to_have_attribute("data-world", other)
+        expect(page.locator(".wh-input input")).to_have_value("앉은 봄 🌱")
+        page.locator(".wh-feature[data-topic=edit]").click()
+        expect(page.locator("main[data-maker]")).to_have_attribute("data-world", other)
         expect(page.locator("#maker-line")).to_have_value("앉은 봄 🌱")
-        page.locator(".wh-tabs button").get_by_text("수정", exact=True).click()
-        page.locator(".wh-cards a").first.click()
-        expect(home).not_to_have_attribute("data-world", other)
-        expect(page.locator(".wh-tabs [aria-pressed=true]")).to_have_text("수정")
-        assert "topic=edit" in page.url
+        expect_topic(page, other, "edit")
+        page.locator("#maker-line").fill("열매가 맺힌 가을")
+        page.locator("[data-about-topics] [data-topic=make]").click()
+        expect_topic(page, other, "make")
+        # 주제 이동은 현재 항목만 바꾼다. 한 번 뒤로 가면 읽기 전 세계로 돌아온다.
         page.go_back()
         expect(home).to_have_attribute("data-world", other)
-        expect(page.locator(".wh-tabs [aria-pressed=true]")).to_have_text("수정")
+        expect(page.locator(".wh-input input")).to_have_value("열매가 맺힌 가을")
+        page.go_forward()
+        expect_topic(page, other, "make")
+        expect(page.locator("#maker-line")).to_have_value("열매가 맺힌 가을")
         page.goto(server_url.replace("index.html", "worlds.html"))
-        page.locator("[data-demo-nav-link=index]").click()
+        expect(page.locator("[data-demo-nav-link][aria-current=page]")).to_have_count(0)
+        page.locator("header .k-brand").click()
         expect(home).to_be_visible()
         expect(home).not_to_have_attribute("data-world", other)
-        expect(page.locator(".wh-input input")).to_have_value("앉은 봄 🌱")
+        expect(page.locator(".wh-input input")).to_have_value("열매가 맺힌 가을")
         assert not errors
+
+
+TOPICS = {"build", "edit", "make", "express", "use"}
+
+
+def expect_topic(page, world, topic):
+    expect(page.locator(f"[data-about-topics] a[data-topic={topic}]")).to_have_attribute("aria-current", "location")
+    expect(page.locator(f"[data-story={topic}]")).to_be_in_viewport()
+    address = urlsplit(page.url)
+    assert address.path.endswith("/about.html") and not address.query
+    assert parse_qs(address.fragment) == {"world": [world], "topic": [topic]}
 
 
 @pytest.mark.parametrize("smoke_target", BOTH_MODES, indirect=True)
@@ -428,7 +447,7 @@ def test_worlds_stages_and_maker(page, smoke_target):
     page.goto(url + "?world=universe")
     expect(page.locator(".wh-universe")).to_be_visible()
     assert len(scripts) == 1 and scripts[0].endswith("/universe/main.js")
-    page.locator("#maker-line").fill("꿈이 피는 봄")
+    page.locator(".wh-input input").fill("꿈이 피는 봄")
     page.locator(".wh-action").click()
     # ‘꿈’, ‘는’, ‘봄’의 받침을 모두 밝힌다. ㅁ 원형을 쓰는 곳은 그중 두 곳이다.
     expect(page.locator(".glowing [part~=jongseong]")).to_have_count(3)
@@ -438,25 +457,39 @@ def test_worlds_stages_and_maker(page, smoke_target):
     for i in range(len(ids)):
         key = ids[(ids.index("universe") + i) % len(ids)]
         expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
-        assert page.locator(".wh-story").count() == page.locator("[data-maker]").count() == 1
-        assert page.locator(".wh-read > div").count() >= 1
-        assert page.locator(".wh-cards a").count() == 3
+        assert page.locator(".wh-story, [data-maker], .wh-tabs, #maker-line").count() == 0
+        cards = page.locator("a.wh-feature[data-topic]")
+        assert cards.count() == len(TOPICS)
+        links = cards.evaluate_all("nodes => nodes.map(a => [a.dataset.topic, a.href])")
+        assert {topic for topic, _ in links} == set(TOPICS)
+        for topic, href in links:
+            assert urlsplit(href).path.endswith("/about.html")
+            assert not urlsplit(href).query and parse_qs(urlsplit(href).fragment) == {"world": [key], "topic": [topic]}
         assert page.locator(".wh-letters [part~=jamo]").count() > 0
         page.locator(".wh-action").click()
         if key == "factory":
             expect(page.locator(".wh-letters [data-jamo-set=world-round]")).to_be_visible()
-            page.locator(".wh-extra button").click()
-            expect(page.locator("[data-maker-pad]")).to_be_visible()
-            expect(page.locator("[data-maker-pad-title]")).to_contain_text("ㅁ")
         if key == "anatomy":
+            page.locator(".wh-options > summary").click()
             page.locator(".wh-extra button").click()
             expect(page.locator(".wh-frame")).to_have_attribute("data-part", "choseong")
         if key == "museum":
+            page.locator(".wh-options > summary").click()
             page.locator(".wh-extra button").click()
             expect(page.locator(".wh-frame.upright")).to_be_visible()
-        page.locator(".wh-arrow").last.click()
+        page.locator(".wh-all").click()
+        page.locator(".wc-step").last.click()
     expect(page.locator(".wh-universe")).to_be_visible()
     assert len(scripts) == len(ids)
+    assert page.evaluate("""() => performance.getEntriesByType('resource').every(r =>
+        !/\\/(landing-maker|landing-sections|about)\\.js/.test(r.name))""")
+    page.goto(url + "#world=factory")
+    expect(page.locator(".wh-factory")).to_be_visible()
+    page.locator(".wh-options > summary").click()
+    page.locator(".wh-extra button").click()
+    expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "factory")
+    expect(page.locator("[data-maker-pad]")).to_be_visible()
+    expect(page.locator("[data-maker-pad-title]")).to_contain_text("ㅁ")
     assert not errors
 
 
@@ -469,8 +502,16 @@ def test_worlds_idle_rotation(page, server_url):
     page.goto(server_url + "#world=museum")
     home = page.locator(".wh-home")
     expect(home).to_have_attribute("data-world", "museum")
-    pace = page.locator(".wh-pace")
+    pace = page.locator(".wc-pace select")
+    menu = page.locator(".wh-all")
+
+    def close_menu():
+        page.keyboard.press("Escape")
+        expect(menu).to_be_focused()
+
+    menu.click()
     expect(pace).to_have_value("60")
+    close_menu()
     entries = page.evaluate("history.length")
 
     def idle():
@@ -491,21 +532,31 @@ def test_worlds_idle_rotation(page, server_url):
     expect(page.locator(".wh-input input")).to_have_value("달이 뜨면")
     page.locator(".wh-copy-link").click()
     assert page.evaluate("window.copiedLink") == server_url.removesuffix("index.html") + "#world=" + key
+    menu.click()
+    idle()
+    expect(home).to_have_attribute("data-world", key)
     pace.select_option("keep")
+    close_menu()
     page.reload()
     expect(home).to_have_attribute("data-world", key)
+    menu.click()
     expect(pace).to_have_value("keep")
+    close_menu()
+    page.evaluate("document.activeElement.blur()")
     idle()
     expect(home).to_have_attribute("data-world", key)
     page.goto(server_url.replace("index.html", "worlds.html"))
-    page.locator("[data-demo-nav-link=index]").click()
+    page.locator("header .k-brand").click()
     expect(home).to_have_attribute("data-world", key)
     page.goto(server_url + "#museum")
     expect(home).to_have_attribute("data-world", "museum")
     assert page.url.endswith("#world=museum")
+    menu.click()
     pace.select_option("60")
     page.emulate_media(reduced_motion="reduce")
     expect(pace).to_have_value("visit")
+    close_menu()
+    page.evaluate("document.activeElement.blur()")
     idle()
     expect(home).to_have_attribute("data-world", "museum")
 
@@ -531,13 +582,15 @@ def test_worlds_catalog_and_recovery(page, server_url):
     expect(page.locator(".wh-museum")).to_be_visible()
     assert page.evaluate("WorldCatalog.snapshot().favorites") == ["museum"]
     page.goto(server_url + "#maker-draw")
-    expect(page.locator(".wh-factory")).to_be_visible()
+    expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "factory")
     expect(page.locator("[data-maker-pad]")).to_be_visible()
+    expect(page.locator("#maker-line")).to_have_value("값이 있는 글")
 
 
 def test_worlds_export_and_studio(page, server_url):
     page.goto(server_url + "?world=vending")
     page.locator(".wh-input input").fill("값 <봄> & 달")
+    page.locator(".wh-options > summary").click()
     page.locator(".wh-extra button").click()
     page.locator(".wh-action").click()
     page.evaluate("FontKkuSite.copyText = text => { window.copied = text }")
@@ -553,11 +606,12 @@ def test_worlds_export_and_studio(page, server_url):
     assert long_text in page.evaluate("window.copied")
     page.locator(".wh-input input").fill("값 <봄> & 달")
     assert page.evaluate("localStorage.getItem('font-kku:studio-handoff')") is None
-    page.locator(".wh-take").click()
+    page.locator(".wh-studio").click()
     page.wait_for_url("**/font-studio.html#draw")
     frame = playwright_smoke.studio_content(page)
     frame.wait_for_function("window.FontStudio?.draw?.doc()?.cells && Object.keys(FontStudio.draw.doc().cells).length === 8",
                             timeout=15000)
+    expect(frame.locator("[data-studio-text]")).to_have_value("값 <봄> & 달")
     assert page.evaluate("localStorage.getItem('font-kku:studio-handoff')") is None
 
 
@@ -566,21 +620,24 @@ def test_worlds_storage_disabled(page, server_url):
         Object.defineProperty(window, key, {get() {throw new Error(key)}})""")
     page.goto(server_url + "?world=factory")
     page.locator(".wh-input input").fill("기억할 문장")
-    page.locator(".wh-random").click()
+    page.locator(".wh-all").click()
+    page.locator(".wc-random").click()
     expect(page.locator(".wh-home")).not_to_have_attribute("data-world", "factory")
     expect(page.locator(".wh-input input")).to_have_value("기억할 문장")
-    page.locator(".wh-take").click()
-    expect(page.locator(".wh-note")).to_contain_text("복사")
+    page.locator(".wh-studio").click()
+    expect(page.locator(".wh-problem")).to_contain_text("복사")
     page.locator(".wh-all").click()
     expect(page.locator(".wc-storage")).to_be_visible()
 
 
 def test_worlds_first_screen_per_world(page, server_url):
     page.goto(server_url + "?world=factory")
-    ids = page.evaluate("WorldCatalog.worlds.map(w => w.id)")
+    stories = page.evaluate("""() => Object.fromEntries(WorldCatalog.worlds.map(w => [
+        w.id, Object.fromEntries(w.story.flatMap(part => part.covers.map(topic => [topic, part.title])))
+    ]))""")
     for viewport in ({"width": 320, "height": 640}, {"width": 390, "height": 844}):
         page.set_viewport_size(viewport)
-        for key in ids:
+        for key, titles in stories.items():
             page.evaluate("""id => {
                 if (document.querySelector('.wh-home')?.dataset.world !== id) {
                     document.querySelector('.wh-all').click()
@@ -590,6 +647,75 @@ def test_worlds_first_screen_per_world(page, server_url):
             expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
             expect(page.locator(".wh-all")).to_be_in_viewport(ratio=1)
             expect(page.locator(".wh-portal b")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".wh-action")).to_be_in_viewport(ratio=1)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (key, viewport)
             if viewport["width"] == 390:
+                assert page.evaluate("document.documentElement.scrollHeight <= 3 * innerHeight"), (key, viewport)
+                expect(page.locator(".wh-feature").first).to_be_in_viewport()
+                page.locator(".wh-feature[data-topic=build]").click()
+                expect(page.locator("main[data-maker]")).to_have_attribute("data-world", key)
                 expect(page.locator("[data-maker-cells]")).to_be_in_viewport(ratio=1)
+                expect(page.locator("[data-story]")).to_have_count(len(TOPICS))
+                for topic in TOPICS:
+                    expect(page.locator(f"[data-story={topic}]")).to_contain_text(titles[topic])
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), key
+                page.go_back()
+                expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
+                page.evaluate("window.scrollTo(0, 0)")
+
+
+@pytest.mark.parametrize("smoke_target", BOTH_MODES, indirect=True)
+def test_about_legacy_links_and_reading(page, smoke_target):
+    """Already shared home addresses must still open the intended topic, including collapsed code."""
+    url, _ = smoke_target
+    page.clock.install()
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(url + "#world=magazine&topic=edit")
+    expect_topic(page, "magazine", "edit")
+    page.locator("[data-about-topics] a[data-topic=build]").click()
+    expect_topic(page, "magazine", "build")
+    page.clock.fast_forward(51000)
+    page.clock.fast_forward(11000)
+    expect_topic(page, "magazine", "build")
+    expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "magazine")
+    assert page.locator(".wh-home").count() == 0
+    page.goto(url + "?world=museum&topic=use")
+    expect_topic(page, "museum", "use")
+    expect(page.locator("#web-code")).to_be_hidden()
+    page.locator("[data-about-code] > summary").click()
+    expect(page.locator("#web-code")).to_be_visible()
+    page.goto(url + "#web-code")
+    expect(page.locator("#web-code")).to_be_in_viewport()
+    page.goto(url + "#ai-prompt")
+    expect(page.locator("#ai-prompt")).to_be_in_viewport()
+    page.goto(url + "#vary")
+    expect(page.locator("#vary")).to_be_in_viewport()
+
+
+def test_phrase_survives_navigation_without_leaking_into_url(page, server_url):
+    page.goto(server_url + "#world=anatomy")
+    page.locator(".wh-input input").fill("겹받침 값 🌼")
+    page.click("[data-demo-nav-link=about]")
+    expect(page.locator("main[data-maker]")).to_have_attribute("data-world", "anatomy")
+    expect(page.locator("#maker-line")).to_have_value("겹받침 값 🌼")
+    original = "꽃 한 송이 <나> & 봄"
+    page.fill("#maker-line", original)
+    page.click("[data-demo-nav-link=effects]")
+    expect(page.locator("#fx-text")).to_have_value(original)
+    long_phrase = "봄🌱" * 24
+    page.fill("#fx-text", long_phrase)
+    page.click("[data-demo-nav-link=fonts]")
+    expect(page.locator("[data-picks-text]")).to_have_value(long_phrase)
+    expect(page.locator("[data-phrase-limit]")).to_be_visible()
+    expect(page.locator(".fp-stage > .font-kku").first).to_have_attribute("data-source", long_phrase[:40])
+    page.fill("[data-picks-text]", original)
+    page.click("[data-picks-preset=shapes]")
+    page.locator(".fp-stage").nth(1).click()
+    page.click("[data-picks-studio]")
+    frame = playwright_smoke.studio_content(page)
+    assert parse_qs(urlsplit(page.url).query) == {"page": ["edit"], "font": ["jikgyeol"]}
+    expect(frame.locator("[data-studio-text]")).to_have_value(original)
+    # A previously shared address with explicit text still wins over the current tab's sentence.
+    page.goto(server_url.replace("index.html", "font-studio.html?text=shared&page=edit"))
+    frame = playwright_smoke.studio_content(page)
+    expect(frame.locator("[data-studio-text]")).to_have_value("shared")
