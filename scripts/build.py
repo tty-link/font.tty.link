@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import html
 import json
 import posixpath
 import re
@@ -37,6 +38,11 @@ SAMPLE = re.compile(r"<(pre|code|textarea)\b.*?</\1>", re.S)
 LOCAL_REF = re.compile(r"""(?:src|href)=["']([^"'#?]+)""", re.I)
 ABSOLUTE = re.compile(r"""https?://[^\s"'`)<>\]\\]+""")
 OG_IMAGE = re.compile(r'(<meta property="og:image" content=")(?![a-z]+:)([^"]+)(")')
+WORLD_REGISTRY = "worlds/registry.js"
+WORLD_LINKS = "<!-- WORLD_LINKS -->"
+WORLD_ID = re.compile(r"[a-z][a-z0-9-]*")
+WORLD_TOPICS = {"build", "edit", "make", "express", "use"}
+SYLLABLE_COUNT = re.compile(r"(?<![\d,])(\d{2},?\d{3})\s*(?:자(?!모|판|리)|(?:개(?:의)?\s*)?(?:한글\s*)?(?:음절|글자))")
 
 
 def wanted(name: str) -> bool:
@@ -137,14 +143,152 @@ def compare_published(package: dict[str, bytes], published: dict[str, bytes]) ->
         raise ValueError("runtime differs from the published package: " + ", ".join(changed))
 
 
-def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_verified: bool = False) -> dict[str, bytes]:
-    files = {lib_target(name): data for name, data in package.items()}
-    for path in sorted((ROOT / "src").rglob("*")):
-        if not path.is_file() or path.name == ".DS_Store":
+def world_json(path: Path, expected: type) -> dict | list:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"{path}: expected a regular file")
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError(f"{path}: {error}") from error
+    if not isinstance(value, expected):
+        raise ValueError(f"{path}: expected a JSON {expected.__name__}")
+    return value
+
+
+def required_text(record: dict, where: str, *fields: str) -> None:
+    if not isinstance(record, dict):
+        raise ValueError(f"{where}: expected an object")
+    for field in fields:
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            raise ValueError(f"{where}: missing or empty {field}")
+
+
+def string_list(value: object, where: str) -> list[str]:
+    if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value):
+        raise ValueError(f"{where}: expected an array of nonempty strings")
+    return value
+
+
+def read_topics(path: Path) -> dict:
+    topics = world_json(path, dict)
+    missing = WORLD_TOPICS - topics.keys()
+    if missing:
+        raise ValueError(f"{path}: missing topics: {', '.join(sorted(missing))}")
+    for name, topic in topics.items():
+        required_text(topic, f"{path}: {name}", "fact", "scope", "evidence")
+    build = topics["build"]
+    if build.get("syllables") != 19 * 21 * 28 or build.get("cells") != list("ㄱㄴㅁㅅㅇㆍㅡㅣ"):
+        raise ValueError(f"{path}: build must describe the eight base cells and 11,172 syllables")
+    return topics
+
+
+def check_counts(record: dict, where: str, topics: dict) -> None:
+    """Check explicit five-digit syllable counts in copy. Leave user samples and scene ordering alone."""
+    for field in ("title", "body", "intro", "description"):
+        text = record.get(field)
+        if isinstance(text, str):
+            for count in SYLLABLE_COUNT.findall(text):
+                if int(count.replace(",", "")) != topics["build"]["syllables"]:
+                    raise ValueError(f"{where}.{field}: incorrect syllable count {count}")
+
+
+def read_story(path: Path, topics: dict) -> list:
+    story = world_json(path, list)
+    scenes = set()
+    covered = set()
+    for index, scene in enumerate(story):
+        where = f"{path}[{index}]"
+        required_text(scene, where, "id", "title", "body", "demo", "sample")
+        if scene["id"] in scenes:
+            raise ValueError(f"{where}: duplicate scene id {scene['id']}")
+        scenes.add(scene["id"])
+        covers = string_list(scene.get("covers"), f"{where}.covers")
+        if not covers or set(covers) - topics.keys():
+            raise ValueError(f"{where}: empty or unknown topics in covers {covers}")
+        covered.update(covers)
+        if "build" in covers:
+            check_counts(scene, where, topics)
+    missing = topics.keys() - covered
+    if missing:
+        raise ValueError(f"{path}: missing topics: {', '.join(sorted(missing))}")
+    return story
+
+
+def world_registry(folder: Path) -> tuple[dict, set[Path]]:
+    """Read only registration data from drafts. Never traverse their assets."""
+    if folder.is_symlink():
+        raise ValueError(f"source contains a link: {folder}")
+    topics = read_topics(folder / "topics.json")
+    drafts = set()
+    worlds = []
+    owners = {}
+    for directory in sorted(folder.iterdir()):
+        if directory.is_symlink():
+            raise ValueError(f"source contains a link: {directory}")
+        if not directory.is_dir():
+            continue
+        path = directory / "world.json"
+        world = world_json(path, dict)
+        required_text(world, str(path), "id", "status")
+        if world["id"] != directory.name:
+            raise ValueError(f"{path}: id must match directory name {directory.name}")
+        if world["status"] not in ("published", "draft"):
+            raise ValueError(f"{path}: expected status published or draft")
+        aliases = world.get("aliases", [] if world["status"] == "draft" else None)
+        aliases = string_list(aliases, f"{path}: aliases")
+        for key in [world["id"], *aliases]:
+            if not WORLD_ID.fullmatch(key):
+                raise ValueError(f"{path}: invalid world id or alias {key!r}")
+            if key in owners:
+                raise ValueError(f"{path}: duplicate world id or alias {key!r} in {owners[key]}")
+            owners[key] = path
+        if world["status"] == "draft":
+            drafts.add(directory)
+            continue
+        required_text(world, str(path), "name", "description", "lead", "appearance", "releasedOn")
+        check_counts(world, str(path), topics)
+        for field in ("category", "features"):
+            string_list(world.get(field), f"{path}: {field}")
+        if type(world.get("order")) not in (int, float):
+            raise ValueError(f"{path}: expected numeric order")
+        if world["lead"] not in topics:
+            raise ValueError(f"{path}: unknown lead topic {world['lead']}")
+        if world["appearance"] not in ("dark", "light"):
+            raise ValueError(f"{path}: appearance must be dark or light")
+        try:
+            released = dt.date.fromisoformat(world["releasedOn"])
+        except ValueError:
+            released = None
+        if not released or released.isoformat() != world["releasedOn"]:
+            raise ValueError(f"{path}: expected releasedOn in YYYY-MM-DD format")
+        for file in ("main.js", "style.css", "preview.js"):
+            if not (directory / file).is_file():
+                raise ValueError(f"{directory / file}: required for a published world")
+        story = read_story(directory / "story.json", topics)
+        worlds.append({**world, "story": story})
+    worlds.sort(key=lambda world: (world["order"], world["id"]))
+    return {"worlds": worlds, "topics": topics}, drafts
+
+
+def source_paths(folder: Path, drafts: set[Path]):
+    for path in sorted(folder.iterdir()):
+        if path in drafts or path.name == ".DS_Store":
             continue
         if path.is_symlink():
             raise ValueError(f"source contains a link: {path.relative_to(ROOT)}")
+        if path.is_dir():
+            yield from source_paths(path, drafts)
+        elif path.is_file():
+            yield path
+
+
+def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_verified: bool = False) -> dict[str, bytes]:
+    files = {lib_target(name): data for name, data in package.items()}
+    registry, drafts = world_registry(ROOT / "src" / "worlds")
+    for path in source_paths(ROOT / "src", drafts):
         name = path.relative_to(ROOT / "src").as_posix()
+        if name == WORLD_REGISTRY:
+            raise ValueError(f"src/{name} is reserved for the generated world registry")
         if name == "lib" or name.startswith("lib/"):
             raise ValueError("src/lib is reserved for package distribution assets")
         data = path.read_bytes()
@@ -153,6 +297,15 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
             text = OG_IMAGE.sub(lambda m: m.group(1) + urljoin(site_url + name, m.group(2)) + m.group(3), text)
             data = text.encode()
         files[name] = data
+    payload = json.dumps(registry, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    files[WORLD_REGISTRY] = ("window.FontKkuWorlds = " + payload + ";\n").encode()
+    if registry["worlds"] or "worlds.html" in files:
+        page = files.get("worlds.html", b"").decode()
+        if page.count(WORLD_LINKS) != 1:
+            raise ValueError(f"src/worlds.html: expected one {WORLD_LINKS}")
+        links = "\n".join(f'<li><a href="./index.html?world={world["id"]}">{html.escape(world["name"])}</a></li>'
+                          for world in registry["worlds"])
+        files["worlds.html"] = page.replace(WORLD_LINKS, links).encode()
     files["README.md"] = files["AGENTS.md"] = NOTICE.encode()
     files["CLAUDE.md"] = b"@AGENTS.md\n"
     files[".gitignore"] = b".DS_Store\n.cloudflare/\n.claude/\n"

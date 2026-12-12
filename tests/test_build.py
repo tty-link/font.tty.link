@@ -10,6 +10,7 @@ import re
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "scripts/build.py")
@@ -162,6 +163,156 @@ class PackageBoundary(unittest.TestCase):
                         {"README.md": b"docs only"}):
             with self.subTest(package=package), self.assertRaisesRegex(ValueError, "runtime differs"):
                 B.compare_published(package, published)
+
+
+class WorldRegistry(unittest.TestCase):
+    """Exercise the same in-memory build used by --check with an independent, temporary site."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.src = self.root / "src"
+        self.worlds = self.src / "worlds"
+        self.worlds.mkdir(parents=True)
+        (self.src / "index.html").write_text('<script src="./worlds/registry.js"></script>')
+        (self.src / "worlds.html").write_text("<ol><!-- WORLD_LINKS --></ol>")
+        (self.worlds / "topics.json").write_bytes((ROOT / "src/worlds/topics.json").read_bytes())
+        self.package = {"package.json": json.dumps({"name": V.PACKAGE, "version": V.current_version(ROOT)}).encode()}
+
+    def build(self):
+        with patch.object(B, "ROOT", self.root):
+            return B.build_files(self.package)
+
+    def registry(self, files):
+        script = files["worlds/registry.js"].decode()
+        self.assertTrue(script.startswith("window.FontKkuWorlds = ") and script.endswith(";\n"))
+        return json.loads(script.split(" = ", 1)[1][:-2])
+
+    def add_world(self, key, **changes):
+        directory = self.worlds / key
+        directory.mkdir(exist_ok=True)
+        world = {"id": key, "name": "한글 " + key, "description": "새로운 보기", "order": 1, "category": ["그림"],
+                 "features": ["jamo"], "lead": "make", "appearance": "light", "releasedOn": "2026-12-12",
+                 "status": "published", "aliases": [], **changes}
+        (directory / "world.json").write_text(json.dumps(world))
+        for name in ("main.js", "preview.js", "style.css"):
+            (directory / name).write_text("/* " + key + " */")
+        story = [{"id": "start", "title": "손으로 그리기", "body": "바탕이 되는 한 칸을 그려 봐요.",
+                  "covers": ["make", "edit"], "demo": "ink", "sample": "꿈이 피는 봄"},
+                 {"id": "end", "title": "문장으로", "body": "현대 한글 11,172자를 조립해요.",
+                  "covers": ["use", "build", "express"], "demo": "try-a-sentence", "sample": "한글"}]
+        (directory / "story.json").write_text(json.dumps(story))
+        return directory
+
+    def test_counts_and_links_follow_the_sorted_public_list(self):
+        for size in range(51):
+            if size:
+                self.add_world(f"world-{size}", order=size % 3)
+            if size not in (0, 1, 2, 7, 8, 50):
+                continue
+            with self.subTest(size=size):
+                files = self.build()
+                registry = self.registry(files)
+                expected = [key for _, key in sorted((n % 3, f"world-{n}") for n in range(1, size + 1))]
+                self.assertEqual([world["id"] for world in registry["worlds"]], expected)
+                self.assertEqual(set(registry["topics"]), {"build", "edit", "make", "express", "use"})
+                links = "\n".join(f'<li><a href="./index.html?world={key}">한글 {key}</a></li>' for key in expected)
+                self.assertEqual(files["worlds.html"].decode(), f"<ol>{links}</ol>")
+                self.assertEqual(json.loads(files[B.MANIFEST])["sha256"]["worlds/registry.js"],
+                                 hashlib.sha256(files["worlds/registry.js"]).hexdigest())
+
+    def test_story_order_words_extra_fields_and_gallery_are_independent(self):
+        extras = {"title": "한글\n그리기", "intro": "써 보세요", "action": "그리기", "colors": ["#fff"]}
+        directory = self.add_world("new", name="빛 & <소리>", aliases=["old"], **extras)
+        story_path = directory / "story.json"
+        story = list(reversed(json.loads(story_path.read_text())))
+        story[0].update(body="문장을 다시 써 보세요.", covers=["use", "express", "build", "edit"])
+        story_path.write_text(json.dumps(story))
+        files = self.build()
+        entry = self.registry(files)["worlds"][0]
+        self.assertEqual((entry["story"], entry["aliases"]), (story, ["old"]))
+        self.assertEqual({name: entry[name] for name in extras}, extras)
+        self.assertIn("빛 &amp; &lt;소리&gt;", files["worlds.html"].decode())
+        (self.src / "examples").mkdir()
+        (self.src / "examples/world.json").write_text("{}")
+        self.assertEqual(files["worlds/registry.js"], self.build()["worlds/registry.js"])
+
+    def test_unpublishing_and_removing_a_world_drops_its_whole_tree(self):
+        self.add_world("open")
+        removed = self.add_world("private", aliases=["old-private"])
+        (removed / "assets").mkdir()
+        (removed / "assets/drawing.png").write_bytes(b"pixels")
+        out = self.root / "output"
+        B.write_output(out, self.build())
+        self.assertTrue((out / "worlds/private/assets/drawing.png").is_file())
+        self.add_world("private", status="draft", releasedOn=None, aliases=["old-private"])
+        (removed / "story.json").write_text("unfinished")
+        (removed / "assets/test.html").write_text('<img src="./unfinished.png">')
+        (removed / "main.js").unlink()
+        files = self.build()
+        B.write_output(out, files)
+        self.assertFalse((out / "worlds/private").exists())
+        self.assertNotIn(b"private", files["worlds/registry.js"] + files["worlds.html"] + files[B.MANIFEST])
+        removed.rename(self.root / "archived")
+        self.assertEqual(files["worlds/registry.js"], self.build()["worlds/registry.js"])
+
+    def test_duplicate_ownership_and_invalid_data_stop_the_build(self):
+        self.add_world("first", aliases=["old-name"])
+        for fields, problem in [
+            ({"aliases": ["first"]}, "duplicate"), ({"aliases": ["old-name"]}, "duplicate"),
+            ({"aliases": ["alias", "alias"]}, "duplicate"), ({"aliases": ["../other"]}, "invalid world"),
+            ({"id": "wrong"}, "directory name"), ({"status": "public"}, "status"),
+            ({"releasedOn": "2026-02-29"}, "releasedOn"), ({"releasedOn": None}, "releasedOn"),
+            ({"lead": "unknown"}, "lead"), ({"order": True}, "order"),
+            ({"appearance": "purple"}, "appearance"), ({"category": "그림"}, "category"),
+            ({"features": [42]}, "features"), ({"name": "  "}, "name"),
+            ({"title": "한글 11,271자"}, "syllable count"),
+        ]:
+            self.add_world("second", **fields)
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, problem):
+                self.build()
+
+    def test_missing_files_and_generated_links_are_checked(self):
+        for name in ("world.json", "story.json", "main.js", "style.css", "preview.js"):
+            (self.add_world("first") / name).unlink()
+            with self.subTest(file=name), self.assertRaisesRegex(ValueError, name):
+                self.build()
+        self.add_world("first")
+        (self.src / "index.html").unlink()
+        with self.assertRaisesRegex(ValueError, "missing index.html"):
+            self.build()
+        (self.src / "worlds.html").write_text("<ol></ol>")
+        with self.assertRaisesRegex(ValueError, "WORLD_LINKS"):
+            self.build()
+
+    def test_incomplete_or_contradictory_stories_are_rejected(self):
+        path = self.add_world("first") / "story.json"
+        original = json.loads(path.read_text())
+        for fields, problem in [
+            ({"id": "start"}, "duplicate scene"), ({"covers": ["express", "use"]}, "missing topics: build"),
+            ({"covers": ["unknown"]}, "unknown topics"), ({"sample": ""}, "sample"),
+            ({"demo": "  "}, "demo"), ({"body": None}, "body"), ({"title": None}, "title"),
+            ({"body": "한글 11,173자"}, "syllable count"), ({"title": "11171개의 음절"}, "syllable count"),
+        ]:
+            path.write_text(json.dumps([original[0], {**original[1], **fields}]))
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, problem):
+                self.build()
+        path.write_text("{")
+        with self.assertRaisesRegex(ValueError, "story.json"):
+            self.build()
+
+    def test_common_facts_cannot_be_dropped_or_recounted(self):
+        path = self.worlds / "topics.json"
+        topics = json.loads(path.read_text())
+        topics["build"]["syllables"] += 1
+        path.write_text(json.dumps(topics))
+        with self.assertRaisesRegex(ValueError, "11,172"):
+            self.build()
+        del topics["make"]
+        path.write_text(json.dumps(topics))
+        with self.assertRaisesRegex(ValueError, "missing topics: make"):
+            self.build()
 
 
 class PreviewConsumers(unittest.TestCase):
