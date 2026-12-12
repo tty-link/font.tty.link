@@ -175,16 +175,18 @@ def read_topics(path: Path) -> dict:
     if missing:
         raise ValueError(f"{path}: missing topics: {', '.join(sorted(missing))}")
     for name, topic in topics.items():
-        required_text(topic, f"{path}: {name}", "fact", "scope", "evidence")
+        required_text(topic, f"{path}: {name}", "summary", "fact", "scope", "evidence")
     build = topics["build"]
     if build.get("syllables") != 19 * 21 * 28 or build.get("cells") != list("ㄱㄴㅁㅅㅇㆍㅡㅣ"):
         raise ValueError(f"{path}: build must describe the eight base cells and 11,172 syllables")
+    for name, topic in topics.items():
+        check_counts(topic, f"{path}: {name}", topics)
     return topics
 
 
 def check_counts(record: dict, where: str, topics: dict) -> None:
     """Check explicit five-digit syllable counts in copy. Leave user samples and scene ordering alone."""
-    for field in ("title", "body", "intro", "description"):
+    for field in ("title", "body", "intro", "description", "summary"):
         text = record.get(field)
         if isinstance(text, str):
             for count in SYLLABLE_COUNT.findall(text):

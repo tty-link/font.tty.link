@@ -76,7 +76,7 @@
     if (!answer) return "";
     return [
       "<script>",
-      "  /* 8칸 그림 세트 「" + set.feel + "」 — 소개(https://font.tty.link/#ai-answers)에 실은 AI 답을 고치지 않고 옮겼다.",
+      "  /* 8칸 그림 세트 「" + set.feel + "」 — 소개(https://font.tty.link/about.html#ai-answers)에 실은 AI 답을 고치지 않고 옮겼다.",
       "     원형 8칸만 그렸고 나머지 자모는 폰꾸가 조립한다. 내 세트로 바꾸려면 칸만 바꾼다 */",
       '  FontKku.registerJamo("' + name + '", {',
       Object.keys(answer.cells).map(function (key) {

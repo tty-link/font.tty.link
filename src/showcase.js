@@ -183,7 +183,7 @@
       "<p>본문은 폰꾸 없이 페이지 글꼴로 씁니다.</p>";
     var starterSet = S.byId(STARTER_SET);
     $("[data-start-about]").innerHTML = "이 코드를 이 페이지에서 그대로 그린 결과입니다. 8칸은 소개에 실은 " +
-      '<a href="./index.html#ai-answers">AI 마커 답</a>' + (starterSet.edited ? "을 손본 것" : "을 고치지 않고 옮긴 것") +
+      '<a href="./about.html#ai-answers">AI 마커 답</a>' + (starterSet.edited ? "을 손본 것" : "을 고치지 않고 옮긴 것") +
       "이고, 글꼴을 비워 기본 세벌식에 걸었습니다. 내 글씨로 바꾸려면 등록 코드의 여덟 칸만 바꿉니다.";
   }
 
@@ -256,7 +256,7 @@
       ". 느낌: " + escapeHtml(set.feel) + ".";
     if (set.followup) text += " 이어서 한 부탁: “" + escapeHtml(set.followup) + "”";
     if (id === "claude-balloon-2") text += " 큰 제목에 어울리고, 작은 글씨에서는 획이 뭉칩니다.";
-    return text + ' <a href="./index.html#ai-answers">답 원문과 쓴 모델·날짜 → 소개</a>';
+    return text + ' <a href="./about.html#ai-answers">답 원문과 쓴 모델·날짜 → 소개</a>';
   }
 
   // ── 사례 목록 ─────────────────────────────────────────────────
@@ -496,7 +496,7 @@
     var answers = S ? S.sets.length : 0;
     var made = items.filter(madeOf);
     var text = "AI가 설명서를 읽고 8칸 글꼴을 그린 실제 답 " + answers + "개는 소개의 " +
-      '<a href="./index.html#ai">「대화창 답 하나가 글꼴 하나」</a>에 고치지 않고 실었습니다. ';
+      '<a href="./about.html#ai">「대화창 답 하나가 글꼴 하나」</a>에 고치지 않고 실었습니다. ';
     if (!listed) {
       text = text.trim();
     } else if (made.length) {

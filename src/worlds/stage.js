@@ -133,9 +133,9 @@
     }
     listen(find(".wh-code"), "click", e => FontKkuSite.copyText(code(), e.currentTarget));
     listen(find(".wh-take"), "click", e => {
-      if (!FontKkuLanding.sendDrawing(ink.set.cells, ink.width, original)) {
+      if (!FontKkuSite.sendDrawing(ink.set.cells, ink.width, original)) {
         e.preventDefault();
-        note.textContent = "브라우저에 그림을 임시 저장할 수 없어요. 글꼴 코드를 복사해 주세요.";
+        find(".wh-problem").textContent = "브라우저에 그림을 임시 저장할 수 없어요. ‘더 해보기’에서 글꼴 코드를 복사해 주세요.";
       }
     });
     return {

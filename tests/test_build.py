@@ -205,6 +205,15 @@ class WorldRegistry(unittest.TestCase):
         (directory / "story.json").write_text(json.dumps(story))
         return directory
 
+    def test_home_topic_summaries_are_present_and_use_the_same_syllable_count(self):
+        path = self.worlds / "topics.json"
+        topics = json.loads(path.read_text())
+        for text, problem in [(" ", "summary"), ("한글 11,271자를 조립해요.", "syllable count")]:
+            topics["build"]["summary"] = text
+            path.write_text(json.dumps(topics))
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, problem):
+                self.build()
+
     def test_counts_and_links_follow_the_sorted_public_list(self):
         for size in range(51):
             if size:

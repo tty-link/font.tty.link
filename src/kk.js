@@ -190,7 +190,20 @@
     }
   });
 
+  // 작업실은 새 문서를 강제로 덮어쓰지 않고 이 일회성 자료를 불러올지 확인한다.
+  function sendDrawing(cells, width, text) {
+    try {
+      window.localStorage.setItem("font-kku:studio-handoff", JSON.stringify({
+        v: 1, from: "landing", width: width, text: text, cells: cells, at: Date.now()
+      }));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   window.FontKkuSite = {
+    sendDrawing: sendDrawing,
     CDN: CDN,
     RUNTIME: RUNTIME,
     SKILL_URL: SKILL_URL,

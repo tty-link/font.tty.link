@@ -10,8 +10,7 @@ WorldStage.define("factory", ctx => {
       preview ? "입력한 문장에 ㅁ이 없어 예문으로 보여 드려요." : "일곱 칸은 그대로 두고 ㅁ 한 칸만 둥글게 바꿨어요.");
   }
   ctx.control("직접 ㅁ 그리기", () => {
-    document.querySelector('[data-maker-cell="ㅁ"]').click();
-    document.querySelector("[data-maker-pad]").scrollIntoView({block:"center"});
+    location.href = "./about.html#world=factory&anchor=maker-draw&cell=" + encodeURIComponent("ㅁ");
   });
   return { render, action() {
     state.round = !state.round;
