@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달빛 극장 · 옥상 상영회</title>
+  <script src="../lib/font-kku.js" data-fonts="butgeul pixel"></script>
+  <style>
+    :root { --paper: #fdf0cf; --night: #10253d; --light: #ffbc5c; }
+    body {
+      margin: 0;
+      background: var(--night);
+      color: var(--paper);
+      font: 16px/1.5 system-ui, sans-serif;
+      word-break: keep-all;
+    }
+    .poster {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: grid;
+      align-content: space-between;
+      justify-items: center;
+      min-height: clamp(480px, 100svh - 116px, 860px);
+      gap: clamp(5rem, 12vw, 10rem);
+      padding: 5vh 3vw;
+      box-sizing: border-box;
+      background: linear-gradient(#10253d 10%, #364e75 53%, #d96961 82%, #11233a 82%);
+    }
+    .sky { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+    .name { text-align: center; }
+    .name p {
+      margin: 0 0 .7rem;
+      color: var(--light);
+      font-weight: 750;
+      font-size: clamp(.85rem, 1.8vw, 1.4rem);
+      letter-spacing: .32em;
+    }
+    h1 { margin: 0; font-weight: 400; }
+    .name font-kku { --fy-sprite-paint: mask; color: var(--paper); }
+    .board {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem 1.8rem;
+      width: min(90%, 900px);
+      box-sizing: border-box;
+      padding: 1.7rem 1.1rem;
+      background: #091524;
+      background-image: radial-gradient(#a1784938 1px, transparent 1px);
+      background-size: 7px 7px;
+      color: var(--light);
+      border: 2px solid currentColor;
+      outline: 5px solid #091524;
+      border-radius: 5px;
+    }
+    .board font-kku { --fy-sprite-paint: mask; color: var(--light); max-width: 100%; }
+    .status { font-weight: 700; border-block: 1px solid; padding: .3em; }
+    .clock { font: 700 clamp(1.6rem, 4vw, 2.8rem)/1 monospace; color: var(--paper); }
+    form {
+      max-width: 860px;
+      margin: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 1rem;
+    }
+    label { display: grid; gap: .3rem; font-size: .86rem; }
+    .title { flex: 1 1 12rem; min-width: 0; }
+    input, button {
+      box-sizing: border-box;
+      padding: .68rem .9rem;
+      min-width: 0;
+      border: 1px solid #8d97a5;
+      border-radius: 4px;
+      font: 1rem system-ui;
+      color: inherit;
+      background: #091524;
+    }
+    input { width: 100%; color-scheme: dark; }
+    button { color: #091524; background: var(--paper); cursor: pointer; font-weight: 750; }
+    @media (max-width: 550px) {
+      .poster { min-height: 66svh; padding-block: 2.6rem 1.2rem; }
+      .board { width: 95%; gap: .55rem 1rem; padding: .9rem .65rem; }
+      .board font-kku { flex-basis: 100%; text-align: center; order: -1; }
+      .status { font-size: .8rem; }
+      .title { flex-basis: 100%; }
+      form { padding: 1.25rem 1rem; }
+    }
+    @media print {
+      form { display: none; }
+      .poster { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="poster">
+      <svg class="sky" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="moon" x2="0" y2="1">
+            <stop stop-color="#fff3bc"/><stop offset="1" stop-color="#ffa06d"/>
+          </linearGradient>
+          <path id="star" d="M0 -13 Q1 -1 10 0 Q1 1 0 13 Q-1 1 -10 0 Q-1 -1 0 -13Z"/>
+          <pattern id="lights" width="34" height="40" patternUnits="userSpaceOnUse">
+            <path fill="#ffb660" d="M6 5h8v13H6zM23 22h6v8h-6z"/>
+          </pattern>
+        </defs>
+        <g fill="#fff0c9">
+          <use href="#star" x="165" y="116"/><use href="#star" x="237" y="229"/>
+          <use href="#star" x="344" y="271"/><use href="#star" x="757" y="214"/>
+          <use href="#star" x="831" y="94"/><use href="#star" x="772" y="314"/>
+          <circle cx="220" cy="67" r="3"/><circle cx="105" cy="298" r="3"/>
+          <circle cx="907" cy="238" r="3"/><circle cx="581" cy="270" r="3"/>
+          <circle cx="285" cy="194" r="2.5"/><circle cx="824" cy="155" r="3"/>
+        </g>
+        <circle cx="500" cy="418" r="125" fill="url(#moon)"/>
+        <path d="M0 390q100-91 301 40t425-30q150-100 274 0v300H0Z" fill="#394367"/>
+        <g fill="#192f48"><path id="city" d="M0 320h95v117h56V305h34v49h55v104h32v-60h54v89h73v-39h44v60h119v-36h41v-68h65v35h49V333h69v-55h23v169h53V331h64v45h74v200H0Z"/></g>
+        <use href="#city" fill="url(#lights)" opacity=".6"/>
+        <path d="M0 444h81v45h118v-98h54v87h66v50h66v-19h78v39h98v-15h90v-48h104v-55h51v51h102v-63h92v282H0Z" fill="#10253d"/>
+        <path d="M0 500h81m118-60h54m502 36h51m102-12h92" stroke="#ffc67b" stroke-width="8" stroke-dasharray="8 13"/>
+      </svg>
+      <header class="name">
+        <p>별마루 옥상 상영회</p>
+        <h1><font-kku font="butgeul" size="clamp(44px, 11vw, 120px)">달빛 극장</font-kku></h1>
+      </header>
+      <div class="board" aria-live="polite">
+        <span class="status">오늘의 영화</span>
+        <font-kku id="movie" font="pixel" size="clamp(24px, 5vw, 58px)" wrap-unit="glyph">밤을 걷는 고양이</font-kku>
+        <time class="clock">19:30</time>
+      </div>
+    </article>
+    <form aria-label="전광판 고치기">
+      <label class="title">상영작 <input name="title" maxlength="18" value="밤을 걷는 고양이" placeholder="밤을 걷는 고양이"></label>
+      <label>시작 시각 <input type="time" name="start" value="19:30"></label>
+      <button type="button">인쇄하기</button>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector("form");
+    const movie = form.elements.title;
+    const clock = form.elements.start;
+    form.addEventListener("submit", event => event.preventDefault());
+    movie.addEventListener("input", () => {
+      FontKku.refresh(document.querySelector("#movie"), { text: movie.value.trim() || movie.defaultValue });
+    });
+    clock.addEventListener("input", () => {
+      document.querySelector("time").textContent = clock.value || clock.defaultValue;
+    });
+    form.querySelector("button").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>

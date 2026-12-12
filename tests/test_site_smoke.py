@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import ast
+import unicodedata
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 import playwright_smoke
 from playwright_smoke import (
@@ -130,6 +131,70 @@ def run_surface(page, smoke_target, check: Callable) -> None:
     url, label = smoke_target
     page.goto(url, wait_until="load")
     check(page, url, label)
+
+
+@pytest.fixture
+def gallery(page, server_url):
+    page.goto(server_url.replace("index.html", "showcase.html"), wait_until="load")
+    page.wait_for_selector("[data-showcase-search]")
+    return page
+
+
+def test_showcase_gallery_filters_and_anchor(gallery):
+    search = gallery.locator("[data-showcase-search]")
+    visible = gallery.locator("[data-case]:not([hidden])")
+    total = visible.count()
+    search.fill(unicodedata.normalize("NFD", "달빛 도트"))
+    assert visible.first.get_attribute("data-case") == "moon-cinema.html"
+    gallery.click('[data-showcase-kinds] [data-kind="학교·배움"]')
+    assert visible.count() == 0
+    gallery.click("[data-showcase-reset]")
+    assert visible.count() == total
+    assert search.input_value() == ""
+    search.fill("PiXeL")
+    gallery.evaluate("location.hash = 'case-house-warming-note'")
+    expect(gallery.locator("#case-house-warming-note")).to_be_visible()
+    expect(search).to_have_value("")
+
+
+def test_showcase_gallery_pages_within_results_and_remixes(gallery):
+    gallery.click('[data-showcase-kinds] [data-kind="행사·초대"]')
+    cards = gallery.locator("[data-case]:not([hidden])")
+    names = cards.evaluate_all("cards => cards.map(c => c.dataset.case)")
+    cards.first.locator("[data-view-case]").click()
+    dialog = gallery.locator("[data-viewer]")
+    expect(dialog).to_be_visible()
+    gallery.click("[data-viewer-prev]")
+    expect(gallery.locator("[data-viewer-open]")).to_have_attribute("href", "./examples/" + names[-1])
+    gallery.click("[data-viewer-next]")
+    expect(gallery.locator("[data-viewer-count]")).to_have_text(f"1 / {len(names)}")
+    gallery.click("[data-viewer-remix]")
+    expect(dialog).not_to_be_visible()
+    gallery.wait_for_function(
+        "file => FontKkuShowcase.remixState().ready && FontKkuShowcase.remixState().file === file", arg=names[0]
+    )
+    assert gallery.url.endswith("#remix=" + names[0].removesuffix(".html"))
+
+
+def test_showcase_gallery_interactive_preview_keeps_edits_across_widths(gallery):
+    gallery.locator("#case-moon-cinema [data-view-case]").click()
+    frame = gallery.frame_locator("[data-viewer-frame]")
+    movie = frame.locator("#movie")
+    field = frame.locator('input[name="title"]')
+    expect(movie).to_have_attribute("data-fy-sprite-paint", "mask")
+    assert movie.evaluate("el => getComputedStyle(el).color") == "rgb(255, 188, 92)"
+    field.fill("꿈꾸는 작은 별")
+    frame.locator('input[name="start"]').fill("21:00")
+    gallery.click("[data-viewer-phone]")
+    expect(movie).to_have_attribute("data-source", "꿈꾸는 작은 별")
+    expect(frame.locator("time")).to_have_text("21:00")
+    assert frame.locator("body").evaluate("() => innerWidth") == 390
+    gallery.set_viewport_size({"width": 320, "height": 720})
+    assert frame.locator("body").evaluate("() => document.documentElement.scrollWidth === innerWidth")
+    assert gallery.evaluate("document.documentElement.scrollWidth === innerWidth")
+    field.press("Escape")
+    expect(gallery.locator("[data-viewer]")).not_to_be_visible()
+    expect(gallery.locator("#case-moon-cinema [data-view-case]")).to_be_focused()
 
 
 def test_showcase_prompts_name_only_documented_api() -> None:
