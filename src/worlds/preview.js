@@ -44,8 +44,9 @@
     card.className = "world-thumb";
     card.setAttribute("aria-hidden", "true");
     style(card, world);
-    const phrase = Array.from(text.trim().slice(0, 20) || world.story[0].sample);
-    const sample = phrase.length > 9 ? phrase.slice(0, 8).join("") + "…" : phrase.join("");
+    const phrase = text.trim() || world.story[0].sample;
+    const excerpt = FontKkuDemo.previewText(phrase, 9);
+    const sample = excerpt === phrase ? phrase : FontKkuDemo.previewText(excerpt, 8) + "…";
     const letters = document.createElement("span");
     letters.textContent = sample;
     card.append(letters);
@@ -56,7 +57,8 @@
       if (!window.FontKku) return;
       if (design.set) letters.dataset.jamoSet = design.set;
       letters.dataset.wrapUnit = "glyph";
-      letters.dataset.size = "min(38px, " + Math.floor(82 / Array.from(sample).length) + "cqw)";
+      const width = Math.max(1, Math.min(9, Array.from(sample).length));
+      letters.dataset.size = "min(38px, " + Math.floor(82 / width) + "cqw)";
       letters.className = "font-kku";
       FontKku.upgrade(letters);
     }).catch(() => { /* 그림이 늦어도 원문과 이동 링크를 남긴다. */ });

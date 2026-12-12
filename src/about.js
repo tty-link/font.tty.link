@@ -11,6 +11,14 @@
   const bar = main.querySelector(".k-fontbar");
   let current;
 
+  // 작은 화면에서 목차와 글꼴 선택이 두 줄이 되어도 장 제목을 가리지 않는다.
+  function measureBar() {
+    const edge = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
+    main.style.setProperty("--ab-stuck", Math.ceil(edge) + "px");
+  }
+  measureBar();
+  new ResizeObserver(measureBar).observe(bar);
+
   function get(key) {
     try { return sessionStorage.getItem(key); } catch (_) { return null; }
   }
@@ -99,6 +107,10 @@
     const fields = new URLSearchParams(hash);
     setWorld(fields.get("world") || current?.id || get(worldKey));
     const anchor = fields.get("anchor") || (!hash.includes("=") && hash);
+    // 원문·편집 링크를 연 뒤 주소를 공유해도 같은 세계와 위치에서 읽도록 한다.
+    if (anchor && !hash.includes("=") && (anchor === "maker-draw" || document.getElementById(anchor))) {
+      setLocation({anchor});
+    }
     // 그리기 칸 열기와 스크롤 조정은 landing-maker.js에서 함께 처리한다.
     if (anchor === "maker-draw") {
       stopAlign?.();
@@ -107,6 +119,20 @@
     if (anchor) show(document.getElementById(anchor));
     else show(topics.find(item => item.key === fields.get("topic"))?.node);
   }
+  function setLocation(fields) {
+    if (current) history.replaceState(history.state, "", "#" + new URLSearchParams({world:current.id, ...fields}));
+  }
+
+  main.addEventListener("click", event => {
+    if (!event.target.closest("[data-maker-set], [data-maker-cell], [data-maker-done]")) return;
+    const cell = main.querySelector('[data-maker-cell][aria-pressed="true"]');
+    if (cell) {
+      stopAlign?.();
+      setLocation({anchor:"maker-draw", cell:cell.dataset.makerCell});
+    } else if (new URLSearchParams(location.hash.slice(1)).get("anchor") === "maker-draw") {
+      setLocation({topic:marked?.key || "build"});
+    }
+  });
   for (const {link, node} of topics) {
     link.addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

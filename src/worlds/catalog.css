@@ -143,6 +143,8 @@ html:has(.wc-dialog[open]) { overflow: hidden; }
   font-size: 14px;
 }
 .wc-notice input { width: min(100%, 32em); }
+.wc-card .wc-notice { margin: 0; }
+.wc-card .wc-notice input { display: block; margin-top: 6px; }
 .wc-grid {
   margin: 0;
   padding: 0;
@@ -234,6 +236,7 @@ html:has(.wc-dialog[open]) { overflow: hidden; }
   .wc-head h2 { font-size: 21px; }
   .wc-panel .wc-close { padding-inline: 10px; }
   .wc-lead { margin-block: 2px 12px; font-size: 14px; }
+  .wc-dialog .wc-lead, .wc-pinned.wc-default { display: none; }
   .wc-pinned { flex-basis: 100%; }
   .wc-nav { margin-bottom: 10px; }
   .wc-panel .wc-nav > :is(a, button) { padding-inline: 10px; }
@@ -244,4 +247,10 @@ html:has(.wc-dialog[open]) { overflow: hidden; }
   .wc-checks label { font-size: 13px; }
   .wc-results { min-height: 40px; }
   .wc-foot { margin-top: 14px; }
+}
+@media (max-width: 360px) {
+  .wc-checks { justify-content: space-between; gap: 2px 4px; }
+  .wc-checks label { gap: 4px; }
+  .wc-panel .wc-nav > :is(a, button) { padding-inline: 8px; }
+  .wc-controls { grid-template-columns: 1fr 1.1fr .56fr; }
 }

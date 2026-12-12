@@ -136,7 +136,7 @@
         </div>
         <div class="k-maker-keep" data-maker-keep hidden>
           <button type="button" class="k-btn k-btn--small" data-maker-download>내 글꼴 HTML 받기</button>
-          <p class="k-note">그린 칸은 이 브라우저에 남습니다 — 다시 와서 '✎ 이어 그리기'를 누르면 그대로 열립니다. <button type="button" class="k-inline-btn" data-maker-forget>그린 칸 지우기</button></p>
+          <p class="k-note"><span role="status" data-draft-status></span> <button type="button" class="k-inline-btn" data-maker-forget hidden>그린 칸 모두 지우기</button></p>
         </div>
       </section>
 
@@ -171,6 +171,7 @@
               <div class="k-fix-specimen">
                 <font-kku data-fix-host wrap-unit="glyph" jamo-set="landing-fix" style="--fy-element-width: 0.13em" size="clamp(30px, 4.8vw, 64px)">소소한 저녁, 찻집에서 쉬자</font-kku>
               </div>
+              <p class="k-note" data-fix-example hidden>내 문장에 ㅅ 칸을 쓰는 글자가 없어 예문으로 보여 드려요. <a href="#maker-line">내 문장 고치기</a></p>
               <p class="k-fix-caption" data-fix-caption><span class="k-red">빨간 획</span>이 ㅅ 칸으로 그은 부분입니다.</p>
             </div>
           </div>
@@ -360,7 +361,7 @@
           <div class="k-split k-web">
             <div class="k-stack">
               <h3 class="k-sub">내 문장을 웹에 붙이려면</h3>
-              <p class="k-note">스크립트와 여덟 칸의 그림, 위에서 입력한 문장이 코드에 담겨요. 글씨는 그대로 두고 문장만 바꿔도 됩니다.</p>
+              <p class="k-note">코드에는 여덟 칸과 입력한 문장이 함께 담겨요. <a href="#maker-line">문장과 꾸밈 고치기</a></p>
               <details class="ab-fold" data-about-code>
                 <summary>내 페이지에 넣을 HTML 보기</summary>
                 <div class="k-code">
@@ -372,6 +373,7 @@
             </div>
             <div class="k-stack" aria-label="위 코드의 결과">
               <div class="k-stage k-web-stage"><font-kku jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(26px, 4vw, 48px)" data-web-host wrap-unit="glyph" data-follow-set>다람쥐 헌 쳇바퀴에 타고파</font-kku></div>
+              <p class="k-note" data-web-limit hidden>앞 40자만 미리 보여요. 코드에는 문장 전체가 들어갑니다.</p>
               <ul class="k-ways">
                 <li><strong>작업실</strong> 그리기·고치기·자소판·검수. '내보내기'로 붙일 코드와 글꼴 CSS를 받습니다. <a href="./font-studio.html">열기</a> · <a href="./docs.html#make-studio">문서</a></li>
                 <li><strong>글꼴 파일</strong> 워드·키노트·피그마용 TTF·WOFF는 자소판으로 만듭니다. <a href="./docs.html#make-font-file">문서</a></li>
