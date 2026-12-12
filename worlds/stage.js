@@ -18,7 +18,7 @@
   };
   const square = Object.fromEntries(Object.entries(origins).map(([j, [box, path]]) => [j, { box, shapes:[path] }]));
   const rounded = { ...square, "ㅁ": { box: [10,10,90,90],
-    shapes: ["M10 45Q10 10 45 10H55Q90 10 90 45V55Q90 90 55 90H45Q10 90 10 55Z"] } };
+    shapes: ["M10 29Q10 10 29 10H71Q90 10 90 29V71Q90 90 71 90H29Q10 90 10 71Z"] } };
   const boxOptions = { frame:"box", cap:"butt", join:"miter" };
 
   function setOf(id) {
@@ -190,5 +190,5 @@
       }
     };
   }
-  window.WorldStage = { names, mount, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
+  window.WorldStage = { names, mount, setOf, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
 })();

@@ -301,7 +301,7 @@
         caseLinks.hidden = false;
       }
     }).catch(function () {
-      casesMount.innerHTML = '<p class="k-note">사례 목록을 불러오지 못했습니다. <a href="./showcase.html">사례 페이지</a>에서 보세요.</p>';
+      casesMount.innerHTML = '<p class="k-note">사례 목록을 불러오지 못했습니다. <a href="./showcase.html">갤러리</a>에서 보세요.</p>';
     });
   }
 })();

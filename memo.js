@@ -6,7 +6,7 @@
   var Apps = window.FontKkuApps;
   var Site = window.FontKkuSite;
 
-  window.FontKkuDemo.renderNav("showcase");
+  window.FontKkuDemo.renderNav("memo");
 
   var STORAGE_KEY = "font-kku-memo";
   var FONTS = { "sprite-system": "", pixel: "", dojang: "paper", chalk: "board" };

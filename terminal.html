@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/terminal.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>터미널 배너와 봇 — 폰꾸 font-kku</title>
+    <meta name="description" content="한글을 두 줄짜리 평문 배너로 만들어 복사하세요. 터미널, GitHub Actions 로그와 슬랙 봇에 넣는 예제도 있습니다." />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tools.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main id="bot" class="k-wrap tool-page" aria-labelledby="bot-title">
+      <header class="k-page-head tool-head">
+        <h1 id="bot-title" class="font-kku k-h1 k-mark" data-size="clamp(30px, 10.5vw, 68px)">터미널 배너와 봇</h1>
+        <p>한글을 두 줄로 풀어 쓴 배너를 만들어 보세요. 터미널과 빌드 로그, 메신저에 붙여 넣을 수 있어요.</p>
+      </header>
+
+      <section class="tool-grid banner-maker" aria-label="배너 만들기">
+        <div class="tool-controls">
+          <label for="banner-input">배너 문구</label>
+          <input class="k-input" id="banner-input" type="text" value="배포 완료" maxlength="40" placeholder="문구를 입력해 보세요" autocomplete="off" data-banner-input />
+          <div class="k-chips" role="group" aria-label="예시 문구">
+            <button type="button" data-banner-preset>배포 완료</button>
+            <button type="button" data-banner-preset>빌드 성공</button>
+            <button type="button" data-banner-preset>안녕하세요</button>
+          </div>
+        </div>
+        <div class="k-terminal">
+          <div class="k-terminal-bar">#배포-알림 · 슬랙 미리보기</div>
+          <div class="banner-author">
+            <span aria-hidden="true"><font-kku size="20">봇</font-kku></span>
+            <strong>배포봇</strong> 오후 3:02
+          </div>
+          <pre id="banner-output" data-bot-preview tabindex="0" role="img" aria-label="두 줄 배너"></pre>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="k-btn k-btn--primary" data-copy="#banner-output" aria-live="polite">평문 복사</button>
+          <button type="button" class="k-btn" data-banner-fenced aria-live="polite">코드 블록 복사</button>
+        </div>
+        <p class="k-note">슬랙이나 디스코드에는 코드 블록으로 붙여 넣으세요. 고정폭 글꼴에서 위아래 자모가 잘 맞아요.</p>
+      </section>
+
+      <section class="tool-section" aria-labelledby="examples-title">
+        <h2 id="examples-title">코드 예제</h2>
+        <div class="k-stack">
+          <div class="k-code k-code--wrap" data-bot-example>
+            <div class="k-code-bar"><span>터미널 배너 (셸)</span><button type="button" data-copy="#case-shell" aria-label="터미널 예제 복사">복사</button></div>
+            <pre tabindex="0" id="case-shell"><code>echo "빌드 성공" | npx -p @tty.link/font-kku@0.1.5 font-kku-text</code></pre>
+          </div>
+          <div class="k-code k-code--wrap" data-bot-example>
+            <div class="k-code-bar"><span>GitHub Actions 로그</span><button type="button" data-copy="#case-actions" aria-label="GitHub Actions 예제 복사">복사</button></div>
+            <pre tabindex="0" id="case-actions"><code>- name: 배포 완료 배너
+  run: npx -p @tty.link/font-kku@0.1.5 font-kku-text "배포 완료"</code></pre>
+          </div>
+          <div class="k-code k-code--wrap" data-bot-example>
+            <div class="k-code-bar"><span>슬랙 봇 (Bolt for JavaScript)</span><button type="button" data-copy="#case-slack" aria-label="슬랙 봇 예제 복사">복사</button></div>
+            <pre tabindex="0" id="case-slack"><code>const { App } = require("@slack/bolt");
+const { renderText } = require("@tty.link/font-kku");
+
+const app = new App({
+  token: process.env.SLACK_BOT_TOKEN,
+  signingSecret: process.env.SLACK_SIGNING_SECRET,
+});
+
+// /banner 배포 완료  →  한글을 두 줄로 풀어 쓴 배너
+app.command("/banner", async ({ command, ack, respond }) =&gt; {
+  await ack();
+  const banner = renderText(command.text || "배포 완료").join("\n");
+  await respond("```\n" + banner + "\n```");
+});
+
+app.start(3000);</code></pre>
+          </div>
+        </div>
+        <p class="k-note">
+          <a class="tool-link" href="./docs.html#text">평문 모드와 명령어 자세히 보기</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT</span>
+        <nav aria-label="바닥 링크">
+          <a href="./apps.html">한글 도구</a>
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./terminal.js"></script>
+  </body>
+</html>

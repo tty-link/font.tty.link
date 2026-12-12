@@ -7,3 +7,46 @@
 @keyframes wh-orbit { to { rotate:20deg; } }
 @keyframes wh-star { to { opacity:.24; } }
 .wh-universe .wh-stage { background-image: radial-gradient(circle at 20% 60%, #c5d9ff33 1px,transparent 1.4px); background-size:83px 89px; }
+
+/* 나선 은하의 중심을 기준으로 마지막 한 글자에서 원형까지 물러난다. */
+[data-film="universe"] {
+  background:radial-gradient(ellipse at 68% 46%,#39479399,transparent 48%),linear-gradient(135deg,#080e28,#151744 55%,#132852);
+  color:#faf8ff;
+}
+.orbit-map,.orbit-opening,.orbit-count,.orbit-desk,.orbit-sentence {position:absolute;inset:0;width:100%;height:100%}
+.orbit-map {pointer-events:none}
+.orbit-opening {display:flex;align-items:center;justify-content:space-evenly;line-height:1.1}
+.orbit-heading {font-size:min(6cqw,15cqh);font-weight:850;letter-spacing:-.048em}
+.orbit-heading small {display:block;color:#ffdc86;letter-spacing:.16em;font-size:min(1.6cqw,4cqh);margin-bottom:1.3em}
+.orbit-system {position:relative;width:min(44cqw,92cqh);aspect-ratio:1;display:grid;place-items:center}
+.orbit-system i {position:absolute;inset:5%;border:1px solid #ccddff64;border-radius:50%}
+.orbit-system i:nth-child(2){inset:12%;border-style:dashed}
+.orbit-system i:nth-child(3){inset:19%;border-color:#aaddff99}
+.orbit-system i::after {content:"";position:absolute;top:15%;right:15%;height:4%;aspect-ratio:1;border-radius:50%;background:#ffd675;box-shadow:0 0 12px #ffbf5e}
+.orbit-system i:nth-child(2)::after {top:81%;background:#96d0ff;box-shadow:0 0 14px #65baff}
+.orbit-system i:nth-child(3)::after {right:83%;height:3%;background:white}
+.orbit-moon {position:absolute;left:2%;top:55%;width:15%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffad2,#ffbd56 56%,#ee6959 100%);box-shadow:0 0 30px #fbaa3b5e}
+.orbit-glyph,.orbit-sentence {filter:drop-shadow(0 0 15px #a9bfff7d)}
+.orbit-count,.orbit-desk {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqh;text-shadow:0 2px 13px #101332;line-height:1.2;font-weight:660;font-size:min(3.4cqw,6.6cqh)}
+.orbit-count strong {font:850 min(18cqw,43cqh)/1 var(--k-sans);letter-spacing:-.075em;color:#ffdc86}
+.orbit-count small {font-size:.65em;color:#d3d8ff}
+.orbit-desk {gap:7cqh}
+.orbit-cells {display:grid;grid-template-columns:repeat(8,1fr);gap:1.65cqw}
+.orbit-cells div {position:relative;width:9cqw;aspect-ratio:1;border-radius:50%;border:1px solid #b1bdff9c;background:#263779;box-shadow:0 0 18px #c3d2ff38}
+.orbit-cells svg {position:absolute;inset:24%;width:52%;height:52%;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.orbit-sentence {display:grid;place-items:center}
+.orbit-sentence > * {grid-area:1/1}
+.orbit-heavens {width:90%;height:68%;border:1px solid #b5caff69;border-radius:50%;transform:rotate(-7deg)}
+.orbit-legend {position:absolute;bottom:4.5%;left:3%;right:3%;display:flex;justify-content:space-between;color:#c0cdff;font:500 clamp(10px,1.24cqw,14px)/1.2 var(--k-mono)}
+@container (aspect-ratio < 1.6) {
+  .orbit-opening {flex-direction:column;padding:5cqh 0 10cqh;justify-content:center}
+  .orbit-heading {font-size:8.2cqw;text-align:center}
+  .orbit-heading small {font-size:3.25cqw;margin-bottom:1.2cqh}
+  .orbit-heading br {display:none}
+  .orbit-system {width:55cqh}
+  .orbit-count,.orbit-desk {font-size:5cqw}
+  .orbit-count strong {font-size:24cqw}
+  .orbit-cells {grid-template-columns:repeat(4,1fr);gap:3cqw}
+  .orbit-cells div {width:17cqw}
+  .orbit-sentence .orbit-heavens {height:42%}
+}

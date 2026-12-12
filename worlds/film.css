@@ -1,0 +1,44 @@
+/* 한 편이 끝나면 같은 자리에서 편집을 시작한다. 상단의 세계 목록은 언제나 쓸 수 있다. */
+.wh-home { scroll-margin-top:64px; }
+.wh-home[data-showing] :is(.wh-stage,.wh-bar,.wh-under,.wh-overview,.wh-next,.wf-after,.wh-rotation) { display:none }
+.wf-player { padding:18px 0 28px; }
+.wf-canvas { position:relative; isolation:isolate; width:100%; height:clamp(362px,min(40vw,55vh),466px); container-type:size; overflow:hidden; border-radius:14px }
+.wf-story { display:flex; align-items:baseline; gap:1.35rem; padding:21px 0 8px; line-height:1.45; letter-spacing:-.028em }
+.wf-title { font-weight:780; font-size:clamp(18px,2vw,25px); flex:none; color:var(--world-hi) }
+.wf-title:focus { outline:0 }
+.wf-line { font-size:clamp(17px,1.7vw,22px); font-weight:550; margin:0; text-wrap:balance }
+.wf-controls,.wf-after { display:flex; align-items:center; gap:16px; }
+.wh-home .wf-play,.wh-home .wf-skip { display:flex; align-items:center; justify-content:center; min-height:44px; gap:10px; border-radius:40px }
+.wh-home .wf-play { width:44px; border:1px solid color-mix(in srgb,currentColor 45%,transparent); flex:none }
+[data-playing="true"] .wf-play-icon,[data-playing="false"] .wf-pause-icon {display:none}
+.wh-home .wf-skip { background:var(--world-ink); color:var(--world-paper); padding:0 20px; white-space:nowrap; }
+.wh-home .wf-timeline { width:100%; flex:1; min-width:0; appearance:none; height:38px; cursor:pointer; accent-color:var(--world-hi);
+  background:linear-gradient(to right,var(--world-hi) var(--played),color-mix(in srgb,currentColor 23%,transparent) 0) center/100% 4px no-repeat }
+.wf-timeline::-webkit-slider-thumb { appearance:none; width:13px; height:13px; border-radius:50%; background:var(--world-hi) }
+.wf-timeline::-moz-range-thumb { border:0; width:13px; height:13px; border-radius:50%; background:var(--world-hi) }
+.wf-time { font-variant-numeric:tabular-nums; font-size:.88rem; white-space:nowrap; min-width:5.3em; text-align:center }
+.wf-after { align-items:baseline; padding:0 0 16px; font-size:.86rem; }
+.wh-home .wf-replay,.wf-transcript summary { min-height:36px; line-height:36px; white-space:nowrap }
+.wf-transcript p { margin:.5em 0; }
+@media(max-width:900px) {
+  .wf-story {display:block; padding:16px 0 10px}
+  .wf-title {margin-bottom:5px}
+  .wf-line {min-height:2.9em}
+}
+@media(max-width:720px) {
+  .wf-player {padding:12px 0 22px}
+  .wf-canvas {height:clamp(260px,min(92vw,44svh),405px); border-radius:10px}
+  .wf-controls {gap:9px}
+  .wh-home .wf-skip {font-size:.9rem; padding-inline:13px; gap:6px}
+  .wf-time {min-width:4em; font-size:.75rem}
+  .wf-story {padding-top:15px}
+  .wf-line {font-size:clamp(15px,4.3vw,18px)}
+  .wf-after {gap:1.3rem}
+}
+@media(max-height:500px) and (orientation: landscape) {
+  .wf-canvas {height:clamp(188px,49svh,250px)}
+  .wf-player {padding-block:6px}
+  .wf-story {display:flex;gap:10px;padding:5px 0}
+  .wf-title {display:none}
+  .wf-line {min-height:0;font-size:15px}
+}

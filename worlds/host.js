@@ -15,9 +15,8 @@
   let active = null, request = 0, timer;
   const read = (key) => { try { return sessionStorage.getItem(key); } catch (_) { return null; } };
   const write = (key, value) => { try { sessionStorage.setItem(key, value); } catch (_) {} };
-  let phrase = FontKkuDemo.readPhrase() ?? sample, unsaved = false;
-  // 긴 입력도 원문을 남긴다. 견본에 그리는 분량만 제한한다.
-  function snippet() { return FontKkuDemo.previewText(phrase); }
+  const stored = FontKkuDemo.readPhrase();
+  let phrase = stored ?? sample, edited = stored !== null, unsaved = false;
 
   function getState(id) {
     if (settings.has(id)) return settings.get(id);
@@ -71,11 +70,12 @@
   let idleTimer, idleVersion = 0, held = false, paused = false;
   let pace = catalog.pace();
   function canRotate() {
-    if (!active || worlds.length < 2 || paused || !Number(pace) || document.hidden ||
+    if (!active || active.film?.paused || worlds.length < 2 || paused || !Number(pace) || document.hidden ||
+        document.querySelector("[data-demo-nav][data-open]") ||
         active.main.querySelector(".wh-options").open || catalog.isOpen() || !notice.hidden || held || window.scrollY > 4 ||
         document.getSelection()?.isCollapsed === false) return false;
     const focus = document.activeElement;
-    return !focus || focus === document.body || focus === active.main.querySelector("h1") ||
+    return !focus || focus === document.body || focus === active.main.querySelector("h1") || focus === active.film?.title ||
       focus.matches(".wh-rotation") || (focus.matches(".wh-all") && !focus.matches(":focus-visible"));
   }
   function stopClock() {
@@ -133,6 +133,7 @@
 
   function updateText(value) {
     if (value === phrase) return;
+    edited = true;
     phrase = value;
     unsaved = !FontKkuDemo.savePhrase(phrase);
     if (!active) return;
@@ -270,7 +271,6 @@
       }, fallback);
     };
     const input = find("input");
-    input.value = phrase;
     let composing = false;
     input.oncompositionstart = () => { composing = true; };
     input.oninput = e => { if (!e.isComposing && !composing) updateText(input.value); };
@@ -314,15 +314,18 @@
     };
 
     const scene = stage.mount(main, world, getState(world.id), design);
-    return { world, main, scene, input, showPace,
+    const film = window.WorldFilm?.mount(main, world, restartClock);
+    return { world, main, scene, film, input, showPace,
       refreshPreviews() { if (more) recommend(); },
-      setText() {
-        const short = snippet();
-        find(".wh-limit").hidden = phrase === short;
+      setText(value = phrase) {
+        // 긴 입력도 원문을 남긴다. 견본에 그리는 분량만 제한한다.
+        const short = FontKkuDemo.previewText(value);
+        find(".wh-limit").hidden = value === short;
         find(".wh-unsaved").hidden = !unsaved;
-        scene.setText(short, phrase);
+        scene.setText(short, value);
       },
       dispose() {
+        film?.dispose();
         scene.dispose();
         previews.cancel(find(".wh-window"));
       }
@@ -370,7 +373,10 @@
       // 실제 문서의 CSS와 너비로 준비한다. 실패하면 앞 세계와 입력값을 유지한다.
       candidate.main.classList.add("wh-measuring");
       mount.append(candidate.main);
-      candidate.setText();
+      // 직접 쓴 문장은 세계를 바꿔도 유지한다. 그전에는 마지막 장면의 예문을 이어 쓴다.
+      const value = edited ? phrase : candidate.film?.example ?? sample;
+      candidate.input.value = value;
+      candidate.setText(value);
       const last = was?.scene.leave();
       // #worlds에서 새로고침할 때 기존 목록을 덮어쓰고 또 한 칸 쌓지 않는다.
       const resumeList = list && history.state?.worldCatalog && history.state.homeWorld === world.id;
@@ -380,16 +386,19 @@
       was?.dispose();
       mount.replaceChildren(candidate.main);
       candidate.main.classList.remove("wh-measuring");
+      phrase = value;
       active = candidate;
       candidate.refreshPreviews();
       write(idKey, world.id);
       if (mode !== "history") catalog.visit(world.id);
+      if (mode !== "history" && !list) candidate.film?.start();
       if (!list && (mode === "choose" || mode === "hash")) {
-        candidate.main.querySelector("h1").focus({ preventScroll: true });
+        const focus = candidate.film?.showing ? candidate.film.title : candidate.main.querySelector("h1");
+        focus.focus({ preventScroll: true });
         window.scrollTo(0, 0);
       }
       if (list) open(candidate.main.querySelector(".wh-all"));
-      candidate.scene.enter(last);
+      if (!candidate.film?.showing) candidate.scene.enter(last);
     } catch (error) {
       if (token !== request) return;
       if (candidate && candidate !== active) {

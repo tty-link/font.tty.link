@@ -24,3 +24,85 @@
 .wh-exhibit > span {display:flex;align-items:center;gap:.3em;background:var(--world-paper);padding:.28em;border-radius:.25em;}
 .wh-museum .upright .wh-exhibit {display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto)}
 .wh-museum [data-exhibit="2"].upright .wh-exhibit {gap:.24em}
+
+/* 조명이 닿는 현판과 여덟 원형 */
+[data-film="museum"] {background:#111416;font-family:"AppleMyungjo","Batang",serif}
+.mu-gallery,.mu-desk,.mu-print,.mu-dust,.mu-inlay {position:absolute;inset:0;width:100%;height:100%}
+.mu-gallery {background:
+  radial-gradient(ellipse 32% 110% at 28% 12%,#d798533d,transparent),
+  radial-gradient(ellipse 34% 95% at 72% 48%,#d7a5734f,transparent),
+  linear-gradient(90deg,#110e0c 1%,transparent 28% 72%,#110e0c),
+  repeating-linear-gradient(90deg,#231f19 0 4px,#29251d 4px 6px,#211f19 6px 12px)}
+.mu-gallery::before {content:"";position:absolute;inset:15% 3% 2%;border-bottom:1px solid #e9bf6c78;
+  background:radial-gradient(ellipse 49% 4% at 28% 89%,#080707,transparent)}
+.mu-wood,.mu-tray,.mu-dial,.mu-proof,.mu-title {
+  position:absolute;top:47%;left:28%;translate:-50% -50%}
+.mu-wood {width:min(32cqw,76cqh);aspect-ratio:320 / 268;transform-origin:50% -25%;
+  filter:drop-shadow(0 1.3cqh 0 #28150d) drop-shadow(0 2.8cqh 2.2cqh #090703bd)}
+.mu-wood::before,.mu-wood::after {content:"";position:absolute;left:18%;bottom:97%;
+  width:max(4px,.58cqh);height:60cqh;background:repeating-linear-gradient(65deg,#4c3822 0 2px,#bd9a5a 2px 4px)}
+.mu-wood::after {left:82%}
+.mu-inlay {background:
+  linear-gradient(120deg,#63a78047,transparent 65%),
+  repeating-linear-gradient(2deg,#163732 0 1px,#14342e 1px 5px,#12322e 5px 8px);
+  clip-path:polygon(8% 0,92% 0,100% 9%,100% 91%,92% 100%,8% 100%,0 91%,0 9%)}
+.mu-gilt {position:absolute;inset:0;display:grid;place-items:center;color:#ffda8f;translate:0 -4%;
+  filter:drop-shadow(0 1px 0 #d78f35) drop-shadow(0 .75cqh 0 #8e542a) drop-shadow(0 1.7cqh 1.1cqh #170e05)}
+.mu-tray {left:71%;width:min(39cqw,99cqh)}
+.mu-caption {display:flex;gap:1.5em;align-items:center;font-size:clamp(13px,min(4cqw,4.9cqh),23px);
+  letter-spacing:.16em;color:#ffe2a2;font-weight:600;margin-bottom:4.8cqh}
+.mu-caption::before,.mu-caption::after {content:"";height:1px;flex:1;background:#b89356}
+.mu-blocks {display:grid;grid-template-columns:repeat(4,1fr);gap:min(1.1cqw,2.6cqh);
+  padding:min(1.2cqw,3cqh);background:#201713;box-shadow:0 0 0 1px #ad8043,0 2cqh 0 #392218,0 2.3cqh 0 #976034,0 5cqh 3cqh #0a0808}
+.mu-blocks>div {aspect-ratio:1;display:grid;place-items:center;border-radius:4%;color:#31231c;
+  background:linear-gradient(152deg,#fff1cd 0%,#ead09a 60%,#ba8f50);
+  box-shadow:inset 0 1px #fff,0 .85cqh #7d5430,0 1.2cqh .8cqh #050506}
+.mu-blocks svg,.mu-sample svg {display:block;overflow:visible;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.mu-blocks svg {width:55%}
+.mu-blocks path {stroke-width:9}
+.mu-blocks>div:nth-child(5) path:first-child {opacity:.2}
+.mu-blocks>div:nth-child(5) path+path {stroke-dasharray:.58 1}
+.mu-dust i {position:absolute;height:2px;width:2px;border-radius:50%;background:#ffe59d88;box-shadow:0 0 5px #fcd348}
+.mu-dust i:nth-child(3n) {scale:.55}
+
+/* 확대대와 실제 붓 경로 */
+.mu-desk {--diam:min(34cqw,72cqh);--cx:25%;--cy:50%;
+  background:radial-gradient(ellipse at 24% 40%,#294642 0%,#133435 43%,#071617);
+  color:#f6ebcd}
+.mu-desk::before {content:"";position:absolute;inset:5%;border-block:1px solid #bea27466}
+.mu-dial,.mu-hand {top:var(--cy);left:var(--cx);width:var(--diam);aspect-ratio:1}
+.mu-dial>svg {width:100%;display:block}
+.mu-sample {position:absolute;inset:22%;color:#fac863}
+.mu-sample svg {width:100%}
+.mu-hand {position:absolute;width:calc(.56 * var(--diam));margin:calc(-.28 * var(--diam));pointer-events:none}
+.mu-hand svg {display:block;width:132%;overflow:visible;rotate:-45deg;transform-origin:0 50%;
+  filter:drop-shadow(2px 1.5cqh 1.2cqh #0f100de6)}
+.mu-proof {left:70%;top:55%;translate:-50% -64%}
+.mu-proof [data-cell="ㅇ"] {color:#fac863}
+/* 길이를 칸의 좌표로 맞춰 작은 화면에서도 원본과 같은 지점에서 붓을 잇는다. */
+[data-film="museum"] .mu-proof [data-cell="ㅇ"] path {vector-effect:none;stroke-width:19}
+
+/* 웹 전시 */
+.mu-print {color:#28241e;background:
+  radial-gradient(ellipse at top,#fff9ea70 0%,transparent 90%),
+  repeating-linear-gradient(0deg,#96632809 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(90deg,#9576370c 0 1px,#f3e8d1 1px 3px),#f6e8ca}
+.mu-title {left:50%;top:49%;translate:-50% -63%;white-space:nowrap}
+.mu-sun {position:absolute;top:9%;right:10%;width:min(18cqw,24cqh);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(#b9361e,#cc592f)}
+.mu-ridges {position:absolute;inset:auto 0 0;width:100%;height:32%}
+.mu-flock {position:absolute;left:9%;top:12%;width:min(16cqw,28cqh)}
+.mu-seal {position:absolute;left:85%;top:55%;padding:.2em;color:#f8eacd;background:#9e301c;
+  font:bold clamp(10px,min(3.3cqw,4.1cqh),20px)/1.07 var(--k-sans);
+  outline:2px solid #9e301c;outline-offset:2px;rotate:3deg}
+
+@container (aspect-ratio < 1.65) {
+  .mu-wood {left:50%;top:33%;width:min(56cqw,60cqh)}
+  .mu-tray {left:50%;width:86cqw;top:78%}
+  .mu-caption {margin-bottom:2.5cqh}
+  .mu-blocks {grid-template-columns:repeat(8,1fr);gap:1cqw;padding:1.4cqw}
+  .mu-desk {--diam:min(46cqw,48cqh);--cx:50%;--cy:30%}
+  .mu-proof {left:50%;top:76%}
+  .mu-sun {top:7%;right:11%}
+  .mu-seal {left:89%;top:58%}
+}

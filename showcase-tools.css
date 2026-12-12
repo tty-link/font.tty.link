@@ -1,0 +1,495 @@
+/* 갤러리의 작품을 고쳐 쓰거나 새 웹페이지를 만드는 두 화면의 공통 양식. */
+body { background: #fdfbf7; }
+
+.sc-tools {
+  padding-block: clamp(1.8rem, 3.8vw, 3.5rem) 4rem;
+}
+
+.sc-tools, .sc-tools [id] { scroll-margin-block-start: 88px; }
+
+.sc-tool-head {
+  padding-block-end: 1.3rem;
+  margin-block-end: 1.75rem;
+  border-block-end: 2px solid var(--k-ink);
+}
+
+.sc-tool-head p {
+  margin: .8rem 0 0;
+  color: var(--k-ink-2);
+}
+
+.sc-tools a:not(.k-btn), .sc-inline-btn {
+  color: #ab2829;
+  font-weight: 700;
+}
+
+.sc-tools .k-btn, .sc-tools .k-code { border-radius: 6px; }
+
+.sc-tools .k-chips button {
+  border-color: #cec8be;
+}
+
+.sc-tools .k-chips button[aria-pressed="true"] { border-color: var(--k-ink); }
+
+/* ── 공용: 고르기 칸 ───────────────────────────────────── */
+.sc-field {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.sc-fieldset {
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sc-label {
+  padding: 0;
+  color: var(--k-ink);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.sc-hint {
+  color: var(--k-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.sc-select {
+  max-inline-size: 100%;
+  min-block-size: 2.6rem;
+  padding: 0 2.2rem 0 0.9rem;
+  border: 1.5px solid var(--k-ink);
+  border-radius: var(--k-radius-sm);
+  background: var(--k-paper);
+  color: var(--k-ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.sc-select:focus-visible,
+.sc-radios input:is([type="radio"], [type="checkbox"]):focus-visible,
+.sc-seed input:focus-visible,
+.sc-inline-btn:focus-visible {
+  outline: 3px solid var(--k-yellow);
+  outline-offset: 2px;
+}
+
+.sc-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.sc-radios--stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* 고쳐 쓰기 '글씨'의 갈래 이름 — 한 줄을 차지해 그 뒤 고르기를 다음 줄로 */
+.sc-radios-head {
+  flex-basis: 100%;
+  margin-block-start: 0.25rem;
+  color: var(--k-muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.sc-radios label,
+.sc-seed label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--k-ink-2);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.sc-radios input:is([type="radio"], [type="checkbox"]),
+.sc-seed input {
+  flex: none;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin: 0;
+  accent-color: var(--k-red);
+}
+
+.sc-font-chips code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.sc-text {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  border-radius: var(--k-radius-sm);
+}
+
+.sc-inline-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.sc-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  color: var(--k-ink-2);
+}
+
+.sc-sub {
+  margin: 0 0 1.1rem;
+  color: var(--k-ink);
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+/* 작품 고쳐 쓰기 */
+.sc-remix {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-areas:
+    "view choose"
+    "view controls"
+    "diff diff";
+  grid-template-rows: auto 1fr auto;
+  gap: 1.1rem 2rem;
+  align-items: start;
+}
+
+.sc-choose {
+  grid-area: choose;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: center;
+}
+
+.sc-remix-controls {
+  grid-area: controls;
+  display: grid;
+  gap: 1.1rem;
+  min-inline-size: 0;
+}
+
+.sc-about {
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.sc-draw-link {
+  font-size: 0.95rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.sc-draw-link:hover {
+  text-decoration: underline;
+}
+
+.sc-seed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.sc-remix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* 바꿀 곳이 없거나 아직 만드는 중이면 복사·내려받기를 막는다 — 막힌 것이 보이게 */
+.sc-remix-actions .k-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sc-remix-view {
+  grid-area: view;
+  display: grid;
+  gap: 0.6rem;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.sc-remix-frame {
+  position: relative;
+  min-block-size: 18rem;
+  overflow: hidden;
+  border: 1px solid #b1a99d;
+  border-radius: 6px;
+  background: #ebe6dc;
+}
+
+.sc-remix-frame[data-mode="phone"] {
+  display: flex;
+  justify-content: center;
+  background-image: repeating-linear-gradient(45deg, rgb(20 20 20 / 4%) 0 1px, transparent 1px 10px);
+}
+
+.sc-remix-iframe {
+  display: block;
+  border: 0;
+  background: var(--k-paper);
+  transform-origin: 0 0;
+}
+
+/* 초기 로드 때도 미리보기의 높이를 잡아 둔다. 넓은 화면에서는 remix.js가 비율을 맞춘다. */
+.sc-remix-frame[data-mode="narrow"], .sc-remix-frame[data-mode="narrow"] .sc-remix-iframe {
+  block-size: clamp(20rem, 55svh, 36rem);
+}
+
+[data-remix-fonts-note][data-empty] strong {
+  color: var(--k-red);
+}
+
+.sc-remix-wait {
+  padding: 1.25rem;
+}
+
+.sc-diff {
+  grid-area: diff;
+}
+
+.sc-diff pre {
+  max-block-size: 26rem;
+  overflow-y: auto;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.sc-diff pre code > span {
+  display: block;
+  padding-inline: 4em 0.4em;
+  text-indent: -4em;
+}
+
+.sc-diff-ins {
+  background: rgb(18 150 95 / 22%);
+}
+
+.sc-diff-del {
+  background: rgb(214 40 57 / 20%);
+  color: #f3c6ca;
+}
+
+.sc-diff-n {
+  display: inline-block;
+  inline-size: 2.8em;
+  color: var(--k-code-muted);
+  text-indent: 0;
+  user-select: none;
+}
+
+.sc-diff-op {
+  display: inline-block;
+  inline-size: 1.2em;
+  text-indent: 0;
+  user-select: none;
+}
+
+.sc-diff-gap {
+  color: var(--k-code-muted);
+}
+
+/* 새 페이지 만들기 */
+.sc-ask {
+  margin-block-end: 1.25rem;
+}
+
+.sc-builder {
+  display: grid;
+  gap: 1.4rem;
+  min-inline-size: 0;
+}
+
+.sc-builder .k-chips button {
+  font-size: 0.88rem;
+}
+
+.sc-inline {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem !important;
+}
+
+.sc-inline > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* 느낌 칸은 '새 글꼴도 그려서' 아래에 들여 놓는다 — .sc-radios label의 inline-flex를 덮는다 */
+.sc-radios .sc-feel {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 28rem);
+  justify-content: start;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline-start: 1.45rem;
+}
+
+.sc-feel .sc-text {
+  max-inline-size: none;
+}
+
+.sc-proof {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border-inline-start: 3px solid var(--k-red);
+  background: var(--k-paper-2);
+}
+
+.sc-proof > p {
+  margin: 0;
+  color: var(--k-ink-2);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.sc-proof-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-proof-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.9rem;
+}
+
+.sc-proof-name {
+  display: grid;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+
+.sc-proof-name a {
+  font-weight: 750;
+}
+
+.sc-proof-meta {
+  color: var(--k-muted);
+  font-size: 0.8rem;
+}
+
+.sc-proof-status:empty {
+  display: none;
+}
+
+.sc-like {
+  margin-block: 0 3.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-radius-sm);
+  background: var(--k-paper-2);
+}
+
+.sc-help { margin-block: 1.75rem 0; }
+.sc-help ul { margin-block-start: .9rem; }
+
+.sc-like summary {
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.sc-like-body {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.9rem;
+}
+
+.sc-like-body .sc-field {
+  justify-self: start;
+  max-inline-size: 100%;
+}
+
+.sc-like pre {
+  max-block-size: 20rem;
+  overflow-y: auto;
+}
+
+.sc-start {
+  margin-block-end: 2rem;
+}
+
+.sc-start-result {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.sc-start-stage {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.75rem;
+  min-block-size: 11rem;
+  padding: 1.5rem;
+  /* 그린 세트의 잉크는 글자 상자 위쪽에 몰린다 — 기운 자모 노드가 문서 높이를 늘리지 않게 자른다 */
+  overflow: clip;
+}
+
+.sc-start-stage > p {
+  margin: 0;
+  color: var(--k-ink-2);
+}
+
+.sc-evidence {
+  padding: 0.9rem 1.1rem;
+  border-inline-start: 3px solid var(--k-red);
+  background: var(--k-paper-2);
+}
+
+/* 요청 글은 줄글이라 낱말 가운데서 끊지 않는다(긴 주소만 넘칠 때 끊긴다) */
+[data-builder-out],
+.sc-like pre,
+.sc-diff pre {
+  word-break: keep-all;
+}
+
+/* ── 좁은 화면 ────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .sc-remix {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "choose"
+      "view"
+      "controls"
+      "diff";
+    grid-template-rows: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .sc-tools, .sc-tools [id] { scroll-margin-block-start: 120px; }
+  .sc-tool-head { margin-block-end: 1.2rem; }
+  .sc-tool-head p { font-size: .94rem; }
+  .sc-radios .sc-feel {
+    grid-template-columns: max-content minmax(0, 1fr);
+    justify-content: stretch;
+    margin-inline-start: 0;
+  }
+}

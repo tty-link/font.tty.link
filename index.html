@@ -14,7 +14,9 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="preload" as="style" href="lib/font-kku.css" />
+    <!-- 시연은 실제 자모 노드를 움직이므로 첫 조립부터 세벌식 CSS가 필요하다. -->
+    <link rel="stylesheet" href="lib/font-kku.css" />
+    <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
     <script src="./landing-ai-sets.js" data-lazy-sets></script>
     <link rel="stylesheet" href="./site.css" />
@@ -23,6 +25,7 @@
     <link rel="stylesheet" href="./worlds/preview.css" />
     <link rel="stylesheet" href="./worlds/catalog.css" />
     <link rel="stylesheet" href="./worlds/host.css" />
+    <link rel="stylesheet" href="./worlds/film.css" />
   </head>
 
   <body>
@@ -77,6 +80,7 @@
     <script src="./worlds/preview.js"></script>
     <script src="./worlds/catalog.js"></script>
     <script src="./worlds/stage.js"></script>
+    <script src="./worlds/film.js"></script>
     <script src="./worlds/host.js"></script>
   </body>
 </html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/remix.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>작품 고쳐 쓰기 — 폰꾸 font-kku</title>
+    <meta name="description" content="갤러리의 작품을 고르고 폰꾸 그림 세트나 내가 그린 여덟 칸으로 글꼴을 바꿔 보세요. 미리보기를 보며 고친 HTML을 복사하거나 내려받을 수 있습니다." />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <script src="./landing-ai-sets.js"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./showcase-tools.css" />
+  </head>
+
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main class="k-wrap sc-tools" id="remix">
+      <header class="sc-tool-head">
+        <h1 id="remix-title" class="font-kku k-h1 k-mark" data-size="clamp(32px, 4.3vw, 54px)">작품 고쳐 쓰기</h1>
+        <p>작품을 골라 글꼴을 바꿔 보세요. 미리보기와 같은 HTML을 내려받아 글과 색도 고칠 수 있습니다.</p>
+      </header>
+
+      <div class="sc-remix" data-remix>
+        <label class="sc-field sc-choose">
+          <span class="sc-label">작품</span>
+          <select class="sc-select" name="template" form="remix-options" data-remix-template></select>
+        </label>
+        <figure class="sc-remix-view" id="remix-preview">
+          <div class="sc-remix-frame" data-remix-frame>
+            <p class="k-note sc-remix-wait" data-remix-wait>작품을 불러오는 중…</p>
+          </div>
+          <figcaption class="k-note" data-remix-caption>미리보기</figcaption>
+        </figure>
+
+        <form class="sc-remix-controls" id="remix-options" data-remix-form>
+          <fieldset class="sc-fieldset">
+            <legend class="sc-label">새 글씨</legend>
+            <!-- 그린 8칸(등록 코드를 함께 넣는다)과 폰꾸에 든 그림 세트(이름만 건다) — 둘 다 재료만 바꾼다 -->
+            <div class="sc-radios" data-remix-sets>
+              <label><input type="radio" name="set" value="" /> 원래 글꼴</label>
+              <span class="sc-radios-head">그린 8칸</span>
+              <label><input type="radio" name="set" value="claude-marker-1" checked /> 마커 — AI 답</label>
+              <label><input type="radio" name="set" value="claude-pen-1" /> 가는 펜 — AI 답</label>
+              <label><input type="radio" name="set" value="claude-balloon-2" /> 풍선 — AI 둘째 답</label>
+              <label data-remix-draft hidden><input type="radio" name="set" value="draft" /> 내가 그린 8칸</label>
+              <a class="sc-draw-link" href="./about.html#maker-draw" data-remix-draw-link>8칸 그리기 →</a>
+              <span class="sc-radios-head">폰꾸에 든 그림 세트</span>
+              <label><input type="radio" name="set" value="pilgi-box" /> 필기</label>
+              <label><input type="radio" name="set" value="dunggeun-box" /> 둥근</label>
+              <label><input type="radio" name="set" value="butgeul-box" /> 붓</label>
+            </div>
+            <p class="k-note sc-about" data-remix-about aria-live="polite"></p>
+          </fieldset>
+          <fieldset class="sc-fieldset" data-remix-fonts-box>
+            <legend class="sc-label">바꿀 글꼴</legend>
+            <div class="k-chips sc-font-chips" role="group" aria-label="바꿀 글꼴" data-remix-fonts></div>
+            <p class="k-note sc-about" data-remix-fonts-note aria-live="polite"></p>
+          </fieldset>
+          <div class="sc-seed">
+            <label><input type="checkbox" name="seed" data-remix-seed /> 볼 때마다 다르게 (씨앗)</label>
+            <button type="button" class="k-btn k-btn--small" data-remix-reroll disabled>다시 그리기</button>
+          </div>
+          <div class="sc-remix-actions">
+            <button type="button" class="k-btn k-btn--small k-btn--primary" data-remix-copy disabled>고친 HTML 복사</button>
+            <button type="button" class="k-btn k-btn--small" data-remix-download disabled>내려받기</button>
+            <a class="k-btn k-btn--small" href="./examples/cafe-menu.html" target="_blank" rel="noopener" data-remix-open>원본 열기</a>
+          </div>
+        </form>
+
+        <div class="k-code k-code--wrap sc-diff">
+          <div class="k-code-bar"><span data-remix-diff-title>바뀐 줄</span></div>
+          <pre data-remix-diff><code>작품을 고르면 바뀐 줄이 여기에 보입니다.</code></pre>
+        </div>
+      </div>
+
+      <details class="sc-like sc-help">
+        <summary>글꼴을 바꾸면 무엇이 달라지나요?</summary>
+        <ul class="sc-list">
+          <li>이름을 지정한 글꼴은 기존 줄과 칸에 맞게 <code>font="sebul"</code>로 바꾸고 그림 세트를 입힙니다. 이름을 비운 <a href="./about.html#make-shape">세벌식</a>은 그림 세트만 바뀝니다. 받은 HTML에서 <code>font="sebul"</code>을 지우면 세벌식으로 그립니다.</li>
+          <li>네온의 빛이나 금박의 금빛처럼 원래 글꼴에 딸린 꾸밈은 사라집니다. 작품에서 CSS로 자모마다 준 색과 움직임은 남습니다.</li>
+          <li><a href="./about.html#maker-draw">8칸 만들기</a>에서 그린 칸은 이 브라우저에 남습니다. ‘내가 그린 8칸’을 고르거나 <a href="./font-studio.html#draw">글꼴 작업실</a>에서 24칸, 40칸까지 다듬어 보세요.</li>
+          <li>작업실의 ‘내보내기’로 TTF를 받거나 <a href="./docs.html#make-font-file">내보내기 코드</a>로 TTF와 WOFF를 만들 수 있습니다. 파일에는 색과 움직임을 뺀 글자 모양이 담깁니다.</li>
+        </ul>
+      </details>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT</span>
+        <nav aria-label="바닥 링크">
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+          <a href="lib/docs/GLOSSARY.md">용어집</a>
+          <a href="./docs.html#dev-tools">개발 도구</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./lib/authoring/themes-data.js"></script>
+    <script src="./showcase-remix.js"></script>
+    <script src="./showcase-catalog.js"></script>
+    <script src="./remix.js"></script>
+  </body>
+</html>
