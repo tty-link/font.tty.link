@@ -14,6 +14,8 @@ html {scroll-behavior:auto}
 .ab-topics {display:flex; align-items:center; gap:clamp(.5rem, 1.75vw, 1.7rem)}
 .ab-topics a {
   display:inline-flex;
+  justify-content:center;
+  min-width:2.75rem;
   color:var(--k-muted);
   font-size:.9rem;
   text-decoration:none;
@@ -83,7 +85,10 @@ html {scroll-behavior:auto}
 .ab-fold .k-code {border-radius:0 0 var(--k-radius) var(--k-radius)}
 .ab-fold .k-code pre {max-height:24rem; overflow:auto}
 .k-web .k-sub, .k-web .k-note {margin:0}
-.k-web-stage font-kku {max-width:100%; text-align:center}
+.k-web-stage {background:var(--paper); color:var(--pen)}
+.k-web-stage font-kku {max-width:100%; text-align:center; white-space:pre-wrap}
+.k-maker-keep [data-maker-forget] {margin-inline-start:.3rem}
+[data-draft-status][data-unsaved] {color:var(--k-ink); font-weight:700}
 .ab-expression {
   padding:clamp(1.1rem, 4vw, 3.5rem);
   margin-bottom:1.5rem;
@@ -110,6 +115,7 @@ html {scroll-behavior:auto}
 .k-english[open] > summary {margin-block-end:1rem}
 
 @media (max-width:960px) {
+  .ab-topics a {min-width:2.25rem}
   .k-hero-top {grid-template-columns: minmax(0,1fr)}
   .k-hero-aside {gap:.65rem}
   .k-maker-cells {max-width:none}
@@ -119,8 +125,10 @@ html {scroll-behavior:auto}
 @media (max-width:720px) {
   .k-maker {--ab-stuck:85px}
   .k-fontbar-inner {flex-direction:column; gap:.2rem; padding-bottom:.35rem}
-  .ab-topics {width:100%; justify-content:space-between}
-  .ab-topics a {min-height:40px; font-size:.86rem}
+  .ab-topics {width:100%; justify-content:space-between; gap:.2rem}
+  .ab-topics a {min-height:42px; font-size:.86rem; flex:1}
+  .ab-topics a:last-child {flex:1.45}
+  .k-fontbar-sets button {min-height:38px}
   .k-hero-aside {padding:.8rem; border-radius:14px}
   .k-cells-title {font-size:.85rem}
   .k-maker-derive {font-size:.8rem}
@@ -133,4 +141,9 @@ html {scroll-behavior:auto}
 }
 @media (max-width:370px) {
   .k-fontbar-sets button {font-size:.7rem; padding-inline:.3rem}
+  .k-maker-pad {padding:.65rem; gap:.65rem}
+  .k-maker-pad-actions {gap:.3rem}
+  .k-maker-pad-actions button {font-size:.78rem; padding:.6rem .44rem}
+  .k-maker-canvas {max-inline-size:min(260px, 38svh)}
+  .k-maker-pad-side .k-note {font-size:.82rem}
 }

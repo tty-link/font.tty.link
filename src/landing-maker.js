@@ -45,25 +45,6 @@
     return String(text).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[ch]; });
   }
 
-  /* 브라우저 저장소 — 막혀 있거나(사생활 보호 창) 깨진 값이면 없는 셈 친다 */
-  function storeRead(key) {
-    try {
-      var raw = window.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch (error) {
-      return null;
-    }
-  }
-  function storeWrite(key, value) {
-    try {
-      if (value === null) window.localStorage.removeItem(key);
-      else window.localStorage.setItem(key, JSON.stringify(value));
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
   // ── 세트 ───────────────────────────────────────────────────
   var answers = {};
   S.sets.forEach(function (set) { answers[set.id] = S.read(set); });
@@ -312,15 +293,17 @@
 
   /* 변주: 자모마다 기울기·자리(이 페이지의 .k-hand)와 농담 */
   function applyHeroOptions() {
-    ["k-hand", "kku-vary-ink"].forEach(function (cls) { host.classList.toggle(cls, state.vary); });
-    if (!host.classList.length) host.removeAttribute("class");
-    if (state.vary) {
-      host.setAttribute("seed", "auto");
-      host.setAttribute("jamo-seeds", "");
-    } else {
-      host.removeAttribute("seed");
-      host.removeAttribute("jamo-seeds");
-    }
+    $$("[data-maker-host], [data-web-host]", maker).forEach(function (node) {
+      ["k-hand", "kku-vary-ink"].forEach(function (cls) { node.classList.toggle(cls, state.vary); });
+      if (!node.classList.length) node.removeAttribute("class");
+      if (state.vary) {
+        node.setAttribute("seed", "auto");
+        node.setAttribute("jamo-seeds", "");
+      } else {
+        node.removeAttribute("seed");
+        node.removeAttribute("jamo-seeds");
+      }
+    });
     maker.setAttribute("data-cap", state.cap);
   }
 
@@ -379,12 +362,49 @@
     });
   }
 
-  /* 남겨 둔 그림이 있으면 직접 그리기 탭이 '이어 그리기'가 된다 */
+  // 저장이 실패해도 이 문서 안에서 AI 견본과 내 글씨를 오갈 수 있게 한다.
+  var pendingDraft = null;
+  var savedDraft = null;
+  var draftStatus = $("[data-draft-status]", maker);
+  var forget = $("[data-maker-forget]", maker);
+  function readDraft() {
+    if (pendingDraft) return pendingDraft;
+    try {
+      savedDraft = window.localStorage.getItem(DRAFT_KEY);
+      var draft = savedDraft && JSON.parse(savedDraft);
+      return validDraft(draft) ? draft : null;
+    } catch (error) {
+      return null;
+    }
+  }
+  function writeDraft(draft) {
+    try {
+      // 다른 탭에서 먼저 저장한 그림을 예전 탭의 획이나 지우기로 덮지 않는다.
+      if (window.localStorage.getItem(DRAFT_KEY) !== savedDraft) return false;
+      var next = draft && JSON.stringify(draft);
+      if (next) window.localStorage.setItem(DRAFT_KEY, next);
+      else window.localStorage.removeItem(DRAFT_KEY);
+      savedDraft = next;
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+  function showDraftStatus(draft) {
+    forget.hidden = !draft;
+    draftStatus.toggleAttribute("data-unsaved", !!pendingDraft);
+    var message = pendingDraft ? "이 화면에서만 유지돼요. 떠나기 전에 내 글꼴 HTML을 받아 두세요." :
+      draft ? "이 브라우저에 저장했어요. 다음에는 ‘이어 그리기’로 여세요." :
+        "직접 그린 칸을 이 브라우저에 저장합니다.";
+    if (draftStatus.textContent !== message) draftStatus.textContent = message;
+  }
+
   function syncDrawTab() {
-    drawTab.textContent = state.mode !== "draw" && storeRead(DRAFT_KEY) ? "✎ 이어 그리기" : "✎ 직접 그리기";
+    drawTab.textContent = state.mode !== "draw" && readDraft() ? "✎ 이어 그리기" : "✎ 직접 그리기";
   }
 
   function chooseSet(id) {
+    cancelStroke();
     state.mode = "set";
     state.source = id;
     state.width = answers[id].width || state.width;
@@ -408,10 +428,10 @@
 
   function enterDraw(key) {
     if (state.mode !== "draw") {
-      var draft = storeRead(DRAFT_KEY);
+      var draft = readDraft();
       state.mode = "draw";
       state.draw = {};
-      if (validDraft(draft)) {
+      if (draft) {
         /* 지난번에 그리던 칸 — 이 브라우저에 남겨 둔 것 */
         state.source = draft.from;
         /* 굵기 막대의 끝(0.15em — 풍선 둘째 답의 굵기, 그보다 굵으면 짧은 획이 묻힌다. 예전에는 0.2em까지)을 넘는 값은 끝으로 */
@@ -433,6 +453,7 @@
       }
       registerDraw();
       applyToHosts();
+      showDraftStatus(draft);
     }
     selectTab("draw");
     syncDrawTab();
@@ -444,7 +465,9 @@
 
   function saveDraft() {
     if (state.mode !== "draw") return;
-    storeWrite(DRAFT_KEY, { v: 1, from: state.source, width: state.width, edited: state.edited.slice(), cells: currentCells(), at: Date.now() });
+    var draft = { v: 1, from: state.source, width: state.width, edited: state.edited.slice(), cells: currentCells(), at: Date.now() };
+    pendingDraft = writeDraft(draft) ? null : draft;
+    showDraftStatus(draft);
   }
 
   // ── 직접 그리기 ─────────────────────────────────────────────
@@ -455,6 +478,7 @@
   var stroke = null;
 
   function openPad(key) {
+    cancelStroke();
     state.selected = key;
     pad.hidden = false;
     /* ㆍ는 본문 글꼴에서 가운뎃점(·)과 똑같아 보인다 — 이름으로 쓴다 */
@@ -483,6 +507,12 @@
     var stage = $("[data-maker-stage]", maker).getBoundingClientRect();
     var margin = 8;
     var by = 0;
+    var cellsTop = cellsMount.getBoundingClientRect().top;
+    // 아래 장의 고정 탭에서 열면 그릴 칸도 선택할 수 있어야 한다.
+    if (cellsTop < top && cv.bottom - cellsTop <= room - margin * 2) {
+      jumpTo(window.scrollY + cellsTop - top - margin);
+      return;
+    }
     if (stage.bottom - cv.top <= room - margin * 2) {
       if (stage.bottom > window.innerHeight - margin) by = stage.bottom - window.innerHeight + margin;
       else if (cv.top < top + margin) by = cv.top - top - margin;
@@ -492,7 +522,7 @@
       by = cv.top - top - margin;
     }
     /* 무대를 다 보이려고 내려도 8칸 줄이 붙은 머리말·글꼴 바 밑으로 들어가지는 않게 — 어느 칸을 고치는지 보여야 한다 */
-    if (by > 0) by = Math.min(by, Math.max(0, cellsMount.getBoundingClientRect().top - top - margin));
+    if (by > 0) by = Math.min(by, Math.max(0, cellsTop - top - margin));
     /* 바로 옮긴다 — 부드럽게 옮기면 옮기는 사이에 그은 획이 엇나간다. site.css의 html { scroll-behavior: smooth }를
      * 따르지 않게 instant를 밝힌다(모르는 브라우저는 그냥 옮긴다) */
     if (Math.abs(by) > 1) jumpTo(window.scrollY + by);
@@ -593,23 +623,16 @@
   }
 
   canvas.addEventListener("pointerdown", function (event) {
-    if (!state.selected) return;
+    if (stroke || !state.selected || event.button !== 0 || !event.isPrimary) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-    var cell = state.draw[state.selected];
-    if (!cell.touched) {
-      /* 처음 긋는 획이 칸을 새로 시작한다 — 이전 그림은 흐린 밑그림으로만 남는다 */
-      cell.touched = true;
-      cell.shapes = [];
-      inkLayer.innerHTML = "";
-    }
-    stroke = { points: [point(event)], node: document.createElementNS(SVG_NS, "path") };
+    stroke = { pointerId: event.pointerId, points: [point(event)], node: document.createElementNS(SVG_NS, "path") };
     inkLayer.appendChild(stroke.node);
     stroke.node.setAttribute("d", pathOf(stroke.points));
   });
 
   canvas.addEventListener("pointermove", function (event) {
-    if (!stroke) return;
+    if (!stroke || event.pointerId !== stroke.pointerId) return;
     var p = point(event);
     var last = stroke.points[stroke.points.length - 1];
     if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 1.2) return;
@@ -617,24 +640,32 @@
     stroke.node.setAttribute("d", pathOf(stroke.points));
   });
 
-  function endStroke() {
-    if (!stroke) return;
+  function endStroke(event) {
+    if (!stroke || event.pointerId !== stroke.pointerId) return;
+    // 손을 떼기 전까지는 원래 칸을 보존한다. 취소된 터치가 빈 칸을 저장하면 안 된다.
+    var cell = state.draw[state.selected];
+    if (!cell.touched) {
+      cell.touched = true;
+      cell.shapes = [];
+    }
     var d = pathOf(simplify(stroke.points, 0.8));
     stroke.node.setAttribute("d", d);
-    state.draw[state.selected].shapes.push(d);
+    cell.shapes.push(d);
     stroke = null;
     commitCell(state.selected);
   }
 
+  function cancelStroke(event) {
+    if (!stroke || (event && event.pointerId !== stroke.pointerId)) return;
+    stroke.node.remove();
+    stroke = null;
+  }
   canvas.addEventListener("pointerup", endStroke);
-  canvas.addEventListener("pointercancel", function () {
-    if (stroke) {
-      stroke.node.remove();
-      stroke = null;
-    }
-  });
+  canvas.addEventListener("pointercancel", cancelStroke);
+  canvas.addEventListener("lostpointercapture", cancelStroke);
 
   $("[data-maker-undo]", maker).addEventListener("click", function () {
+    cancelStroke();
     var cell = state.draw && state.draw[state.selected];
     if (!cell || !cell.touched || !cell.shapes.length) return;
     cell.shapes.pop();
@@ -643,6 +674,7 @@
   });
 
   $("[data-maker-clear]", maker).addEventListener("click", function () {
+    cancelStroke();
     var cell = state.draw && state.draw[state.selected];
     if (!cell) return;
     cell.touched = true;
@@ -652,9 +684,12 @@
   });
 
   $("[data-maker-done]", maker).addEventListener("click", function () {
+    cancelStroke();
+    var key = state.selected;
     pad.hidden = true;
     state.selected = null;
     renderCells();
+    $('[data-maker-cell="' + key + '"]', maker)?.focus();
   });
 
   maker.addEventListener("click", function (event) {
@@ -707,8 +742,10 @@
 
   function paintSpecimen(paint) {
     specimen.dataset.try = paint;
-    specimen.style.setProperty("--paper", papers[paint][0]);
-    specimen.style.setProperty("--pen", papers[paint][1]);
+    $$(".k-try, .k-web-stage", maker).forEach(function (sample) {
+      sample.style.setProperty("--paper", papers[paint][0]);
+      sample.style.setProperty("--pen", papers[paint][1]);
+    });
     pressGroup("[data-try-paint]", "data-try-paint", paint);
   }
   $$("[data-try-paint]", maker).forEach(function (button) {
@@ -722,7 +759,7 @@
     var style = state.vary ? '<style>.k-hand [part~="jamo"] { --fy-rotate: calc((var(--fy-jamo-seed, .5) - .5) * 12deg); translate: calc(sin(var(--fy-jamo-seed, .5) * 23rad) * .03em) calc(sin(var(--fy-jamo-seed, .5) * 31rad) * .03em); }</style>\n' : "";
     return style + '<h1 style="padding: 1em; background: ' + pair[0] + '; color: ' + pair[1] + '">\n' +
       '  <font-kku jamo-set="my-font" size="' + size + '" wrap-unit="glyph"' + vary + '\n' +
-      '    style="--fy-element-width: ' + info.width + '">' + escapeHtml(text) + "</font-kku>\n</h1>";
+      '    style="white-space:pre-wrap;--fy-element-width: ' + info.width + '">' + escapeHtml(text) + "</font-kku>\n</h1>";
   }
 
   function pageCode(info, text) {
@@ -768,9 +805,15 @@
     if (site && site.copyText) site.copyText(pageCode(info(), heroText()), event.currentTarget);
   });
 
-  $("[data-maker-forget]", maker).addEventListener("click", function () {
-    storeWrite(DRAFT_KEY, null);
+  forget.addEventListener("click", function () {
+    if (!window.confirm("직접 그린 칸을 모두 지울까요? 지우면 처음 고른 글씨로 돌아갑니다.")) return;
+    if (!writeDraft(null) && !pendingDraft) {
+      draftStatus.textContent = "다른 탭에서 그림이 바뀌었거나 저장소를 쓸 수 없어 지우지 않았어요.";
+      return;
+    }
+    pendingDraft = null;
     chooseSet(state.source);
+    drawTab.focus();
   });
 
   // ── 펜 · 변주 ────────────────────────────────────────────────
@@ -779,10 +822,10 @@
   widthInput.addEventListener("input", function () {
     state.width = Number(widthInput.value).toFixed(3).replace(/0+$/, "") + "em";
     renderCells();
+    saveDraft();
     clearTimeout(widthTimer);
     widthTimer = setTimeout(function () {
       applyToHosts();
-      saveDraft();
       emit();
     }, 60);
   });
@@ -1057,8 +1100,11 @@
       });
       // ㅅ이 쓰이지 않는 문장이라면 ㅅ 변화가 보이는 원래 예문을 유지한다.
       var fix = $("[data-fix-host]");
-      var sample = textAffected(currentSet(), "ㅅ", text) ? text : "소소한 저녁, 찻집에서 쉬자";
+      var useText = textAffected(currentSet(), "ㅅ", text);
+      var sample = useText ? text : "소소한 저녁, 찻집에서 쉬자";
       if (fix && fix.dataset.source !== sample) FK.refresh(fix, { text: sample });
+      $("[data-fix-example]").hidden = !!useText;
+      $("[data-web-limit]").hidden = text === heroText();
       renderWeb(info());
     }, 140);
   }
