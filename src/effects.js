@@ -140,14 +140,18 @@
   var textForm = document.querySelector("[data-fx-text-form]");
   var textInput = textForm && textForm.elements.text;
   var textTimer = 0;
-  function readText() { return textInput ? textInput.value.trim() : ""; }
+  var committed;
+  function readText() { return textInput && textInput.value.trim() ? textInput.value : ""; }
   if (textInput) {
     window.FontKkuDemo.bindPhrase(textInput, function () {
+      // 앞서 예약한 그리기에서 조합 중인 글자를 읽지 않도록 확정한 문장만 보관한다.
+      committed = readText();
       clearTimeout(textTimer);
       textTimer = setTimeout(applyText, 250);
     });
   }
-  var shown = readText();
+  committed = readText();
+  var shown = committed;
   cards.forEach(function (card) {
     var id = card.getAttribute("data-fx");
     var stage = card.querySelector("[data-fx-stage]");
@@ -199,19 +203,28 @@
       });
     };
     var applyText = function () {
-      var text = readText();
+      var text = committed;
       if (text === shown) return;
       shown = text;
+      var preview = window.FontKkuDemo.previewText(text);
       textCards.forEach(function (card) {
         stageHosts(card).forEach(function (host) {
           var original = samples.get(host);
           if (text) wrapByGlyph(host);
           else restoreWrap(host, original);
-          window.FontKku.refresh(host, { text: window.FontKkuDemo.previewText(text) || original.textContent });
+          window.FontKku.refresh(host, { text: preview || original.textContent });
         });
         document.getElementById("fx-code-" + card.getAttribute("data-fx")).firstChild.textContent = snippet(card, text);
       });
     };
+    // 문서의 공통 복사 처리기보다 먼저, 바로 전 입력이 아직 대기 중이면 반영한다.
+    textCards.forEach(function (card) {
+      card.addEventListener("click", function (event) {
+        if (!event.target.closest("[data-copy], summary") || committed === shown) return;
+        clearTimeout(textTimer);
+        applyText();
+      });
+    });
     textForm.addEventListener("submit", function (event) {
       event.preventDefault();
       clearTimeout(textTimer);

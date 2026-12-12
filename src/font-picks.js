@@ -17,7 +17,7 @@
     var phraseIndex = 0;
     var selected = 0;
 
-    function text() { return input.value.trim() || input.defaultValue; }
+    function text() { return input.value.trim() ? input.value : input.defaultValue; }
 
     function updateActions() {
       var font = sheets[selected].font;
@@ -104,9 +104,17 @@
     }
 
     window.FontKkuDemo.bindPhrase(input, write);
-    // 기본 문장은 작업실에서 이 견본을 열기로 한 때에만 넘긴다.
-    find("studio").addEventListener("click", function () {
-      if (window.FontKkuDemo.readPhrase() === null) input.dispatchEvent(new Event("input"));
+    // '작업실에서 열기'로 고른 기본 예문은 다른 페이지에 사용자의 문장으로 남기지 않는다.
+    find("studio").addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var key = "font-kku:pick-sample";
+      var phrase = window.FontKkuDemo.readPhrase();
+      try {
+        sessionStorage.removeItem(key);
+        if ((!phrase || !phrase.trim()) && text() === input.defaultValue) {
+          sessionStorage.setItem(key, JSON.stringify({ search: this.search, text: input.defaultValue, at: Date.now() }));
+        }
+      } catch (_) { /* 탭 저장이 막혀도 선택한 글꼴은 열린다. */ }
     });
     find("next").addEventListener("click", function () {
       input.value = phrases[phraseIndex];
