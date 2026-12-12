@@ -123,20 +123,6 @@
   border-radius: 5px;
 }
 
-/* 머리말 두 문단 — 무엇을 하는 곳인지, 그리고 여섯 축 */
-.ft-leads {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.ft-head .k-hero-actions {
-  align-items: center;
-}
-
-.ft-head .k-textlink {
-  margin-inline-start: 0.4rem;
-}
-
 .ft-formula {
   margin: 0;
   color: var(--k-ink-2);

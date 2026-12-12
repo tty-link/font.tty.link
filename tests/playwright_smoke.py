@@ -1019,6 +1019,35 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
     }""")
     if default != [False, "", True, True, True, False, True, True]:
         raise AssertionError(f"{label}: the default 세벌식 (no font) should come first in the composer and the sample rows {default!r}")
+    # 첫 견본은 입력한 글과 크기를 세 장에 같이 적용한다. 고른 한 장만 코드·작업실·설명으로 보낸다.
+    page.fill("[data-picks-text]", '문장 <&>"')
+    page.click("[data-picks-preset='shapes']")
+    page.locator(".fp-stage").nth(1).click()
+    page.locator("[data-picks-size]").press("End")
+    picks = page.evaluate("""() => {
+      const original = FontKkuSite.copyText;
+      let code;
+      try {
+        FontKkuSite.copyText = text => { code = text; };
+        document.querySelector('[data-picks-copy]').click();
+      } finally { FontKkuSite.copyText = original; }
+      const studio = new URL(document.querySelector('[data-picks-studio]').href);
+      return {
+        samples: [...document.querySelectorAll('.fp-stage > .font-kku')].map(h => [h.dataset.font || '', h.dataset.source, h.dataset.fySize]),
+        link: [studio.pathname.endsWith('/font-studio.html'), studio.searchParams.get('font'), studio.searchParams.get('text')],
+        about: document.querySelector('[data-picks-about]').hash, code
+      };
+    }""")
+    if (picks["samples"] != [[name, '문장 <&>"', "80px"] for name in ("", "jikgyeol", "gothic")]
+            or picks["link"] != [True, "jikgyeol", '문장 <&>"'] or picks["about"] != "#jikgyeol"
+            or 'font="jikgyeol" size="80"' not in picks["code"] or "문장 &lt;&amp;&gt;&quot;" not in picks["code"]):
+        raise AssertionError(f"{label}: selected specimen must carry its font, size and escaped text {picks!r}")
+    page.locator(".fp-sheet select").first.select_option("chalk")
+    page.wait_for_function("""() => document.querySelector('[data-picks-name]').textContent === '분필' &&
+      document.querySelector('.fp-stage > .font-kku').dataset.fySpritePaint === 'mask'""")
+    page.click("[data-picks-next]")
+    page.wait_for_function("""() => [...document.querySelectorAll('.fp-stage > .font-kku')].every(h =>
+      h.dataset.source === document.querySelector('[data-picks-text]').value && !h.dataset.source.includes('<'))""")
     # 거르기: 움직임이 있는 테마만
     page.click("[data-theme-filter='motion']")
     shown = page.evaluate("() => [...document.querySelectorAll('[data-theme-card]:not([hidden])')].map((c) => c.dataset.themeCard)")
