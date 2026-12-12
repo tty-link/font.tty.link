@@ -5,14 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href="https://font.tty.link/showcase.html" />
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
-    <title>활용 작품 갤러리 — 폰꾸 font-kku</title>
-    <meta name="description" content="폰꾸로 꾸민 청첩장·간판·게임 화면·학습지 같은 사례 페이지. 그대로 가져가 글만 바꾸거나, 내가 그린 8칸으로 글씨를 갈아 고쳐 쓰거나, AI에게 줄 요청 글과 시작 코드로 새로 만듭니다." />
-    <!-- 제목과 시작 견본은 글꼴을 밝히지 않아 기본 세벌식으로 그린다. 세벌식도 sebul 글꼴 CSS 위에 지어 data-fonts에 sebul을
-         적는다(setup.md). 웹 앱 미리보기의 pixel·sprite-system은 화면 가까이 올 때 받는다 -->
+    <title>작품 갤러리 — 폰꾸 font-kku</title>
+    <meta name="description" content="폰꾸로 꾸민 초대장, 간판, 게임 화면과 학습지를 만나 보세요. 글꼴과 쓰임으로 찾고 작품을 크게 열어 직접 써 볼 수 있습니다." />
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
-    <script src="./landing-ai-sets.js"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./apps.css" />
     <link rel="stylesheet" href="./showcase.css" />
   </head>
 
@@ -27,341 +23,52 @@
       </div>
     </header>
 
-    <main>
-      <section class="k-wrap k-page-head sc-head" aria-labelledby="showcase-title">
-        <div class="sc-mast">
-          <h1 id="showcase-title" class="font-kku k-h1 k-mark" data-size="clamp(38px, 5vw, 68px)">활용 작품 갤러리</h1>
-          <p class="sc-count" data-showcase-count hidden></p>
+    <main class="k-wrap">
+      <header class="sc-head">
+        <h1 id="showcase-title" class="font-kku k-h1 k-mark" data-size="clamp(36px, 4.6vw, 60px)">작품 갤러리</h1>
+        <div class="sc-filter" data-showcase-filter hidden>
+          <label class="sc-search">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input type="search" maxlength="80" autocomplete="off" placeholder="작품 · 글꼴 · 기능 검색" aria-label="작품, 글꼴, 기능 검색" data-showcase-search />
+          </label>
+          <div class="k-chips" role="group" aria-label="쓰임으로 고르기" data-showcase-kinds></div>
         </div>
-        <div class="sc-opening">
-          <p>간판부터 초대장까지, 폰꾸로 만든 웹페이지입니다. <strong>크게 보기</strong>를 눌러 직접 써 보세요.</p>
-          <nav class="sc-ways" aria-label="작품 활용 방법">
-            <a href="#cases">그대로 쓰기</a>
-            <a href="#remix">고쳐 쓰기</a>
-            <a href="#new">새로 만들기</a>
-          </nav>
-        </div>
-      </section>
+      </header>
 
-      <section class="k-section sc-cases" id="cases" aria-labelledby="cases-title">
-        <div class="k-wrap">
-          <h2 id="cases-title">작품 모음</h2>
-          <div class="sc-filter" data-showcase-filter hidden>
-            <div class="k-chips" role="group" aria-label="쓰임으로 고르기" data-showcase-kinds></div>
-            <label class="sc-search">
-              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-              </svg>
-              <input type="search" maxlength="80" autocomplete="off" placeholder="작품 · 글꼴 · 기능 검색" aria-label="작품, 글꼴, 기능 검색" data-showcase-search />
-            </label>
-          </div>
-          <div class="sc-results" data-showcase-results hidden>
-            <span role="status" data-showcase-shown></span>
-            <button type="button" data-showcase-reset>전체 보기</button>
-          </div>
-          <div class="k-showcase sc-grid" aria-label="사례" data-showcase>
-            <p class="k-note">사례를 불러오는 중…</p>
-          </div>
-          <dialog aria-labelledby="viewer-title" class="sc-viewer" data-viewer>
-            <div class="sc-viewer-bar">
-              <h2 id="viewer-title"></h2>
-              <div class="sc-paging">
-                <button type="button" data-viewer-prev aria-label="이전 작품">←</button>
-                <output aria-live="polite" data-viewer-count></output>
-                <button type="button" data-viewer-next aria-label="다음 작품">→</button>
-              </div>
-              <button type="button" data-viewer-close aria-label="미리보기 닫기" autofocus>✕</button>
-            </div>
-            <div class="sc-viewer-stage">
-              <iframe title="작품 미리보기" data-viewer-frame></iframe>
-            </div>
-            <div class="sc-viewer-foot">
-              <button type="button" data-viewer-phone aria-pressed="false">휴대폰 폭</button>
-              <a data-viewer-open target="_blank" rel="noopener">원본 열기 ↗</a>
-              <a data-viewer-remix class="k-btn k-btn--primary">고쳐 보기 →</a>
-            </div>
-          </dialog>
-          <p class="k-note sc-cdn-note">
-            HTML을 복사하거나 내려받으면 폰꾸를 jsDelivr에서 읽습니다(<code>@tty.link/font-kku@0.1.5/font-kku.min.js</code>).
-            <a href="./fonts.html#layout">세벌식</a>은 글꼴 이름을 비워 기본 모양으로 그린 글자입니다.
-          </p>
-          <p class="k-note sc-cases-note">
-            <strong>AI에게 고쳐 달라기</strong>는 설명서 주소와 그 사례의 주소가 든 요청 글을 복사합니다. 바꿀 것만 적어 대화창에 붙여 넣으세요.
-            링크를 열지 못하는 AI에게는 <strong>HTML 복사</strong>로 받은 글을 함께 붙여 넣습니다.
-          </p>
+      <section id="cases" aria-labelledby="cases-title">
+        <h2 id="cases-title">작품 모음</h2>
+        <div class="sc-results" data-showcase-results hidden>
+          <span role="status" data-showcase-shown></span>
+          <button type="button" data-showcase-reset>전체 보기</button>
+        </div>
+        <div class="k-showcase sc-grid" aria-label="갤러리 작품" data-showcase>
+          <p class="k-note">작품을 불러오는 중…</p>
         </div>
       </section>
 
-      <!-- 둘: 고쳐 쓰기 -->
-      <section class="k-section k-section--tint" id="remix" aria-labelledby="remix-title">
-        <div class="k-wrap">
-          <header class="k-section-head">
-            <span class="k-num" aria-hidden="true">둘</span>
-            <span class="k-kicker">고쳐 쓰기</span>
-            <h2 id="remix-title" class="font-kku k-h2" data-size="clamp(30px, 4.4vw, 52px)">글씨를 갈아 끼우면</h2>
-            <p class="k-lead">
-              사례 하나를 골라 폰꾸 글씨의 재료를 그림 세트로 갈아 끼워 보세요 — AI나 내가 그린 8칸, 또는 폰꾸에 든 필기·둥근·붓 세트입니다.
-              미리보기와 복사하는 HTML은 같은 글에서 나오고, 바뀐 줄은 따로 보입니다. 글과 색은 받은 HTML에서 그대로 고치면 됩니다.
-            </p>
-          </header>
-
-          <p class="k-note sc-remix-off" data-remix-off hidden>
-            이 기기에 저장한 작품을 가져와 글꼴을 바꿔 보세요.
-            <button type="button" class="k-btn k-btn--small" data-remix-local>고쳐 쓰기 시작</button>
-          </p>
-          <div class="sc-remix" data-remix>
-            <form class="sc-remix-controls" data-remix-form>
-              <label class="sc-field">
-                <span class="sc-label">사례</span>
-                <select class="sc-select" name="template" data-remix-template></select>
-              </label>
-              <fieldset class="sc-fieldset">
-                <legend class="sc-label">글씨</legend>
-                <!-- 그린 8칸(등록 코드를 함께 넣는다)과 폰꾸에 든 그림 세트(이름만 건다) — 둘 다 재료만 바꾼다 -->
-                <div class="sc-radios" data-remix-sets>
-                  <label><input type="radio" name="set" value="" /> 원래 글꼴</label>
-                  <span class="sc-radios-head">그린 8칸</span>
-                  <label><input type="radio" name="set" value="claude-marker-1" checked /> 마커 — AI 답</label>
-                  <label><input type="radio" name="set" value="claude-pen-1" /> 가는 펜 — AI 답</label>
-                  <label><input type="radio" name="set" value="claude-balloon-2" /> 풍선 — AI 둘째 답</label>
-                  <label data-remix-draft hidden><input type="radio" name="set" value="draft" /> 내가 그린 8칸</label>
-                  <a class="sc-draw-link" href="./about.html#maker-draw" data-remix-draw-link>8칸 그리러 가기 → 소개</a>
-                  <span class="sc-radios-head">폰꾸에 든 그림 세트</span>
-                  <label><input type="radio" name="set" value="pilgi-box" /> 필기</label>
-                  <label><input type="radio" name="set" value="dunggeun-box" /> 둥근</label>
-                  <label><input type="radio" name="set" value="butgeul-box" /> 붓</label>
-                </div>
-                <p class="k-note sc-about" data-remix-about aria-live="polite"></p>
-              </fieldset>
-              <fieldset class="sc-fieldset" data-remix-fonts-box>
-                <legend class="sc-label">바꿀 글꼴</legend>
-                <div class="k-chips sc-font-chips" role="group" aria-label="바꿀 글꼴" data-remix-fonts></div>
-                <p class="k-note sc-about" data-remix-fonts-note aria-live="polite"></p>
-              </fieldset>
-              <div class="sc-seed">
-                <label><input type="checkbox" name="seed" data-remix-seed /> 볼 때마다 다르게 (씨앗)</label>
-                <button type="button" class="k-btn k-btn--small" data-remix-reroll disabled>다시 그리기</button>
-              </div>
-              <div class="sc-remix-actions">
-                <button type="button" class="k-btn k-btn--small k-btn--primary" data-remix-copy disabled>고친 HTML 복사</button>
-                <button type="button" class="k-btn k-btn--small" data-remix-download disabled>내려받기</button>
-                <a class="k-btn k-btn--small" href="./examples/cafe-menu.html" target="_blank" rel="noopener" data-remix-open>원본 열기</a>
-              </div>
-            </form>
-
-            <figure class="sc-remix-view">
-              <div class="sc-remix-frame" data-remix-frame>
-                <p class="k-note sc-remix-wait" data-remix-wait>미리보기는 이 구획이 화면에 가까워지면 만듭니다.</p>
-              </div>
-              <figcaption class="k-note" data-remix-caption>미리보기</figcaption>
-            </figure>
-
-            <div class="k-code k-code--wrap sc-diff">
-              <div class="k-code-bar"><span data-remix-diff-title>바뀐 줄</span></div>
-              <pre data-remix-diff><code>사례를 고르면 바뀐 줄이 여기에 보입니다.</code></pre>
-            </div>
+      <dialog aria-labelledby="viewer-title" class="sc-viewer" data-viewer>
+        <div class="sc-viewer-bar">
+          <h2 id="viewer-title"></h2>
+          <div class="sc-paging">
+            <button type="button" data-viewer-prev aria-label="이전 작품">←</button>
+            <output aria-live="polite" data-viewer-count></output>
+            <button type="button" data-viewer-next aria-label="다음 작품">→</button>
           </div>
-
-          <ul class="sc-list k-after">
-            <li><strong>바뀌는 것은 재료와 글꼴 이름입니다</strong> — 사례에서 이름 있는 글꼴(분필·도장·고딕 …)로 그린 곳은 사례가 짠 줄과 칸을 지키려고 글꼴을 <code>font="sebul"</code>로 바꿔 세트를 겁니다. 글꼴 이름을 비운 곳(세벌식)에는 세트만 겁니다. 세벌식으로 보려면 받은 HTML에서 <code>font="sebul"</code>을 지웁니다(<a href="./about.html#make-shape">글꼴 모양 × 재료</a>).</li>
-            <li><strong>글꼴이 가진 꾸밈은 글꼴과 함께 바뀝니다</strong> — 네온의 빛, 금박의 금빛, 분필 가루가 그렇습니다. 페이지 CSS로 자모마다 준 색과 움직임(네온 간판의 받침 ㅂ 깜빡임 같은)은 그대로 남습니다.</li>
-            <li><strong>그림 세트로 글꼴 파일도 만들 수 있습니다.</strong> 작업실의 ‘내보내기’에서 TTF를 받거나, <a href="./docs.html#make-font-file">내보내기 코드</a>로 TTF와 WOFF를 만드세요. 파일에는 색과 움직임을 뺀 글자 모양이 담깁니다.</li>
-            <li><strong>칸을 더 다듬으려면</strong> — 소개의 <a href="./about.html#maker-draw">8칸 만들기</a>에서 그리고, <a href="./font-studio.html#draw">글꼴 작업실의 그리기</a>(원형 8 · 기본 24 · 확장 40)에서 이어 그립니다. 소개에서 그린 칸은 이 브라우저에 남아 위의 '내가 그린 8칸'으로 고를 수 있습니다.</li>
-          </ul>
+          <button type="button" data-viewer-close aria-label="미리보기 닫기" autofocus>✕</button>
         </div>
-      </section>
-
-      <!-- 셋: 새로 만들기 -->
-      <section class="k-section" id="new" aria-labelledby="new-title">
-        <div class="k-wrap">
-          <header class="k-section-head">
-            <span class="k-num" aria-hidden="true">셋</span>
-            <span class="k-kicker">새로 만들기</span>
-            <h2 id="new-title" class="font-kku k-h2" data-size="clamp(30px, 4.4vw, 52px)">새 페이지 만들기</h2>
-            <p class="k-lead">
-              AI에게 맡기려면 아래에서 고른 대로 요청 글을 만들어 복사합니다. 요청 글에 설명서 주소가 들어 있어 AI가 폰꾸 붙이는 법을 읽고 씁니다.
-              직접 짜려면 스크립트 한 줄과 8칸에서 시작합니다.
-            </p>
-          </header>
-
-          <h3 class="sc-sub" id="ask-title">AI에게 맡기기 — 요청 글 만들기</h3>
-          <div class="k-split sc-ask">
-            <form class="sc-builder" data-builder aria-labelledby="ask-title">
-              <fieldset class="sc-fieldset">
-                <legend class="sc-label">무엇을</legend>
-                <div class="k-chips" role="group" aria-label="만들 페이지" data-builder-what>
-                  <button type="button" aria-pressed="true" data-what="청첩장·초대장">청첩장·초대장</button>
-                  <button type="button" aria-pressed="false" data-what="가게 안내·메뉴판">가게 안내·메뉴판</button>
-                  <button type="button" aria-pressed="false" data-what="행사 포스터">행사 포스터</button>
-                  <button type="button" aria-pressed="false" data-what="학습지·상장">학습지·상장</button>
-                  <button type="button" aria-pressed="false" data-what="게임 화면">게임 화면</button>
-                  <button type="button" aria-pressed="false" data-what="방송 자막">방송 자막</button>
-                  <button type="button" aria-pressed="false" data-what="블로그 글">블로그 글</button>
-                </div>
-                <label class="sc-field">
-                  <span class="sc-hint">직접 적기</span>
-                  <input class="k-input sc-text" type="text" name="what" maxlength="60" autocomplete="off" placeholder="예: 동네 빵집의 오늘의 빵 안내판" />
-                </label>
-              </fieldset>
-              <fieldset class="sc-fieldset">
-                <legend class="sc-label">글씨</legend>
-                <div class="sc-radios sc-radios--stack">
-                  <label><input type="radio" name="font" value="auto" checked /> 기본 제공 글꼴 가운데 어울리는 것으로</label>
-                  <label class="sc-inline"><span><input type="radio" name="font" value="pick" /> 이 글꼴로</span>
-                    <select class="sc-select" name="fontId" aria-label="쓸 글꼴" data-builder-fonts></select></label>
-                  <label><input type="radio" name="font" value="draw" /> 새 글꼴도 그려서</label>
-                  <label class="sc-field sc-feel">
-                    <span class="sc-hint">느낌</span>
-                    <input class="k-input sc-text" type="text" name="feel" maxlength="60" autocomplete="off" data-builder-feel />
-                  </label>
-                </div>
-              </fieldset>
-              <fieldset class="sc-fieldset">
-                <legend class="sc-label">더하기</legend>
-                <div class="sc-radios sc-radios--stack">
-                  <label><input type="checkbox" name="seed" /> 같은 글자도 볼 때마다 조금씩 다르게 (씨앗)</label>
-                  <label><input type="checkbox" name="assemble" /> 제목이 화면에 들어올 때 자모가 모이게</label>
-                  <label><input type="checkbox" name="input" /> 입력하면 그 자리에서 다시 그리게</label>
-                </div>
-              </fieldset>
-            </form>
-            <div class="k-stack">
-              <div class="k-code k-code--wrap">
-                <div class="k-code-bar"><span>AI에게 줄 요청 글</span><button type="button" data-copy="#new-prompt">요청 글 복사</button></div>
-                <pre id="new-prompt" data-builder-out></pre>
-              </div>
-              <p class="k-note">
-                ChatGPT·Claude 같은 대화창에 붙여 넣습니다. 답은 AI마다 다르니, 받은 HTML을 열어 보고 말로 더 고쳐 달라고 하세요.
-                링크를 열지 못하는 AI에게는 <button type="button" class="sc-inline-btn" data-copy-skill>AI 설명서 전체 복사</button>로 설명서를 통째로 먼저 붙여 넣습니다.
-              </p>
-              <div class="sc-proof" data-builder-made hidden>
-                <p data-builder-made-lead></p>
-                <ul class="sc-proof-list" data-builder-made-list></ul>
-                <p class="k-note sc-proof-status" data-builder-made-status aria-live="polite"></p>
-              </div>
-            </div>
-          </div>
-
-          <details class="sc-like" data-like hidden>
-            <summary>이 사례처럼 — 사례 페이지를 글로 적은 요청에서 시작하기</summary>
-            <div class="sc-like-body">
-              <label class="sc-field">
-                <span class="sc-label">사례</span>
-                <select class="sc-select" data-like-template></select>
-              </label>
-              <p class="k-note" data-like-about></p>
-              <div class="k-code k-code--wrap">
-                <div class="k-code-bar"><span data-like-title>이 페이지를 글로 적은 요청</span><button type="button" data-copy="#like-prompt">복사</button></div>
-                <pre id="like-prompt" data-like-out></pre>
-              </div>
-            </div>
-          </details>
-
-          <h3 class="sc-sub" id="start-title">직접 짜기 — 빈 페이지에서</h3>
-          <div class="k-split sc-start">
-            <div class="k-code">
-              <div class="k-code-bar"><span>index.html</span><button type="button" data-copy="#start-code">복사</button></div>
-              <pre id="start-code"><code data-start-code></code></pre>
-            </div>
-            <div class="k-stack">
-              <figure class="sc-start-result" aria-label="코드의 결과">
-                <div class="k-stage sc-start-stage">
-                  <font-kku jamo-set="claude-marker-1" size="56" style="--fy-element-width: 0.13em" data-start-host>오늘의 기록</font-kku>
-                  <p>본문은 폰꾸 없이 페이지 글꼴로 씁니다.</p>
-                </div>
-                <figcaption class="k-note" data-start-about>이 코드를 이 페이지에서 그대로 그린 결과입니다.</figcaption>
-              </figure>
-              <ul class="sc-list">
-                <li><strong>칸을 직접 그리려면</strong> — 소개의 <a href="./about.html#maker-draw">8칸 만들기</a>. 그린 칸은 이 브라우저에 남아 위의 고쳐 쓰기에서도 고를 수 있습니다.</li>
-                <li><strong>더 다듬으려면</strong> — <a href="./font-studio.html#draw">글꼴 작업실의 그리기</a>(원형 8 · 기본 24 · 확장 40). 작업실에서 만든 글꼴은 '내보내기 ▾ → 내 페이지에 쓰기 — 코드 복사'로 붙일 코드를 한 번에 받습니다.</li>
-                <li><strong>속성과 꾸미기</strong> — <a href="./docs.html#start">문서</a>와 <a href="./fonts.html">글꼴</a>.</li>
-              </ul>
-            </div>
-          </div>
-          <p class="k-note sc-evidence" data-evidence></p>
+        <div class="sc-viewer-body">
+          <div class="sc-viewer-stage" data-viewer-stage></div>
+          <aside class="sc-info" id="viewer-info" data-viewer-details aria-label="작품 정보" hidden></aside>
         </div>
-      </section>
-
-      <section class="k-section k-section--tint" id="apps" aria-labelledby="apps-title">
-        <div class="k-wrap">
-          <header class="k-section-head">
-            <span class="k-num" aria-hidden="true">앱</span>
-            <span class="k-kicker">웹 앱</span>
-            <h2 id="apps-title" class="font-kku k-h2" data-size="clamp(30px, 4.4vw, 52px)">영문 자판으로 쓰는 한글</h2>
-            <p class="k-lead">
-              영문 자판으로 두벌식·세벌식 한글을 쳐서 띄우는 전광판과 메모장입니다. 조합은 입력기 모듈 <code>font-kku-ime.js</code>가,
-              그리기는 그림 자소 글꼴이 맡아 기기에 한글 글꼴이 없어도 보입니다.
-            </p>
-          </header>
-          <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
-            <filter id="k-app-led" color-interpolation-filters="sRGB"><feFlood flood-color="#ff3b30" /><feComposite in2="SourceAlpha" operator="in" /></filter>
-          </svg>
-          <div class="k-apps">
-            <a class="k-app-card" href="./sign.html" data-app="sign">
-              <span class="k-app-preview k-app-preview--sign" aria-hidden="true"><font-kku font="pixel" size="52">어서 오세요</font-kku></span>
-              <h3>전광판</h3>
-              <p>도트 전광판에 흐르기·깜빡이기·멈춤으로 띄웁니다. 글꼴·속도·색·크기를 고르고 전체 화면으로 켜며, 주소에 전광판이 담겨 링크로 나눕니다.</p>
-              <ul class="k-fontrow-tags"><li><code>pixel</code></li><li><code>sprite-system</code></li><li><code>dojang</code></li><li><code>chalk</code></li></ul>
-            </a>
-            <a class="k-app-card" href="./memo.html" data-app="memo">
-              <span class="k-app-preview k-app-preview--memo" aria-hidden="true"><font-kku font="sprite-system" size="30">오늘 할 일</font-kku></span>
-              <h3>메모장</h3>
-              <p>폰꾸가 그린 면에서 캐럿·조합 중인 음절을 보며 쓰고 고칩니다. 화면 자판에 키마다 자모가 보이고, 브라우저에 저장하고 유니코드 글로 복사·내려받습니다.</p>
-              <ul class="k-fontrow-tags"><li><code>sprite-system</code></li><li><code>font-kku-ime</code></li><li>두벌식 · 세벌식 390 · 세벌식 최종</li></ul>
-            </a>
-          </div>
+        <div class="sc-viewer-foot">
+          <button type="button" data-viewer-phone aria-pressed="false">휴대폰 폭</button>
+          <button type="button" data-viewer-info aria-expanded="false" aria-controls="viewer-info">작품 정보</button>
+          <a data-viewer-open target="_blank" rel="noopener">원본 열기 ↗</a>
+          <a data-viewer-remix class="k-btn k-btn--primary">고쳐 보기 →</a>
         </div>
-      </section>
-
-      <section class="k-section" id="bot" aria-labelledby="bot-title">
-        <div class="k-wrap">
-          <header class="k-section-head">
-            <span class="k-num" aria-hidden="true">봇</span>
-            <span class="k-kicker">봇·터미널</span>
-            <h2 id="bot-title" class="font-kku k-h2" data-size="clamp(30px, 4.4vw, 52px)">터미널 배너와 봇</h2>
-            <p class="k-lead">
-              figlet 같은 배너 도구에는 한글 글꼴이 없습니다. 폰꾸는 같은 분해 규칙으로 한글을 두 줄 평문으로 풀어 써서 터미널 배너·빌드 로그·봇 메시지에 넣습니다.
-              글자가 커지는 것이 아니라 풀어 쓰는 것이고, 슬랙·디스코드는 코드 블록으로 감싸야 줄이 맞습니다.
-            </p>
-          </header>
-          <div class="k-split">
-            <div class="k-terminal">
-              <div class="k-terminal-bar"><span>#배포-알림 · 슬랙 미리보기</span></div>
-              <pre data-bot-preview role="img" aria-label="배포 완료를 두 줄로 풀어 쓴 슬랙 메시지"></pre>
-            </div>
-            <div class="k-stack">
-              <div class="k-code" data-bot-example>
-                <div class="k-code-bar"><span>슬랙 봇 (Bolt for JavaScript)</span><button type="button" data-copy="#case-slack">복사</button></div>
-                <pre id="case-slack"><code>const { App } = require("@slack/bolt");
-const { renderText } = require("@tty.link/font-kku");
-
-const app = new App({
-  token: process.env.SLACK_BOT_TOKEN,
-  signingSecret: process.env.SLACK_SIGNING_SECRET,
-});
-
-// /banner 배포 완료  →  한글을 두 줄로 풀어 쓴 배너
-app.command("/banner", async ({ command, ack, respond }) =&gt; {
-  await ack();
-  const banner = renderText(command.text || "배포 완료").join("\n");
-  await respond("```\n" + banner + "\n```");
-});
-
-app.start(3000);</code></pre>
-              </div>
-              <div class="k-code" data-bot-example>
-                <div class="k-code-bar"><span>GitHub Actions 로그</span><button type="button" data-copy="#case-actions">복사</button></div>
-                <pre id="case-actions"><code>- name: 배포 완료 배너
-  run: npx -p @tty.link/font-kku@0.1.5 font-kku-text "배포 완료"</code></pre>
-              </div>
-              <div class="k-code" data-bot-example>
-                <div class="k-code-bar"><span>터미널 배너 (셸)</span><button type="button" data-copy="#case-shell">복사</button></div>
-                <pre id="case-shell"><code>echo "빌드 성공" | npx -p @tty.link/font-kku@0.1.5 font-kku-text</code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      </dialog>
     </main>
 
     <footer class="k-footer">
@@ -379,8 +86,7 @@ app.start(3000);</code></pre>
 
     <script src="./demo.js"></script>
     <script src="./kk.js"></script>
-    <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./showcase-remix.js"></script>
+    <script src="./showcase-catalog.js"></script>
     <script src="./showcase.js"></script>
   </body>
 </html>
