@@ -313,7 +313,7 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
         page = files.get("worlds.html", b"").decode()
         if page.count(WORLD_LINKS) != 1:
             raise ValueError(f"src/worlds.html: expected one {WORLD_LINKS}")
-        links = "\n".join(f'<li><a href="./index.html?world={world["id"]}">{html.escape(world["name"])}</a></li>'
+        links = "\n".join(f'<li><a href="./index.html#world={world["id"]}">{html.escape(world["name"])}</a></li>'
                           for world in registry["worlds"])
         files["worlds.html"] = page.replace(WORLD_LINKS, links).encode()
     files["README.md"] = files["AGENTS.md"] = NOTICE.encode()

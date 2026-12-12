@@ -89,7 +89,11 @@ html:has(.wc-dialog[open]) { overflow: hidden; }
 .wc-panel .wc-close { margin-left: auto; padding-inline: 16px; }
 .wc-close span { font-size: 20px; line-height: 1; }
 .wc-lead { margin: 5px 0 16px; color: var(--wc-muted); }
-.wc-nav { margin-bottom: 18px; gap: 6px; }
+.wc-nav { margin-bottom: 12px; gap: 6px; }
+.wc-pace:not([hidden]) {display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin-bottom:16px; font-size:.875rem}
+.wc-pace label {font-weight:700}
+.wc-pace select {margin-left:4px; border:1px solid var(--wc-edge); padding:6px; border-radius:8px; background:white}
+.wc-pace p {flex:1 1 260px; margin:0; color:var(--wc-muted)}
 .wc-panel .wc-random, .wc-panel .wc-more {
   background: #25231f;
   color: white;

@@ -381,9 +381,14 @@ def test_worlds_history_and_reading(request, server_url, engine):
         home = page.locator(".wh-home")
         expect(home).to_be_visible()
         first = home.get_attribute("data-world")
-        assert first and "world=" + first in page.url
-        page.reload()
-        expect(home).to_have_attribute("data-world", first)
+        assert first and page.url.endswith("#world=" + first)
+        # Playwright Firefox의 page.reload()는 해시가 있으면 navigate로 기록될 수 있다.
+        with page.expect_event("load"):
+            page.evaluate("location.reload()")
+        expect(home).to_be_visible()
+        expect(home).not_to_have_attribute("data-world", first)
+        first = home.get_attribute("data-world")
+        assert page.url.endswith("#world=" + first)
         page.locator(".wh-input input").fill("앉은 봄 🌱")
         page.locator(".wh-all").click()
         expect(page.locator(".wc-dialog")).to_be_visible()
@@ -408,7 +413,8 @@ def test_worlds_history_and_reading(request, server_url, engine):
         expect(page.locator(".wh-tabs [aria-pressed=true]")).to_have_text("수정")
         page.goto(server_url.replace("index.html", "worlds.html"))
         page.locator("[data-demo-nav-link=index]").click()
-        expect(home).to_have_attribute("data-world", other)
+        expect(home).to_be_visible()
+        expect(home).not_to_have_attribute("data-world", other)
         expect(page.locator(".wh-input input")).to_have_value("앉은 봄 🌱")
         assert not errors
 
@@ -452,6 +458,56 @@ def test_worlds_stages_and_maker(page, smoke_target):
     expect(page.locator(".wh-universe")).to_be_visible()
     assert len(scripts) == len(ids)
     assert not errors
+
+
+def test_worlds_idle_rotation(page, server_url):
+    page.clock.install()
+    page.emulate_media(reduced_motion="no-preference")
+    page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+        value: {writeText: async text => {window.copiedLink = text}}
+    })""")
+    page.goto(server_url + "#world=museum")
+    home = page.locator(".wh-home")
+    expect(home).to_have_attribute("data-world", "museum")
+    pace = page.locator(".wh-pace")
+    expect(pace).to_have_value("60")
+    entries = page.evaluate("history.length")
+
+    def idle():
+        page.clock.fast_forward(51000)
+        page.clock.fast_forward(11000)
+
+    page.locator(".wh-input input").fill("달이 뜨면")
+    idle()
+    expect(home).to_have_attribute("data-world", "museum")
+    page.evaluate("document.activeElement.blur(); window.scrollTo(0, 0)")
+    page.clock.fast_forward(51000)
+    expect(page.locator(".wh-counting")).to_be_visible()
+    page.clock.fast_forward(11000)
+    expect(home).not_to_have_attribute("data-world", "museum")
+    key = home.get_attribute("data-world")
+    assert page.url.endswith("#world=" + key)
+    assert page.evaluate("history.length") == entries
+    expect(page.locator(".wh-input input")).to_have_value("달이 뜨면")
+    page.locator(".wh-copy-link").click()
+    assert page.evaluate("window.copiedLink") == server_url.removesuffix("index.html") + "#world=" + key
+    pace.select_option("keep")
+    page.reload()
+    expect(home).to_have_attribute("data-world", key)
+    expect(pace).to_have_value("keep")
+    idle()
+    expect(home).to_have_attribute("data-world", key)
+    page.goto(server_url.replace("index.html", "worlds.html"))
+    page.locator("[data-demo-nav-link=index]").click()
+    expect(home).to_have_attribute("data-world", key)
+    page.goto(server_url + "#museum")
+    expect(home).to_have_attribute("data-world", "museum")
+    assert page.url.endswith("#world=museum")
+    pace.select_option("60")
+    page.emulate_media(reduced_motion="reduce")
+    expect(pace).to_have_value("visit")
+    idle()
+    expect(home).to_have_attribute("data-world", "museum")
 
 
 def test_worlds_catalog_and_recovery(page, server_url):

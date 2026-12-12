@@ -217,7 +217,7 @@ class WorldRegistry(unittest.TestCase):
                 expected = [key for _, key in sorted((n % 3, f"world-{n}") for n in range(1, size + 1))]
                 self.assertEqual([world["id"] for world in registry["worlds"]], expected)
                 self.assertEqual(set(registry["topics"]), {"build", "edit", "make", "express", "use"})
-                links = "\n".join(f'<li><a href="./index.html?world={key}">한글 {key}</a></li>' for key in expected)
+                links = "\n".join(f'<li><a href="./index.html#world={key}">한글 {key}</a></li>' for key in expected)
                 self.assertEqual(files["worlds.html"].decode(), f"<ol>{links}</ol>")
                 self.assertEqual(json.loads(files[B.MANIFEST])["sha256"]["worlds/registry.js"],
                                  hashlib.sha256(files["worlds/registry.js"]).hexdigest())

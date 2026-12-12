@@ -99,6 +99,27 @@ test("진행 중인 바퀴에 새 세계를 더하고 고정은 직접 고른 �
   assert.deepEqual(b.snapshot().favorites, ["w1"]);
 });
 
+test("방문 순환은 고정과 유지 설정을 따르고, 전환 방식을 바꾸면 고정을 푼다", () => {
+  const store = storage();
+  const load = () => createCatalog(worlds(3), { ...first, store });
+  const db = load();
+  db.visit("w0");
+  assert.equal(load().arrival().id, "w1");
+  db.setPace("keep");
+  assert.equal(load().arrival().id, "w0");
+  assert.equal(load().arrival("w2").id, "w2");
+  db.pin("w1");
+  assert.equal(load().arrival("w2").id, "w1");
+  db.setPace("bogus");
+  assert.equal(load().snapshot().pinned, "w1");
+  for (const value of ["visit", "60", "180", "300"]) {
+    db.setPace(value);
+    assert.equal(load().snapshot().pinned, null);
+    assert.equal(load().snapshot().pace, value);
+    assert.equal(load().arrival("w0").id, "w1");
+  }
+});
+
 test("삭제한 고정과 비공개 ID는 버리고 옛 이름으로 연 곳은 지금 ID로 이어 간다", () => {
   const store = storage();
   const a = createCatalog(worlds(5), { ...first, store });
