@@ -12,7 +12,9 @@ from playwright_smoke import studio_content
 
 FEATURED = ["auto", "jikgyeol", "gothic", "malang", "pilgi", "dunggeun", "butgeul", "pixel"]
 FIRST_NEW = ["chaekgalpi", "origi", "cheoma", "noseondo", "golmok", "pungseon"]
-ADDED_NEW = ["danmalgi", "hoero", "slash", "bitblock", "saesun", "kongkong", "puding", "nyang", "neoul", "dujul"]
+TECH = ["ascii", "bracket", "prompt", "sigil", "danmalgi", "hoero"]
+CUTE = ["saesun", "kongkong", "puding", "nyang"]
+ADDED_NEW = [*TECH, *CUTE, "neoul", "dujul"]
 SHORTCUTS = ["neon", "sticker", "geumbak", "glitch", "retro", "saekdong", "riso", "blueprint"]
 TEXTURE = ["dojang", "chalk", "crayon", "jasu"]
 MAKING = ["sprite-example", "sprite-system"]
@@ -97,6 +99,15 @@ def test_groups_and_exact_matches(page, server_url):
       return missed;
     }""")
     assert not matches
+    if "ascii" in available:
+        for query, expected in [
+            ("개발자", TECH), ("해커", TECH), ("귀여운", CUTE),
+            ("#", ["ascii", "prompt"]), ("-", ["ascii"]), (";", ["ascii", "prompt"]),
+            ("|", ["ascii", "prompt"]), ("$", ["ascii", "sigil"]), ("@", ["sigil"]),
+            ("[]", ["bracket"]), ("# - ; | $", ["ascii"]),
+        ]:
+            page.fill("[data-picks-search]", query)
+            assert sorted(id for id in ids(page) if id in ADDED_NEW) == sorted(expected), query
     for value, expected in [("세벌", "sebul"), ("세벌식", "auto"), ("그림자소", "sprite-system"),
                             ("말랑", "malang"), (" default ", "sebul"), ("classic", "sebul"), ("gothic2", "gothic")]:
         page.fill("[data-picks-search]", value)

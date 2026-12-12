@@ -52,7 +52,10 @@
     function matches(query) {
       var exact = index.find(function (item) { return item.id === names.canonical(query) || item.exact.includes(query); });
       if (exact) return [exact.id];
-      return index.filter(function (item) { return item.words.some(function (word) { return word.includes(query); }); })
+      // 하이픈 하나는 기호를 쓴 글꼴을 찾는다. ID 안의 구분자는 제외한다.
+      return index.filter(function (item) {
+        return query === "-" ? item.words.includes(query) : item.words.some(function (word) { return word.includes(query); });
+      })
         .map(function (item) { return item.id; });
     }
 
