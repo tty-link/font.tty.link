@@ -560,8 +560,13 @@
     function onBack() {
       if (location.hash === "#worlds") return;
       closePanel();
-      if (chosen) choose(chosen);
-      else if (previous?.isConnected) previous.focus({ preventScroll: true });
+      if (chosen) {
+        // popstate가 끝나고 브라우저가 이전 위치를 복원한 다음 새 세계의 첫 화면으로 간다.
+        // 자료를 이미 읽은 세계는 같은 작업 안에서 열려 스크롤 복원과 겹칠 수 있다.
+        setTimeout(() => {
+          if (!dialog && location.hash === origin && previous?.isConnected) choose(chosen);
+        }, 0);
+      } else if (previous?.isConnected) previous.focus({ preventScroll: true });
     }
     root.addEventListener("popstate", onBack);
     panel.oncancel = event => { event.preventDefault(); back(); };

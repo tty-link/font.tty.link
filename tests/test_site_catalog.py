@@ -118,3 +118,29 @@ def test_catalog_reset_filters_and_restore_focus(page, server_url):
     expect(page.locator(".wc-filters input[type=search]")).to_be_focused()
     page.reload()
     expect(page.locator(".wc-checks [name=favorites]")).not_to_be_checked()
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_catalog_cached_selection_from_experience_stays_at_top(request, engine, server_url):
+    with request.getfixturevalue(engine).new_page(viewport={"width": 320, "height": 640}) as page:
+        page.goto(server_url + "#world=factory")
+        for world in ("universe", "factory", "universe"):
+            start_experience(page)
+            expect(page.locator(".wh-action")).to_be_in_viewport(ratio=1)
+            # 긴 문서의 아래에서 목록을 열어 이전에 불러온 세계를 다시 고른다.
+            page.evaluate("""id => {
+                document.querySelector('.wh-all').click();
+                document.querySelector('[data-world-id="' + id + '"] .wc-choose').click();
+            }""", world)
+            expect(page.locator(".wh-home")).to_have_attribute("data-world", world)
+            # popstate 뒤에 시작된 이전 문서의 스크롤 복원도 확인한다.
+            positions = page.evaluate("""async () => {
+              const offsets = [];
+              for (let i = 0; i < 8; i++) {
+                await new Promise(requestAnimationFrame);
+                offsets.push(scrollY);
+              }
+              return offsets;
+            }""")
+            assert max(positions) <= 1, (world, positions)
+            expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
