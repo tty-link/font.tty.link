@@ -9,7 +9,8 @@
   if (location.hash === "#draw" && !params.has("text")) {
     try {
       var draft = JSON.parse(localStorage.getItem("font-kku:studio-handoff"));
-      if (draft && draft.v === 1 && draft.from === "landing" && typeof draft.text === "string" &&
+      if (draft && draft.v === 1 && (draft.from === "landing" || draft.from === "handwriting") &&
+          typeof draft.text === "string" &&
           Date.now() - draft.at < 600000) options.text = draft.text;
     } catch (error) { /* 저장소를 쓸 수 없어도 직접 그리기는 열린다. */ }
   }

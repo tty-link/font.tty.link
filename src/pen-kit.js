@@ -199,7 +199,9 @@
     if (Object.keys(pen.cells).some(key => whole.test(key))) {
       throw new Error("작업실에서는 자모만 가져올 수 있어요. 한 글자씩 쓴 그림은 손글씨 원본으로 보관해 주세요.");
     }
-    if (!global.FontKkuSite?.sendDrawing(jamos(pen), pen.stroke / 100 + "em", pen.text)) {
+    // 기본 이름은 작업실에서 모양별로 다른 자동 이름을 받을 수 있게 비워 둔다.
+    const settings = { name: pen.name === "나의 손글씨" ? "" : pen.name, stroke: pen.stroke };
+    if (!global.FontKkuSite?.sendDrawing(jamos(pen), pen.stroke / 100 + "em", pen.text, settings)) {
       throw new Error("작업실로 보낼 공간이 부족해요. 손글씨 원본을 파일로 보관해 주세요.");
     }
     location.assign("./font-studio.html#draw");
