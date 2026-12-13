@@ -324,7 +324,8 @@
     }
     modes();
     pad();
-    if (scroll) el("pad").scrollIntoView({ block: "nearest" });
+    // 칸을 고른 직후 그은 첫 획이 이동 중인 연습장 밖에서 시작하거나 휘지 않게 한다.
+    if (scroll) el("pad").scrollIntoView({ block: "nearest", behavior: "instant" });
   }
 
   function modes() {
@@ -520,7 +521,7 @@
     confirm("새 글씨로 시작할까요?", "지금 문장과 그린 모양을 비워요. 남겨 두려면 먼저 편집 파일로 저장해 주세요.", "비우고 시작", () => {
       begin(P.create({}, "new"), source);
       save();
-      el("pad").scrollIntoView({ block: "nearest" });
+      el("pad").scrollIntoView({ block: "nearest", behavior: "instant" });
     }));
 
   let routeVersion = 0;

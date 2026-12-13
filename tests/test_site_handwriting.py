@@ -425,3 +425,34 @@ def test_handwriting_full_font_survives_ink_highlight_expiry(page, server_url):
         assert saving.value.suggested_filename.endswith("." + ext)
         shapes.append(ink(page, saving.value.path().read_bytes(), "가힣ㅁ엄마"))
     assert all(shapes[0]) and shapes[0] == shapes[1]
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_handwriting_draw_as_soon_as_a_cell_is_chosen(request, engine, server_url):
+    """글자 찾기를 닫은 직후, 화면에 보이는 연습장에 바로 그어도 첫 획이 도망가지 않는다."""
+    with request.getfixturevalue(engine).new_page(viewport={"width": 1280, "height": 720}) as page:
+        start(page, server_url)
+        sample(page)
+        page.locator("#hw-text").fill("가각간값")
+        page.locator('button[data-mode="letter"]').click()
+        # 위로 더 움직일 여지가 있는 위치에서 전체 글자를 선택한다.
+        page.evaluate("""() => {
+          const pad = document.querySelector('#hw-ink');
+          window.scrollTo({top: scrollY + pad.getBoundingClientRect().top - 110, behavior: 'instant'});
+        }""")
+        open_letter(page, "간")
+        ink = page.locator("#hw-ink")
+        box = ink.bounding_box()
+        assert 0 <= box["y"] and box["y"] + box["height"] <= 720, box
+        # scroll_into_view_if_needed()를 먼저 부르면 이미 움직임이 끝난 뒤에만 그리게 된다.
+        x, y = box["x"], box["y"]
+        w, h = box["width"], box["height"]
+        page.mouse.move(x + w * .12, y + h * .12, steps=2)
+        page.mouse.down()
+        page.mouse.move(x + w * .88, y + h * .44, steps=3)
+        page.mouse.move(x + w * .22, y + h * .78, steps=3)
+        page.mouse.up()
+        expect(page.locator('#hw-now [data-pen-layer="간"]')).to_have_count(1)
+        assert ink.bounding_box()["y"] == pytest.approx(y, abs=1)
+        end = ink.locator("path").evaluate("p => p.getPointAtLength(p.getTotalLength()).y")
+        assert end == pytest.approx(78, abs=1)
