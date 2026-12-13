@@ -573,3 +573,42 @@ def test_writing_legacy_sign_refuses_partial_text_and_recovers(request, engine, 
                 expect(page.locator("[data-sign-text]")).to_have_attribute("data-source", text)
                 expect(error).to_be_hidden()
             assert parse_qs(urlsplit(page.url).fragment)["t"] == [text]
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_writing_shared_sign_detects_a_cut_link_and_accepts_legacy(request, engine, server_url):
+    """결과 주소가 문장 도중이나 설정 끝에서 끊겼을 때 일부만 정상처럼 보여 주지 않는다."""
+    browser = request.getfixturevalue(engine)
+    bare = urljoin(server_url, "sign.html")
+    with browser.new_page() as sender:
+        fake_clipboard(sender)
+        sender.goto(bare + "#t=옛글&f=chalk&m=static&s=8")
+        text = "봄날 &end=1 + # 끝 🌱"
+        sender.locator("[data-sign-editor] input").fill(text)
+        expect(sender.locator("[data-sign-text]")).to_have_attribute("data-source", text)
+        link = result_link(sender)
+        # 이전 전광판도 URLSearchParams로 같은 본문과 옵션을 꺼낼 수 있어야 한다.
+        query = parse_qs(urlsplit(link).fragment)
+        assert query["t"] == [text]
+        assert query["m"] == ["static"] and query["f"] == ["chalk"] and query["s"] == ["8"]
+        sender.wait_for_function("location.hash.startsWith('#t=') && new URLSearchParams(location.hash.slice(1)).get('t') === FontKkuSign.state().text")
+        assert result_link(sender, tool_only=True) == bare
+    cuts = [link.split("+", 1)[0], link.split("&f=", 1)[0], link[:-1]]
+    with browser.new_page() as reader:
+        error = reader.locator("[data-writing-error]")
+        sign = reader.locator("[data-sign-text]")
+        for broken in cuts:
+            reader.goto(broken)
+            expect(error).to_be_visible(timeout=4500)
+            expect(error).to_contain_text("전체 주소")
+            expect(reader.locator("[data-sign-app]")).to_be_hidden()
+            assert reader.url == broken
+            reader.goto(link)
+            expect(sign).to_have_attribute("data-source", text)
+            expect(error).to_be_hidden()
+            assert reader.evaluate("FontKkuSign.state().mode === 'static' && FontKkuSign.state().speed === 8")
+        reader.goto(bare + "#t=옛글&m=static")
+        expect(sign).to_have_attribute("data-source", "옛글")
+        expect(error).to_be_hidden()
+        reader.goto(bare + "?hangul-font=none#" + urlsplit(cuts[-1]).fragment)
+        expect(error).to_contain_text("complete link")

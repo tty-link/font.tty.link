@@ -32,6 +32,8 @@
 
   function readHash() {
     var params = new URLSearchParams(location.hash.slice(1));
+    // 예전 #t= 주소는 설정 일부만 있어도 유효하다. 새로 복사한 결과는 끝까지 받아야 한다.
+    if (params.get("signLink") === "1" && (!params.has("t") || params.get("end") !== "1")) return null;
     var state = Object.assign({}, DEFAULTS);
     if (params.has("t")) {
       state.text = params.get("t").replace(/[\r\n]+/g, " ");
@@ -58,8 +60,10 @@
     return state;
   }
 
-  function hashFor(state) {
+  function hashFor(state, sharing) {
     var params = new URLSearchParams();
+    // 앞뒤에 표시를 두되 이전 전광판도 같은 t와 설정을 읽게 한다.
+    if (sharing) params.set("signLink", "1");
     params.set("t", state.text);
     params.set("f", state.font || DEFAULTS.font);
     params.set("m", state.mode);
@@ -68,6 +72,7 @@
     params.set("c", state.color.slice(1));
     params.set("d", state.dots);
     params.set("k", state.layout);
+    if (sharing) params.set("end", "1");
     return "#" + params.toString();
   }
 
@@ -88,14 +93,17 @@
   W.open(function start(data, source) {
     var state = signData(data);
     var work = document.querySelector("[data-sign-app]");
-    if (state.text.length > W.SIGN_LIMIT) {
+    if (!state || state.text.length > W.SIGN_LIMIT) {
       // 잘린 문장을 새 공유 주소로 덮어쓰지 않는다. 다음 주소에서는 편집기부터 다시 연다.
       if (source === "local") window.addEventListener("hashchange", function () { location.reload(); }, { once: true });
       work.hidden = true;
       var warning = document.querySelector("[data-writing-error]");
       warning.hidden = false;
-      warning.querySelector("p").textContent = tr("전광판은 한 줄에 한글 200자까지 표시해요. 원래 화면에서 글을 줄여 다시 보내 주세요.",
-        "The sign fits up to 200 Korean characters. Go back and shorten the text before sending.");
+      warning.querySelector("p").textContent = !state
+        ? tr("전광판 링크가 중간에 끊겼어요. 전체 주소를 다시 받거나 글을 파일로 요청해 주세요.",
+          "The sign link is incomplete. Ask for the complete link or a text file.")
+        : tr("전광판은 한 줄에 한글 200자까지 표시해요. 원래 화면에서 글을 줄여 다시 보내 주세요.",
+          "The sign fits up to 200 Korean characters. Go back and shorten the text before sending.");
       return;
     }
     var penId = W.register(data, "pen-sign");
@@ -103,8 +111,8 @@
     var actions;
     var storage = document.querySelector("[data-sign-storage]");
     storage.textContent = source === "local"
-      ? tr("일반 전광판은 글과 설정을 주소에 자동으로 담아요. 주소를 복사하면 같은 화면을 보낼 수 있어요.",
-        "On a regular sign, the address updates automatically with your text and settings.")
+      ? tr("글과 설정은 주소에 자동으로 담아요. 받는 쪽에서 링크가 잘렸는지 확인할 수 있도록 아래 ‘결과 링크 복사’로 보내세요.",
+        "The address updates as you edit. Use “Copy result link” below so the recipient can tell if the link was cut short.")
       : tr("가져온 글은 주소에 자동으로 담지 않아요. 공유하려면 아래에서 결과 링크를 복사하세요.",
         "Edits to imported text stay out of the address. Copy a result link below to share.");
 
@@ -375,7 +383,7 @@
       editor: editor,
       snapshot: snapshot,
       address: function (payload) {
-        return payload.pen ? window.KkuTools.pack("s1", payload) : hashFor(payload);
+        return payload.pen ? window.KkuTools.pack("s1", payload) : hashFor(payload, true);
       }
     });
 
@@ -385,7 +393,7 @@
       clearTimeout(hashTimer);
       hashTimer = 0;
       var next = readHash();
-      if (next.text.length > W.SIGN_LIMIT) {
+      if (!next || next.text.length > W.SIGN_LIMIT) {
         location.reload();
         return;
       }
