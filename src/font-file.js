@@ -2,21 +2,31 @@
   "use strict";
   const { el, check, string, oneOf, jsonDownload, action, say, copy, start } = KkuCreative;
   const tools = KkuTools;
-  const sources = {
-    auto:{ label:"세벌식", group:"획으로 만든 글꼴" },
-    sebul:{ label:"세벌", font:"sebul", group:"획으로 만든 글꼴" },
-    gothic:{ label:"고딕", font:"gothic", group:"획으로 만든 글꼴" },
-    jikgyeol:{ label:"직결식", font:"jikgyeol", group:"획으로 만든 글꼴" },
-    malang:{ label:"말랑", font:"malang", group:"획으로 만든 글꼴" },
-    "pilgi-box":{ label:"필기", jamoSet:"pilgi-box", group:"그림 세트" },
-    "dunggeun-box":{ label:"둥근", jamoSet:"dunggeun-box", group:"그림 세트" },
-    "butgeul-box":{ label:"붓글", jamoSet:"butgeul-box", group:"그림 세트" },
-    "vector-pixel":{ label:"픽셀", font:"sprite-system", jamoSet:"pixel", group:"벡터 자소" },
-    "sprite-system":{ label:"기본 자소판", font:"sprite-system", group:"그림 자소판" },
-    pixel:{ label:"픽셀 자소판", font:"pixel", group:"그림 자소판" },
-    dojang:{ label:"도장", font:"dojang", group:"그림 자소판" },
-    chalk:{ label:"분필", font:"chalk", group:"그림 자소판" }
-  };
+  const names = FontKkuFontNames;
+  const catalog = FontKkuThemes;
+  // 화면에는 비교실의 이름을 쓰고, 내려받을 때는 이미 설치한 글꼴과 같은 이름을 쓴다.
+  const sources = { auto:{ label:names.name("auto"), family:"세벌식", group:"획으로 만든 글꼴" } };
+  function addFonts(ids, group) {
+    for (const id of ids) {
+      if (!names.fileFont(id) || Object.hasOwn(sources, id)) continue;
+      sources[id] = { label:names.name(id), family:names.entry(id)?.exportName || catalog.fonts[id].name, font:id, group };
+    }
+  }
+  const group = kind => Object.keys(catalog.fonts).filter(id => catalog.fonts[id].group === kind);
+  addFonts(group("system"), "획으로 만든 글꼴");
+  addFonts(catalog.lineup?.groups.new || [], "새 글꼴");
+  addFonts(group("sprite"), "그림 자소판");
+  addFonts(group("texture"), "획 표현");
+  for (const id of ["pilgi", "dunggeun", "butgeul"]) {
+    sources[id + "-box"] = {
+      label:names.name(id) + " 세트", family:sources[id].family + " 세트",
+      jamoSet:id + "-box", group:"그림 세트"
+    };
+  }
+  sources["vector-pixel"] = { label:"픽셀", family:"픽셀", font:"sprite-system", jamoSet:"pixel", group:"벡터 자소" };
+  function defaultName(id) {
+    return "폰꾸 " + sources[id].family;
+  }
   const source = el("file-source");
   const text = el("cr-text");
   const name = el("file-name");
@@ -59,7 +69,7 @@
       out.mix = KkuMix.normalize(data.mix);
       check(out.mix.unit === "jamo", "한 글자씩 섞은 문구는 웹에서 사용하세요. 자모별로 섞으면 글꼴 파일이 됩니다.");
     }
-    const label = id === "pen" ? out.pen.name : id === "mix" ? "나의 섞은 글씨" : "폰꾸 " + sources[id].label;
+    const label = id === "pen" ? out.pen.name : id === "mix" ? "나의 섞은 글씨" : defaultName(id);
     out.name = string(data.name ?? label, name.maxLength);
     out.text = string(data.text ?? out.pen?.text ?? text.defaultValue, text.maxLength);
     return out;
@@ -94,6 +104,8 @@
       if (jamoSet) host.setAttribute("jamo-set", jamoSet);
     }
     el("file-source-label").textContent = source.selectedOptions[0].text;
+    const compare = el("file-compare");
+    compare.href = names.fileFont(id) ? "./fonts.html?font=" + encodeURIComponent(id) : "./fonts.html";
     el("file-edit").hidden = !custom();
     el("file-preserve").textContent = id === "pen"
       ? "손글씨와 자모 그림, 글꼴 이름과 문구를 JSON으로 받아 두세요. 손글씨 도구에서 다시 열 수 있어요."
@@ -268,7 +280,7 @@
   name.addEventListener("input", invalidate);
   scope.addEventListener("change", invalidate);
   source.addEventListener("change", () => {
-    name.value = source.value === "pen" ? pen.name : source.value === "mix" ? "나의 섞은 글씨" : "폰꾸 " + sources[source.value].label;
+    name.value = source.value === "pen" ? pen.name : source.value === "mix" ? "나의 섞은 글씨" : defaultName(source.value);
     showSource();
     invalidate();
   });
@@ -298,7 +310,13 @@
   action("file-css", () => copy(webRule, "웹용 CSS를"));
   action("file-report-save", () => jsonDownload(report, report.familyName + "-보고서"));
   KkuCreative.sampleField(name);
-  showSource();
-  summary();
+  const queryFont = new URLSearchParams(location.search).get("font");
+  if (!location.hash && queryFont && names.fileFont(names.canonical(queryFont))) {
+    restore({ source:names.canonical(queryFont) });
+  } else {
+    showSource();
+    summary();
+    if (!location.hash && queryFont) say("이 글꼴은 여기에서 받을 수 없어요. 목록에서 다른 글꼴을 선택해 주세요.", true);
+  }
   start({ prefix:"f1", read, restore, receive:restore, scope:shareScope });
 })();

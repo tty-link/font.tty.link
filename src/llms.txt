@@ -108,7 +108,7 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
   - [한글 입력기](https://font.tty.link/type.html), [웹 메모장](https://font.tty.link/memo.html), [전광판](https://font.tty.link/sign.html)은 두벌식·세벌식과 화면 자판을 제공한다. 한글 글꼴이 없어도 이미지 자소판·CSS·JavaScript를 허용하면 한글을 입력하고 읽을 수 있다.
   - [읽기 좋은 텍스트](https://font.tty.link/text.html)는 마크다운과 HTML을 두 줄 제목, 목록, 인용 등을 담은 일반 텍스트로 바꾼다. 원문과 결과 중 링크로 보낼 내용을 고른다.
   - [글꼴 섞기](https://font.tty.link/mix.html), [움직이는 제목](https://font.tty.link/title.html), [AI와 글꼴 만들기](https://font.tty.link/ai-font.html)에서 필체와 표현을 설계한다. AI 요청문을 직접 전달하고 답을 검토한다.
-  - [글꼴 파일](https://font.tty.link/font-file.html)에서 지원 재료의 TTF와 WOFF를 만든다. 색과 동작은 웹에 적용한다. 음절마다 다른 필체를 쓰는 섞기는 웹 코드로 받는다.
+  - [글꼴 파일](https://font.tty.link/font-file.html)에서 지원 재료의 TTF와 WOFF를 만든다. 글꼴 견본에서 ‘글꼴 받기’를 누르면 같은 탭에 문구와 글꼴을 이어 쓴다. 글꼴만 지정할 때는 `font-file.html?font=chalk`처럼 글꼴 ID를 붙인다. 색과 동작은 웹에 적용한다. 음절마다 다른 필체를 쓰는 섞기는 웹 코드로 받는다.
 - [사용 설명서](https://font.tty.link/docs.html)에서 설치·속성·꾸미기·API를 읽고 [터미널과 봇](https://font.tty.link/terminal.html)에서 텍스트 배너를 만든다.
 - [글꼴 작업실](https://font.tty.link/font-studio.html)에서 글꼴을 그리고 수정하고 검수한다.
 

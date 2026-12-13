@@ -43,7 +43,7 @@ python3 -m http.server 8494 --bind 127.0.0.1 --directory dist
 
 ## 목적별 독립 도구
 
-`apps.html#make`, `#write`, `#share`로 모아 본다. 각각의 HTML 주소로 바로 열어도 같은 도구가 열린다. 이전 키보드 견본은 `apps.html#ime-title`에 남겨 두었다.
+`apps.html#make`, `#write`, `#share`로 모아 본다. 각각의 HTML 주소로 바로 열어도 같은 도구가 열린다. 손글씨 카드에서 두 칸으로 시작하는 도구와 자모별로 그리는 작업실(`font-studio.html#draw`) 중 하나를 고를 수 있다. 이전 키보드 견본은 `apps.html#ime-title`에 남겨 두었다.
 
 | 주소 | 역할 |
 | --- | --- |
@@ -56,6 +56,8 @@ python3 -m http.server 8494 --bind 127.0.0.1 --directory dist
 | `title.html` | 첫소리·모음·받침에 조건, 색, 크기, 움직임을 설정한다. 원문과 웹 코드를 따로 복사한다. |
 | `ai-font.html` | 요청문을 만들어 직접 AI에게 전달한다. 받은 SVG 중심선이나 JSON을 검토한 뒤 원하는 칸만 적용한다. |
 | `font-file.html` | 지원 재료와 한글 범위, 이름을 정하고 TTF와 WOFF를 받는다. 문장판은 입력한 현대 한글과 지원 자모만 담는다. 색과 애니메이션은 웹 코드에서 적용한다. |
+
+글꼴 견본(`fonts.html?font=chalk`)에서 **글꼴 받기**를 누르면 같은 탭에서 고른 글꼴과 입력한 문구 전체를 글꼴 파일 도구로 옮긴다. 주소를 복사하거나 새 탭에서 열면 글꼴만 지정한다(`font-file.html?font=chalk`). 기기 글꼴에 꾸밈을 입힌 꾸러미와 제작용 두 줄 견본은 제외한다. 표시 이름은 패키지의 최신 이름을 쓰고 설치한 글꼴과 호환되도록 파일에는 기존 이름을 쓴다.
 
 ### 저장과 전달
 

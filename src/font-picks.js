@@ -67,8 +67,8 @@
         item.radio.checked = item === sheet;
         item.node.classList.toggle("is-picked", item === sheet);
       });
-      // 주소로 고른 꾸러미는 화면 아래에도 있다. 보일 때까지 기다리면 첫 견본에 글꼴이 없다.
-      if (sheet.font.legacy && !window.FontKku.fontInfo(sheet.host)?.loaded) {
+      // 주소로 고른 글꼴은 화면 밖에 있어도 받아 둔다. 나머지 견본은 런타임이 보이는 순서대로 받는다.
+      if (sheet.id !== "auto" && !window.FontKku.fontInfo(sheet.host)?.loaded) {
         var host = sheet.host;
         var href = new URL("lib/profiles/" + sheet.id + ".css", location.href);
         window.FontKku.loadFont(href.href).catch(function () {
@@ -80,6 +80,10 @@
       var making = presets.making.includes(sheet.id);
       var query = new URLSearchParams({ page: making ? "sheet" : "edit", font: sheet.id });
       find("studio").href = "./font-studio.html?" + query.toString();
+      var file = find("file");
+      file.hidden = !names.fileFont(sheet.id);
+      if (file.hidden) file.removeAttribute("href");
+      else file.href = "./font-file.html?font=" + encodeURIComponent(sheet.id);
       find("studio").textContent = making ? "자소판에서 열기 ↗" : "작업실에서 열기 ↗";
       find("about").href = "#" + (sheet.font.id || "sebeolsik");
       find("name").textContent = sheet.font.displayName;
@@ -244,6 +248,16 @@
         }
       } catch (_) { /* 탭 저장이 막혀도 선택한 글꼴은 열린다. */ }
     });
+    find("file").addEventListener("click", function (event) {
+      if (!selected || this.hidden || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      rememberChoice();
+      // 링크를 복사할 때는 글꼴만 담고, 같은 탭에서 누른 경우에만 전체 문장을 이어 쓴다.
+      if (location.protocol === "file:") return;
+      try {
+        window.KkuTools.send("font-file.html", { source: selected.id, text: phrase });
+        event.preventDefault();
+      } catch (_) { /* 탭 저장을 쓸 수 없어도 글꼴을 지정한 링크는 열린다. */ }
+    });
     find("about").addEventListener("click", function () {
       rememberChoice();
       var field = document.querySelector(selected.font.legacy ? "[data-theme-text]" : "[data-tester] [name=text]");
@@ -303,8 +317,9 @@
     });
     if (window.matchMedia("(max-width: 720px)").matches) size.value = "32";
     updateSize();
-    show();
+    // 주소로 바로 온 사람에게 대표 견본을 한 번 그렸다 지우면, 쓰지 않을 글꼴 파일까지 받아 버린다.
     reveal();
+    if (!selected) show();
     window.addEventListener("hashchange", function () {
       if (location.hash && byId.has(names.canonical(location.hash.slice(1)))) reveal();
     });

@@ -92,9 +92,9 @@
           <div id="mix-random" class="cr-block" hidden>
             <span class="cr-label">뽑을 글꼴</span>
             <div class="cr-options" role="group" aria-label="무작위로 뽑을 글꼴">
-              <label><input type="checkbox" name="mix-pool" value="pilgi" checked />필기</label>
-              <label><input type="checkbox" name="mix-pool" value="dunggeun" checked />둥근</label>
-              <label><input type="checkbox" name="mix-pool" value="butgeul" checked />붓글</label>
+              <label><input type="checkbox" name="mix-pool" value="pilgi" checked /><span data-lineup-name="pilgi">필기</span></label>
+              <label><input type="checkbox" name="mix-pool" value="dunggeun" checked /><span data-lineup-name="dunggeun">둥근</span></label>
+              <label><input type="checkbox" name="mix-pool" value="butgeul" checked /><span data-lineup-name="butgeul">붓글</span></label>
             </div>
             <div>
               <label class="cr-label" for="mix-seed">같은 모양을 다시 뽑는 씨앗</label>
@@ -158,6 +158,8 @@
     </footer>
 
     <script src="./demo.js"></script>
+    <script src="./lib/authoring/themes-data.js"></script>
+    <script src="./font-names.js"></script>
     <script src="./kk.js"></script>
     <script src="./tool-kit.js"></script>
     <script src="./creative.js"></script>

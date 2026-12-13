@@ -3,8 +3,8 @@
 (function () {
   "use strict";
   const { check, oneOf, string } = window.KkuCreative;
-  const faces = { pilgi:"필기", dunggeun:"둥근", butgeul:"붓글" };
-  const keys = Object.keys(faces);
+  const keys = ["pilgi", "dunggeun", "butgeul"];
+  const faces = Object.fromEntries(keys.map(id => [id, FontKkuFontNames.name(id)]));
   const jamo = Array.from({ length:51 }, (_, i) => String.fromCharCode(0x3131 + i));
   const roles = { initial:"첫소리", medial:"모음", final:"받침" };
 

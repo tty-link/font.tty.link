@@ -34,7 +34,14 @@
     return terms;
   }
 
-  window.FontKkuFontNames = { canonical: canonical, entry: entry, name: name, words: words };
+  // 파일 도구는 묶음 꾸밈과 제작용 두 줄 자소판을 제외하고, 설치한 패키지에 있는 글꼴만 받는다.
+  function fileFont(id) {
+    if (id === "auto") return true;
+    var fonts = window.FontKkuThemes?.fonts;
+    return !!fonts && Object.hasOwn(fonts, id) && ["system", "sprite", "texture"].includes(fonts[id].group);
+  }
+
+  window.FontKkuFontNames = { canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont };
 
   // 전광판과 메모장의 영문 대체 이름, 놀이터의 글꼴 값과 그림 세트 이름은 보존한다.
   document.querySelectorAll("[data-lineup-name]").forEach(function (node) {

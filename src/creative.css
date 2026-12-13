@@ -387,7 +387,9 @@
   color: #223c49;
 }
 #file-caption { font-weight: 600; }
-#file-preview { text-align: center; }
+/* 설치 파일에 담기는 단색 모양을 보여 준다. 분필처럼 원래 밝은 글꼴도 종이 위에서 읽혀야 한다. */
+#file-preview { text-align: center; color: inherit; --fy-sprite-paint: mask; }
+#file-preview [part~="jamo"] { color: inherit; }
 #file-status:empty { display: none; }
 #file-status:not(:empty) {
   padding: .8rem 1rem;

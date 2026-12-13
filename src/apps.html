@@ -59,13 +59,15 @@
             <span class="k-app-preview dir-handwriting" aria-hidden="true">
               <svg viewBox="0 0 274 108" class="dir-cells" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
                 <g stroke="#ddd7c7" stroke-width="1.5"><path d="M12 12H92V96H12ZM97 12H177V96H97ZM182 12H262V96H182Z"/></g>
-                <path stroke="#b63e25" d="M25 28L76 22L69 77L27 81L28 25"/><path d="M147 26C118 20 90 80 139 80C168 80 173 40 144 28M226 23Q226 51 194 74M222 46L249 72" />
+                <path d="M24 55Q49 52 79 54M147 26C118 20 90 80 139 80C168 80 173 40 144 28" />
+                <path stroke="#b63e25" d="M229 23C206 18 188 62 223 62C244 62 248 33 227 24M193 80Q219 77 250 79" />
               </svg>
             </span>
             <h2 id="open-handwriting" data-en="Make a handwritten font">손글씨로 글꼴 만들기</h2>
-            <p id="info-handwriting" data-en="Draw two shapes, refine your letters and download a font.">두 모양부터 시작해 내 글씨를 닮은 글꼴을 받아요.</p>
+            <p id="info-handwriting" data-en="Start with a line and a circle. Write a note or download a font.">가로선과 동그라미부터 그려 메모를 쓰거나 글꼴을 받아요.</p>
           </a>
           <button class="dir-share" type="button" aria-label="손글씨로 글꼴 만들기 도구 주소 복사" data-en-label="Copy link to Make a handwritten font"></button>
+          <a class="tool-link dir-studio" href="./font-studio.html#draw" data-en="Draw individual letters in Studio">작업실에서 자모별로 직접 그리기</a>
         </article>
         <article class="dir-item" data-category="write">
           <a class="k-app-card" href="./type.html" data-app="type" aria-labelledby="open-type" aria-describedby="info-type">
@@ -194,10 +196,10 @@
       </details>
       <p class="k-note">
         <span data-en="Image fonts for the LED sign and notepad">전광판과 메모장의 그림 자소 글꼴</span>　
-        <a href="./fonts.html#pixel" data-en="Dot">도트</a> ·
-        <a href="./fonts.html#sprite-system" data-en="Plain">실측판</a> ·
-        <a href="./fonts.html#dojang" data-en="Stamp">도장</a> ·
-        <a href="./fonts.html#chalk" data-en="Chalk">분필</a>
+        <a href="./fonts.html#pixel" data-lineup-name="pixel" data-en="Dot">도트</a> ·
+        <a href="./fonts.html#sprite-system" data-lineup-name="sprite-system" data-en="Plain">실측판</a> ·
+        <a href="./fonts.html#dojang" data-lineup-name="dojang" data-en="Stamp">도장</a> ·
+        <a href="./fonts.html#chalk" data-lineup-name="chalk" data-en="Chalk">분필</a>
       </p>
     </main>
 
@@ -213,6 +215,8 @@
     </footer>
 
     <script src="./demo.js"></script>
+    <script src="./lib/authoring/themes-data.js"></script>
+    <script src="./font-names.js"></script>
     <script src="./app-kit.js"></script>
     <script src="./tool-kit.js"></script>
     <script src="./apps.js"></script>

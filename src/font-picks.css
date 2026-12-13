@@ -215,6 +215,7 @@
 }
 .fp-picked a { text-decoration: underline; text-underline-offset: .25rem; }
 .fp-actions { gap: .6rem; }
+.fp-actions [hidden] { display: none; }
 .fp-actions .k-btn { justify-content: center; border-radius: 5px; padding: .6rem 1.2rem; }
 .fp-actions .k-btn--red { background-color: var(--fp-red); border-color: var(--fp-red); }
 .fp-guide summary {
@@ -230,6 +231,9 @@
   .fp-phrase { flex: 1 0 100%; }
   .fp-list, .fp-list[data-count="6"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fp-filters { justify-content: flex-start; }
+}
+@media (max-width: 850px) {
+  .fp-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-block: .7rem; }
 }
 @media (max-width: 720px) {
   .ft-head { gap: 1rem; padding-block: 1.35rem; }
@@ -259,11 +263,11 @@
   .fp-stage[data-tone="dark"] { padding-block: .65rem; }
   .fp-note { font-size: .75rem; padding: .2rem .75rem .5rem; }
   .fp-id { font-size: .75rem; }
-  .fp-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-block: .7rem; }
   .fp-picked { justify-content: space-between; gap: .3rem; }
   .fp-picked strong { font-size: 1rem; }
   .fp-picked a { font-size: .8rem; }
-  .fp-actions .k-btn { flex: 1; font-size: .9rem; padding: .45rem .65rem; min-block-size: 2.7rem; }
+  .fp-actions { gap: .32rem; }
+  .fp-actions .k-btn { flex: 1 0 auto; font-size: clamp(.78rem, 3.8vw, .9rem); padding: .45rem .4rem; min-block-size: 2.7rem; }
   .fp-guide summary { font-size: .83rem; }
 }
 @media (max-width: 560px) {
