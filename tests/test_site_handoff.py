@@ -16,7 +16,7 @@ def test_handwriting_to_studio_and_font(request, engine, server_url):
     with request.getfixturevalue(engine).new_page(reduced_motion="reduce") as page:
         start(page, server_url)
         sample(page)
-        text = "봄 하늘과 값 33"
+        text = "마음을 담아 고마워 33"
         name = "한낮의 그림자"
         page.locator("#hw-text").fill(text)
         page.locator("#hw-files-open").click()
@@ -53,4 +53,15 @@ def test_handwriting_to_studio_and_font(request, engine, server_url):
         with page.expect_download() as font:
             studio.locator("[data-use-ttf]").click()
         assert unicodedata.normalize("NFC", font.value.suggested_filename) == name + ".ttf"
-        assert all(ink(page, font.value.path().read_bytes(), "봄하늘과값"))
+        glyphs = "마음을담아고워"
+        original_ink = ink(page, font.value.path().read_bytes(), glyphs)
+        assert all(original_ink)
+
+        # 같은 글자 앞에 여러 획을 더해도 측정 위치가 윤곽을 바꾸지 않아야 한다.
+        studio.locator("[data-use-close]").click()
+        studio.locator("[data-try-text]").fill("각갓간갉갈감갔갗 " + text)
+        studio.locator("[data-try-use]").click()
+        studio.locator('[name="use-range"][value="text"]').check()
+        with page.expect_download() as extended:
+            studio.locator("[data-use-ttf]").click()
+        assert ink(page, extended.value.path().read_bytes(), glyphs) == original_ink
