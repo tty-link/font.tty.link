@@ -2,6 +2,11 @@
   "use strict";
   window.FontKkuDemo.renderNav("apps");
   const el = id => document.getElementById("hw-" + id);
+  const principles = window.HandwritingPrinciples;
+  el("roots").addEventListener("toggle", () => {
+    if (!el("roots").open) return;
+    for (const item of el("roots").querySelectorAll("[data-compare]")) principles?.show(item, item.dataset.compare);
+  });
   const control = id => el(id).value;
   const examples = ["엄마 고마워", "고마운 사람", "내 마음에 봄", "하늘을 걷다", "가을엔 함께 걸어요", "봄날의 꽃잎"];
   const sample = P.samplePen(2);
@@ -179,7 +184,7 @@
       reason.textContent = "이 범위는 충분히 채웠어요. 다른 방법을 고르거나 지금 글씨를 써 보세요.";
     } else {
       reason.textContent = {
-        simple: "마음에 드는 모양부터 골라도 돼요. ㆍ는 짧은 획에 써요.",
+        simple: "마음에 드는 모양부터 골라도 돼요. ㅡ는 긴 가로획, ㆍ는 모음에 붙는 짧은 획이에요.",
         common: "자음을 그리면 첫소리와 받침에 함께 써요. 모음은 중성과 공유해요.",
         role: "자리마다 다르게 쓸 수 있어요. 초성 ㅁ과 종성 ㅁ을 각각 그려 보세요.",
         letter: showMore && el("more").checked
@@ -225,6 +230,7 @@
   }
   function slots() {
     const root = el("slots");
+    const refocus = root.contains(document.activeElement);
     root.dataset.mode = ready() ? mode : "start";
     root.replaceChildren();
     for (const key of slotKeys) {
@@ -232,20 +238,27 @@
       const cell = project.pen.cells[key];
       button.dataset.key = key;
       button.setAttribute("aria-pressed", key === selected);
-      const title = G.label(key, mode) + " · " + (project.origin(key) || "비어 있음");
+      const form = principles?.lookup(key);
+      const title = [G.label(key, mode), form?.name, project.origin(key) || "비어 있음"].filter(Boolean).join(" · ");
       button.setAttribute("aria-label", title);
       button.title = title;
       if (cell) {
         button.dataset.origin = project.origin(key);
         button.append(Pad.drawing(cell, project.pen.stroke));
       } else button.textContent = key.at(-1);
-      if (!ready() || mode === "role") {
+      if (ready() && mode === "simple" && form) {
+        const tag = document.createElement("span");
+        tag.textContent = form.model;
+        tag.className = "hw-model";
+        button.append(tag);
+      } else if (!ready() || mode === "role") {
         const tag = document.createElement("span");
         tag.textContent = mode === "role" ? (key.length === 2 ? key[0] : "중") : (key === "ㅡ" ? "가로선" : "동그라미");
         button.append(tag);
       }
-      button.addEventListener("click", () => choose(key, mode));
+      button.addEventListener("click", () => choose(key, mode, true));
       root.append(button);
+      if (refocus && key === selected) button.focus({ preventScroll:true });
     }
   }
 
@@ -268,7 +281,9 @@
     const { pen } = project;
     const cell = pen.cells[selected];
     const base = selected === "ㅡ" || selected === "ㅇ";
-    const title = ready() ? G.label(selected, mode) : (selected === "ㅡ" ? "가로선 ㅡ" : "동그라미 ㅇ");
+    const form = principles?.lookup(selected);
+    const title = mode === "simple" && form ? form.name + " " + selected : G.label(selected, mode);
+    principles?.show(el("lesson"), selected);
     const origin = project.origin(selected);
     const startOver = replace || origin === "견본" || origin === "가져옴";
     el("pad-title").textContent = title + " 그리기";
@@ -296,6 +311,8 @@
 
   function choose(key, method = mode, scroll = false) {
     if (!ready() && !["ㅡ", "ㅇ"].includes(key)) return;
+    // 직전에 강조한 획과 새 안내의 강조색을 혼동하지 않게 한다.
+    if (marks.has(el("now")) || marks.has(el("extra"))) preview();
     const changed = mode !== method;
     mode = method;
     selected = key;

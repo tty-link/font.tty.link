@@ -291,7 +291,8 @@
       const folder = "./worlds/" + world.id + "/";
       const [design] = await Promise.all([
         previews.load(world), asset(folder + "style.css"), asset(folder + "main.js"),
-        world.handwriting && asset("./handwriting-pad.js")
+        world.handwriting && asset("./handwriting-pad.js"),
+        world.handwriting && asset("./handwriting-principles.js")
       ]);
       if (token !== request) return;
       if (mode === "auto" && (started !== idleVersion || !canRotate())) return;

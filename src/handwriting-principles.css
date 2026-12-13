@@ -1,0 +1,24 @@
+/* 그림 안내의 예시는 기본 글꼴이다. 선택한 글꼴이나 내보내는 색에는 관여하지 않는다. */
+.kk-lesson:not([hidden]) {
+  display:flex; gap:.8rem; align-items:center; text-align:left; color:#284b42; background:#eef6ef;
+  padding:.65rem .85rem; border-radius:12px; font-size:.88rem; line-height:1.5;
+  font-weight:510; letter-spacing:-.03em; word-break:keep-all; overflow-wrap:anywhere;
+}
+.kk-lesson strong { font-size:1.03em; font-weight:770; display:block; color:#123e34; }
+.kk-lesson .kk-example {
+  display:grid; place-items:center; flex:none; width:1.48em; height:1.48em;
+  background:#fff; border-radius:.28em; font-size:2.1rem; color:#254c44; line-height:1; font-weight:400;
+}
+.kk-example :is([data-hoek-role],[part~=jamo]) { color:inherit; }
+.kk-example[data-mark=earth] [data-hoek-role=earth],
+.kk-example[data-mark=heaven] [data-hoek-role=heaven],
+.kk-example[data-mark=person] [data-hoek-role=person],
+.kk-example:is([data-mark=choseong],[data-mark=both]) [part~=choseong],
+.kk-example:is([data-mark=jongseong],[data-mark=both]) [part~=jongseong] { color:#ca390c; }
+@media(max-width:600px) {
+  .kk-lesson:not([hidden]) { gap:.6rem; font-size:.82rem; padding:.53rem .6rem; }
+  .kk-lesson .kk-example { font-size:1.86rem; }
+}
+@media(forced-colors:active) {
+  .kk-lesson .kk-example { border:1px solid; }
+}

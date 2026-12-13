@@ -26,9 +26,24 @@ def test_notebook_film_rebuilds_the_same_sentence_one_cell_at_a_time(request, en
         expect(page.locator(".wf-line")).to_contain_text("11,172자")
         expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
         expected = "ㅡㅇㅣㆍㄴㅅㄱㅁ"
+        # 연필이 다음 칸으로 옮겨갈 때 이전 획을 짚던 색도 거둔다.
+        models = ["땅", "목구멍", "사람", "하늘", "혀끝", "치아", "혀뿌리", "입"]
+        assert player.locator(".nb-slots > div").evaluate_all("els => els.map(el => el.dataset.model)") == models
+        for key, model, second in zip(expected, models, [0.6, 3, 8, 10.6, 14, 17, 19, 22.6]):
+            seek(page, second)
+            expect(player.locator("[data-latest]")).to_have_attribute("data-key", key)
+            expect(player.locator(".nb-foot b")).to_contain_text(model)
+            expect(page.locator(".wf-line")).to_contain_text("윗잇몸" if key == "ㄴ" else model)
+            assert current.evaluate("""el => [...el.querySelectorAll('[data-cell]')]
+                .every(part => getComputedStyle(part).color === getComputedStyle(el).color)""")
+            if key in "ㅡㅇ":
+                hint = player.locator(f'[data-hint="{key}"]')
+                expect(hint).to_be_visible()
+                assert hint.evaluate("""el => [...el.querySelectorAll('[data-cell]')]
+                    .some(part => getComputedStyle(part).color !== getComputedStyle(el).color)""")
         # 정지 상태에서 앞뒤로 움직여도 이미 그린 칸만 사용한다.
-        for n, second in [(1, 1.3), (2, 2), (3, 5.4), (4, 7.6), (5, 9.3), (6, 11.6),
-                          (7, 13.9), (8, 16), (3, 5.8), (2, 2.4), (0, 0), (8, 20)]:
+        for n, second in [(1, 1.4), (2, 5), (3, 9), (4, 12), (5, 15), (6, 18),
+                          (7, 20.5), (8, 25), (3, 9.2), (2, 5.2), (0, 0), (8, 29)]:
             seek(page, second)
             expect(player).to_have_attribute("data-count", str(n))
             expect(player.locator("[data-done]")).to_have_count(n)
@@ -45,7 +60,7 @@ def test_notebook_film_rebuilds_the_same_sentence_one_cell_at_a_time(request, en
                 assert part.count() >= 1
                 assert part.first.evaluate("el => getComputedStyle(el).color") != current.evaluate("el => getComputedStyle(el).color")
                 expect(player.locator("[data-latest]")).to_have_attribute("data-key", key)
-                if n == 8 and second == 16:
+                if n == 8 and second == 25:
                     expect(page.locator(".wf-line")).to_contain_text("1,344자")
         expect(current.locator('[data-cell="ㅁ"]')).to_have_count(2)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

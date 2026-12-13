@@ -119,6 +119,17 @@
 .hw-slots[data-mode="role"] button span { font-size: 0.65rem; }
 .hw-slots svg { width: 60%; height: 60%; max-width: 32px; }
 .hw-slots[data-mode="role"] svg { height: 43%; }
+.hw-slots[data-mode="simple"] button:has(.hw-model) { flex-direction:column; gap:.17rem; }
+.hw-slots[data-mode="simple"] svg { height:44%; }
+.hw-slots button .hw-model { font-size:.69rem; white-space:nowrap; letter-spacing:-.05em; }
+#hw-roots h3 { margin:1em 0 .35em; font-size:1rem; }
+#hw-roots p { line-height:1.62; margin:0 0 .65em; }
+#hw-roots a { font-size:.84rem; color:var(--tool-green); text-underline-offset:.2em; }
+.hw-parts {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));
+  gap:.5rem; margin:.65rem 0; max-width:52rem;
+}
+#hw-demo-origin { color:var(--tool-green); font-size:.92rem; font-weight:740; }
 .hw [data-origin], .hw-slots > span:has(svg) { color: var(--tool-green); border-color: transparent; background: var(--hw-pale); }
 .hw [data-origin="견본"] { background: #f1ede3; border-style: dashed; border-color: #afa592; }
 .hw-slots :is([aria-pressed="true"], [data-current]) { color: var(--tool-accent); background: #fff7ec; border-color: var(--tool-accent); }
@@ -314,7 +325,8 @@
   .hw-head p { font-size: 0.82rem; }
   .hw-menu button { min-height: 36px; }
   #hw-preview { position: sticky; top: 65px; z-index: 2; padding-block: 0.55rem; }
-  #hw-pad { scroll-margin-top: 19rem; gap: 0.65rem; }
+  /* 공통 머리는 html의 scroll-padding에 있으므로 고정한 미리보기 높이만 더한다. */
+  #hw-pad { scroll-margin-top: 12rem; gap: 0.58rem; }
   #hw-state { font-size: 0.78rem; }
   #hw-preview > .hw-row:first-child { gap: 0.45rem; }
   .hw .hw-result { min-height: 5rem; max-height: 7rem; }
@@ -323,6 +335,9 @@
   .hw-editline textarea { padding-block: 0.1rem; min-height: 0; }
   .hw-slots { gap: 0.3rem; }
   .hw-slots button { font-size: 1rem; height: 38px; }
+  .hw-slots[data-mode="simple"] { gap:.16rem; }
+  .hw-slots[data-mode="simple"] button { height:45px; }
+  .hw-slots button .hw-model { font-size:.64rem; letter-spacing:-.07em; }
   .hw-footline { padding-top: 0.6rem; font-size: 0.83rem; }
   .hw-history .hw-link { font-size: 0.8rem; }
   .hw-suggestions button { font-size: 0.9rem; }
@@ -337,6 +352,10 @@
   #hw-steps { width: 100%; order: -1; }
   #hw-demo .hw-demo-steps { justify-content: center; }
   .hw-demo-steps button { padding-block: 0.3rem; min-height: 38px; }
+  #hw-steps button { padding-inline:0; white-space:nowrap; font-size:.85rem; }
+  #hw-demo .hw-paper { padding:.72rem; gap:.5rem; }
+  #hw-demo-origin { font-size:.82rem; }
+  #hw-demo-impact { font-size:.91rem; }
   .hw-pair, .hw-demo-visual { gap: 0.5rem; }
   .hw-pair > *, .hw dialog .hw-pair .hw-paper { padding: 0.65rem; }
   .hw dialog .hw-pair font-kku { font-size: clamp(1.05rem, calc(96cqi / var(--hw-letters, 6)), 2.7rem); }
@@ -355,9 +374,43 @@
   .hw-menu { gap: 0.32rem; }
   .hw-menu button { font-size: 0.79rem; }
 }
-@media (max-width: 49rem) and (max-height: 38rem) {
+@media (max-width: 49rem) and (max-height: 46rem) {
+  #hw-pad { gap:.46rem; scroll-margin-top:10rem; }
+  .hw .hw-result { min-height:3.6rem; max-height:4.85rem; }
+  .hw #hw-preview font-kku#hw-now { font-size:clamp(1.35rem, calc(87cqi / var(--hw-letters, 6)), 2.4rem); }
+  #hw-preview { padding-block:.35rem; }
+  #hw-preview .hw-link { min-height:32px; }
+  .hw-footline { padding-top:.36rem; }
+}
+@media (max-width: 49rem) and (max-height: 44rem) {
   #hw-preview { position: static; }
-  #hw-pad { scroll-margin-top: 1rem; }
+  #hw-pad { scroll-margin-top: 0; }
+}
+/* 작은 화면에서도 칸을 바꿀 때 안내문이 길어져 손가락 밑의 그릴 자리가 밀리지 않게 한다. */
+@media (max-width: 23rem) {
+  #hw-lesson:not([hidden]) { min-height:calc(1.06rem + 4.6em); }
+}
+/* 휴대폰을 눕혔을 때는 선택한 칸의 뜻과 그릴 곳을 나란히 둔다. */
+@media (min-width: 34rem) and (max-height: 31rem) {
+  .hw { --hw-square:clamp(148px,47svh,220px); }
+  .hw-workspace { grid-template-areas:"pad" "preview" "tips"; grid-template-columns:100%; grid-template-rows:auto; gap:.6rem; }
+  #hw-pad {
+    display:grid; grid-template-columns:minmax(0,1fr) calc(var(--hw-square) + 2px);
+    align-self:start; gap:.35rem .75rem; padding:.65rem;
+  }
+  #hw-pad > .hw-pad-sheet { grid-row:1 / span 5; grid-column:2; }
+  #hw-pad > .hw-row { font-size:.8rem; }
+  #hw-pad .hw-history { gap:.45rem; }
+  #hw-pad .hw-link { font-size:.77rem; min-height:34px; }
+  #hw-pad .hw-footline { padding-top:.3rem; }
+  #hw-slots { gap:.2rem; }
+  #hw-slots button { height:44px; }
+  #hw-lesson:not([hidden]) { padding:.45rem .55rem; font-size:.82rem; gap:.6rem; }
+  #hw-lesson .kk-example { font-size:1.86rem; }
+}
+@media (min-width: 52rem) and (max-height: 31rem) {
+  .hw-workspace { grid-template-areas:"pad preview" "tips tips"; grid-template-columns:minmax(0,2.25fr) minmax(0,1fr); }
+  #hw-preview { padding:.65rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   #hw-demo-pad svg path { stroke-dasharray: 1; animation: hw-draw 0.9s ease-out both; }

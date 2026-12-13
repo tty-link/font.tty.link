@@ -459,8 +459,9 @@
     cancelStroke();
     state.selected = key;
     pad.hidden = false;
-    /* ㆍ는 본문 글꼴에서 가운뎃점(·)과 똑같아 보인다 — 이름으로 쓴다 */
-    padTitle.textContent = key === "ㆍ" ? "짧은 획 칸 — ㅏ와 ㅗ에 붙는 획" : key + " 칸";
+    var form = window.HandwritingPrinciples?.lookup(key);
+    padTitle.textContent = (form ? form.name + " " : "") + key + " 칸";
+    window.HandwritingPrinciples?.show($("#maker-lesson", maker), key);
     renderCells();
     renderPad();
     revealPad();
@@ -486,6 +487,12 @@
     var margin = 8;
     var by = 0;
     var cellsTop = cellsMount.getBoundingClientRect().top;
+    var padBottom = pad.getBoundingClientRect().bottom;
+    if (padBottom - cellsTop <= room - margin * 2 &&
+        (cellsTop < top || padBottom > window.innerHeight - margin)) {
+      jumpTo(window.scrollY + cellsTop - top - margin);
+      return;
+    }
     // 아래 장의 고정 탭에서 열면 그릴 칸도 선택할 수 있어야 한다.
     if (cellsTop < top && cv.bottom - cellsTop <= room - margin * 2) {
       jumpTo(window.scrollY + cellsTop - top - margin);

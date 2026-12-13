@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./tool-page.css" />
     <link rel="stylesheet" href="./handwriting.css" />
+    <link rel="stylesheet" href="./handwriting-principles.css" />
   </head>
   <body>
     <header class="k-header">
@@ -95,15 +96,16 @@
           </section>
           <section id="hw-pad" class="hw-card hw-stack" aria-labelledby="hw-pad-title">
             <div class="hw-row">
-              <h2 id="hw-pad-title">가로선 ㅡ 그리기</h2>
+              <h2 id="hw-pad-title">긴 가로획 ㅡ 그리기</h2>
               <button id="hw-find-open" class="hw-link" disabled>전체에서 찾기 ⌕</button>
             </div>
             <div class="hw-slots" id="hw-slots" role="group" aria-label="그릴 모양 고르기"></div>
+            <div class="kk-lesson" id="hw-lesson" aria-live="polite" aria-atomic="true" hidden></div>
             <div class="hw-pad-sheet">
               <div class="hw-square">
                 <div aria-hidden="true" data-hw-ghost></div>
                 <svg id="hw-ink" viewBox="0 0 100 100" tabindex="0" role="application" aria-label="손글씨 그리기"
-                  aria-describedby="hw-key-info" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></svg>
+                  aria-describedby="hw-lesson hw-key-info" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></svg>
               </div>
               <span id="hw-ink-label"></span>
             </div>
@@ -160,6 +162,20 @@
           <span id="hw-save-status"></span>
           <button class="hw-link" id="hw-reset">새 글씨 시작</button>
         </div>
+        <details id="hw-roots">
+          <summary>여덟 칸에 담긴 한글 창제 원리</summary>
+          <h3>하늘과 땅, 사람을 본뜬 모음</h3>
+          <p>『훈민정음』 해례는 둥근 하늘을 ㆍ(아래아), 평평한 땅을 ㅡ, 서 있는 사람을 ㅣ로 나타냈다고 설명해요. 이 세 모양을 합쳐 다른 모음을 만들었어요.</p>
+          <div class="hw-parts">
+            <div class="kk-lesson" data-compare="ㅡ"></div>
+            <div class="kk-lesson" data-compare="ㆍ"></div>
+          </div>
+          <p>폰꾸에서는 ㆍ 칸에 그린 모양을 ㅏ·ㅓ·ㅗ·ㅜ의 짧은 획으로 써요. 비워 두면 다른 선을 줄여 만들어요.</p>
+          <h3>소리 내는 곳을 본뜬 자음</h3>
+          <p>ㄱ은 혀뿌리가 목구멍을 막는 모습, ㄴ은 혀가 윗잇몸에 닿는 모습에서 나왔어요. ㅁ은 입, ㅅ은 이, ㅇ은 목구멍을 본떴어요. ㄱ에 획을 더해 ㅋ을 만들듯 기본 글자에서 다른 자음도 나왔어요.</p>
+          <p>가로선과 동그라미부터 그리는 건 폰꾸의 방식이에요. 첫 두 칸으로 먼저 써 보고 원하는 순서로 더 그려 보세요.</p>
+          <a href="https://contents.history.go.kr/front/nh/view.do?levelId=nh_026_0020_0020_0020_0040" target="_blank" rel="noopener noreferrer">국사편찬위원회 우리역사넷 〈제자의 원리〉 ↗</a>
+        </details>
         <details>
           <summary>그리기와 추천 방법</summary>
           <p>가로선과 동그라미를 그리면 폰꾸가 그 선을 돌리고 이어서 한글을 만들어요. 두 모양만으로도 모든 음절을 쓸 수 있어요. 내 필체를 그대로 복제하지는 않아요.</p>
@@ -258,6 +274,7 @@
             <div class="hw-paper hw-stack">
               <span>견본 · 고마운 사람</span>
               <font-kku id="hw-demo-line" size="1em"></font-kku>
+              <span id="hw-demo-origin"></span>
               <strong id="hw-demo-impact"></strong>
             </div>
           </div>
@@ -365,6 +382,7 @@
     <script src="./pen-kit.js"></script>
     <script src="./handwriting-frequencies.js"></script>
     <script src="./handwriting-pad.js"></script>
+    <script src="./handwriting-principles.js"></script>
     <script src="./handwriting-guide.js"></script>
     <script src="./handwriting-project.js"></script>
     <script src="./handwriting-browser.js"></script>

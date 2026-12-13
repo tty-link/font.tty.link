@@ -2,7 +2,7 @@
 (function (G, P, Pad) {
   "use strict";
   const captions = {
-    "ㅇ": "가로선을 돌리고, 둥근 자리에는 동그라미를 써요.",
+    "ㅇ": "두 모양을 돌리고 줄여 한글 한 벌을 조립해요.",
     "ㅣ": "‘마’와 ‘사’의 모음에 기울어진 세로선이 들어갔어요.",
     "ㆍ": "‘고’와 ‘운’의 모음에도 짧은 획이 들어갔어요.",
     "ㄴ": "‘운’ 받침의 두 획을 한 번에 이어 썼어요.",
@@ -36,8 +36,10 @@
       const pad = el("demo-pad");
       pad.replaceChildren(Pad.drawing(pen.cells[key], pen.stroke, true));
       for (const path of pad.querySelectorAll("path")) path.setAttribute("pathLength", "1");
-      el("demo-key").textContent = n === 2 ? "가로선 다음은 동그라미" : "더 그린 모양 · " + key;
+      const form = window.HandwritingPrinciples?.lookup(key);
+      el("demo-key").textContent = n === 2 ? "긴 가로획 ㅡ와 동그라미 ㅇ" : (form?.name || "더 그린 모양") + " " + key;
       el("demo-comparison").hidden = true;
+      el("demo-origin").textContent = n === 2 ? "평평한 땅을 본뜬 ㅡ와 목구멍 모양의 ㅇ" : form?.origin || "";
       el("demo-impact").textContent = captions[key];
       render(el("demo-line"), pen, pen.text, n === 2 ? "" : key);
       const slots = G.simple.map((item, index) => {

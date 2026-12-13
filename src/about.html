@@ -27,6 +27,7 @@
     <link rel="preload" as="script" href="./worlds/registry.js" />
     <link rel="stylesheet" href="./worlds/preview.css" />
     <link rel="stylesheet" href="./about.css" />
+    <link rel="stylesheet" href="./handwriting-principles.css" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
 
@@ -89,10 +90,11 @@
         </div>
 
         <div class="k-maker-pad" data-maker-pad hidden>
-          <svg class="k-maker-canvas" viewBox="0 0 100 100" data-maker-canvas role="img" aria-label="그리는 칸"></svg>
+          <svg class="k-maker-canvas" viewBox="0 0 100 100" data-maker-canvas role="img" aria-label="그리는 칸" aria-describedby="maker-lesson"></svg>
           <div class="k-maker-pad-side">
             <p class="k-maker-pad-title" data-maker-pad-title>ㄱ 칸</p>
-            <p class="k-note">마우스나 손가락으로 그으세요. 한 획을 그을 때마다 이 자모가 든 글자가 모두 바뀝니다.</p>
+            <div class="kk-lesson" id="maker-lesson" aria-live="polite" aria-atomic="true" hidden></div>
+            <p class="k-note">마우스나 손가락으로 그으면 아래 문장도 바뀝니다.</p>
             <div class="k-maker-pad-actions">
               <button type="button" class="k-btn k-btn--small" data-maker-undo>한 획 되돌리기</button>
               <button type="button" class="k-btn k-btn--small" data-maker-clear>지우고 다시</button>
@@ -571,6 +573,7 @@
     <script src="./worlds/preview.js"></script>
     <script src="./worlds/catalog.js"></script>
     <script src="./font-files.js"></script>
+    <script src="./handwriting-principles.js"></script>
     <script src="./landing-maker.js"></script>
     <script src="./landing-sections.js"></script>
     <script src="./about.js"></script>
