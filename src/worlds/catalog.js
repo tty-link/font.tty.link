@@ -530,8 +530,18 @@
     // 주소를 직접 연 경우에도 닫기 한 번으로 현재 세계의 첫 화면이 나온다.
     const origin = "#world=" + encodeURIComponent(currentId);
     const state = { ...history.state, homeWorld: currentId, worldCatalog: true };
-    if (location.hash !== "#worlds") history.pushState(state, "", "#worlds");
-    else if (!history.state?.worldCatalog) history.replaceState(state, "", "#worlds");
+    const restore = history.scrollRestoration;
+    if (location.hash !== "#worlds") {
+      // 목록 아래의 문서는 그대로 있다. 목록을 닫을 때 브라우저가 이 위치를 한 번 더
+      // 복원하면 세계를 바꾼 뒤에 이전 화면의 스크롤이 새 시연을 밀어낸다.
+      if (restore === "auto") history.scrollRestoration = "manual";
+      try {
+        history.pushState(state, "", "#worlds");
+      } finally {
+        // 새 기록이 물려받은 값은 바로 돌려놓아 새로고침·앞으로 가기에도 보존한다.
+        if (restore === "auto") history.scrollRestoration = restore;
+      }
+    } else if (!history.state?.worldCatalog) history.replaceState(state, "", "#worlds");
     dialog = element("dialog", "wc-panel wc-dialog");
     dialog.setAttribute("aria-labelledby", "wc-title");
     document.body.append(dialog);
@@ -560,6 +570,7 @@
     function onBack() {
       if (location.hash === "#worlds") return;
       closePanel();
+      if (location.hash === origin && restore === "auto") history.scrollRestoration = restore;
       if (chosen) {
         // popstate가 끝나고 브라우저가 이전 위치를 복원한 다음 새 세계의 첫 화면으로 간다.
         // 자료를 이미 읽은 세계는 같은 작업 안에서 열려 스크롤 복원과 겹칠 수 있다.

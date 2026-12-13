@@ -144,3 +144,60 @@ def test_catalog_cached_selection_from_experience_stays_at_top(request, engine, 
             }""")
             assert max(positions) <= 1, (world, positions)
             expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_catalog_does_not_restore_an_old_scroll_over_a_new_world(request, engine, server_url):
+    """긴 화면에서 이전 문서로 돌아온 직후, 목록을 닫는 동작과 새로 고르는 동작을 구별한다."""
+    with request.getfixturevalue(engine).new_page(viewport={"width": 390, "height": 844}) as page:
+        # 목록을 닫고 아래 문서로 돌아오는 순간에만 자동 복원을 막아야 한다.
+        page.add_init_script("""addEventListener('popstate', () => {
+            window.previousWorldRestoration = history.scrollRestoration;
+        })""")
+        page.goto(server_url + "#world=magazine")
+        home = page.locator(".wh-home")
+        panel = page.locator(".wc-dialog")
+        expect(home).to_have_attribute("data-world", "magazine")
+        for preference in ("auto", "manual"):
+            original = page.evaluate("""mode => {
+                history.scrollRestoration = mode;
+                window.scrollTo({top: 904, behavior: "instant"});
+                document.querySelector(".wh-all").click();
+                return scrollY;
+            }""", preference)
+            expect(panel).to_be_visible()
+            assert original > 800
+            assert page.evaluate("history.scrollRestoration") == preference
+            page.locator(".wc-close").click()
+            expect(panel).to_have_count(0)
+            assert page.evaluate("history.scrollRestoration") == preference
+            assert page.evaluate("scrollY") == pytest.approx(original, abs=1)
+
+        page.evaluate("history.scrollRestoration = 'auto'")
+        for target in ("anatomy", "magazine", "anatomy"):
+            start_experience(page)
+            page.locator(".wh-feature[data-topic=build]").click()
+            expect(page.locator("[data-maker-cells]")).to_be_in_viewport(ratio=1)
+            page.go_back()
+            expect(home).to_be_visible()
+            # 스크롤이 끝나기 전 목록을 열고 곧바로 시연을 고른다.
+            page.evaluate("""async target => {
+                window.scrollTo({top: 4000, behavior: 'instant'});
+                window.scrollTo({top: 0, behavior: 'smooth'});
+                for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+                document.querySelector('.wh-all').click();
+                document.querySelector('[data-world-id="'+target+'"] .wc-choose').click();
+            }""", target)
+            expect(home).to_have_attribute("data-world", target)
+            assert page.evaluate("window.previousWorldRestoration") == "manual"
+            assert page.evaluate("history.scrollRestoration") == "auto"
+            positions = page.evaluate("""async () => {
+                const samples = [];
+                for (let i = 0; i < 12; i++) {
+                    await new Promise(requestAnimationFrame);
+                    samples.push(scrollY);
+                }
+                return samples;
+            }""")
+            assert max(positions) <= 1, (target, positions)
+            expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
