@@ -1,4 +1,4 @@
-"""처음 온 사람의 동선. 홈, 아홉 도구와 작업실을 실제 링크로 오가며 결과를 비교한다."""
+"""처음 온 사람의 동선. 홈, 열 가지 도구와 작업실을 실제 링크로 오가며 결과를 비교한다."""
 
 import re
 from pathlib import Path
@@ -16,7 +16,7 @@ from test_site_writing import fake_clipboard, preserved, result_link, seed
 
 
 GROUPS = {
-    "make": {"handwriting", "mix", "font-file", "ai-font"},
+    "make": {"handwriting", "device-font", "mix", "font-file", "ai-font"},
     "write": {"type", "memo", "sign"},
     "share": {"memo", "sign", "title", "text"},
 }

@@ -683,6 +683,10 @@ a.d-card:hover {
     line-height: 1.9;
   }
 
+  .k-prose .k-table td code {
+    overflow-wrap: anywhere;
+  }
+
   .k-prose .k-table td:first-child code {
     white-space: normal;
   }
@@ -772,3 +776,10 @@ a.d-card:hover {
 
 /* 획 깊이 견본 — 가획(added)만 빨갛게 */
 .d-origin [data-hoek-role="added"] { color: #e63946; }
+
+.d-device > div:not(.d-example-bar) { display:grid; grid-template-columns:minmax(11rem,1fr) 2fr; gap:.5rem; padding:.75rem 1.1rem; align-items:center; }
+.d-device small { font:650 .9rem var(--k-sans); }
+.d-device font-kku { font-size:clamp(25px,3.45vw,48px); --fy-face:device; --fy-font-family:system-ui,sans-serif; }
+.d-device font-kku.d-malgun { --fy-font-family:"Malgun Gothic","맑은 고딕",system-ui,sans-serif; }
+.d-device [part~="jongseong"][data-jamo="ᆷ"] { color:#7b3bb0; --fy-scale-x:.94; }
+@media (max-width:760px) { .d-device > div:not(.d-example-bar) { grid-template-columns:minmax(0,1fr); } }

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/device-font.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>기존 글꼴로 만들기 — 폰꾸 font-kku</title>
+    <meta name="description" content="기기의 한글 글꼴에서 자음과 모음을 가져와 세벌식, 네모꼴, 직결식으로 다시 배치하세요. 만든 제목을 웹에 쓰고 새 문장에도 적용해 보세요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="기존 글꼴로 만들기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="기기의 한글 글꼴에서 자음과 모음을 가져와 세벌식, 네모꼴, 직결식으로 다시 배치하세요. 만든 제목을 웹에 쓰고 새 문장에도 적용해 보세요." />
+    <meta property="og:image" content="tool-covers/device-font.png" />
+    <meta property="og:image:alt" content="봄과 밤에서 첫소리 ㅂ이 놓이는 자리가 달라지는 기기 글꼴 견본입니다." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul gothic jikgyeol"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./device-font.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main id="device-font" class="k-wrap df-main" data-studio="{{DEVICE_STUDIO}}">
+      <p class="df-error" id="df-no-font" lang="en" hidden>
+        This tool uses a Korean font on your device.
+        <a href="./type.html?hangul-font=none">Open this text in the image-based Korean keyboard →</a>
+      </p>
+      <header class="df-intro">
+        <div>
+          <a class="df-back" href="./apps.html">← 도구 모음</a>
+          <h1>기존 글꼴로 만들기<span>.</span></h1>
+          <p>기기의 한글 글꼴에서 자음과 모음을 가져와 새로 배치해 보세요.</p>
+        </div>
+        <button type="button" data-df-open="share">링크 공유 ↗</button>
+      </header>
+      <noscript><p>제목을 꾸며 보려면 자바스크립트를 켜 주세요.</p></noscript>
+      <p class="df-error" id="df-error" role="alert" hidden></p>
+      <p class="df-error" id="df-fallback" hidden>
+        글자 모양을 확인하기 어려우면 <button type="button" data-df-view="original">원문 보기</button>로 비교해 보세요.
+        한글 글꼴이 없다면 <a href="./type.html?hangul-font=none" lang="en">Type Korean with images</a>
+      </p>
+      <div class="df-grid">
+        <section class="df-show" aria-label="제목 미리보기">
+          <div class="df-proof" id="df-proof">
+            <div class="df-meta">
+              <span class="df-imprint"><i aria-hidden="true"></i> 한글 표지</span>
+              <div role="group" aria-label="원문과 비교">
+                <button type="button" data-df-view="original" aria-pressed="false">원문</button>
+                <button type="button" data-df-view="result" aria-pressed="true">내 배치</button>
+              </div>
+            </div>
+            <div class="df-paper" tabindex="0" role="region" aria-label="표지 제목">
+              <span id="df-source" hidden>봄밤</span>
+              <span id="df-output">봄밤</span>
+              <span id="df-empty" hidden>제목을 입력해 보세요.</span>
+            </div>
+            <div class="df-foot">
+              <p id="df-headline"></p>
+              <span id="df-number" aria-hidden="true">01</span>
+            </div>
+          </div>
+          <div class="df-compose">
+            <label for="df-text">내 문장으로 바꿔 보기</label>
+            <small id="df-length"></small>
+            <div class="df-type">
+              <input type="text" id="df-text" value="봄밤" placeholder="내 제목을 써 보세요" aria-describedby="df-length" autocomplete="off" />
+              <button type="button" id="df-copy">원문 복사</button>
+            </div>
+            <div class="df-samples" role="group" aria-label="예문">
+              <button type="button" data-df-example>봄밤</button>
+              <button type="button" data-df-example>봉선화 밭</button>
+              <button type="button" data-df-example>가각 고곡</button>
+              <button type="button" data-df-example>마음 봄밤</button>
+              <button type="button" id="df-restore" hidden>내 문장으로 ↶</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="df-settings" aria-label="글꼴과 배치 설정">
+          <div class="df-field">
+            <label for="df-family">바탕 서체</label>
+            <select id="df-family" aria-describedby="df-base-note"></select>
+            <p id="df-base-note" class="df-note">쓰는 기기에 따라 획 모양이 달라질 수 있어요.</p>
+          </div>
+          <div class="df-field">
+            <h2 id="df-layout-title">자모 배치</h2>
+            <div class="df-options" role="group" aria-labelledby="df-layout-title">
+              <button type="button" data-df-layout="auto" aria-pressed="true">세벌식</button>
+              <button type="button" data-df-layout="gothic" aria-pressed="false">네모꼴</button>
+              <button type="button" data-df-layout="jikgyeol" aria-pressed="false">직결식</button>
+            </div>
+            <p class="df-note" id="df-layout-note"></p>
+          </div>
+          <div class="df-field">
+            <div class="df-between">
+              <h2 id="df-role-title">한 자리만 다듬기</h2>
+              <div>
+                <button type="button" id="df-before" aria-pressed="false" hidden>조정 전 보기</button>
+                <button type="button" id="df-reset">너비 초기화</button>
+              </div>
+            </div>
+            <div class="df-roles" role="group" aria-labelledby="df-role-title">
+              <button type="button" data-df-role="initialB" aria-pressed="true">첫소리 ㅂ</button>
+              <button type="button" data-df-role="finalM" aria-pressed="false">받침 ㅁ</button>
+              <button type="button" data-df-role="initialG" aria-pressed="false">첫소리 ㄱ</button>
+              <button type="button" data-df-role="medialA" aria-pressed="false">모음 ㅏ</button>
+              <button type="button" data-df-role="finalG" aria-pressed="false">받침 ㄱ</button>
+            </div>
+            <div class="df-scale">
+              <label for="df-scale">너비</label>
+              <input id="df-scale" type="range" min="75" max="120" value="100" step="1" aria-describedby="df-role-note" />
+              <output for="df-scale" id="df-scale-value">100%</output>
+            </div>
+            <div class="df-between">
+              <p class="df-note" id="df-role-note"></p>
+              <button type="button" id="df-example" hidden></button>
+              <button type="button" id="df-mark" aria-pressed="true">위치 표시</button>
+            </div>
+          </div>
+          <div class="df-use">
+            <button type="button" class="df-solid" data-df-open="code">웹에서 쓰기</button>
+            <a id="df-studio" href="./font-studio.html?page=design">작업실에서 계속 →</a>
+            <p class="df-note" id="df-delivery"></p>
+          </div>
+        </section>
+      </div>
+
+      <div class="df-work" aria-label="편집을 이어 가는 방법">
+        <div>
+          <h2>다음 제목에도 이대로</h2>
+          <p>문장과 배치, 바탕 서체의 요청 순서와 내 조정값을 한 파일에 담아요. 다른 기기에서 다시 열면 그 기기의 글꼴로 맞춰요.</p>
+        </div>
+        <div>
+          <button type="button" id="df-download">작업 저장 ↓</button>
+          <button type="button" id="df-open">작업 열기 ↑</button>
+          <input type="file" id="df-file" accept=".json,application/json" hidden />
+        </div>
+      </div>
+      <details class="df-help">
+        <summary>기기에 있는 글꼴로 어떻게 만드나요?</summary>
+        <p>‘봄’에서는 첫소리 ㅂ이 ㅗ 위에, ‘밤’에서는 ㅏ 왼쪽에 놓여요. 세벌식으로 ㅂ의 너비를 고친 다음 ‘봉선화 밭’을 골라 보세요. ‘봉’과 ‘밭’에서도 같은 규칙이 이어집니다.</p>
+        <p>원문은 브라우저가 그린 완성형이고, 내 배치는 자모별로 다시 맞춘 글자예요. 같은 서체를 골라도 배치에 따라 굵기와 간격이 달라질 수 있어요. 서체 이름은 먼저 써 볼 글꼴을 정해요. 일부 자모는 다른 서체로 표시될 수 있고 두 서체를 골라도 같은 결과가 나올 수 있어요.</p>
+        <p>‘가각 고곡’에서 첫소리 ㄱ, 모음 ㅏ, 받침 ㄱ을 하나씩 골라 보세요. 받침 ㄱ만 좁히면 ‘각’과 ‘곡’의 아래쪽이 바뀌고, 위나 왼쪽에 놓인 첫소리 ㄱ은 그대로 남아요.</p>
+        <p>‘위치 표시’의 밑줄과 색은 편집할 곳을 가리키는 표시예요. 웹용 코드에는 내가 정한 너비만 들어가요. <a href="./docs.html#device-letters">코드로 자모 선택하기 →</a></p>
+      </details>
+      <details class="df-help">
+        <summary>설치용 글꼴 파일도 받을 수 있나요?</summary>
+        <p>이 방식은 보는 기기의 글꼴을 빌려요. 기기 글꼴을 담은 TTF나 WOFF 파일은 만들지 않아요. 설치용 파일은
+          <a href="./handwriting.html">내 손글씨로 만들거나</a> <a href="./font-file.html">원소 획이나 그림 자소를 골라 받으세요.</a></p>
+      </details>
+
+      <dialog id="df-share" aria-labelledby="df-share-title">
+        <div class="df-between">
+          <h2 id="df-share-title">링크 공유</h2>
+          <button type="button" data-df-close aria-label="공유 닫기">닫기</button>
+        </div>
+        <p>다른 사람이 빈 도구부터 열게 하려면 도구 주소만 보내세요.</p>
+        <button type="button" id="df-copy-tool">도구 주소만 복사</button>
+        <hr>
+        <p>결과 주소에는 내 문장과 서체 요청, 배치와 조정값이 들어가요. 링크를 가진 누구나 내용을 보고 편집할 수 있어요. 기기마다 획이 달라질 수 있어요.</p>
+        <button type="button" class="df-solid" id="df-copy-result">내 문장과 설정이 담긴 주소 복사</button>
+      </dialog>
+      <dialog id="df-code" aria-labelledby="df-code-title">
+        <div class="df-between">
+          <h2 id="df-code-title">웹에서 쓰기</h2>
+          <button type="button" data-df-close aria-label="코드 닫기">닫기</button>
+        </div>
+        <p>HTML 한 장을 받아 브라우저로 열어 보세요. 인터넷에서 폰꾸와 배치 CSS를 불러옵니다. 보는 기기의 글꼴을 쓰므로 기기마다 획이 다를 수 있어요.</p>
+        <div class="df-actions">
+          <button type="button" class="df-solid" id="df-save-code">HTML 받기 ↓</button>
+          <button type="button" id="df-copy-code">코드 복사</button>
+        </div>
+        <pre tabindex="0"><code id="df-html"></code></pre>
+        <p><code>&lt;font-kku&gt;</code> 안의 제목을 바꿔 보세요. CSS와 자바스크립트가 새 문장에서도 같은 자리의 자모를 꾸며요.</p>
+      </dialog>
+      <dialog id="df-manual" aria-labelledby="df-manual-title">
+        <div class="df-between">
+          <h2 id="df-manual-title">직접 복사해 주세요</h2>
+          <button type="button" data-df-close>닫기</button>
+        </div>
+        <textarea id="df-clipboard" aria-label="복사할 내용" readonly rows="5"></textarea>
+      </dialog>
+      <p role="status" id="df-status"></p>
+    </main>
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="./device-letters.js"></script>
+    <script src="./device-font.js"></script>
+  </body>
+</html>

@@ -30,7 +30,7 @@
         Date.now() >= picked.at && Date.now() - picked.at < 30000) sample = picked.text;
   } catch (_) { /* 예문 없이 작업실을 연다. */ }
   // 입력한 문장은 새 미리보기에만 사용한다. 직접 지정한 값과 저장·복구할 작업을 우선한다.
-  if (options.text === undefined && !options.src) {
+  if (options.text === undefined && !options.src && location.hash !== "#device") {
     var phrase = window.FontKkuDemo.readPhrase();
     if (!phrase || !phrase.trim()) phrase = sample;
     try {

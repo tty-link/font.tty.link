@@ -184,6 +184,19 @@ class WorldRegistry(unittest.TestCase):
         with patch.object(B, "ROOT", self.root):
             return B.build_files(self.package)
 
+    def test_device_tool_uses_the_packaged_studio_at_build_time(self):
+        (self.src / "device-font.html").write_text('<main data-studio="{{DEVICE_STUDIO}}"></main>')
+        files = self.build()
+        self.assertIn(b'data-studio="no"', files["device-font.html"])
+        self.assertNotIn("lib/font-kku-device.js", files)
+
+        self.package["font-kku-device.js"] = b"/* optional browser module */"
+        self.assertIn(b'data-studio="no"', self.build()["device-font.html"])
+        self.package["studio/font-studio-device.js"] = b"/* title handoff */"
+        files = self.build()
+        self.assertIn(b'data-studio="yes"', files["device-font.html"])
+        self.assertEqual(files["lib/font-kku-device.js"], self.package["font-kku-device.js"])
+
     def registry(self, files):
         script = files["worlds/registry.js"].decode()
         self.assertTrue(script.startswith("window.FontKkuWorlds = ") and script.endswith(";\n"))

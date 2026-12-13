@@ -14,7 +14,7 @@ from browser_launch import browser_flavor, launch_browser
 
 ROOT_DIR = Path(os.environ.get("FONT_KKU_SITE_DIST", str(Path(__file__).resolve().parents[1] / "dist"))).resolve()
 DEMO_FILE = ROOT_DIR / "index.html"
-TOOLS = ["handwriting", "type", "memo", "sign", "text", "mix", "title", "ai-font", "font-file"]
+TOOLS = ["handwriting", "device-font", "type", "memo", "sign", "text", "mix", "title", "ai-font", "font-file"]
 PUBLIC_NAV = [
     "about", "worlds", "fonts", "effects", "apps", "showcase",
     "docs", "create", "remix", "terminal", "font-studio",
@@ -295,7 +295,7 @@ def assert_demo(page, label: str) -> None:
     page.wait_for_selector("main[data-maker]")
     assert page.evaluate("location.pathname.endsWith('/about.html')")
     assert page.locator("[data-demo-nav-link][aria-current=page]").get_attribute("data-demo-nav-link") == "about"
-    # 히어로의 두 갈래: 작업실 그리기 탭으로 바로(#draw), AI에게 맡기기(→ #ai). 제목은 고정 문장 하나다 — 무작위로 바꿔 치는
+    # 도입에서 작업실 그리기, AI에게 맡기기, 기존 글꼴 설명으로 바로 간다. 제목은 고정 문장 하나다 — 무작위로 바꿔 치는
     # 타자 제목은 없다. 글꼴 바(세트 탭)는 머리말 아래 붙어 페이지를 따라다닌다
     hero = page.evaluate(
         """() => ({
@@ -306,7 +306,7 @@ def assert_demo(page, label: str) -> None:
           tabs: [...document.querySelectorAll('.k-fontbar [data-maker-set]')].map((b) => b.dataset.makerSet),
         })"""
     )
-    if hero != {"links": ["./font-studio.html#draw", "#ai"], "title": "한글은 어떻게 글꼴이 될까요?", "typing": 0, "bar": "sticky",
+    if hero != {"links": ["./font-studio.html#draw", "#ai", "#device-start"], "title": "한글은 어떻게 글꼴이 될까요?", "typing": 0, "bar": "sticky",
                 "tabs": ["claude-marker-1", "claude-balloon-2", "claude-pen-1", "draw"]}:
         raise AssertionError(f"{label}: the hero should lead to drawing and the AI section under one fixed title, with the sticky font bar {hero!r}")
 

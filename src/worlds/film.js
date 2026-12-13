@@ -46,7 +46,7 @@
     const jump = document.createElement("button");
     jump.className = "wf-skip";
     jump.type = "button";
-    jump.textContent = "내 문장으로 ↓";
+    jump.textContent = film.editLabel || "내 문장으로 ↓";
     jump.onclick = () => {
       const target = main.querySelector("#try-font");
       target.focus({preventScroll:true});

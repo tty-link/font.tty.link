@@ -50,6 +50,9 @@
 .dir-mix { background: #ffda56; }
 .dir-mix font-kku { font-size: 19cqw; }
 .dir-mix font-kku:first-child [part~="choseong"] { color: #c63b26; }
+.dir-item .dir-device { background:#ffda72; color:#182c76; font-size:23cqw; }
+html:not([data-hangul-font=none]) .dir-device font-kku { --fy-face:device; --fy-font-family:system-ui, sans-serif; }
+.dir-device [part~="choseong"] { color:#a22f16; }
 .dir-title { background: #fad2df; }
 .dir-title font-kku [part~="jongseong"] { color: #c62255; translate: 0 .06em; }
 .dir-ai-font { background: #cfdafa; color: #353991; gap: 3cqw; }

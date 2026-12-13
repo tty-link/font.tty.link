@@ -35,6 +35,7 @@
             <li><a href="#start">설치</a></li>
             <li><a href="#hosts">바탕 요소와 속성</a></li>
             <li><a href="#fonts">글꼴 고르기</a></li>
+            <li><a href="#device-letters">기기 글꼴 쓰기</a></li>
           </ul>
           <p class="k-docs-group">꾸미기</p>
           <ul>
@@ -642,6 +643,48 @@ document.querySelector("h2.font-kku").dataset.size = "48";</code></pre>
           ㅘ는 ㅗ+ㅏ). 덜 그린 셈 치고 보거나 자모마다 다른 세트·조립식을 고르는 것은 <a href="#design">디자인</a>이 맡습니다. 원소 획에
           속 빈 칠을 직접 걸면(<code>--fy-element-fill: transparent</code>) 획마다 그려 겹친 자리에 안쪽 선이 보입니다. 꾸밈 클래스(<code>kku-look-*</code>)는 재료에 맞춰 알아서 칠합니다.
         </p>
+
+        <h3 id="device-letters">기기 글꼴을 다시 배치해 웹 제목 만들기</h3>
+        <p>서체를 먼저 고르고 자모 배치를 정합니다. 예제에서 첫 줄과 둘째 줄은 바탕 서체 요청만, 둘째 줄과 셋째 줄은 배치만 다릅니다. 세 줄 모두 받침 ㅁ만 보라색으로 칠하고 가로 폭을 94%로 줄입니다.</p>
+        <div class="k-code">
+          <div class="k-code-bar"><span>HTML · 기기 글꼴과 자모 규칙</span><button type="button" data-copy="#c-device-letters">복사</button></div>
+          <pre id="c-device-letters"><code>&lt;!doctype html&gt;
+&lt;html lang="ko"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul gothic"&gt;&lt;/script&gt;
+&lt;style&gt;
+  .local {
+    display: block;
+    --fy-face: device;
+    --fy-font-family: system-ui, sans-serif;
+  }
+  .malgun {
+    --fy-font-family: "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+  }
+  .local [part~="jongseong"][data-jamo="ᆷ"] {
+    color: #7b3bb0;
+    --fy-scale-x: 0.94;
+  }
+&lt;/style&gt;
+&lt;font-kku class="local" size="48"&gt;마음 봄밤 바다&lt;/font-kku&gt;
+&lt;font-kku class="local malgun" size="48"&gt;마음 봄밤 바다&lt;/font-kku&gt;
+&lt;font-kku class="local malgun" font="gothic" size="48"&gt;마음 봄밤 바다&lt;/font-kku&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <div class="d-example d-device" aria-label="서체 요청과 배치 비교">
+          <div class="d-example-bar"><span>‘마음’의 첫소리 ㅁ은 그대로 두고 ‘음·봄·밤’의 받침만 바꿉니다.</span></div>
+          <div><small>기기 기본 · 세벌식</small><font-kku size="1em">마음 봄밤 바다</font-kku></div>
+          <div><small>맑은 고딕 우선 · 세벌식</small><font-kku class="d-malgun" size="1em">마음 봄밤 바다</font-kku></div>
+          <div><small>맑은 고딕 우선 · 네모꼴</small><font-kku class="d-malgun" size="1em" font="gothic">마음 봄밤 바다</font-kku></div>
+        </div>
+        <ul>
+          <li><code>--fy-face: device</code>로 보는 기기의 글자를 사용합니다. <code>--fy-font-family</code>는 서체를 요청할 순서입니다. 글자마다 대체 서체를 쓸 수 있어 두 줄이 같은 모양일 수 있습니다.</li>
+          <li>기본 세벌식은 <code>font</code>를 생략합니다. <code>font="sebul"</code>을 직접 지정하면 다른 배치를 사용합니다. <code>data-fonts</code>는 필요한 글꼴 CSS를 미리 불러옵니다.</li>
+          <li>표시 문자가 호환 낱자 ㅁ이어도 <code>data-jamo</code>는 원래 받침인 <strong>U+11B7</strong>입니다. 예문을 ‘미리 온 봄’으로 바꿔 보세요. 마지막 글자의 받침에만 규칙이 남습니다.</li>
+          <li>브라우저에서 표시할 자모의 실제 크기를 재고 배치합니다. 이 예제는 세 줄 모두 공통 맞춤을 사용합니다. 기기 글꼴을 요청한 제목은 웹에서 쓰고, TTF·WOFF는 <a href="#make-font-file">파일로 만들 수 있는 재료</a>로 시작하세요.</li>
+        </ul>
+        <p><a href="./device-font.html">기존 글꼴로 제목 만들기 →</a>　<a href="./fonts.html#device-compare">서체와 배치 비교 →</a></p>
 
         <h3 id="fonts-tips">고를 때</h3>
         <ul>

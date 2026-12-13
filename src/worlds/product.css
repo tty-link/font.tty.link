@@ -194,3 +194,46 @@
   .pk-typing .pk-link, .pk-end .pk-link { margin-left: .5rem; }
   .wh-home .pk-btn { padding-inline: .74rem; }
 }
+
+/* 두 표지의 첫소리는 이번 호와 다음 호가 같은 글꼴로 인쇄된다는 단서다. */
+.pk-journal {
+  display:grid; align-items:center; gap:clamp(1.25rem,5vw,5rem); grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  margin-top:clamp(1.8rem,4.6vw,4rem); padding-top:clamp(1.75rem,4.6vw,4rem); border-top:2px solid var(--pk-ink);
+}
+.pk-journal .pk-copy p { margin:1rem 0; }
+.pk-journal-field { display:block; font-weight:670; }
+.wh-home .pk-journal-field input {
+  display:block; width:100%; padding:.75rem 0; margin-top:.4rem; margin-bottom:.85rem;
+  border-bottom:1px solid #8a837a; font-size:1.31rem; font-weight:660;
+}
+.pk-journal .pk-copy .pk-journal-note { font-size:.89rem; margin-bottom:0; min-height:2.7rem; }
+.pk-journal-pair { display:grid; grid-template-columns:1fr 1.08fr; align-items:center; container-type:inline-size; }
+.pk-journal-pair article {
+  position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; height:64cqw;
+  color:#eff4ff; background:#19367d; rotate:-5deg; transform-origin:90% 80%; box-shadow:0 8px 20px #16224420;
+}
+.pk-journal-pair article + article { --length:5.7; background:#ffda72; color:#182c76; rotate:4.5deg; transform-origin:10% 60%; }
+.pk-journal-pair article::before { content:""; position:absolute; inset:0 auto 0 1.6cqw; border-right:1px solid #ffffff47; }
+.pk-journal-pair article b { width:82%; font-size:clamp(.68rem,2.35cqw,.95rem); padding:3cqw 0 1.8cqw; border-bottom:1px solid; }
+.pk-journal-pair .pk-cover-word {
+  display:grid; place-items:center; font-size:calc(42cqw / var(--length, 2.55)); margin:0;
+  flex:1; font-weight:700; line-height:1.2; white-space:pre; max-width:96%; overflow:clip;
+}
+.pk-journal-pair [part~="choseong"][data-jamo="ᄇ"] { color:#ffa9a2; }
+.pk-journal-pair article + article [part~="choseong"][data-jamo="ᄇ"] { color:#a22f16; }
+.pk-journal-pair i { display:block; height:17cqw; width:17cqw; margin-bottom:4.5cqw; }
+.pk-cover-moon { border-radius:100%; background:#ffda72; position:relative; }
+.pk-cover-moon::before { content:""; position:absolute; inset:0; translate:26% -8%; background:#19367d; border-radius:100%; }
+.pk-cover-bloom { position:relative; background:radial-gradient(circle,#172e7a 19%,transparent 20%); }
+.pk-cover-bloom::before, .pk-cover-bloom::after {
+  content:""; position:absolute; inset:0; background:#dc452a; border-radius:85% 15% 85% 15%; z-index:-1;
+}
+.pk-cover-bloom::after { rotate:90deg; }
+.wh-home .pk-try-device { display:none; }
+.wh-anatomy .pk-try-device { display:block; margin:.7rem 0 1.1rem; color:#21345f; font-size:.92rem; }
+.wh-anatomy .pk-try-device a { color:#1549af; text-decoration:underline; text-underline-offset:3px; }
+.wh-anatomy .pk-try-device span { display:block; }
+@media (max-width:760px) {
+  .pk-journal { grid-template-columns:minmax(0,1fr); }
+  .pk-journal-pair { order:-1; width:min(92%,370px); margin:1.2rem auto; }
+}

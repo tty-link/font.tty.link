@@ -297,6 +297,10 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
         if path.suffix in TEXT_SUFFIXES:
             text = data.decode()
             text = OG_IMAGE.sub(lambda m: m.group(1) + urljoin(site_url + name, m.group(2)) + m.group(3), text)
+            if name == "device-font.html":
+                # 두 패키지가 같은 버전일 수 있다. 실제 작업실의 전달 기능을 확인한다.
+                supported = "studio/font-studio-device.js" in package
+                text = text.replace("{{DEVICE_STUDIO}}", "yes" if supported else "no")
             data = text.encode()
         files[name] = data
     # file://에서 fetch가 막히는 브라우저용 사본. 웹에서는 기존 JSON과 개별 HTML만 읽는다.

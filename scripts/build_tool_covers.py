@@ -9,12 +9,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/tool-covers"
 CSS = """
 body {margin:0; padding:0; width:1200px; height:630px; background:#faf8f2; overflow:hidden}
-.k-header, footer, #apps > :not(.k-apps, svg), .dir-share, .dir-item h2, .dir-item p {display:none !important}
+.k-header, footer, #apps > :not(.k-apps, svg), .dir-share, .dir-studio, .dir-item h2, .dir-item p {display:none !important}
 .k-brand {position:absolute; top:57px; left:64px; scale:1.55; transform-origin:left top}
 #apps {margin:0; padding:0; max-width:none}
 #apps .k-apps {position:absolute; inset:0 0 0 auto; margin:0; padding:0; display:grid; gap:0; width:600px;
   grid-template: 100% / 100%; align-items:stretch}
-#apps .k-app-card {display:block; background:none; margin:0; padding:0; border:none; box-shadow:none; transform:none}
+#apps .k-app-card {display:block; height:100%; background:none; margin:0; padding:0; border:none; box-shadow:none; transform:none}
 #apps .k-app-preview {height:100%; aspect-ratio:auto; border:none; border-radius:0}
 #apps .dir-ai-font {align-items:center}
 #apps .dir-ai-font > span {margin-top:30%}
@@ -22,7 +22,9 @@ body {margin:0; padding:0; width:1200px; height:630px; background:#faf8f2; overf
 #apps .dir-sign {background-size:9px 9px}
 #apps .dir-type {gap:3.3cqw}
 #apps .dir-type kbd {font-size:6cqw}
-body.all #apps .k-apps {grid-template:repeat(3,1fr) / repeat(3,1fr)}
+body.all #apps .k-apps {grid-template:repeat(5,minmax(0,1fr)) / repeat(2,minmax(0,1fr))}
+body.all #apps .dir-ai-font > span {margin-top:8%}
+body.all #apps .dir-ai-font i {margin-bottom:7%}
 body.all #apps .dir-sign {background-size:5px 5px}
 article[hidden] {display:none !important}
 .copy {position:absolute; left:64px; top:125px; width:490px; height:380px; display:flex;

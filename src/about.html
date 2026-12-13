@@ -6,9 +6,9 @@
     <link rel="canonical" href="https://font.tty.link/about.html" />
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
     <title>폰꾸란? — 한글의 모양과 움직임을 만드는 법</title>
-    <meta name="description" content="한글의 자모를 고르고, 모양을 다듬고, 새 문장에 같은 규칙을 적용해 보세요. 직접 그린 글꼴도 문서용 TTF나 웹용 WOFF로 받을 수 있어요." />
+    <meta name="description" content="쓰던 글꼴의 자모나 직접 그린 모양으로 시작해요. 한글을 다시 배치하고 새 문장에도 같은 규칙을 써 보세요. 직접 그린 글꼴은 파일로 받아 쓸 수 있어요." />
     <meta property="og:title" content="폰꾸란? — 한글의 모양과 움직임을 만드는 법" />
-    <meta property="og:description" content="한글의 자모를 고르고, 모양을 다듬고, 새 문장에 같은 규칙을 적용해 보세요. 직접 그린 글꼴도 문서용 TTF나 웹용 WOFF로 받을 수 있어요." />
+    <meta property="og:description" content="쓰던 글꼴의 자모나 직접 그린 모양으로 시작해요. 한글을 다시 배치하고 새 문장에도 같은 규칙을 써 보세요. 직접 그린 글꼴은 파일로 받아 쓸 수 있어요." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="product-cover.png" />
     <meta property="og:image:alt" content="한글을 프로그래밍하다. 별밤 두 글자의 받침 ㄹ과 ㅁ이 별처럼 빛납니다." />
@@ -77,6 +77,7 @@
             <div class="k-hero-actions k-land-actions">
               <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-maker-cta>작업실에서 그리기 <span aria-hidden="true">↗</span></a>
               <a class="k-btn" href="#ai">AI에게 맡기기</a>
+              <a class="k-btn" href="#device-start">기존 글꼴로 시작하기</a>
             </div>
           </div>
           <div class="k-hero-aside">
@@ -143,6 +144,52 @@
           <button type="button" class="k-btn k-btn--small" data-maker-download>내 글꼴 HTML 받기</button>
           <p class="k-note"><span role="status" data-draft-status></span> <button type="button" class="k-inline-btn" data-maker-forget hidden>그린 칸 모두 지우기</button></p>
         </div>
+      </section>
+
+      <section id="device-start" class="k-wrap ab-device" aria-labelledby="device-start-title">
+        <header>
+          <span>직접 그리기 전에</span>
+          <h2 id="device-start-title">한글을 다시 짜는 세 가지 선택</h2>
+          <p>쓰던 한글 글꼴에도 이미 자음과 모음이 들어 있어요. 그 자모를 빌려 잡지의 두 표지를 만들어 볼까요?</p>
+        </header>
+        <ol>
+          <li>
+            <div class="ab-specimen"><span>봄밤</span></div>
+            <h3>바탕 서체 고르기</h3>
+            <p>이 기기의 기본 글꼴부터 써요. 맑은 고딕을 우선 요청할 수도 있어요. 보이는 획은 기기에 따라 다를 수 있어요.</p>
+          </li>
+          <li>
+            <div class="ab-specimen"><font-kku size="1em">봄밤</font-kku></div>
+            <h3>자모 배치하기</h3>
+            <p>같은 두 글자를 세벌식으로 다시 짰어요. 첫소리 ㅂ이 ‘봄’에서는 위쪽으로 넓게, ‘밤’에서는 왼쪽으로 길게 들어가요.</p>
+          </li>
+          <li>
+            <div class="ab-specimen ab-specimen-next"><font-kku size="1em">봉선화 밭</font-kku></div>
+            <h3>내 규칙으로 다듬기</h3>
+            <p>첫소리 ㅂ만 다른 색으로 칠했어요. 다음 호 제목이 바뀌어도 같은 자리에 규칙이 이어져요. ‘봉’과 ‘밭’에서 찾아보세요.</p>
+          </li>
+        </ol>
+        <nav class="ab-routes" aria-label="기기 글꼴 더 알아보기">
+          <a href="./device-font.html">기존 글꼴로 만들기 →</a>
+          <a href="./fonts.html#device-compare">같은 서체로 배치 비교하기 →</a>
+          <a href="./docs.html#device-letters">내 페이지에 쓰는 코드 →</a>
+        </nav>
+        <details>
+          <summary>세벌식으로 쓰려면 자판도 바꾸나요?</summary>
+          <p>폰꾸에서 세벌식은 초성, 중성, 종성을 글자 안에 놓는 방식이에요. 평소 쓰던 자판으로 입력하세요.</p>
+        </details>
+        <details>
+          <summary>내 컴퓨터의 글꼴도 바뀌나요?</summary>
+          <p>기기의 글꼴 파일은 그대로 두고 웹페이지 안에서 자모의 자리를 바꿔요. 한글 자모를 그릴 서체가 없는 기기에서는 <a href="./type.html">그림 자소와 한글 입력기</a>를 이용하세요.</p>
+        </details>
+        <details>
+          <summary>다른 사람에게 보내거나 문서에 쓰려면요?</summary>
+          <p>기기 글꼴은 웹용 코드나 편집 작업으로 나눠요. 요청한 서체가 같아도 일부 자모를 다른 글꼴로 표시할 수 있어요. 모든 기기에서 같은 모양이 필요하면 그림 자소로 시작하세요. 문서에 설치할 파일은 <a href="./handwriting.html">내 손글씨</a>나 <a href="./font-file.html">원소 획 등 지원하는 재료</a>로 만들 수 있어요.</p>
+        </details>
+        <details>
+          <summary>어떤 글에 잘 어울리나요?</summary>
+          <p>매번 제목이 달라지는 기사나 행사 안내에 써 보세요. 한 장만 필요한 표제는 그림으로 직접 그리고, 긴 본문은 읽기 편하도록 설계된 원래 서체를 그대로 쓰는 편이 간단해요.</p>
+        </details>
       </section>
 
       <!-- 2. 칸 하나를 고치면 — ㅅ 칸만 바꿔 'landing-fix' 세트로 다시 등록한다(landing-sections.js). ㅅ 칸으로 그은 획만 빨갛다 -->

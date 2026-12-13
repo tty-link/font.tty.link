@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>월간 낱말 · 봄밤과 봉선화 밭</title>
+  <script src="../lib/font-kku.js" data-fonts="sebul"></script>
+  <style>
+    * { box-sizing:border-box; }
+    body {
+      margin:0; display:grid; place-items:center; min-height:100svh; padding:clamp(18px,6vw,76px);
+      font-family:system-ui,sans-serif; background:#efeae0;
+    }
+    main { width:min(100%,1080px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.6vw; }
+    article {
+      color:#fff6de; background:#1c347b; position:relative; container-type:inline-size;
+      box-shadow:0 10px 20px #1323412c, 0 3px #b4a797; aspect-ratio: .76; rotate:-3deg;
+    }
+    article + article { rotate:3deg; background:#ffe39c; color:#173f39; }
+    article::before {
+      content:""; position:absolute; inset:0 auto 0 0; z-index:1; width:3%; pointer-events:none;
+      background:linear-gradient(90deg,#1714300f,#fff1 75%,#0001); border-right:1px solid #0001;
+    }
+    header { display:flex; align-items:center; justify-content:space-between; margin:6cqw 7cqw 0; padding-bottom:3cqw; border-bottom:1px solid; }
+    header b { font-size:4.4cqw; letter-spacing:.1em; }
+    header span { font:600 3.4cqw ui-monospace,monospace; }
+    h1 { display:grid; place-items:center; height:52cqw; margin:0; }
+    h1 font-kku:not([jamo-set]) { --fy-face:device; --fy-font-family:system-ui,sans-serif; }
+    h1 font-kku [part~="choseong"][data-jamo="ᄇ"] { color:#ffb9af; }
+    article + article h1 font-kku [part~="choseong"][data-jamo="ᄇ"] { color:#ae3120; }
+    svg { position:absolute; width:100%; left:0; bottom:0; }
+    @media (max-width:540px) {
+      main { grid-template-columns:minmax(0,1fr); gap:8vw; }
+      article { margin:3vw; rotate:-2deg; }
+      article + article { rotate:2deg; }
+    }
+    @media print {
+      body { background:white; padding:0; print-color-adjust:exact; }
+      article, article + article { margin:0; box-shadow:none; rotate:0deg; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="계절을 담은 두 호의 표지">
+    <article>
+      <header><b>월간 낱말</b><span>04　/　01</span></header>
+      <h1><font-kku size="39cqw">봄밤</font-kku></h1>
+      <svg aria-hidden="true" viewBox="0 0 460 278">
+        <path fill="#ffda72" d="M350 12a76 76 0 1 0 70 104A89 89 0 0 1 350 12"/>
+        <g fill="#fff1d9">
+          <path id="star" d="M94 8q2 16 16 17q-14 2 -16 17q-1-15 -16-17q14-1 16-17"/>
+          <use href="#star" transform="translate(126 16) scale(.7)"/>
+          <use href="#star" transform="translate(178 82) scale(.55)"/>
+          <use href="#star" transform="translate(354 22) scale(.42)"/>
+        </g>
+        <path fill="#4779ca" d="M0 149Q54 52 137 137T306 154Q379 103 460 153V278H0Z"/>
+        <path fill="#ef8c82" d="M0 189Q38 160 107 185T260 178Q353 130 460 226V278H0Z"/>
+        <path fill="#0c285c" d="M0 189Q87 152 201 216T460 176V278H0Z"/>
+        <g fill="#fff1d9">
+          <use href="#star" x="72" y="184" transform="translate(20 122) scale(.43)"/>
+          <use href="#star" x="232" y="148" transform="translate(174 72) scale(.7)"/>
+        </g>
+      </svg>
+    </article>
+    <article>
+      <header><b>월간 낱말</b><span>05　/　02</span></header>
+      <h1><font-kku size="19cqw">봉선화 밭</font-kku></h1>
+      <svg aria-hidden="true" viewBox="0 0 460 278">
+        <g stroke="#173f39" stroke-width="6" fill="none">
+          <path d="M66 302Q120 178 53 119M211 305Q152 148 238 62M404 296Q308 177 371 108"/>
+        </g>
+        <g fill="#237553">
+          <path d="M84 280Q5 271 0 180Q79 208 84 280M93 220Q75 157 157 143Q150 192 93 220"/>
+          <path d="M187 226Q177 115 269 122Q278 175 187 226M200 281Q121 291 111 223Q177 217 200 281"/>
+          <path d="M350 193Q280 170 292 116Q340 126 350 193M363 247Q358 153 460 184Q432 255 363 247"/>
+          <path d="M377 280Q277 293 251 201Q344 180 377 280"/>
+        </g>
+        <defs><g id="flower" fill="#d74429">
+          <ellipse rx="28" ry="41" cy="-30"/>
+          <ellipse rx="28" ry="41" cy="-30" transform="rotate(72)"/>
+          <ellipse rx="28" ry="41" cy="-30" transform="rotate(144)"/>
+          <ellipse rx="28" ry="41" cy="-30" transform="rotate(216)"/>
+          <ellipse rx="28" ry="41" cy="-30" transform="rotate(288)"/>
+          <circle r="17" fill="#182c76"/>
+        </g></defs>
+        <use href="#flower" transform="translate(55 114) rotate(-24) scale(.92)"/>
+        <use href="#flower" transform="translate(239 69) rotate(23)"/>
+        <use href="#flower" transform="translate(374 97) scale(.89)"/>
+      </svg>
+    </article>
+  </main>
+</body>
+</html>

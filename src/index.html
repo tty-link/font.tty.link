@@ -7,9 +7,9 @@
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
     <link rel="help" type="text/plain" href="./llms.txt" title="AI 작업 안내" />
     <title>폰꾸 — 한글을 프로그래밍하다</title>
-    <meta name="description" content="한글의 모양과 움직임을 직접 정하세요. 내 손글씨를 닮은 글꼴을 만들어 웹에서 쓰고, 글꼴 파일로 받아 문서에서도 쓰세요." />
+    <meta name="description" content="기기의 한글 글꼴이나 직접 그린 자모로 새 글꼴을 만드세요. 글자 안의 자리와 움직임을 정해 웹에서 쓰고, 직접 그린 글꼴은 파일로 받아 보세요." />
     <meta property="og:title" content="폰꾸 — 한글을 프로그래밍하다" />
-    <meta property="og:description" content="한글의 모양과 움직임을 직접 정하세요. 내 손글씨를 닮은 글꼴을 만들어 웹에서 쓰고, 글꼴 파일로 받아 문서에서도 쓰세요." />
+    <meta property="og:description" content="기기의 한글 글꼴이나 직접 그린 자모로 새 글꼴을 만드세요. 글자 안의 자리와 움직임을 정해 웹에서 쓰고, 직접 그린 글꼴은 파일로 받아 보세요." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="product-cover.png" />
     <meta property="og:image:alt" content="한글을 프로그래밍하다. 별밤 두 글자의 받침 ㄹ과 ㅁ이 별처럼 빛납니다." />
@@ -113,7 +113,8 @@
             <span class="pk-label">폰꾸의 원리</span>
             <h2 id="overview-title" tabindex="-1">글자 안에 규칙을 담으면,<br><em>다음 문장</em>에도 이어집니다.</h2>
             <p>폰꾸는 한글 디자인 도구이자 자바스크립트 라이브러리입니다.<br>
-              자음과 모음의 모양, 자리, 움직임을 각각 정할 수 있어요.</p>
+              쓰던 글꼴의 자모를 다시 배치하거나, 직접 그린 모양으로 시작하세요.<br>
+              글자 안의 자리와 움직임을 한 번 정하면 다음 문장에도 이어집니다.</p>
           </section>
 
           <section class="pk-rule pk-pair k-wrap" aria-labelledby="rule-title">
@@ -183,8 +184,31 @@
 
           <section class="pk-ways k-wrap" aria-labelledby="ways-title">
             <h2 id="ways-title">어디서 시작해도 좋아요.</h2>
+            <div class="pk-journal" data-journal>
+              <div class="pk-copy">
+                <span class="pk-label">지금 쓰는 글꼴의 자모부터</span>
+                <h3>같은 ㅂ으로, 다른 모양의 제목을.</h3>
+                <p>‘봄’에서는 ㅂ을 ㅗ 위에 넓게, ‘밤’에서는 ㅏ 옆에 길게 놓아요. 다음 호가 ‘봉선화 밭’이라면요? ‘봉’과 ‘밭’에서도 두 ㅂ이 각자 자리를 찾아갑니다.</p>
+                <label class="pk-journal-field">
+                  <span>내 문장으로 바꿔 보기</span>
+                  <input type="text" value="봉선화 밭" maxlength="80" aria-label="다음 호 제목" autocomplete="off" />
+                </label>
+                <a class="pk-btn" href="./device-font.html">기존 글꼴로 만들기 →</a>
+                <p class="pk-journal-note" role="status"></p>
+              </div>
+              <div class="pk-art pk-journal-pair" data-issues>
+                <article>
+                  <b>이번 호</b><div class="pk-cover-word">봄밤</div>
+                  <i class="pk-cover-moon" aria-hidden="true"></i>
+                </article>
+                <article>
+                  <b>다음 호</b><div class="pk-cover-word">봉선화 밭</div>
+                  <i class="pk-cover-bloom" aria-hidden="true"></i>
+                </article>
+              </div>
+            </div>
             <div class="pk-paths">
-              <a href="./mix.html"><strong>기존 글꼴에서 골라요.</strong><span>글꼴마다 마음에 드는 자모와 글자를 골라 규칙대로 섞거나 무작위로 뽑아요. 마음에 든 조합은 다시 쓸 수 있어요.</span><b>글꼴 섞기 ↗</b></a>
+              <a href="./mix.html"><strong>여러 글꼴에서 골라요.</strong><span>글꼴마다 마음에 드는 자모와 글자를 골라 규칙대로 섞거나 무작위로 뽑아요. 마음에 든 조합은 다시 쓸 수 있어요.</span><b>글꼴 섞기 ↗</b></a>
               <a href="./font-studio.html#draw"><strong>그림을 글꼴로 바꿔요.</strong><span>직접 그린 SVG나 자소판 이미지를 쓰고, 조립 방법과 배치까지 다듬어요.</span><b>글꼴 작업실 ↗</b></a>
               <a href="./ai-font.html"><strong>AI와 첫 모양을 잡아요.</strong><span>원하는 느낌을 말로 적어 요청문을 만들고, AI가 그린 자모를 한 칸씩 검토해 고쳐요.</span><b>AI와 글꼴 만들기 ↗</b></a>
             </div>
@@ -202,7 +226,7 @@
                 </div>
                 <div>
                   <h3>파일로 가져가요.</h3>
-                  <p>TTF를 설치하면 폰꾸가 없는 문서에서도 같은 글꼴로 새 제목을 쓸 수 있어요. 웹폰트용 WOFF도 만들 수 있어요. 파일에는 한글의 단색 윤곽이 담겨요.</p>
+                  <p>직접 그린 글꼴은 TTF로 받아 문서에 쓰거나 웹폰트용 WOFF로 만들 수 있어요. 파일에는 한글의 단색 윤곽이 담겨요. 기기 글꼴은 웹에서 쓰세요.</p>
                   <a class="pk-btn" href="./font-file.html">글꼴 파일 만들기 →</a>
                 </div>
               </div>
@@ -255,6 +279,8 @@
             <h2 id="try-font" tabindex="-1"><span class="pk-label" data-try-label></span>내 문장으로 써 보세요.</h2>
             <a class="wh-guide" href="./about.html">폰꾸 알아보기 →</a>
           </div>
+          <p class="pk-try-device">시연에 나온 기기 글꼴로 <a href="./device-font.html" data-device-try>내 제목 만들기 ↗</a>
+            <span>아래에서는 직접 그린 자모로 ㅁ을 바꿔 보고 파일도 받을 수 있어요.</span></p>
           <div class="wh-stage">
             <div class="wh-frame"><div class="wh-letters"></div></div>
           </div>
@@ -276,7 +302,7 @@
             <div class="pk-copy">
               <span class="pk-label">내 글씨 가져가기</span>
               <h2 id="font-download" tabindex="-1">이 글꼴을<br>어디에 쓸까요?</h2>
-              <p><strong>문서와 디자인에는 TTF</strong>를 설치하고 <strong>웹폰트로는 WOFF</strong>를 쓰세요. 파일은 한글의 단색 윤곽을 담아요. 영문과 숫자는 다른 글꼴로 표시됩니다.</p>
+              <p>직접 그린 자모로 만든 글꼴을 <strong>문서에는 TTF</strong>로 설치하고 <strong>웹에는 WOFF</strong>로 쓰세요. 파일은 한글의 단색 윤곽을 담아요. 영문과 숫자는 다른 글꼴로 표시됩니다.</p>
               <p>웹에서 색과 움직임을 더하려면 코드로 시작하세요. 나중에 다시 고치려면 작업실에서 글꼴 묶음을 저장하세요.</p>
               <div class="pk-actions">
                 <a class="wh-take wh-studio" href="./font-studio.html#draw">작업실에서 이어 그리기 ↗</a>
@@ -335,6 +361,7 @@
     <script src="./worlds/preview.js"></script>
     <script src="./worlds/catalog.js"></script>
     <script src="./worlds/stage.js"></script>
+    <script src="./device-letters.js"></script>
     <script src="./worlds/film.js"></script>
     <script src="./font-files.js"></script>
     <script src="./worlds/product.js"></script>

@@ -37,45 +37,69 @@ WorldStage.define("anatomy", ctx => {
 
 window.WorldFilm?.define("anatomy", {
   example: "봄밤",
+  editLabel: "ㅁ 편집하기 ↓",
   cues: [
-    [0, "‘봄’과 ‘밤’은 모두 ㅂ으로 시작해요."],
-    [2.3, "‘봄’은 ㅗ가 아래에 있어서 ㅂ이 위로 넓게 펼쳐져요."],
-    [5, "‘밤’은 ㅏ가 옆에 있어서 ㅂ이 왼쪽으로 좁아져요."],
-    [7.6, "모음의 자리에 맞게 같은 자음도 너비와 위치가 달라집니다."]
+    [0, "이번 호 제목 ‘봄밤’. 지금 쓰는 글꼴로 시작해요."],
+    [2, "모음이 ㅗ면 ㅂ을 위에 넓게, ㅏ면 옆에 길게 놓아요."],
+    [5, "다음 호 ‘봉선화 밭’에서도 두 ㅂ이 제자리를 찾아요."],
+    [8, "같은 규칙으로 다음 제목도 써 보세요."]
   ],
-  setup({root, text, motion}) {
+  setup({root, motion}) {
     root.innerHTML = `
-      <div class="draft-side"><b>ㅗ　아래로</b><div class="draft-page"></div><span>ㅂ　위쪽에 넓게</span></div>
-      <div class="draft-side"><b>ㅏ　옆으로</b><div class="draft-page"></div><span>ㅂ　왼쪽에 좁게</span></div>`;
-    const pages = [...root.querySelectorAll(".draft-page")];
-    const items = pages.map((page, i) => {
-      const host = text(page, "봄밤"[i], {size:"36cqw",width:".106em"});
-      return {
-        page, host,
-        lead:host.querySelector('[part~="choseong"]'),
-        vowel:host.querySelector('[part~="jungseong"]')
-      };
+      <div class="draft-original">
+        <b>첫 번째 표지　/　원문</b>
+        <span>봄밤</span>
+      </div>
+      <div class="draft-tabs">
+        <div class="draft-side"><b>①　ㅗ 위로</b><div class="draft-page"><span></span></div><em>첫소리 ㅂ을 넓게</em></div>
+        <div class="draft-side"><b>②　ㅏ 옆으로</b><div class="draft-page"><span></span></div><em>첫소리 ㅂ을 길게</em></div>
+      </div>
+      <div class="draft-issues">
+        <strong>① ㅗ 위로 넓게　　② ㅏ 옆으로 길게</strong>
+        <div class="draft-cover"><b>이번 호</b><span></span></div>
+        <div class="draft-cover"><b>다음 호</b><span></span></div>
+      </div>`;
+    const select = selector => root.querySelector(selector);
+    const original = select(".draft-original"), tabs = select(".draft-tabs");
+    original.querySelector("span").style.fontFamily = DeviceLetters.stack("system");
+    const pages = root.querySelectorAll(".draft-side");
+    pages.forEach((page, i) => {
+      DeviceLetters.paint(page.querySelector(".draft-page span"), DeviceLetters.create("봄밤"[i]));
+      const guide = page.querySelector("em");
+      motion(guide, [{opacity:0,translate:"0 5px"},{opacity:1,translate:"0 0"}], 2.35 + i, .34);
     });
-    // ㅂ의 외곽선에 그린 안내선이 실제 자모 배치에서 따라오도록 글자 상자의 상대 위치로 잰다.
-    const bounds = items.map(({page, lead}) => {
-      const frame = page.getBoundingClientRect();
-      const rects = Array.from(lead.querySelectorAll("path"), node => node.getBoundingClientRect());
-      const inset = parseFloat(getComputedStyle(lead.querySelector("svg")).strokeWidth) / 2;
-      return ["top", "right", "bottom", "left"].map((side, i) => {
-        const offsets = rects.map(rect => Math.abs(rect[side] - frame[side]));
-        return (100 * (Math.min(...offsets) - inset) / (i%2 ? frame.width : frame.height)) + "%";
-      }).join(" ");
+    motion(select(".draft-issues > strong"), [{opacity:0},{opacity:1}], 5.42, .32);
+    const issues = root.querySelectorAll(".draft-cover");
+    issues.forEach((issue, i) => {
+      const title = i ? "봉선화 밭" : "봄밤";
+      DeviceLetters.paint(issue.querySelector("span"), DeviceLetters.create(title));
+      motion(issue, [
+        {opacity:0,translate:"0 7%",rotate:i ? "4deg" : "-3deg"},
+        {opacity:1,translate:"0 0",rotate:"0deg"}
+      ], 4.78 + .27*i, .52, "ease-out");
     });
-    items.forEach(({page, lead, vowel}, i) => {
-      const outline = document.createElement("span");
-      outline.className = "draft-measure";
-      outline.style.inset = bounds[i];
-      page.append(outline);
-      const when = 1.6 + 2.7*i;
-      motion(vowel, [{color:"#f0faff"}, {color:"#ffe081"}, {color:"#f0faff"}], when, 2.3);
-      motion(lead, [{color:"#f0faff"}, {color:"#9bffe1"}], when+.68, .77);
-      motion(outline, [{clipPath:"inset(0 100% 0 0)"}, {clipPath:"inset(0 0% 0 0)"}], when+.5, .85);
-      motion(page.nextElementSibling, [{opacity:0,translate:"0 8px"}, {opacity:1,translate:"0 0"}], when+1, .75);
-    });
+    motion(original, [{opacity:1,scale:"1"},{opacity:1,scale:"1.04",offset:.87},{opacity:0,scale:"1.04",offset:1}], 0, 2.06);
+    motion(tabs, [
+      {opacity:0,translate:"0 4%"}, {opacity:1,translate:"0 0", offset:.11},
+      {opacity:1,translate:"0 0", offset:.89}, {opacity:0,translate:"0 -4%"}
+    ], 1.85, 3.16);
+
+    // 시연의 두 제목은 다시 보기에도 그대로 둔다. 입력칸은 aria-hidden 그림 밖에 놓는다.
+    const form = document.createElement("form");
+    form.className = "draft-new";
+    form.innerHTML = '<input type="text" maxlength="80" required aria-label="새 표지 제목" ' +
+      'placeholder="내 제목 쓰기" autocomplete="off"><button type="submit">표지 보기 ↓</button>';
+    form.onsubmit = event => {
+      event.preventDefault();
+      const title = form.querySelector("input");
+      if (!title.value.trim()) return title.focus();
+      const journal = root.closest(".wh-home").querySelector(".pk-journal");
+      const input = journal.querySelector("input");
+      input.focus({preventScroll:true});
+      input.value = title.value;
+      input.dispatchEvent(new Event("input", {bubbles:true}));
+      journal.scrollIntoView({block:"center", behavior:"instant"});
+    };
+    root.after(form);
   }
 });

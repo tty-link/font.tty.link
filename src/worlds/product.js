@@ -245,6 +245,43 @@
     };
   }
 
+  let journalTitle = "봉선화 밭";
+  function journal(main) {
+    const section = main.querySelector("[data-journal]");
+    const [cover, next] = section.querySelectorAll(".pk-cover-word");
+    const note = section.querySelector(".pk-journal-note");
+    const input = section.querySelector("input");
+    input.value = journalTitle;
+    const prompt = "기기의 자모로 만듭니다. 다른 기기에서는 획 모양이 달라질 수 있어요.";
+    const letters = window.DeviceLetters;
+    if (!letters) {
+      note.textContent = "기존 글꼴로 만들기를 열어 내 문장으로 바꿔 보세요.";
+      input.closest("label").hidden = true;
+      return;
+    }
+    function change() {
+      journalTitle = input.value;
+      const short = FontKkuDemo.previewText(journalTitle, 8);
+      letters.paint(next, letters.create(short));
+      next.parentElement.style.setProperty("--length", Math.max(3.7, Array.from(short).length * 1.14));
+      note.textContent = short === journalTitle ? prompt : "표지는 앞 8자만 보여요. 도구에는 제목 전체가 이어져요.";
+    }
+    letters.paint(cover, letters.create());
+    input.addEventListener("input", event => { if (!event.isComposing) change(); });
+    input.addEventListener("compositionend", change);
+    section.querySelector("a").onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !input.value.trim()) return;
+      event.preventDefault();
+      try { KkuTools.send("device-font.html", letters.create(input.value)); }
+      catch (_) {
+        note.textContent = "이 탭에서 문장을 전달할 수 없어요. 제목을 복사한 뒤 도구를 열어 주세요.";
+        input.select();
+        event.currentTarget.onclick = null;
+      }
+    };
+    change();
+  }
+
   function mount(main, onChange) {
     const find = selector => main.querySelector(selector);
     const output = find(".pk-output");
@@ -301,9 +338,29 @@
         }
         screen.replaceChildren();
         controllers.set(node, typeExample(node, active));
+      } else if (node.hasAttribute("data-issues")) {
+        controllers.set(node, null);
+        journal(main);
       } else if (node.hasAttribute("data-letter")) controllers.set(node, letter(node, active));
       else controllers.set(node, applyRule(main));
     }
+    const magazine = find("[data-journal]");
+    for (const event of ["focusin", "input", "click"]) {
+      magazine.addEventListener(event, () => show(find("[data-issues]")), {capture:true, once:true});
+    }
+    find("[data-device-try]").onclick = event => {
+      const field = find(".wh-input input");
+      if (!window.DeviceLetters || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !field.value.trim()) return;
+      event.preventDefault();
+      try {
+        if (Array.from(field.value).length > DeviceLetters.limit) throw new Error();
+        KkuTools.send("device-font.html", DeviceLetters.create(field.value));
+      } catch (_) {
+        field.select();
+        event.currentTarget.textContent = "문장을 복사하고 도구만 열기 ↗";
+        event.currentTarget.onclick = null;
+      }
+    };
     // 작은 화면에서 그림을 건너뛰고 키보드나 링크로 조작부에 직접 들어오는 경우.
     const ruleSection = find(".pk-rule");
     const activate = () => show(find(".pk-rule-stage"));

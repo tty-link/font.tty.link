@@ -2,7 +2,7 @@
  * 전자는 탭에서 읽을 영수표만, 후자는 사용자가 고른 결과 자체를 담는다. */
 (function (global) {
   "use strict";
-  const pages = new Set(["handwriting", "type", "memo", "sign", "text", "title", "mix", "ai-font", "font-file"].map(id => id + ".html"));
+  const pages = new Set(["handwriting", "type", "memo", "sign", "text", "title", "mix", "ai-font", "font-file", "device-font"].map(id => id + ".html"));
   const folder = "font-kku:tools:1:";
   const sessionLimit = 4 * 1024 * 1024;
   const maxBytes = 300000;

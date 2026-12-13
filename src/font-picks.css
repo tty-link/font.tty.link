@@ -282,3 +282,41 @@
 @media (max-height: 435px) {
   .fp-foot { position: relative; }
 }
+
+.fp-device {
+  display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(1.25rem,5vw,4rem);
+  align-items:center; padding:clamp(1.2rem,3.3vw,2.5rem); border-radius:1rem;
+  margin-top:2.8rem; background:#f3f5fb; scroll-margin-top:95px; color:#14245d;
+}
+.fp-device h2 { font-size:clamp(1.52rem,3.35vw,2.3rem); line-height:1.24; letter-spacing:-.05em; margin:0 0 1rem; }
+.fp-device p { font-size:.96rem; line-height:1.65; margin:.7rem 0 1.5rem; }
+.fp-device label { display:grid; grid-template-columns:5rem minmax(0,1fr); align-items:center; margin-bottom:.6rem; font-size:.92rem; font-weight:670; }
+.fp-device :is(input,select) { min-width:0; width:100%; background:white; color:inherit; padding:.6rem .7rem; border:1px solid #ccd0dd; border-radius:8px; font:500 1rem var(--k-sans); min-height:43px; }
+.fp-device a { display:inline-block; font-weight:680; margin-top:.7rem; }
+.fp-device-proof { container-type:inline-size; }
+.fp-device-proof > div {
+  display:flex; flex-direction:column; justify-content:center; align-items:center; position:relative; background:white;
+  min-width:0; height:clamp(9.8rem,38cqw,14rem); padding:2.5rem .75rem 1.2rem; border-radius:14px;
+}
+.fp-device-proof > div + div { background:#ffda72; margin-top:.7rem; }
+.fp-device-proof > div > span:first-child { position:absolute; left:1rem; top:.65rem; font-size:.92rem; font-weight:620; }
+.fp-device-proof > div > span:last-child {
+  width:100%; min-width:0; text-align:center; font-weight:700; white-space:pre;
+  font-size:calc(85cqw / var(--df-length, 5.2)); line-height:1.25;
+}
+.fp-device-proof [data-font=gothic] { translate:0 .22em; }
+.fp-device-proof > p { font-size:.86rem; margin:1rem 0 0; color:#41506c; }
+@media (max-width:840px) {
+  .fp-device { grid-template-columns:minmax(0,1fr); }
+  .fp-device-proof > div { height:clamp(8rem,33cqw,13rem); }
+}
+@media (max-width:600px) {
+  .fp-device { scroll-margin-top:75px; gap:1rem; }
+  .fp-device h2 { margin-bottom:.6rem; }
+  .fp-device p { margin-block:.55rem 1rem; }
+  .fp-device a { margin-top:.25rem; }
+  .fp-device-proof > div { height:clamp(4.8rem,25cqw,8rem); padding:.2rem .7rem .2rem 4rem; }
+  .fp-device-proof > div + div { margin-top:.4rem; }
+  .fp-device-proof > div > span:first-child { left:.75rem; top:auto; }
+  .fp-device-proof > div > span:last-child { font-size:calc(65cqw / var(--df-length, 5.2)); }
+}

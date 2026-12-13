@@ -317,12 +317,73 @@
     });
     if (window.matchMedia("(max-width: 720px)").matches) size.value = "32";
     updateSize();
+    initDeviceComparison(input);
     // 주소로 바로 온 사람에게 대표 견본을 한 번 그렸다 지우면, 쓰지 않을 글꼴 파일까지 받아 버린다.
     reveal();
     if (!selected) show();
     window.addEventListener("hashchange", function () {
       if (location.hash && byId.has(names.canonical(location.hash.slice(1)))) reveal();
     });
+  }
+  // 기기 서체와 배치의 조합을 글꼴 등록부에 더하지 않는다. 화면에 들어온 뒤 한 견본만 그린다.
+  function initDeviceComparison(field) {
+    const root = document.querySelector("#device-compare");
+    const letters = window.DeviceLetters;
+    if (!root || !letters) return;
+    const get = id => root.querySelector("[data-device-" + id + "]");
+    const title = get("text"), base = get("base"), layout = get("layout");
+    const fitted = get("fitted"), normal = get("normal"), status = get("status");
+    letters.options(base);
+    for (const [value, [name]] of Object.entries(letters.layouts)) layout.add(new Option(name, value));
+    let active = false;
+    let long = field.value.length > title.maxLength;
+    if (field.value && field.value !== field.defaultValue && !long) title.value = field.value;
+    function item() {
+      return { ...letters.create(title.value), family:base.value, layout:layout.value };
+    }
+    function show() {
+      active = true;
+      const model = item();
+      model.text = FontKkuDemo.previewText(model.text, 12);
+      root.style.setProperty("--df-length", Math.max(5.2, Array.from(model.text).length * 1.2));
+      get("name").textContent = letters.layouts[model.layout][0];
+      normal.textContent = model.text;
+      normal.style.fontFamily = letters.stack(model.family);
+      letters.paint(fitted, model);
+      const note = long ? "위 문장이 길어 비교용 제목을 따로 쓰세요. " :
+        model.text !== title.value ? "앞 12자만 보여요. " : "";
+      status.textContent = note + "기기에서 첫 서체를 쓸 수 없으면 다른 글꼴로 보일 수 있어요. 이름이 달라도 같은 모양일 수 있어요.";
+    }
+    field.addEventListener("input", event => {
+      if (event.isComposing) return;
+      long = field.value.length > title.maxLength;
+      if (!long) title.value = field.value;
+      if (active) show();
+    });
+    title.addEventListener("input", event => {
+      if (!event.isComposing) { long = false; show(); }
+    });
+    title.addEventListener("compositionend", () => { long = false; show(); });
+    for (const select of [base, layout]) select.addEventListener("change", show);
+    get("transfer").onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !title.value.trim()) return;
+      event.preventDefault();
+      try { KkuTools.send("device-font.html", item()); }
+      catch (_) {
+        status.textContent = "이 탭에서 제목을 전달할 수 없어요. 입력한 제목을 복사한 뒤 도구를 열어 주세요.";
+        title.select();
+        event.currentTarget.onclick = null;
+        event.currentTarget.textContent = "기존 글꼴로 만들기 →";
+      }
+    };
+    if (!window.IntersectionObserver) return show();
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      if (!active) show();
+    });
+    observer.observe(root);
+    root.addEventListener("focusin", () => { if (!active) show(); }, {once:true});
   }
   window.FontKkuPicks = { init: init };
 })();

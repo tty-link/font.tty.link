@@ -124,6 +124,7 @@
         <div class="fp-heading">
           <h1 id="fonts-title" class="font-kku k-h1 k-mark" data-size="clamp(40px, 5.8vw, 72px)">글꼴과 테마</h1>
           <nav class="fp-links" aria-label="글꼴과 테마 바로가기">
+            <a href="#device-compare">기기 글꼴 비교</a>
             <a href="#themes">테마 고르기</a>
             <a href="#compose">직접 조합하기</a>
             <a href="#fonts">글꼴 견본</a>
@@ -196,6 +197,21 @@
               <a class="k-btn" data-picks-file href="./font-file.html" title="선택한 글꼴을 TTF·WOFF로 받기" hidden>글꼴 받기</a>
               <a class="k-btn k-btn--red" data-picks-studio href="./font-studio.html">작업실에서 열기 ↗</a>
             </div>
+          </div>
+        </section>
+        <section class="fp-device" id="device-compare" aria-labelledby="device-comparison-title">
+          <div>
+            <h2 id="device-comparison-title">기기 글꼴로 다시 짜면?</h2>
+            <p>서체를 고른 다음 배치를 바꿔 보세요. 같은 배치에 다른 서체도 써 볼까요?</p>
+            <label>내 제목 <input type="text" value="봄밤" maxlength="80" autocomplete="off" data-device-text /></label>
+            <label>바탕 서체 <select data-device-base></select></label>
+            <label>자모 배치 <select data-device-layout></select></label>
+            <a href="./device-font.html" data-device-transfer>이 설정으로 웹 제목 만들기 →</a>
+          </div>
+          <div class="fp-device-proof">
+            <div><span>원문</span><span data-device-normal>봄밤</span></div>
+            <div><span data-device-name>세벌식</span><span data-device-fitted>봄밤</span></div>
+            <p role="status" data-device-status></p>
           </div>
         </section>
         <details class="fp-guide">
@@ -490,6 +506,7 @@
     <script src="./font-lab.js"></script>
     <script src="./font-themes.js"></script>
     <script src="./tool-kit.js"></script>
+    <script src="./device-letters.js"></script>
     <script src="./font-picks.js"></script>
     <script>
       (function () {
