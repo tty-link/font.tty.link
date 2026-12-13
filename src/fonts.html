@@ -306,6 +306,8 @@
           <p class="k-note ft-shape-note">
             원소 획·그림 세트·기기 글꼴은 세 글꼴 모양 어디에나 걸립니다 — 같은 글을 세 모양 × 세 재료로 견준 표는 <a href="./about.html#make-shape">소개의 모양 × 재료</a>에 있습니다.
             그림 자소판 글꼴은 자소판에 맞춘 자기 자리로 그립니다.
+            <a href="./docs.html#make-font-file">TTF 파일</a>에는 전체 한글이나 견본 문장에 쓰인 한글만 담을 수 있습니다.
+            색·움직임·씨앗 변주는 웹에서만 보입니다. 전체 파일을 만들 때는 수십 초가 걸릴 수 있습니다.
           </p>
         </div>
 
@@ -329,7 +331,7 @@
               <button type="button" class="k-btn k-btn--small" data-var-reseed>다시 섞기</button>
             </div>
             <p class="fl-tester-note" data-var-note hidden>
-              씨앗에 반응하는 글꼴은 <strong data-var-note-fonts>말랑·분필·크레용·자수</strong>입니다. 다른 글꼴은 <a href="#compose">조합기의 변주</a>로 흔듭니다.
+              씨앗에 반응하는 글꼴은 <strong data-var-note-fonts>말랑·분필·크레용·자수</strong>입니다. 다른 글꼴은 <a href="#compose">조합기의 변주</a>로 흔듭니다. TTF에는 씨앗을 끈 모양이 담깁니다.
             </p>
             <p class="fl-tester-note" data-bg-note hidden>
               권장 바탕과 밝기가 반대인 글꼴은 글자를 그 바탕의 글자색으로 칠해 보입니다. 내 페이지에서는 <code>color</code>와 <code>--fy-sprite-paint: mask</code>를 함께 주면 같고, 그 행의 코드 복사에도 둘이 들어갑니다.
@@ -393,7 +395,7 @@
             <article class="fl-card fl-card--lead">
               <div class="k-stage fl-sample"><font-kku jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="46" data-set-sample="claude-marker-1">여덟 칸 글꼴</font-kku></div>
               <h3>8칸 그리기</h3>
-              <p>작업실 디자인 페이지의 그리기 칸에 펜·마우스로 긋거나, 다른 도구나 AI가 그린 SVG를 'SVG 가져오기'로 넣어 여덟 칸을 채웁니다. 칸 하나를 다시 그으면 그 자모가 든 글자가 모두 바뀌고, 조립이 마음에 들지 않는 자모만 더 그립니다(40칸까지). 견본은 AI가 그린 마커 8칸을 기본 세벌식에 건 것입니다.</p>
+              <p>작업실의 미리보기 문장에 ‘마음과 값’을 적고 ㅁ을 그려 보세요. ‘마’의 첫소리와 ‘음’의 받침이 함께 바뀝니다. 한 칸만 고쳐도 쓸 수 있습니다. AI가 그린 자모는 ‘SVG 가져오기’로 넣습니다. 위 견본은 마커처럼 그린 여덟 칸을 기본 세벌식에 입혔습니다.</p>
               <div class="fl-actions">
                 <a class="k-btn k-btn--small k-btn--primary" href="./font-studio.html#draw">작업실에서 8칸 그리기</a>
                 <a class="k-btn k-btn--small" href="./about.html#maker-draw">소개에서 바로 그려 보기</a>
@@ -412,7 +414,7 @@
             <article class="fl-card">
               <div class="k-stage fl-sample"><font-kku size="40" class="fl-demo-studio">가 각 곽</font-kku></div>
               <h3>작업실 — 브라우저에서 고치기</h3>
-              <p>디자인·고치기·자소판·검수 네 페이지입니다. 재료와 글꼴 모양을 고르고, 자모를 끌어 고치고, 실제 크기로 검수합니다. 쉬운 모드만으로 저장(글꼴 묶음 파일 하나)까지 끝나고, 내 페이지 코드는 '내보내기 ▾ → 내 페이지에 쓰기'로 복사합니다.</p>
+              <p>디자인·고치기·자소판·검수에서 글꼴을 만들고 실제 크기로 확인하세요. 다른 앱에 쓸 TTF와 웹에서 쓸 HTML, 나중에 다시 열어 그릴 글꼴 묶음은 <a href="./docs.html#make-studio">각각 가져갈 수 있습니다</a>.</p>
               <div class="fl-actions">
                 <a class="k-btn k-btn--small k-btn--primary" href="./font-studio.html">작업실 열기</a>
                 <a class="k-btn k-btn--small" href="./font-studio.html?page=edit">끌어 고치기</a>
@@ -709,10 +711,17 @@
           return "재료 그림 자소판 · " + escapeHtml(THEMES.strokeOf(font.id));
         }
 
+        function fileControls(item, kind) {
+          return '<div class="fl-file">' +
+            '<select aria-label="' + escapeHtml(item.name) + ' TTF 범위" data-file-range>' +
+            '<option value="all">전체 한글</option><option value="sample">현재 문장만</option></select>' +
+            '<button type="button" class="k-btn k-btn--small" data-download-' + kind + '="' + item.id + '">글꼴 파일 받기 (TTF)</button>' +
+            '<span role="status" data-file-status></span></div>';
+        }
+
         function row(font) {
           var starter = font.group === "starter";
           var meta = [shapeTag(font), materialTag(font), font.toneLabel];
-          var sprite = font.group !== "system";
           // 기본 세벌식 행은 정본 글꼴 행과 다른 속성을 쓴다(위 GROUPS 설명) — 꾸미기는 data-customize-default
           var head = font.id
             ? 'id="' + font.id + '" data-font-row="' + font.id + '"'
@@ -731,7 +740,7 @@
             (starter ? "" : '<button type="button" class="k-btn k-btn--small" data-compose-font="' + font.id + '">조합기로</button> ') +
             '<button type="button" class="k-btn k-btn--small" data-copy-font="' + font.id + '">코드 복사</button>' +
             (starter ? ' <a class="k-btn k-btn--small" href="./font-studio.html?font=sprite-example&amp;page=sheet">자소판 그리기</a>' : "") +
-            (sprite ? ' <button type="button" class="k-btn k-btn--small" data-download-font="' + font.id + '">글꼴 파일 받기 (TTF)</button>' : "") +
+            fileControls(font, "font") +
             "</div></div>" +
             '<div class="k-stage k-fontrow-stage">' +
             (starter ? '<p class="fl-starter-note"><strong>출발용 자소판</strong> 자리만 잡아 둔 미완성 자소판이라 받침과 겹모음이 어긋납니다. 작업실에서 자소를 제자리에 그려 넣고 자리를 고쳐 내 글꼴로 만듭니다.</p>' : "") +
@@ -771,8 +780,7 @@
           var tags = [
             "글꼴 모양 세벌식 (기본) — 직결식·네모꼴에도",
             "재료 그림 세트" + (item.width ? " · 펜 굵기 " + escapeHtml(item.width) : ""),
-            set ? "8칸 · 나머지 자모는 조립" : "기본 제공 · 자모를 모두 그림",
-            '<span class="fl-nofile">글꼴 파일은 아직 안 됨</span>'
+            set ? "8칸 · 나머지 자모는 조립" : "기본 제공 · 자모를 모두 그림"
           ];
           var more = set ? '<a class="k-btn k-btn--small" href="./about.html#ai-answers">받은 답 보기</a>'
             : '<a class="k-btn k-btn--small" href="#' + item.font + '">같은 획의 자소판 글꼴</a>';
@@ -783,6 +791,7 @@
             '<ul class="k-fontrow-tags">' + tags.map(function (m) { return "<li>" + m + "</li>"; }).join("") + "</ul>" +
             '<div class="k-fontrow-actions">' +
             '<button type="button" class="k-btn k-btn--small k-btn--primary" data-copy-set="' + item.id + '">코드 복사</button> ' + more +
+            fileControls(item, "set") +
             "</div></div>" +
             '<div class="k-stage k-fontrow-stage">' + setTag(item, sizeInput.value) + escapeHtml(testerText()) + "</font-kku></div>" +
             "</article>";
@@ -930,7 +939,7 @@
           });
           applyBackground();
         });
-        /* 그림 자소 글꼴을 글꼴 파일로(ADR-015): 내보내기 모듈은 처음 누를 때 불러온다. */
+        /* 원소 획·그림 세트·자소판에 공통으로 쓰는 내보내기 모듈은 처음 누를 때만 받는다. */
         var exporter = null;
         function loadExporter() {
           if (window.FontKkuExport) return Promise.resolve(window.FontKkuExport);
@@ -938,49 +947,101 @@
             exporter = new Promise(function (resolve, reject) {
               var tag = document.createElement("script");
               tag.src = "lib/font-kku-export.js";
-              tag.onload = function () { resolve(window.FontKkuExport); };
-              tag.onerror = function () { reject(new Error("font-kku-export.js")); };
+              tag.onerror = function () {
+                tag.remove();
+                exporter = null;
+                reject(new Error("font-kku-export.js"));
+              };
+              tag.onload = function () {
+                if (window.FontKkuExport) resolve(window.FontKkuExport);
+                else tag.onerror();
+              };
               document.head.appendChild(tag);
             });
           }
           return exporter;
         }
-        /* 내보낼 글자가 없으면 내보내기 모듈이 code를 단 오류로 거절한다 — 빈 글꼴 파일을 받지 않게 단추에 까닭을 쓴다 */
+        /* 내보낼 글자가 없으면 빈 파일 대신 이유를 보여 준다. */
         var EXPORT_ERROR_TEXT = {
           EXPORT_FONT_NOT_LOADED: "글꼴을 아직 받지 못했습니다 — 잠시 뒤 다시",
           EXPORT_JAMO_SET_NOT_LOADED: "그림 세트를 아직 받지 못했습니다",
           EXPORT_UNSUPPORTED_FACE: "이 글꼴은 글꼴 파일이 되지 않습니다",
           EXPORT_NO_GLYPHS: "칸 그림이 비어 만들지 않았습니다",
-          EXPORT_NO_HANGUL: "내보낼 한글이 없습니다"
+          EXPORT_NO_HANGUL: "내보낼 한글이 없습니다. 견본 문장에 한글을 넣어 주세요.",
+          EXPORT_SOURCE_CHANGED: "만드는 동안 글꼴이 바뀌었습니다. 한 번 더 눌러 주세요."
         };
         function exportErrorText(error) {
           if (error && EXPORT_ERROR_TEXT[error.code]) return EXPORT_ERROR_TEXT[error.code];
+          if (error && error.message === "font-kku-export.js") return "내보내기 도구를 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.";
           return /origin|http/.test(error && error.message) ? "http 주소로 연 페이지에서만 됩니다" : "만들지 못했습니다";
         }
-        document.addEventListener("click", function (event) {
-          var button = event.target.closest("[data-download-font]");
-          if (!button || button.disabled) return;
-          var font = fontById(button.getAttribute("data-download-font"));
-          if (!font) return;
-          var label = button.textContent;
-          button.disabled = true;
-          loadExporter().then(function (Export) {
-            return Export.exportFont({
-              font: font.id,
-              familyName: "폰꾸 " + font.name,
-              onProgress: function (fraction) { button.textContent = "만드는 중 " + Math.round(fraction * 100) + "%"; }
+        function fileReport(report, bytes) {
+          var notes = ["다운로드 요청 · 한글 " + report.glyphs.toLocaleString("ko") + "자 · " + Math.ceil(bytes / 1024) + "KB"];
+          if (report.missing.length) notes.push("빠진 글자 " + report.missing.length + "자 (" + report.missing.slice(0, 4).join(" ") + ")");
+          if (report.partial.length) {
+            var examples = report.partial.slice(0, 4).map(function (entry) {
+              return entry.char + "의 " + entry.cells.map(function (cell) { return cell.key; }).join("·");
             });
-          }).then(function (result) {
-            window.FontKkuExport.download(result.ttf, "fontkku-" + font.id + ".ttf");
-            button.textContent = "받았습니다 · " + Math.round(result.ttf.length / 1024) + "KB";
+            notes.push("일부 자모 누락 " + report.partial.length + "자 (" + examples.join(", ") + ")");
+          }
+          if (report.skipped.length) notes.push("한글 범위 밖 " + report.skipped.slice(0, 8).join(" ") + " 제외");
+          if (report.unclipped) notes.push("잘림을 반영하지 못한 획 묶음 " + report.unclipped + "개");
+          return notes.join(" · ");
+        }
+
+        document.addEventListener("click", async function (event) {
+          var button = event.target.closest("[data-download-font], [data-download-set]");
+          if (!button || button.disabled) return;
+          var isSet = button.hasAttribute("data-download-set");
+          var item = isSet ? setById(button.dataset.downloadSet) : fontById(button.dataset.downloadFont);
+          if (!item) return;
+          var controls = button.closest(".fl-file");
+          var range = controls.querySelector("[data-file-range]");
+          var status = controls.querySelector("[data-file-status]");
+          var sample = range.value === "sample";
+          var id = item.id || "sebeolsik";
+          var fileId = id + (sample ? "-sample" : "");
+          var options = {
+            familyName: "폰꾸 " + item.name + (sample ? " 견본" : ""),
+            onProgress: function (fraction) { button.textContent = "만드는 중 " + Math.round(fraction * 100) + "%"; }
+          };
+          // 문장은 모듈을 기다리기 전에 잡는다. 견본 파일은 전체 글꼴과 함께 설치할 수 있도록 이름을 나눈다.
+          if (sample) {
+            options.text = testerText();
+            options.postscriptName = "FontKku-" + fileId;
+          }
+          if (isSet) {
+            // 견본과 같이 font를 생략해 세벌식으로 조립한다. 명시적 sebul은 네모꼴이다.
+            options.jamoSet = item.id;
+            if (item.width) {
+              // frame:box의 획 굵기는 stroke 옵션이 아니라 측정 위치의 CSS에서 읽는다.
+              options.root = document.createElement("div");
+              options.root.className = "fl-export-set";
+              options.root.style.setProperty("--fl-pen-width", item.width);
+              document.body.appendChild(options.root);
+            }
+          } else if (item.id) {
+            options.font = item.id;
+          }
+          var label = button.textContent;
+          range.disabled = button.disabled = true;
+          delete button.dataset.exported;
+          delete button.dataset.exportError;
+          status.textContent = sample ? "견본 문장의 한글을 담고 있습니다." : "전체 한글을 담고 있습니다. 수십 초 걸릴 수 있습니다.";
+          try {
+            var Export = await loadExporter();
+            var result = await Export.exportFont(options);
+            Export.download(result.ttf, "fontkku-" + fileId + ".ttf");
             button.dataset.exported = String(result.report.glyphs);
-            delete button.dataset.exportError;
-          }, function (error) {
-            button.textContent = exportErrorText(error);
+            status.textContent = fileReport(result.report, result.ttf.length);
+          } catch (error) {
+            status.textContent = exportErrorText(error);
             button.dataset.exportError = (error && error.code) || (error && error.message) || "error";
-          }).then(function () {
-            setTimeout(function () { button.disabled = false; button.textContent = label; }, 4000);
-          });
+          } finally {
+            if (options.root) options.root.remove();
+            button.textContent = label;
+            range.disabled = button.disabled = false;
+          }
         });
         document.addEventListener("click", function (event) {
           var button = event.target.closest("[data-copy-font]");
