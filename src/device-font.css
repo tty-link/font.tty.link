@@ -1,4 +1,6 @@
 /* 제목은 한 위치에 남겨 두고 원문과 배치만 전환한다. */
+/* 키보드로 이동할 때 미리보기 위치가 바뀌는 도중 다음 초점을 놓치지 않는다. */
+html { scroll-behavior:auto; scroll-padding-block-start:5rem; }
 .df-main {
   --ink:#182c76; --accent:#1548c4; --sun:#ffda72; --line:#dcdfdf; --mute:#46505a;
   color:#111d30; padding-block:clamp(1.6rem,4vw,3.2rem) 5rem; line-height:1.58;
@@ -155,7 +157,10 @@
   .df-show { display:contents; }
   .df-proof { position:sticky; top:65px; z-index:2; box-shadow:0 0 0 7px white; }
   .df-compose { margin-bottom:1.35rem; }
-  .df-grid :is(select, button, input, a) { scroll-margin-block-start:min(53vh,430px); }
+  /* 역방향 키보드 이동 때도 설정이 고정 표지 아래에 보이도록 표지 높이를 비운다. */
+  .df-grid :is(.df-compose, .df-settings) :is(select, button, input, a) {
+    scroll-margin-block-start:clamp(17rem,calc(39vw + 9rem),25rem);
+  }
 }
 @media (max-width:480px) {
   .df-main { padding-inline:16px; padding-top:1.35rem; }

@@ -72,7 +72,7 @@
     get("before").hidden = !adjusted;
     get("before").textContent = view === "before" ? "내 조정 보기" : "조정 전 보기";
     get("before").setAttribute("aria-pressed", String(view === "before"));
-    get("restore").hidden = !previousTitle || previousTitle === state.text;
+    get("restore").hidden = !previousTitle || previousTitle === state.text || !text.validity.valid;
   }
 
   // 선택한 서체를 실제로 썼다고 단정하지 않는다. 엔진이 이 문장에 남긴 상태만 읽는다.
@@ -150,6 +150,7 @@
     text.setAttribute("aria-invalid", String(tooLong || invalid));
     if (tooLong || invalid) {
       version++;
+      get("restore").hidden = true;
       get("length").textContent = chars.length + " / 80자";
       warn(invalid ? "제목의 제어 문자를 지우면 미리보기와 저장에 반영됩니다." :
         "80자까지 쓸 수 있어요. 글을 줄이면 미리보기와 저장에 반영됩니다.");
@@ -242,12 +243,31 @@
     };
   }
 
+  // 브라우저가 일부만 보이는 입력칸을 화면 안으로 판단하면 고정 표지에 가릴 수 있다.
+  main.addEventListener("focusin", ({target}) => {
+    if (target.closest("dialog") || !target.matches(":focus-visible")) return;
+    requestAnimationFrame(() => {
+      if (target !== document.activeElement) return;
+      const box = target.getBoundingClientRect();
+      let top = document.querySelector(".k-header")?.getBoundingClientRect().bottom || 0;
+      const proof = get("proof");
+      const style = getComputedStyle(proof);
+      if (target.closest(".df-compose, .df-settings") && style.position === "sticky") {
+        // 화면 아래에서 거슬러 올 때는 아직 고정되기 전인 표지의 자리도 확보한다.
+        top = Math.max(top, parseFloat(style.top) + proof.getBoundingClientRect().height);
+      }
+      const shift = box.top < top + 12 ? box.top - top - 12 : Math.max(0, box.bottom + 12 - innerHeight);
+      if (Math.abs(shift) >= 1) window.scrollBy({top:shift, behavior:"instant"});
+    });
+  });
+
   device.options(base);
   base.addEventListener("change", () => { state.family = base.value; change(view); });
   buttons("layout", value => { state.layout = value; change(); });
   buttons("role", value => { selected = value; mark = true; change(); });
   buttons("view", value => { view = value; paint(); });
   buttons("example", (_, button) => {
+    if (!valid()) return;
     const sample = button.textContent;
     if (sample.startsWith("가")) {
       if (!selected.endsWith("G") && selected !== "medialA") selected = "finalG";
@@ -255,7 +275,7 @@
     else selected = "initialB";
     example(sample);
   });
-  get("example").onclick = () => example(device.roles[selected][3]);
+  get("example").onclick = () => { if (valid()) example(device.roles[selected][3]); };
   get("restore").onclick = () => { write(previousTitle, true); text.focus(); };
   get("before").onclick = () => { view = view === "before" ? "result" : "before"; paint(); };
   get("mark").onclick = () => { mark = !mark; updateRole(); };

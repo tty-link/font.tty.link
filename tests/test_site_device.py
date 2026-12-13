@@ -33,6 +33,74 @@ def start(page, server_url):
 
 
 @pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_device_keyboard_focus_stays_clear_of_sticky_preview_and_navigation(request, server_url, engine):
+    browser = request.getfixturevalue(engine)
+    for width, height, motion in [(750, 700, "reduce"), (820, 650, "no-preference"),
+                                  (850, 1024, "reduce"), (851, 800, "no-preference")]:
+        with browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion) as page:
+            start(page, server_url)
+            page.locator(".df-back").focus()
+            page.evaluate("window.scrollTo(0, 0)")
+            for key in ("Tab", "Shift+Tab"):
+                seen = []
+                for _ in range(40):
+                    page.keyboard.press(key)
+                    focus = page.evaluate("""async () => {
+                      await new Promise(requestAnimationFrame);
+                      const el = document.activeElement;
+                      if (!el.closest('#device-font') || el.matches('summary')) return null;
+                      const {left, top, width, height} = el.getBoundingClientRect();
+                      const target = document.elementFromPoint(left + width / 2, top + height / 2);
+                      return [el.id || el.className || el.textContent.trim(), el.contains(target)];
+                    }""")
+                    if not focus:
+                        break
+                    name, visible = focus
+                    assert visible, (key, width, name)
+                    seen.append(name)
+                    if name == ("df-open" if key == "Tab" else "df-back"):
+                        break
+                # Some engines omit buttons and links from the default tab order.
+                assert "df-text" in seen
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_device_composition_and_touch_keep_the_title_intact(request, server_url, engine):
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(viewport={"width": 375, "height": 700}, device_scale_factor=2,
+                          has_touch=True, locale="ko-KR") as page:
+        host = start(page, server_url)
+        text = page.locator("#df-text")
+        text.fill("비 온 ")
+        text.tap()
+        observed = text.evaluate("""input => {
+          input.dispatchEvent(new CompositionEvent("compositionstart", {bubbles:true}));
+          return ["ㅂ", "바", "밤"].map(piece => {
+            input.value = "비 온 " + piece;
+            input.dispatchEvent(new InputEvent("input", {inputType:"insertCompositionText",
+              data:piece, isComposing:true, bubbles:true}));
+            return document.getElementById("df-output").dataset.source;
+          });
+        }""")
+        assert observed == ["비 온 "] * 3
+        text.dispatch_event("compositionend")
+        expect(host).to_have_attribute("data-source", "비 온 밤")
+        assert not urlsplit(page.url).fragment
+        limit = "여름밤🌸" * 20
+        text.fill(limit)
+        expect(host).to_have_attribute("data-source", limit)
+        text.fill(limit + "봄")
+        page.locator("[data-df-example]").first.tap()
+        expect(text).to_have_value(limit + "봄")
+        expect(host).to_have_attribute("data-source", limit)
+        text.fill("봉선화 밭")
+        page.locator("[data-df-layout=gothic]").tap()
+        expect(host).to_have_attribute("data-fy-layout", "square-context-v1")
+        expect(host).to_have_attribute("data-source", "봉선화 밭")
+        fits(page)
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
 def test_device_editor_keeps_roles_and_title_while_switching_layout(request, server_url, engine):
     browser = request.getfixturevalue(engine)
     with browser.new_page(viewport={"width": 390, "height": 844}, locale="ko-KR") as page:
@@ -219,6 +287,20 @@ def test_device_rejected_inputs_preserve_the_open_title(page, server_url):
     page.fill("#df-text", "가" * 81)
     expect(page.locator("#df-error")).to_contain_text("80자")
     expect(host).to_have_attribute("data-source", "각")
+    page.fill("#df-text", "비오는 날")
+    page.get_by_role("button", name="마음 봄밤", exact=True).click()
+    expect(page.locator("#df-restore")).to_be_visible()
+    page.fill("#df-text", "가" * 81)
+    expect(page.locator("#df-error")).to_contain_text("80자")
+    expect(page.locator("#df-restore")).to_be_hidden()
+    page.get_by_role("button", name="가각 고곡", exact=True).click()
+    expect(page.locator("#df-text")).to_have_value("가" * 81)
+    expect(page.locator("#df-text")).to_be_focused()
+    expect(host).to_have_attribute("data-source", "마음 봄밤")
+    page.locator("[data-df-role=initialG]").click()
+    page.locator("#df-example").click()
+    expect(page.locator("#df-text")).to_have_value("가" * 81)
+    expect(page.locator("#df-restore")).to_be_hidden()
     page.fill("#df-text", "나무")
     assert page.evaluate("""() => {
       const old = DeviceLetters.create("읽던 문장");
