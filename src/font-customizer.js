@@ -290,6 +290,9 @@
         host.push("--fy-sprite-fill: " + grad);
       } else {
         jamo.push("background-image: " + grad, "-webkit-background-clip: text", "background-clip: text", "-webkit-text-fill-color: transparent", "text-shadow: none");
+        // 바탕을 글자 모양으로 오릴 때 굵기 보정 폭은 쓰되 검은 테는 남기지 않는다.
+        // 속 빈 글꼴의 관과 사용자가 고른 외곽선은 각각의 색으로 그린다.
+        if (item.paint !== "hollow" && !s.ol) jamo.push("-webkit-text-stroke-color: transparent");
       }
     }
 

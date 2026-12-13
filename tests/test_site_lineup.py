@@ -314,3 +314,37 @@ def test_api_and_app_labels(page, server_url):
             )""")
         else:
             expect(more).to_be_hidden()
+
+
+@pytest.mark.parametrize("font,outline", [("auto", 0), ("sebul", 0.02), ("neon", 0.025), ("pilgi", 0)])
+def test_customizer_gradient_preserves_only_intended_strokes(page, server_url, font, outline):
+    clipboard(page)
+    state = dict(f=font, t="꾸과한글", n="kku-gradient", p="gradient", ol=outline, olc="#1464af")
+    encoded = base64.urlsafe_b64encode(json.dumps(state).encode()).decode().rstrip("=")
+    page.goto(server_url.replace("index.html", "fonts.html") + "#kku=" + encoded)
+    host = page.locator("[data-kku-live]")
+    expect(host).to_have_attribute("data-source", state["t"])
+    css = page.locator("[data-kku-css]").text_content()
+    assert css == page.locator("[data-kku-style]").text_content()
+    page.locator("[data-kku-action=css]").click()
+    assert page.evaluate("window.copied") == css
+    page.locator("[data-kku-action=html]").click()
+    code = page.evaluate("window.copied")
+    assert css.strip() in code.replace("\n    ", "\n")
+    if font == "pilgi":
+        assert "--fy-sprite-fill: linear-gradient" in css
+        assert "-webkit-text-stroke-color" not in css
+        return
+    expect(host).to_have_attribute("data-fy-face", "device")
+    assert "background-clip: text" in css
+    strokes = "nodes => nodes.map(n => getComputedStyle(n).webkitTextStrokeColor)"
+    colors = host.locator("[part~=jamo]").evaluate_all(strokes)
+    copy = load_copy(page, server_url, code, page.evaluate("FontKkuSite.RUNTIME"))
+    expect(copy).to_have_attribute("data-source", state["t"])
+    assert copy.locator("[part~=jamo]").evaluate_all(strokes) == colors
+    if font == "neon":
+        assert "--fy-stroke: 0.025em" in css
+        assert "-webkit-text-stroke-color" not in css
+        assert colors and "rgba(0, 0, 0, 0)" not in colors
+    else:
+        assert set(colors) == ({"rgb(20, 100, 175)"} if outline else {"rgba(0, 0, 0, 0)"})
