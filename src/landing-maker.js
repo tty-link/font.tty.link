@@ -850,6 +850,10 @@
   }
   form.addEventListener("submit", function (event) { event.preventDefault(); });
   window.FontKkuDemo.bindPhrase(input, applyText);
+  // 입력하지 않은 첫 예문도 '같은 문장으로 비교'를 누른 경우에만 건넨다.
+  $("[data-maker-compare]", maker).addEventListener("click", function () {
+    window.FontKkuDemo.savePhrase(heroText());
+  });
   if (input.value !== input.defaultValue) applyText();
   var examples = ["봄밤에 쓴 손편지", "반가워, 나의 한글!", "별빛 아래 걷는 우리", DEFAULT_TEXT];
   var example = 0;

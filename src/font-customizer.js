@@ -65,7 +65,6 @@
   var SHADOW_COLORS = { font: "#000000", none: "#000000", extrude: "#073b4c", sticker: "#ffffff", glow: "#ff4fd8", float: "#000000" };
   var ANIMATIONS = [["", "없음"], ["rise", "올라오기 (rise)"], ["fade", "나타나기 (fade)"], ["stagger", "차례로 (stagger)"], ["bounce", "통통 (bounce)"], ["wiggle", "흔들흔들 (wiggle)"], ["drift", "둥실 (drift)"]];
   var WEIGHTS = [["", "글꼴 그대로"], ["300", "300 가늘게"], ["400", "400"], ["500", "500"], ["600", "600"], ["700", "700"], ["800", "800"], ["900", "900 아주 굵게"]];
-  var STUDIO_FONTS = ["sebul", "gothic", "sprite-example", "sprite-system"];
   var MODES = [["fixed", "이 모양 고정"], ["auto", "매번 새로"]];
   var DRAW_MOTIONS = ["rise", "stagger", "bounce", "wiggle", "drift"];
   var DARK_TONES = ["dark", "board", "blueprint"];
@@ -85,6 +84,7 @@
   var olcTouched = false;
   /* 꾸미기를 열기 전의 해시(조합기 #compose= 등) — 닫을 때 되돌려 그 링크를 잃지 않는다. */
   var hashBefore = "";
+  var dialogHash = "";
 
   function $(selector) {
     return dialog.querySelector(selector);
@@ -189,7 +189,7 @@
       dr: "",
       an: "",
       bg: "auto",
-      t: text || item.name
+      t: text || item.displayName
     };
   }
 
@@ -254,7 +254,7 @@
     var attrs = fontAttr(s.f) + ' class="' + s.n + '"';
     if (s.vo) attrs += ' seed="' + seedAttr(s) + '" jamo-seeds';
     if (s.an) attrs += ' animate="' + s.an + '"';
-    return "<font-kku" + attrs + ">" + escapeHtml(s.t || (fontById(s.f) || {}).name || "") + "</font-kku>";
+    return "<font-kku" + attrs + ">" + escapeHtml(s.t || (fontById(s.f) || {}).displayName || "") + "</font-kku>";
   }
 
   function buildCss(item, s) {
@@ -390,7 +390,7 @@
   }
 
   function aiPrompt(s, css) {
-    var base = font.id ? "'" + font.name + "'(" + font.id + ")" : "기본 '" + font.name + "'(font를 비운 글)";
+    var base = font.id ? "'" + font.displayName + "'(" + font.id + ")" : "'" + font.displayName + "'(font를 비운 글)";
     return "이 설명서를 읽고 따라 해 줘: " + config.skillUrl + "\n\n" +
       "폰꾸 " + base + " 글꼴을 기반으로 한 나만의 꾸밈 글꼴 " + s.n + "를 CSS 파일 하나로 다듬어 줘.\n" +
       "지금까지 꾸민 CSS는 아래와 같아. 이 느낌을 살리면서 (여기에 원하는 분위기를 적기) 느낌을 더해 줘.\n" +
@@ -398,9 +398,7 @@
   }
 
   function studioHref(item) {
-    if (!item.id) return "./font-studio.html";
-    if (STUDIO_FONTS.indexOf(item.id) !== -1) return "./font-studio.html?font=" + item.id;
-    return "./font-studio.html?src=" + encodeURIComponent("lib/profiles/" + item.id + ".css");
+    return "./font-studio.html?font=" + (item.id || "auto");
   }
 
   // ── 해시 ──────────────────────────────────────────────
@@ -434,10 +432,11 @@
   }
 
   function sanitize(raw) {
-    if (!raw || typeof raw !== "object") return null;
-    var item = fontById(raw.f);
+    if (!raw || typeof raw.f !== "string") return null;
+    var id = window.FontKkuFontNames.canonical(raw.f);
+    var item = fontById(id === "auto" ? "" : id);
     if (!item) return null;
-    var s = defaults(item, typeof raw.t === "string" ? raw.t.slice(0, 24) : item.name);
+    var s = defaults(item, typeof raw.t === "string" ? window.FontKkuDemo.previewText(raw.t) : item.displayName);
     s.n = slug(raw.n, keyOf(item));
     s.p = pick(raw.p, PAINTS.map(function (p) { return p[0]; }), "font");
     ROLES.forEach(function (role) {
@@ -468,17 +467,21 @@
 
   function writeHash() {
     clearTimeout(hashTimer);
+    var current = location.hash;
     hashTimer = setTimeout(function () {
-      if (!state || !dialog.open) return;
-      history.replaceState(null, "", location.pathname + location.search + "#kku=" + encodeState(state));
+      if (!state || !dialog.open || location.hash !== current) return;
+      dialogHash = "#kku=" + encodeState(state);
+      history.replaceState(null, "", location.pathname + location.search + dialogHash);
     }, 200);
   }
 
   function clearHash() {
     clearTimeout(hashTimer);
-    if (/^#kku=/.test(location.hash)) {
+    // dialog.close() 뒤 close 이벤트가 오기 전에 다음 꾸미기 주소로 이동할 수 있다.
+    if (dialogHash && location.hash === dialogHash) {
       history.replaceState(null, "", location.pathname + location.search + hashBefore);
     }
+    dialogHash = "";
     hashBefore = "";
   }
 
@@ -554,7 +557,7 @@
       '<div class="kku-main">' +
       '<section class="kku-preview" aria-label="미리보기">' +
       '<div class="kku-preview-tools">' +
-      '<input class="k-input" type="text" maxlength="24" autocomplete="off" data-kku-text aria-label="미리볼 문장" />' +
+      '<input class="k-input" type="text" maxlength="40" autocomplete="off" data-kku-text aria-label="미리볼 문장" />' +
       '<div class="k-chips" role="group" aria-label="미리보기 바탕">' +
       '<button type="button" data-kku-bg="auto" aria-pressed="true">권장 바탕</button>' +
       '<button type="button" data-kku-bg="light" aria-pressed="false">흰 바탕</button>' +
@@ -598,6 +601,7 @@
     dialog.addEventListener("change", onInput);
     dialog.addEventListener("click", onClick);
     dialog.addEventListener("close", function () {
+      if (dialog.open) return;
       clearHash();
       styleNode.textContent = "";
       document.documentElement.classList.remove("kku-open");
@@ -611,8 +615,8 @@
 
   function syncControls() {
     var sprite = isSprite(font);
-    $("[data-kku-base-id]").innerHTML = font.id ? "<code>" + escapeHtml(font.id) + "</code>" : "기본 " + escapeHtml(font.name) + " (<code>font</code> 없음)";
-    $("[data-kku-title]").textContent = font.name + " 꾸미기";
+    $("[data-kku-base-id]").innerHTML = font.id ? "<code>" + escapeHtml(font.id) + "</code>" : escapeHtml(font.displayName) + " (<code>auto</code>)";
+    $("[data-kku-title]").textContent = font.displayName + " 꾸미기";
     $("[data-kku-text]").value = state.t;
     $('[data-kku="n"]').value = state.n.replace(/^kku-/, "");
     $('[data-kku="p"]').value = state.p;
@@ -740,7 +744,7 @@
 
     var live = $("[data-kku-live]");
     var original = $("[data-kku-original]");
-    var text = state.t || font.name;
+    var text = state.t || font.displayName;
     live.className = state.n;
     setAttr(live, "font", font.id || null);
     setAttr(live, "size", sizeFor(text, false));
@@ -766,7 +770,7 @@
     var target = event.target;
     var key = target.getAttribute("data-kku");
     if (target.hasAttribute("data-kku-text")) {
-      state.t = target.value.trim() || font.name;
+      state.t = target.value.trim() || font.displayName;
     } else if (key === "n") {
       if (event.type !== "change" && !target.value) return;
       state.n = slug(target.value, font.id);
@@ -1069,6 +1073,7 @@
     if (!match) return;
     var restored = sanitize(decodeState(match[1]));
     if (restored) {
+      dialogHash = location.hash;
       var row = document.querySelector(restored.f ? '[data-customize-font="' + restored.f + '"]' : "[data-customize-default]");
       open(restored.f, restored, row);
     }

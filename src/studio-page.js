@@ -16,6 +16,8 @@
   ["font", "src", "text"].forEach(function (key) {
     if (params.has(key)) options[key] = params.get(key);
   });
+  // 0.1.5 작업실은 font가 없는 문서에 기본 세벌식 디자인을 건다. sebul과 옛 별칭은 명시한 글꼴이다.
+  if (options.font?.trim().toLowerCase() === "auto") delete options.font;
   // 글꼴 견본의 기본 예문은 해당 링크로 막 진입한 한 번에만 사용한다.
   var sample;
   try {

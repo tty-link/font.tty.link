@@ -98,11 +98,12 @@ printf "안녕하세요 반갑습니다\n" | node ./bin/font-kku-text.js</pre>
             </label>
             <label>
               DOM 글꼴
-              <select name="font">
-                <option value="">밝히지 않음 (기본 · 세벌식)</option>
+              <select name="font" data-lineup>
+                <option value="">생략 (기본 세벌식)</option>
+                <option value="auto">auto (기본 세벌식)</option>
                 <option value="jikgyeol">jikgyeol (직결식)</option>
-                <option value="sebul">sebul (세벌 · 둥근 탈네모꼴)</option>
-                <option value="gothic" selected>gothic (고딕 · 네모꼴)</option>
+                <option value="sebul" data-lineup-note="둥근 탈네모꼴">sebul (세벌 · 둥근 탈네모꼴)</option>
+                <option value="gothic" data-lineup-note="네모꼴" selected>gothic (고딕 · 네모꼴)</option>
               </select>
             </label>
             <label>
@@ -214,6 +215,8 @@ printf "안녕하세요 반갑습니다\n" | node ./bin/font-kku-text.js</pre>
 
     <script src="lib/font-kku.js"></script>
     <script src="./demo.js"></script>
+    <script src="./lib/authoring/themes-data.js"></script>
+    <script src="./font-names.js"></script>
     <script>
       window.FontKkuDemo.renderNav("api-studio");
       window.FontKkuDemo.setupTextModeStudio();

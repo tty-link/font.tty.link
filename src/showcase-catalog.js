@@ -39,12 +39,7 @@
   }
 
   function fontName(id) {
-    if (id === FIXED) return "세벌식";
-    var fonts = fontChoices();
-    for (var i = 0; i < fonts.length; i += 1) {
-      if (fonts[i].id === id) return fonts[i].name;
-    }
-    return id;
+    return window.FontKkuFontNames.name(id === FIXED ? "auto" : id);
   }
 
   // 실제로 받은 AI 답에는 출처와 요청 글이 있다. 일반 작품의 prompt는 그 작품을 글로 설명한 예시다.

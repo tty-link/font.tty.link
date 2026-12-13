@@ -64,7 +64,7 @@ def test_mobile_storage_unavailable_does_not_break_preview(page, server_url):
     page.fill("[data-picks-text]", "작은 화면")
     expect(page.locator("[data-phrase-unavailable]")).to_be_visible()
     expect(page.locator(".fp-stage .font-kku").first).to_have_attribute("data-source", "작은 화면")
-    assert page.locator("[data-picks-studio]").get_attribute("href") == "./font-studio.html?page=edit"
+    assert page.locator("[data-picks-studio]").get_attribute("href") == "./font-studio.html?page=edit&font=auto"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

@@ -791,7 +791,8 @@ def _check_prompt_builder(page, label: str, data: list[dict]) -> tuple[str, str]
     page.check("[data-builder] input[name='font'][value='pick']")
     page.select_option("[data-builder-fonts]", "neon")
     picked = page.evaluate("() => document.querySelector('[data-builder-out]').textContent")
-    if "- 폰꾸 글꼴은 이것으로: 네온(neon). fonts.md에 적힌 그 글꼴의 바탕 조건을 지켜 줘." not in picked:
+    neon = page.evaluate("FontKkuThemes.looks.neon.name")
+    if f"- 폰꾸 글꼴은 이것으로: {neon}(neon). fonts.md에 적힌 그 글꼴의 바탕 조건을 지켜 줘." not in picked:
         raise AssertionError(f"{label}: picking a font should name it in the prompt {picked!r}")
 
     # 요청 글 만들기 옆 증거: made.builder가 있는 AI 답마다 '이 설정 불러오기'가 그 답을 받은 요청 글을 그대로 다시 만든다
@@ -977,7 +978,7 @@ def _check_remix(page, label: str, remix_url: str, showcase_url: str) -> None:
     if window_errors:
         raise AssertionError(f"{label}: resizing the remix preview raised window errors {window_errors!r}")
 
-    # 집들이 쪽지 × 마커: 글꼴 이름을 비운 제목(세벌식)은 제 칩 '세벌식'으로 켜고 끄고, 그림 세트만 걸어 세벌식
+    # 집들이 쪽지 × 마커: 글꼴 이름을 비운 제목(세벌식)은 제 칩 '기본 세벌식'으로 켜고 끄고, 그림 세트만 걸어 세벌식
     # 배치를 지킨다. 쓰지 않게 된 AI 자신의 세트 등록(pencil-quick)은 빠지고, 제목을 그대로 두면 남는다
     page.select_option("[data-remix-template]", "house-warming-note.html")
     page.wait_for_url(remix_url + "#remix=house-warming-note")
@@ -995,7 +996,8 @@ def _check_remix(page, label: str, remix_url: str, showcase_url: str) -> None:
                layout: doc.defaultView.FontKku.fontInfo(title)?.layout?.profile || null, hosts: state.hosts,
                pencil: state.html.includes('pencil-quick') };
     }""")
-    if fixed != {"chips": [["fixed", "세벌식", "true"], ["gothic", "고딕 gothic", "true"]], "set": "my-font", "font": None,
+    gothic = page.evaluate("FontKkuThemes.fonts.gothic.name")
+    if fixed != {"chips": [["fixed", "기본 세벌식", "true"], ["gothic", gothic + " gothic", "true"]], "set": "my-font", "font": None,
                  "layout": "sebul-cases-v1", "hosts": 2, "pencil": False}:
         raise AssertionError(f"{label}: an unnamed host should keep 세벌식 with only the drawn set swapped in {fixed!r}")
     page.click("[data-remix-font='fixed']")
@@ -1119,7 +1121,7 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
     """글꼴 페이지의 여섯 축(ADR-017): 축 그림 여섯 칸, 테마 카드 수 = 정본(FontKkuThemes) 테마 수,
     거르기, 테마 코드(확장이 필요하면 data-addons), 화면에 다가온 카드만 견본을 그린다, 조합기(축을 고르면
     견본의 font·class·seed·animate와 코드가 바뀐다), 주소 해시 왕복, 옛 글꼴 주소(#neon)가 테마 카드로 잇는다.
-    글꼴을 비운 기본 세벌식이 조합기·견본 행·그림 세트 행·꾸미기의 첫 글꼴이다(font를 적지 않고 data-fonts는 sebul)."""
+    조합기의 auto와 견본 행·그림 세트 행·꾸미기의 생략은 모두 기본 세벌식이며 data-fonts에는 sebul을 적는다."""
     fonts_url = url.replace("index.html", "fonts.html")
     page.goto(fonts_url, wait_until="load")
     page.wait_for_function("() => window.FontKkuThemesPage && document.querySelectorAll('[data-theme-card]').length > 0")
@@ -1150,7 +1152,7 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
     if not runtimes[0].endswith("/font-kku.min.js") or runtimes[1] != runtimes[0]:
         raise AssertionError(f"{label}: copied code should load the jsDelivr .min runtime {runtimes!r}")
     # 기본 세벌식(글꼴을 비운 글)이 첫 값이다 — 조합기의 첫 글꼴, 견본 행의 맨 앞(정본 행과 다른 data-default-row), 그림 세트
-    # 행(기본 제공 세트 포함)도 글꼴을 비워 세벌식에 건다. 코드는 font를 적지 않고 한 줄 설치에 sebul을 적는다
+    # 행(기본 제공 세트 포함)도 글꼴을 비워 세벌식에 건다. 조합기 코드는 auto를 적고 한 줄 설치에 sebul을 적는다
     page.wait_for_function("""() => { const h = document.querySelector('[data-default-row] .k-fontrow-stage font-kku');
       return h && h.dataset.fyLayout === 'sebul-cases-v1'; }""")
     default = page.evaluate("""() => {
@@ -1158,14 +1160,14 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
       const first = document.querySelector('[data-compose] input[name="font"]');
       const code = document.querySelector('[data-compose-code]').textContent;
       const rows = [...document.querySelectorAll('[data-fontgroups] .k-fontrow')];
-      return [compose.hasAttribute('font'), first.value, first.checked,
-        code.includes('data-fonts="sebul"') && code.includes('<font-kku size="72">'),
+      return [compose.getAttribute('font'), compose.dataset.fyLayout, first.value, first.checked,
+        code.includes('data-fonts="sebul"') && code.includes('<font-kku font="auto" size="72">'),
         rows[0].hasAttribute('data-default-row'), rows[0].querySelector('font-kku').hasAttribute('font'),
         [...document.querySelectorAll('[data-set-row] font-kku')].every((h) => !h.hasAttribute('font')),
         ['pilgi-box', 'dunggeun-box', 'butgeul-box'].every((id) => document.querySelector(`[data-set-row="${id}"]`) !== null)];
     }""")
-    if default != [False, "", True, True, True, False, True, True]:
-        raise AssertionError(f"{label}: the default 세벌식 (no font) should come first in the composer and the sample rows {default!r}")
+    if default != ["auto", "sebul-cases-v1", "auto", True, True, True, False, True, True]:
+        raise AssertionError(f"{label}: the default 세벌식 (auto or omitted) should come first in the composer and the sample rows {default!r}")
     # 첫 견본은 입력한 글과 크기를 세 장에 같이 적용한다. 고른 한 장만 코드·작업실·설명으로 보낸다.
     page.fill("[data-picks-text]", '문장 <&>"')
     page.click("[data-picks-preset='shapes']")
@@ -1186,12 +1188,12 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
         about: document.querySelector('[data-picks-about]').hash, code
       };
     }""")
-    if (picks["samples"] != [[name, '문장 <&>"', "80px"] for name in ("", "jikgyeol", "gothic")]
+    if (picks["samples"] != [[name, '문장 <&>"', "80px"] for name in ("auto", "jikgyeol", "gothic")]
             or picks["link"] != [True, "jikgyeol", "edit", False, '문장 <&>"'] or picks["about"] != "#jikgyeol"
             or 'font="jikgyeol" size="80"' not in picks["code"] or "문장 &lt;&amp;&gt;&quot;" not in picks["code"]):
         raise AssertionError(f"{label}: selected specimen must carry its font, size and escaped text {picks!r}")
     page.locator(".fp-sheet select").first.select_option("chalk")
-    page.wait_for_function("""() => document.querySelector('[data-picks-name]').textContent === '분필' &&
+    page.wait_for_function("""() => document.querySelector('[data-picks-name]').textContent === FontKkuThemes.fonts.chalk.name &&
       document.querySelector('.fp-stage > .font-kku').dataset.fySpritePaint === 'mask'""")
     page.click("[data-picks-next]")
     page.wait_for_function("""() => [...document.querySelectorAll('.fp-stage > .font-kku')].every(h =>
@@ -1240,10 +1242,11 @@ def assert_fonts_themes(page, url: str, label: str) -> None:
     page.wait_for_function("() => window.FontKkuThemesPage && FontKkuThemesPage.state()")
     if page.evaluate("() => JSON.stringify(FontKkuThemesPage.state())") != state:
         raise AssertionError(f"{label}: #compose= link should restore the same combination {link!r}")
-    # 다른 글꼴에서 기본 세벌식으로 돌아오면 견본의 font 속성과 주소의 font=가 빠진다
-    page.check("[data-compose] input[name='font'][value='']")
-    page.wait_for_function("""() => !document.querySelector('[data-compose-host]').hasAttribute('font') &&
-      FontKkuThemesPage.state().font === '' && location.hash.startsWith('#compose=') && !location.hash.includes('font=')""")
+    # 기본으로 되돌리면 선택기·주소에는 auto, 예전 링크와 함께 쓰는 상태에는 빈 값이 남는다.
+    page.check("[data-compose] input[name='font'][value='auto']")
+    page.wait_for_function("""() => document.querySelector('[data-compose-host]').getAttribute('font') === 'auto' &&
+      document.querySelector('[data-compose-host]').dataset.fyLayout === 'sebul-cases-v1' &&
+      FontKkuThemesPage.state().font === '' && location.hash.startsWith('#compose=font=auto')""")
     # 제 색을 가진 글꼴을 꾸밈 없이 반대 밝기 바탕에 두면 바탕 글자색으로 칠한다(검은 자소판 + 어두운 바탕)
     page.evaluate("() => FontKkuThemesPage.setState({font: 'sprite-system', look: '', vary: [], seed: 'off', motion: '', fx: '', tone: 'dark', text: ''})")
     page.wait_for_function("() => document.querySelector('[data-compose-host]')?.dataset.fySpritePaint === 'mask'")
