@@ -2232,7 +2232,35 @@ def assert_origin8_strokes(page, label: str) -> None:
             f"(ㆍ turned upright for ㅗ·ㅛ), no CSS boxes — got {state!r}")
 
 
-SYSTEM_HANGUL_AUDIT = """() => {
+# 배경 자소판은 글자색도 숨긴다. 마스크 자소판은 그 색을 잉크로 쓰고 원문만 숨긴다.
+_SPRITE_CHECKS = r"""
+  function spriteURL(node) {
+    if (!node.matches('[data-sprite-jamo-kind]')) return null;
+    const transparent = 'rgba(0, 0, 0, 0)';
+    const style = getComputedStyle(node);
+    if (style.webkitTextFillColor !== transparent || style.textShadow !== 'none') return null;
+    const mask = style.maskImage || style.webkitMaskImage;
+    const paint = style.backgroundImage;
+    const masked = mask && mask !== 'none';
+    if (masked) {
+      if (style.color === transparent || !paint.startsWith('linear-gradient(') || paint.includes(transparent)) return null;
+    } else if (style.color !== transparent) return null;
+    return /^url\("?([^")]+)"?\)$/.exec(masked ? mask : paint)?.[1];
+  }
+  async function sheetsLoaded(urls) {
+    if (!urls.size) return false;
+    const loaded = await Promise.all([...urls].map(url => new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth > 0 && img.naturalHeight > 0);
+      img.onerror = () => resolve(false);
+      img.src = url;
+    })));
+    return loaded.every(Boolean);
+  }
+"""
+
+SYSTEM_HANGUL_AUDIT = "async () => {" + _SPRITE_CHECKS + """
+  const urls = new Set();
   const HANGUL = /[\\u1100-\\u11FF\\u3130-\\u318F\\uA960-\\uA97F\\uAC00-\\uD7AF\\uD7B0-\\uD7FF]/u;
   const offenders = [];
   let painted = 0;
@@ -2242,18 +2270,15 @@ SYSTEM_HANGUL_AUDIT = """() => {
     const el = node.parentElement;
     if (!el || el.closest('script, style, textarea, input, [part="sr-source"]')) continue;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-    const style = getComputedStyle(el);
-    const sprite = el.matches('[data-sprite-jamo-kind]') &&
-      style.color === 'rgba(0, 0, 0, 0)' &&
-      style.webkitTextFillColor === 'rgba(0, 0, 0, 0)' &&
-      style.textShadow === 'none' &&
-      /url\\(/.test(style.backgroundImage);
-    if (sprite) {
+    const url = spriteURL(el);
+    if (url) {
+      urls.add(url);
       painted += 1;
     } else {
       offenders.push({ text: node.data.slice(0, 24), tag: el.tagName, part: el.getAttribute('part'), cls: String(el.className) });
     }
   }
+  if (urls.size && !await sheetsLoaded(urls)) offenders.push({ reason: 'unloaded sprite' });
   return { painted, offenders: offenders.slice(0, 12), total: offenders.length };
 }"""
 
@@ -2317,29 +2342,26 @@ def collect_page_errors(page) -> tuple[list, callable]:
 
 def sprite_painted(page, selector: str) -> dict:
     """선택한 바탕 요소의 자소·낱자 노드가 자소판으로만 칠해지는지, 자소판이 실제로 뜨는지."""
-    return page.evaluate(
-        """async (selector) => {
+    # CSS가 준비된 뒤 다음 프레임에 SVG가 실제 자소판으로 바뀌기도 한다.
+    return poll(
+        page,
+        "async (selector) => {" + _SPRITE_CHECKS + """
           const hosts = [...document.querySelectorAll(selector)];
           const nodes = hosts.flatMap((host) => [...host.querySelectorAll('[data-sprite-jamo-kind]')]);
+          const urls = new Set();
           const bad = nodes.filter((node) => {
-            const style = getComputedStyle(node);
-            return style.color !== 'rgba(0, 0, 0, 0)' || !/url\\(/.test(style.backgroundImage);
+            const url = spriteURL(node);
+            if (url) urls.add(url);
+            return !url;
           }).map((node) => node.textContent);
           const jamo = hosts.flatMap((host) => [...host.querySelectorAll('[part~="jamo"]')]);
           const unpainted = jamo.filter((node) => !node.matches('[data-sprite-jamo-kind]')).map((node) => node.textContent);
-          let sheet = null;
-          if (nodes.length) {
-            const url = /url\\("?([^")]+)"?\\)/.exec(getComputedStyle(nodes[0]).backgroundImage)[1];
-            sheet = await new Promise((resolve) => {
-              const img = new Image();
-              img.onload = () => resolve(img.naturalWidth > 0);
-              img.onerror = () => resolve(false);
-              img.src = url;
-            });
-          }
+          const sheet = await sheetsLoaded(urls);
           return { nodes: nodes.length, bad, unpainted, sheet };
         }""",
-        selector,
+        lambda result: result["sheet"] and not result["bad"] and not result["unpainted"],
+        arg=selector,
+        timeout=5,
     )
 
 

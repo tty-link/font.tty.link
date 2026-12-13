@@ -15,6 +15,62 @@
   const isResult = hash => hash.startsWith("#" + prefix + "=");
   const special = hash => hash.startsWith(TAB) || /^#[mis]\d+=/.test(hash);
 
+  // 두 도구가 메모·주소·탭에서 되살릴 수 있는 그림 글꼴만 허용한다.
+  // 0.1.5에는 새 글꼴 묶음이 없다. 이름표를 읽는 것만으로 자소판을 받지는 않는다.
+  const themes = window.FontKkuThemes;
+  const extraFonts = (themes?.lineup?.groups?.new || []).filter(id => themes.fonts[id]?.group === "sprite");
+  const pictureFonts = new Set(["sprite-system", "pixel", "dojang", "chalk", ...extraFonts]);
+  const english = {
+    ascii: "Code Mosaic", bracket: "Brackets", prompt: "Shell Prompt", sigil: "At & Dollar",
+    danmalgi: "Terminal", hoero: "Circuit Board", saesun: "Sprout", kongkong: "Hearts",
+    puding: "Melting Pudding", nyang: "Cat Tail", neoul: "Waves", dujul: "Double Groove",
+    chaekgalpi: "Bookmark", origi: "Paper Cut", cheoma: "Eaves", noseondo: "Transit Map",
+    golmok: "Narrow Alley", pungseon: "Bubble Gum"
+  };
+
+  function restoreFont(id, pen, fallback) {
+    const note = $("[data-font-fallback]");
+    note.hidden = true;
+    if (pictureFonts.has(id)) return id;
+    if (pen && (!id || id === PEN)) return PEN;
+    if (id) {
+      note.hidden = false;
+      note.textContent = tr("이 버전에 없는 글꼴이라 기본 글꼴로 표시해요.",
+        "This font is not available in this version. Using the default font.");
+    }
+    return fallback;
+  }
+
+  function fontPicker(onChange) {
+    const group = $("[data-font-choices]");
+    const more = $("[data-more-fonts]");
+    function choose(id) {
+      $("[data-font-fallback]").hidden = true;
+      onChange(id);
+    }
+    group.addEventListener("click", event => {
+      const button = event.target.closest("button[data-font]");
+      if (button && !button.hidden) choose(button.dataset.font);
+    });
+    if (extraFonts.length) {
+      const label = tr("다른 글꼴 " + extraFonts.length + "종", extraFonts.length + " more fonts");
+      const placeholder = new Option(label, "");
+      placeholder.disabled = true;
+      more.add(placeholder);
+      for (const id of extraFonts) {
+        more.add(new Option(tr(window.FontKkuFontNames.name(id), english[id] || id), id));
+      }
+      more.setAttribute("aria-label", label);
+      more.addEventListener("change", () => choose(more.value));
+      more.hidden = false;
+    }
+    return id => {
+      pressGroup("[data-font-choices]", "data-font", id);
+      more.value = extraFonts.includes(id) ? id : "";
+      more.classList.toggle("is-selected", !!more.value);
+    };
+  }
+
   function bareURL() {
     const url = new URL(location.pathname, location.href);
     if (Apps.noFont.forced) url.searchParams.set("hangul-font", Apps.noFont.active ? "none" : "device");
@@ -363,9 +419,9 @@
           if (data.pen) {
             window.PenKit.register(data.pen, "pen-preview");
             window.PenKit.apply(sample, "pen-preview");
-          } else if (sample.hasAttribute("jamo-set")) {
-            window.PenKit.clear(sample);
-            sample.setAttribute("font", "pixel");
+          } else {
+            if (sample.hasAttribute("jamo-set")) window.PenKit.clear(sample);
+            sample.setAttribute("font", pictureFonts.has(data.font) ? data.font : "pixel");
           }
           preview.hidden = false;
           preview.querySelector("button").focus();
@@ -378,6 +434,7 @@
         const payload = edit ? data : { text: data.text };
         if (!edit && page !== "font-file.html") payload.layout = data.layout;
         if (data.pen) payload.pen = data.pen;
+        else if (pictureFonts.has(data.font)) payload.font = data.font;
         Tools.send(page, payload);
       } catch {
         tell(tr("이 탭에서 글을 건네지 못했어요. 원문은 그대로예요. 복사하거나 파일로 받으세요.",
@@ -416,7 +473,7 @@
   }
 
   window.FontKkuWriting = {
-    tr, open, updateTab, register, validLayout, penWithText, pressGroup,
+    tr, open, updateTab, register, validLayout, penWithText, pressGroup, restoreFont, fontPicker,
     keyboard, clearButton, actions, downloadText, LIMIT, SIGN_LIMIT, PEN
   };
 })();
