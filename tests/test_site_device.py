@@ -164,6 +164,55 @@ def test_device_links_workfile_and_web_code_roundtrip(page, server_url, browser)
     fits(page)
 
 
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+@pytest.mark.parametrize("mode", ["server", "file"])
+def test_device_portable_title_runs_offline_with_the_same_layout_and_new_text(request, engine, mode, server_url, tmp_path):
+    browser = request.getfixturevalue(engine)
+    url = urljoin(server_url, "device-font.html") if mode == "server" else (ROOT_DIR / "device-font.html").as_uri()
+    with browser.new_page(viewport={"width": 320, "height": 700}) as page:
+        page.set_default_timeout(10000)
+        page.goto(url)
+        if mode == "file":
+            expect(page.locator("#df-studio")).to_be_hidden()
+            expect(page.locator("#df-delivery")).to_contain_text("파일")
+        title = "봄밤 · <봄> & 2026"
+        page.fill("#df-text", title)
+        page.locator("#df-scale").press("Home")
+        for layout, profile in [("auto", "sebul-cases-v1"), ("gothic", "square-context-v1"), ("jikgyeol", "sebul-fixed-v1")]:
+            page.locator(f"[data-df-layout={layout}]").click()
+            page.locator("[data-df-open=code]").click()
+            if layout == "auto":
+                assert not page.evaluate("Boolean(window.FontKkuTitleAssets)")
+            fits(page)
+            with page.expect_download() as download:
+                page.locator("#df-save-offline").click()
+            path = tmp_path / (layout + ".html")
+            download.value.save_as(path)
+            html = path.read_text()
+            assert "MIT License" in html and "봄밤 · &lt;봄&gt; &amp; 2026" in html
+            assert html.count("data:text/css;charset=utf-8;base64,") == 2
+            assert html.count("data:text/javascript;charset=utf-8;base64,") == 1
+            page.locator("#df-code [data-df-close]").click()
+            # WebKit의 offline 옵션은 한 줄짜리 file: 문서도 열지 못한다. 세 엔진에서
+            # HTTP(S)를 전부 차단하고 요청 시도 자체가 없는지 따로 검사한다.
+            with browser.new_page() as reopened:
+                reopened.route(re.compile(r"^https?://"), lambda route: route.abort())
+                requests = []
+                errors = []
+                reopened.on("request", lambda req: requests.append(req.url) if req.url.startswith("http") else None)
+                reopened.on("pageerror", lambda err: errors.append(str(err)))
+                reopened.goto(path.resolve().as_uri())
+                output = reopened.locator("font-kku")
+                expect(output).to_have_attribute("data-fy-layout", profile)
+                expect(output).to_have_attribute("data-fy-face", "device")
+                expect(output).to_have_attribute("data-source", title)
+                assert role_width(output, "ᄇ") == [.75, .75, .75]
+                output.evaluate("host => {host.textContent = '봉선화 밭'; FontKku.render(host)}")
+                expect(output).to_have_attribute("data-source", "봉선화 밭")
+                assert role_width(output, "ᄇ") == [.75, .75]
+                assert not requests and not errors
+
+
 def test_device_rejected_inputs_preserve_the_open_title(page, server_url):
     host = start(page, server_url)
     page.fill("#df-text", "각")

@@ -175,9 +175,14 @@
           <h2 id="df-code-title">웹에서 쓰기</h2>
           <button type="button" data-df-close aria-label="코드 닫기">닫기</button>
         </div>
-        <p>HTML 한 장을 받아 브라우저로 열어 보세요. 인터넷에서 폰꾸와 배치 CSS를 불러옵니다. 보는 기기의 글꼴을 쓰므로 기기마다 획이 다를 수 있어요.</p>
+        <p>지금 본 폰꾸와 배치를 HTML 한 장에 담아요. 기기의 글꼴 파일은 들어가지 않아, 보는 기기마다 획이 달라질 수 있어요.</p>
+        <button type="button" class="df-solid" id="df-save-offline">인터넷 없이 여는 HTML 받기 ↓</button>
+        <p role="status" id="df-offline-status" hidden></p>
+        <hr>
+        <h3>짧은 웹 코드</h3>
+        <p>아래 코드는 열 때 인터넷에서 폰꾸 공개판을 불러와요. 이 화면과 공개판의 배치가 다를 수 있어요.</p>
         <div class="df-actions">
-          <button type="button" class="df-solid" id="df-save-code">HTML 받기 ↓</button>
+          <button type="button" id="df-save-code">웹용 HTML 받기 ↓</button>
           <button type="button" id="df-copy-code">코드 복사</button>
         </div>
         <pre tabindex="0"><code id="df-html"></code></pre>

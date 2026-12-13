@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import base64
 import importlib.util
 import io
 import json
@@ -196,6 +197,23 @@ class WorldRegistry(unittest.TestCase):
         files = self.build()
         self.assertIn(b'data-studio="yes"', files["device-font.html"])
         self.assertEqual(files["lib/font-kku-device.js"], self.package["font-kku-device.js"])
+
+    def test_offline_title_uses_same_package_and_only_the_requested_assets(self):
+        (self.src / "device-font.html").write_text('<button id="df-save-offline"></button>')
+        self.package["LICENSE"] = b"example license"
+        self.package["studio/index.html"] = b"not part of a title"
+        paths = ("font-kku.js", "font-kku.css", "profiles/sebul.css", "profiles/gothic.css", "profiles/jikgyeol.css")
+        for i, name in enumerate(paths):
+            self.package[name] = ("입력 " + str(i)).encode()
+        script = self.build()["device-runtime.local.js"].decode()
+        data = json.loads(script.split("=", 1)[1][:-2])
+        self.assertEqual(data.pop("LICENSE"), "example license")
+        self.assertEqual(set(data), set(paths))
+        for name, address in data.items():
+            self.assertEqual(base64.b64decode(address.split(",", 1)[1]), self.package[name])
+        (self.src / "device-runtime.local.js").write_text("old")
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            self.build()
 
     def registry(self, files):
         script = files["worlds/registry.js"].decode()

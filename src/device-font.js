@@ -168,7 +168,7 @@
     return false;
   }
 
-  function code() {
+  function code(assets) {
     const id = state.layout === "auto" ? "sebul" : state.layout;
     const attr = state.layout === "auto" ? "" : ' font="' + state.layout + '"';
     const title = state.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -177,7 +177,12 @@
     return [
       "<!doctype html>", '<html lang="ko">', '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">', "<title>" + title + "</title>",
-      '<script src="' + FontKkuSite.RUNTIME + '" data-fonts="' + id + '"></script>',
+      ...(assets ? [
+        "<!-- " + assets.LICENSE.replaceAll("--", "—") + " -->",
+        '<link rel="stylesheet" href="' + assets["font-kku.css"] + '">',
+        '<link rel="stylesheet" href="' + assets["profiles/" + id + ".css"] + '">',
+        '<script data-autoload="false" src="' + assets["font-kku.js"] + '"></script>'
+      ] : ['<script src="' + FontKkuSite.RUNTIME + '" data-fonts="' + id + '"></script>']),
       "<style>",
       "  body { margin: 7vw; background: #ffda72; color: #182c76; }",
       "  h1 { font: inherit; text-align: center; overflow-wrap: anywhere; }",
@@ -188,6 +193,37 @@
       '<h1><font-kku class="title"' + attr + ' size="clamp(36px, 10vw, 128px)" wrap-unit="glyph">' + title + "</font-kku></h1>",
       "</html>"
     ].join("\n");
+  }
+
+  // 스크립트는 버튼을 누른 경우에만 읽는다. 압축을 풀어 연 페이지도 같은 패키지로 저장한다.
+  async function standalone() {
+    const button = get("save-offline");
+    const note = get("offline-status");
+    const current = version;
+    button.disabled = true;
+    note.hidden = false;
+    note.textContent = "지금 쓰는 폰꾸와 배치를 담고 있어요.";
+    try {
+      if (!window.FontKkuTitleAssets) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "./device-runtime.local.js";
+          script.onload = () => { script.remove(); resolve(); };
+          script.onerror = () => { script.remove(); reject(new Error("offline")); };
+          document.head.appendChild(script);
+        });
+      }
+      if (version !== current || !get("code").open) { note.hidden = true; return; }
+      const assets = window.FontKkuTitleAssets;
+      if (!assets) throw new Error("offline");
+      const file = new Blob([code(assets)], {type:"text/html;charset=utf-8"});
+      tools.download(file, "폰꾸-제목-오프라인.html");
+      note.textContent = "받은 파일을 브라우저로 열어 보세요. 다른 기기로 이 파일만 보내도 됩니다.";
+    } catch (_) {
+      note.textContent = "폰꾸를 담지 못했어요. 연결을 확인하거나 압축을 모두 푼 폴더에서 다시 시도해 주세요.";
+    } finally {
+      button.disabled = false;
+    }
   }
 
   // 한글 글꼴을 쓸 수 없을 때도 이 제목의 원문을 그대로 읽고 입력할 수 있게 한다.
@@ -233,12 +269,16 @@
   // 편집 중인 문장은 주소에 넣지 않는다. 방문자가 직접 만든 주소에만 작업 설정이 담긴다.
   buttons("open", id => {
     if (!valid()) return;
-    if (id === "code") get("html").textContent = code();
+    if (id === "code") {
+      get("html").textContent = code();
+      get("offline-status").hidden = true;
+    }
     get(id).showModal();
   });
   buttons("close", (_, button) => button.closest("dialog").close());
   get("copy").onclick = () => valid() && copy(state.text, "꾸미기 전의 원문을 복사했어요.");
   get("copy-code").onclick = () => copy(get("html").textContent, "웹용 코드를 복사했어요.");
+  get("save-offline").onclick = standalone;
   get("save-code").onclick = () => tools.download(new Blob([get("html").textContent], {type:"text/html;charset=utf-8"}), "폰꾸-제목.html");
   get("copy-tool").onclick = () => copy(shareAddress, "도구 주소만 복사했어요.");
   get("copy-result").onclick = async () => {
@@ -274,7 +314,10 @@
   };
 
   const studio = get("studio");
-  if (hasStudio) {
+  if (local) {
+    studio.hidden = true;
+    get("delivery").textContent = "파일로 열면 작업실이 설정을 받기 어려워요. 아래에서 작업을 저장하고, 사이트에서 이 도구로 다시 여세요.";
+  } else if (hasStudio) {
     studio.href = "./font-studio.html?page=design#device";
     get("delivery").textContent = "같은 탭에서 작업실로 이어 가면 문장과 설정을 가져가요.";
     studio.onclick = event => {

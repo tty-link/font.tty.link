@@ -6,6 +6,7 @@ No font-kku source checkout, npm command, or network request is used.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import hashlib
 import html
@@ -303,6 +304,17 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
                 text = text.replace("{{DEVICE_STUDIO}}", "yes" if supported else "no")
             data = text.encode()
         files[name] = data
+    # file://에서도 사용자가 한 장짜리 HTML을 요청할 때만 읽는다. 설치된 판과 다른
+    # 공개 CDN을 거치거나 브라우저에서 로컬 파일을 fetch할 필요가 없다.
+    if b'id="df-save-offline"' in files.get("device-font.html", b""):
+        name = "device-runtime.local.js"
+        if name in files:
+            raise ValueError(f"src/{name} is reserved for offline titles")
+        assets = {"LICENSE": package["LICENSE"].decode()}
+        for path in ("font-kku.js", "font-kku.css", "profiles/sebul.css", "profiles/gothic.css", "profiles/jikgyeol.css"):
+            mime = "text/javascript" if path.endswith(".js") else "text/css"
+            assets[path] = f"data:{mime};charset=utf-8;base64," + base64.b64encode(package[path]).decode("ascii")
+        files[name] = ("window.FontKkuTitleAssets=" + json.dumps(assets, ensure_ascii=False) + ";\n").encode()
     # file://에서 fetch가 막히는 브라우저용 사본. 웹에서는 기존 JSON과 개별 HTML만 읽는다.
     if "examples/index.json" in files:
         sources = {"./" + name: data.decode() for name, data in files.items()
