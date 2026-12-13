@@ -34,7 +34,7 @@
     var params = new URLSearchParams(location.hash.slice(1));
     var state = Object.assign({}, DEFAULTS);
     if (params.has("t")) {
-      state.text = params.get("t").replace(/[\r\n]+/g, " ").slice(0, W.SIGN_LIMIT).replace(/[\uD800-\uDBFF]$/, "");
+      state.text = params.get("t").replace(/[\r\n]+/g, " ");
     }
     state.font = W.restoreFont(params.get("f"), null, DEFAULTS.font);
     if (MODES.indexOf(params.get("m")) !== -1) {
@@ -89,6 +89,8 @@
     var state = signData(data);
     var work = document.querySelector("[data-sign-app]");
     if (state.text.length > W.SIGN_LIMIT) {
+      // 잘린 문장을 새 공유 주소로 덮어쓰지 않는다. 다음 주소에서는 편집기부터 다시 연다.
+      if (source === "local") window.addEventListener("hashchange", function () { location.reload(); }, { once: true });
       work.hidden = true;
       var warning = document.querySelector("[data-writing-error]");
       warning.hidden = false;
@@ -383,6 +385,10 @@
       clearTimeout(hashTimer);
       hashTimer = 0;
       var next = readHash();
+      if (next.text.length > W.SIGN_LIMIT) {
+        location.reload();
+        return;
+      }
       var textChanged = next.text !== state.text;
       state = next;
       if (textChanged) {

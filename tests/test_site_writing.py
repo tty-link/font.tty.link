@@ -555,3 +555,21 @@ def test_writing_picture_font_joins_notes_signs_and_shared_copies(request, engin
             expect_picture_font(reader, "[data-memo-paper] .kk-line", font)
             expect(reader.locator("[data-memo-paper] textarea")).to_have_value("아침 산책")
         preserved(page)
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_writing_legacy_sign_refuses_partial_text_and_recovers(request, engine, server_url):
+    with request.getfixturevalue(engine).new_page() as page:
+        bare = urljoin(server_url, "sign.html?hangul-font=none")
+        exact = "봄" * 198 + "🌱"
+        excess = "봄" * 199 + "🌱"
+        error = page.locator("[data-writing-error]")
+        for text, too_long in [(excess, True), (exact, False), ("가" * 201, True), ("다시 열린 전광판", False)]:
+            page.goto(bare + "#t=" + text + "&m=static")
+            if too_long:
+                expect(error).to_contain_text("200", timeout=4000)
+                expect(page.locator("[data-sign-app]")).to_be_hidden()
+            else:
+                expect(page.locator("[data-sign-text]")).to_have_attribute("data-source", text)
+                expect(error).to_be_hidden()
+            assert parse_qs(urlsplit(page.url).fragment)["t"] == [text]
