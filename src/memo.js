@@ -8,7 +8,6 @@
   const { tr } = W;
   const $ = selector => document.querySelector(selector);
   const STORAGE_KEY = "font-kku-memo";
-  const FONTS = { "sprite-system": "", pixel: "", dojang: "paper", chalk: "board" };
   const SIZES = ["24", "34", "46"];
 
   window.FontKkuDemo.renderNav("memo");
@@ -22,8 +21,7 @@
   }
 
   function normalize(value, penId) {
-    const font = typeof value.font === "string" && Object.prototype.hasOwnProperty.call(FONTS, value.font) ? value.font :
-      penId ? W.PEN : "sprite-system";
+    const font = W.restoreFont(value.font, penId, "sprite-system");
     return {
       text: typeof value.text === "string" ? value.text : "",
       font,
@@ -121,7 +119,8 @@
     }
 
     function tone() {
-      if (FONTS[state.font]) paper.dataset.tone = FONTS[state.font];
+      const tone = window.FontKkuThemes?.fonts?.[state.font]?.tone;
+      if (tone === "board" || tone === "paper") paper.dataset.tone = tone;
       else paper.removeAttribute("data-tone");
       $("[data-memo-image]").hidden = !activePen();
     }
@@ -223,25 +222,28 @@
       actions.invalidate();
     });
 
+    const syncFont = W.fontPicker(font => changeLook({ font }));
+
+    function changeLook(patch) {
+      Object.assign(state, patch);
+      applyLook();
+      queueSave();
+      actions.invalidate();
+    }
+
     function applyLook() {
       editor.setFont(activePen() ? "sprite-system" : state.font, activePen());
       editor.root.style.setProperty("--kk-editor-size", state.size + "px");
       tone();
-      W.pressGroup("[data-font-choices]", "data-font", state.font);
+      syncFont(state.font);
       W.pressGroup("[data-sizes]", "data-size", state.size);
       editor.relayout();
     }
 
-    for (const [group, attr] of [["font-choices", "font"], ["sizes", "size"]]) {
-      $("[data-" + group + "]").addEventListener("click", event => {
-        const button = event.target.closest("button[data-" + attr + "]");
-        if (!button || button.hidden) return;
-        state[attr] = button.dataset[attr];
-        applyLook();
-        queueSave();
-        actions.invalidate();
-      });
-    }
+    $("[data-sizes]").addEventListener("click", event => {
+      const button = event.target.closest("button[data-size]");
+      if (button) changeLook({ size: button.dataset.size });
+    });
 
     W.clearButton(editor);
     const keyboard = W.keyboard(editor, true);

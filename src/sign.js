@@ -11,7 +11,6 @@
 
   window.FontKkuDemo.renderNav("sign");
 
-  var FONTS = ["pixel", "sprite-system", "dojang", "chalk"];
   var MODES = ["scroll", "blink", "static"];
   var DEFAULTS = {
     text: "어서 오세요 · 폰꾸 전광판",
@@ -37,9 +36,7 @@
     if (params.has("t")) {
       state.text = params.get("t").replace(/[\r\n]+/g, " ").slice(0, W.SIGN_LIMIT).replace(/[\uD800-\uDBFF]$/, "");
     }
-    if (FONTS.indexOf(params.get("f")) !== -1) {
-      state.font = params.get("f");
-    }
+    state.font = W.restoreFont(params.get("f"), null, DEFAULTS.font);
     if (MODES.indexOf(params.get("m")) !== -1) {
       state.mode = params.get("m");
     } else if (reduceMotion) {
@@ -78,7 +75,7 @@
     if (!data) return readHash();
     var state = Object.assign({}, DEFAULTS);
     state.text = data.text.replace(/\n+/g, " ");
-    state.font = FONTS.indexOf(data.font) >= 0 ? data.font : data.pen ? W.PEN : DEFAULTS.font;
+    state.font = W.restoreFont(data.font, data.pen, DEFAULTS.font);
     state.layout = data.layout;
     state.mode = MODES.indexOf(data.mode) >= 0 ? data.mode : reduceMotion ? "static" : DEFAULTS.mode;
     state.speed = clampInt(data.speed, 1, 10, DEFAULTS.speed);
@@ -301,7 +298,7 @@
 
     // ── 조작 ─────────────────────────────────────────────────
     function syncControls() {
-      W.pressGroup("[data-font-choices]", "data-font", state.font);
+      syncFont(state.font);
       W.pressGroup("[data-modes]", "data-mode", state.mode);
       W.pressGroup("[data-dot-choices]", "data-dot", state.dots);
       W.pressGroup("[data-colors]", "data-color", state.color);
@@ -319,10 +316,7 @@
       writeHash();
     }
 
-    document.querySelector("[data-font-choices]").addEventListener("click", function (event) {
-      var button = event.target.closest("[data-font]");
-      if (button && !button.hidden) change({ font: button.getAttribute("data-font") });
-    });
+    var syncFont = W.fontPicker(function (font) { change({ font: font }); });
     document.querySelector("[data-modes]").addEventListener("click", function (event) {
       var button = event.target.closest("[data-mode]");
       if (button) change({ mode: button.getAttribute("data-mode") });

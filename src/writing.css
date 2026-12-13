@@ -31,12 +31,41 @@
   color: var(--k-ink-2);
 }
 
-.writing-page :is(.k-btn, .app-mode, .k-chips button) {
+.writing-page :is(.k-btn, .app-mode, .k-chips button, .writing-fonts) {
   line-height: 1.25;
   font-size: .88rem;
 }
 
-.writing-page :is(button, a, summary, input, textarea):focus-visible {
+.writing-fonts {
+  max-inline-size: 100%;
+  padding-inline: .75rem;
+  border-color: var(--tool-green);
+}
+
+/* WebKit의 기본 선택기는 높이가 21px로 고정된다. 다른 단추와 터치 영역을 맞춘다. */
+@media not (forced-colors: active) {
+  .writing-page .k-chips .writing-fonts {
+    appearance: none;
+    padding-inline-end: 2rem;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-size: .35rem .35rem;
+    background-position: right 1rem center, right .65rem center;
+    background-repeat: no-repeat;
+  }
+}
+
+.writing-fonts.is-selected {
+  background-color: var(--tool-green);
+  color: white;
+}
+
+.writing-fonts option {
+  background: var(--k-paper);
+  color: var(--k-ink);
+}
+
+.writing-page :is(button, a, summary, input, textarea, select):focus-visible {
   outline: 3px solid var(--k-blue);
   outline-offset: 3px;
 }
@@ -195,6 +224,12 @@
 
 .writing-preview font-kku {
   max-inline-size: 100%;
+}
+
+.writing-preview font-kku[font="chalk"] {
+  background: #24392f;
+  color: white;
+  padding-inline: .25rem;
 }
 
 .writing-share,
@@ -370,7 +405,7 @@
     gap: .5rem .65rem;
   }
 
-  .writing-page :is(.k-chips button, .app-mode, .k-btn) {
+  .writing-page :is(.k-chips button, .app-mode, .k-btn, .writing-fonts) {
     padding-inline: .7rem;
     font-size: .81rem;
   }
@@ -435,7 +470,7 @@
     margin-inline-start: 0;
   }
 
-  .writing-page .k-chips button {
+  .writing-page :is(.k-chips button, .writing-fonts) {
     min-block-size: 2.35rem;
     padding-inline: .6rem;
   }

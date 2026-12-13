@@ -429,3 +429,129 @@ def test_writing_many_lines_keep_caret_and_unicode_text(page, server_url):
     }""", timeout=5000)
     assert download(page, "[data-memo-download]").decode() == text + "한글"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def expect_picture_font(page, selector, font):
+    host = page.locator(selector).first
+    expect(host).to_have_attribute("data-fy-font", font)
+    expect(host).to_have_attribute("data-fy-material", "sprite")
+    page.wait_for_function(
+        "selector => FontKku.fontInfo(document.querySelector(selector))?.loaded",
+        arg=selector,
+    )
+    painted = sprite_painted(page, selector)
+    assert painted["nodes"] and painted["sheet"] and not painted["bad"] and not painted["unpainted"]
+
+
+def test_writing_picture_font_list_is_lazy_and_matches_the_package(page, server_url):
+    page.set_viewport_size({"width": 320, "height": 740})
+    requested = set()
+    page.on("request", lambda request: requested.add(urlsplit(request.url).path))
+    page.goto(urljoin(server_url, "memo.html?hangul-font=device"))
+    page.evaluate("FontKkuMemo.editor.setValue('봄날의 한글')")
+    choices = page.locator("[data-more-fonts]")
+    ids = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
+    if not ids:
+        expect(choices).to_be_hidden()
+        # 공개 패키지에서 아직 없는 글꼴의 주소를 받아도 글이 사라지면 안 된다.
+        page.goto(urljoin(server_url, "sign.html#t=오늘도&f=ascii&m=static"))
+        expect(page.locator("[data-sign-text]")).to_have_attribute("data-source", "오늘도")
+        expect_picture_font(page, "[data-sign-text]", "pixel")
+        expect(page.locator("[data-font-fallback]")).to_be_visible()
+        page.evaluate("location.hash = 't=오늘도&f=chalk&m=static'")
+        expect_picture_font(page, "[data-sign-text]", "chalk")
+        expect(page.locator("[data-font-fallback]")).to_be_hidden()
+        assert "/lib/profiles/ascii.css" not in requested
+        return
+
+    expect(choices).to_be_visible()
+    assert all("/lib/profiles/" + f + ext not in requested for f in ids for ext in (".css", ".svg"))
+    for font in ids:
+        choices.select_option(font)
+        expect_picture_font(page, "[data-memo-paper] .kk-line", font)
+        expect(page.locator("[data-font-choices] [aria-pressed=true]")).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    expect(choices).to_have_value(ids[-1])
+    expect_picture_font(page, "[data-memo-paper] .kk-line", ids[-1])
+    page.click("[data-font-choices] [data-font=chalk]")
+    expect(choices).to_have_value("")
+    expect(page.locator("[data-memo-paper]")).to_have_attribute("data-tone", "board")
+
+
+def test_writing_picture_font_sign_hash_changes_in_place(page, server_url):
+    page.set_viewport_size({"width": 320, "height": 740})
+    page.goto(urljoin(server_url, "sign.html?hangul-font=none#t=아침&f=missing&m=static"))
+    expect_picture_font(page, "[data-sign-text]", "pixel")
+    expect(page.locator("[data-font-fallback]")).to_contain_text("default font")
+    more = page.locator("[data-more-fonts]")
+    ids = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
+    for font in [*ids, "sprite-system", "dojang", "chalk", "pixel"]:
+        page.evaluate("id => { location.hash = 't=아침&f=' + id + '&m=static'; }", font)
+        expect_picture_font(page, "[data-sign-text]", font)
+        expect(page.locator("[data-font-fallback]")).to_be_hidden()
+        expect(more).to_have_value(font if font in ids else "")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(page.locator("[data-sign-editor] input")).to_have_value("아침")
+    assert_no_system_hangul(page, "sign", "sign.html?hangul-font=none")
+
+
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_writing_picture_font_joins_notes_signs_and_shared_copies(request, engine, server_url):
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(viewport={"width": 360, "height": 800}, reduced_motion="reduce") as page:
+        seed(page, server_url)
+        page.evaluate("pen => KkuTools.send('memo.html', {text:'아침\\n산책', pen})", PEN)
+        expect(page.locator("[data-memo-app]")).to_have_attribute("data-source", "tab")
+        expect(page.locator("[data-font=handwriting]")).to_have_attribute("aria-pressed", "true")
+        choices = page.locator("[data-more-fonts]")
+        ids = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
+        font = "golmok" if "golmok" in ids else "dojang"
+        if ids:
+            expect(choices).to_have_accessible_name(f"{len(ids)} more fonts")
+            assert choices.bounding_box()["height"] >= 34
+            page.locator("[data-writing-share] summary").click()
+            page.locator("[data-share-pen]").check()
+            choices.select_option(font)
+            expect(page.locator("[data-share-pen]")).not_to_be_checked()
+            page.reload()
+            expect(choices).to_have_value(font)
+            page.click("[data-font-choices] [data-font=handwriting]")
+            expect(choices).to_have_value("")
+            expect(page.locator("[data-share-pen]")).not_to_be_checked()
+            expect(page.locator("[data-memo-paper] .kk-line").first).to_have_attribute("jamo-set", "pen-memo")
+            choices.select_option(font)
+        else:
+            page.click(f"[data-font-choices] [data-font={font}]")
+        expect_picture_font(page, "[data-memo-paper] .kk-line", font)
+        expect(page.locator("[data-pen-layer]")).to_have_count(0)
+        note = result_link(page)
+        assert "pen" not in page.evaluate("url => KkuTools.unpack('m1', new URL(url).hash)", note)
+        with browser.new_page() as reader:
+            reader.goto(note)
+            expect_picture_font(reader, "[data-memo-read] font-kku", font)
+            expect(reader.locator("[data-memo-read] font-kku")).to_have_count(2)
+            reader.click("[data-memo-edit]")
+            expect_picture_font(reader, "[data-memo-paper] .kk-line", font)
+        page.click('[data-send="sign.html"]:not([data-confirm-line])')
+        expect_picture_font(page, "[data-sign-preview] font-kku", font)
+        page.click("[data-confirm-line]")
+        expect_picture_font(page, "[data-sign-text]", font)
+        assert received(page)["text"] == "아침 산책"
+        assert "pen" not in received(page)
+        if ids:
+            expect(choices).to_have_value(font)
+            font = ids[0]
+            choices.select_option(font)
+            expect_picture_font(page, "[data-sign-text]", font)
+        if engine == "browser":
+            assert_no_system_hangul(page, "sign", "sign.html?hangul-font=none")
+        sign = result_link(page)
+        assert parse_qs(urlsplit(sign).fragment)["f"] == [font]
+        with browser.new_page() as reader:
+            reader.goto(sign)
+            expect_picture_font(reader, "[data-sign-text]", font)
+            reader.click('[data-send="memo.html"]')
+            expect_picture_font(reader, "[data-memo-paper] .kk-line", font)
+            expect(reader.locator("[data-memo-paper] textarea")).to_have_value("아침 산책")
+        preserved(page)

@@ -304,3 +304,13 @@ def test_api_and_app_labels(page, server_url):
           b.dataset.font === "handwriting" ? b.textContent === "손글씨" && b.hidden :
           b.textContent === FontKkuThemes.fonts[b.dataset.font].name
         )""")
+        more = page.locator("[data-more-fonts]")
+        lineup = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
+        if lineup:
+            expect(more).to_be_visible()
+            assert more.evaluate("el => Array.from(el.options).slice(1).map(o => o.value)") == lineup
+            assert more.evaluate("""el => Array.from(el.options).slice(1).every(o =>
+              o.textContent === FontKkuThemes.fonts[o.value].name
+            )""")
+        else:
+            expect(more).to_be_hidden()
