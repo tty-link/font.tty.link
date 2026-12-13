@@ -29,10 +29,9 @@
     write(settingsKey + active.world.id, JSON.stringify(value));
   }
 
-  function asset(world, file) {
-    const path = "./worlds/" + world.id + "/" + file;
+  function asset(path) {
     if (urls.has(path)) return urls.get(path);
-    const css = file.endsWith(".css");
+    const css = path.endsWith(".css");
     const promise = new Promise((resolve, reject) => {
       const el = document.createElement(css ? "link" : "script");
       if (css) { el.rel = "stylesheet"; el.href = path; }
@@ -289,8 +288,10 @@
       mount.dataset.loading = world.name;
     }
     try {
+      const folder = "./worlds/" + world.id + "/";
       const [design] = await Promise.all([
-        previews.load(world), asset(world, "style.css"), asset(world, "main.js")
+        previews.load(world), asset(folder + "style.css"), asset(folder + "main.js"),
+        world.handwriting && asset("./handwriting-pad.js")
       ]);
       if (token !== request) return;
       if (mode === "auto" && (started !== idleVersion || !canRotate())) return;

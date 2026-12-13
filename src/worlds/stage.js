@@ -26,14 +26,18 @@
   const originals = new Map([["world-square", square], ["world-round", rounded], ["product-two", minimal], ["product-three", tilted]]);
   const boxOptions = { frame:"box", cap:"butt", join:"miter" };
 
+  function register(id, cells, options, width) {
+    if (sets.has(id)) return;
+    FK.registerJamo(id, cells, options);
+    sets.set(id, { cells, options, width });
+  }
   function setOf(id) {
     if (!sets.has(id)) {
       if (originals.has(id)) {
         const cells = originals.get(id);
         const hand = id.startsWith("product-");
         const options = hand ? {frame:"box", cap:"round", join:"round"} : boxOptions;
-        FK.registerJamo(id, cells, options);
-        sets.set(id, { cells, options, width:hand ? "0.091em" : "0.116em" });
+        register(id, cells, options, hand ? "0.091em" : "0.116em");
       } else {
         sets.set(id, FontKkuLandingSets.register(id));
       }
@@ -104,7 +108,7 @@
       FK.upgrade(letters);
       word = letters;
       ink = { set, width, color:options.color, seed:options.seed };
-      onInk({jamoSet:id, width, text:rawText});
+      onInk({jamoSet:id, width, text:rawText, label:options.label});
       if (options.color) letters.style.color = options.color;
 
       return letters;
@@ -198,5 +202,5 @@
       }
     };
   }
-  window.WorldStage = { mount, setOf, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
+  window.WorldStage = { mount, setOf, register, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
 })();

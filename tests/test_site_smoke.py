@@ -478,7 +478,7 @@ def test_worlds_stages_and_maker(page, smoke_target):
     expect(page.locator(".glowing [part~=jongseong]")).to_have_count(3)
     expect(page.locator('.glowing [data-sprite-jamo="ㅁ"]')).to_have_count(2)
     ids = page.evaluate("FontKkuWorlds.worlds.map(w => w.id)")
-    assert set(ids) >= {"universe", "factory", "playground", "magazine", "anatomy", "museum", "vending"}
+    assert set(ids) >= {"universe", "factory", "playground", "magazine", "anatomy", "museum", "vending", "notebook"}
     for i in range(len(ids)):
         key = ids[(ids.index("universe") + i) % len(ids)]
         expect(page.locator(".wh-home")).to_have_attribute("data-world", key)

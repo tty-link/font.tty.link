@@ -2,7 +2,6 @@
  * 편집 파일에만 더 붙인다. 저장한 그림은 덮어 그리지 않고 칸 단위로 교체한다. */
 (function (G, Pad, Kit) {
   "use strict";
-  const { sample } = Pad;
   const base = G.simple.slice(0, 2);
   const maxPathLength = 32 * 1024 * 1024;
   const sizeOf = cell => cell ? cell.shapes.reduce((n, path) => n + path.length, 0) : 0;
@@ -13,7 +12,7 @@
   });
 
   function samplePen(n, text = "고마운 사람") {
-    const cells = Object.fromEntries(G.simple.slice(0, n).map(key => [key, sample[key]]));
+    const cells = Pad.sampleCells(n);
     return { ...empty(text), name: "고마운 손글씨", cells };
   }
   function foundation(pen) {

@@ -46,7 +46,7 @@ def test_films_all_worlds_play_once_then_edit(request, engine, server_url):
             transcript = page.locator(".wf-transcript p").all_text_contents()
             assert len(set(transcript)) >= 4 and all(transcript)
             concept = {"universe":"받침", "museum":"ㅁ", "factory":"도장", "anatomy":"모음",
-                       "playground":"받침", "vending":"042", "magazine":"TTF"}
+                       "playground":"받침", "vending":"042", "magazine":"TTF", "notebook":"11,172자"}
             if name in concept:
                 assert concept[name] in "".join(transcript)
             # 정지 중 직접 움직인 위치도 자막과 그림 양쪽에 적용된다.
@@ -71,7 +71,8 @@ def test_films_all_worlds_play_once_then_edit(request, engine, server_url):
             expect(page.locator("#try-font")).to_be_focused()
             expect(page.locator(".wh-input")).to_be_in_viewport()
             examples = {"factory":"마음 봄", "museum":"엄마 고마워", "playground":"쿵짝쿵",
-                        "vending":"하하하", "anatomy":"봄밤", "universe":"별밤", "magazine":"봄날"}
+                        "vending":"하하하", "anatomy":"봄밤", "universe":"별밤", "magazine":"봄날",
+                        "notebook":"고마운 사람"}
             expect(page.locator(".wh-input input")).to_have_value(examples.get(name, "꿈이 피는 봄"))
             expect(page.locator(".wh-action")).to_be_visible()
             expect(page.locator(".wh-feature")).to_have_count(6)

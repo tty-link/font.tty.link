@@ -313,7 +313,7 @@
     });
     if (!files) find("[data-font-files]").textContent = "작업실에서 이어 그린 뒤 글꼴 파일로 내보내세요.";
     function onInk(next) {
-      ink = {...next, label:names[next.jamoSet] || "내 글씨"};
+      ink = {...next, label:next.label || names[next.jamoSet] || "내 글씨"};
       find("[data-face-name]").textContent = ink.label + " · 한글 윤곽";
       files?.refresh();
       proof();

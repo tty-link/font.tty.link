@@ -9,7 +9,7 @@
   const initials = common.slice(0, 19);
   const vowels = common.slice(19);
   const finals = ["", ..."ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"];
-  const simple = [..."ㅡㅇㅣㆍㄴㅅㄱㅁ"];
+  const simple = window.HandwritingPad.simple;
   const roles = [
     ...initials.map(j => "초" + j), ...vowels, ...finals.slice(1).map(j => "종" + j),
   ];

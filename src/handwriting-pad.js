@@ -193,5 +193,10 @@
     return show;
   }
 
-  window.HandwritingPad = { attach, drawing, sample };
+  // 첫 두 칸, 추가 순서, 그림은 홈 시연과 손글씨 도구 양쪽에서 같다.
+  const simple = Object.freeze(Object.keys(sample));
+  function sampleCells(count) {
+    return Object.fromEntries(simple.slice(0, count).map(key => [key, sample[key]]));
+  }
+  window.HandwritingPad = { attach, drawing, sample, simple, sampleCells };
 })();
