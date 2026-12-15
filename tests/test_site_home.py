@@ -50,17 +50,21 @@ def test_home_previews_ime_without_saving_unfinished_text(request, engine, serve
 def test_magazine_short_vowel_strokes_remain_visible(page, server_url):
     page.set_viewport_size({"width": 1348, "height": 850})
     page.goto(server_url + "#world=magazine")
-    page.locator(".wh-input input").fill("ㅏㅓㅜ")
-    # ㅏ와 ㅓ는 기둥 옆으로, ㅜ는 아래로 짧은 획이 기둥 굵기 이상 나와야 한다.
-    for vowel in "ㅏㅓㅜ":
-        glyph = page.locator(f'.wh-letters [part~=glyph][data-source="{vowel}"]')
+    page.locator(".wh-input input").fill("무슨 말을 하는거지?")
+    # 독립 자모와 음절 속 모음은 크기가 다르다. 실제 제목에서 모음 자리만 잘라
+    # ㅏ·ㅓ는 옆으로, ㅜ는 아래로 기둥 굵기 이상의 짧은 획이 남는지 본다.
+    for letter in "말거무":
+        glyph = page.locator(f'.wh-letters [part~=glyph][data-source="{letter}"]')
         with Image.open(BytesIO(glyph.screenshot())) as image:
             mask = image.convert("RGB").getchannel("G").point(lambda v: 255 if v > 150 else 0)
-            if vowel == "ㅜ":
-                mask = mask.transpose(Image.Transpose.ROTATE_90)
+            w, h = mask.size
+            if letter == "무":
+                mask = mask.crop((0, round(h * .38), w, h)).transpose(Image.Transpose.ROTATE_90)
+            else:
+                mask = mask.crop((round(w * .55), 0, w, round(h * .60)))
             left, top, right, _ = mask.getbbox()
             stem = mask.crop((left, top + 4, right, top + 5)).getbbox()
-            assert stem and right - left >= 2 * (stem[2] - stem[0]), vowel
+            assert stem and right - left >= 2 * (stem[2] - stem[0]), letter
 
 
 @pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
