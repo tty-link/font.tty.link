@@ -33,6 +33,7 @@ export declare const applyJamoSeeds: API["applyJamoSeeds"];
 export declare const hasHangulFont: API["hasHangulFont"];
 export declare const registerJamo: API["registerJamo"];
 export declare const jamoSets: API["jamoSets"];
+export declare const registerSpriteSheet: API["registerSpriteSheet"];
 export declare const registerDesign: API["registerDesign"];
 export declare const validateDesign: API["validateDesign"];
 export declare const unregisterDesign: API["unregisterDesign"];

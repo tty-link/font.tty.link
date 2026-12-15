@@ -18,6 +18,8 @@ export interface FontPackage {
   manifest: {
     id: string;
     name: string;
+    /** The studio recomputes automatic names after drawing edits. Older packages omit this field. */
+    nameMode?: "auto" | "manual";
     base?: { id: string; rev?: string };
     runtime: { version: string | null };
     layouts?: Record<string, string>;
@@ -280,6 +282,50 @@ export interface StudioApiCalls {
   "draw.importSvg"(cells: Record<string, string> | { key: string; svg: string }[] | string, options?: { dryRun?: boolean; label?: string }):
     { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; cells: { key: string | null; ok: boolean; shapes: number; warnings: unknown[]; rejected: unknown[];
       index?: number; state?: "new" | "overwrite" | "unknown" | "duplicate" | "skipped" | "refused"; from?: string | null }[]; rev: string };
+  /** Mixed-source design status, role assignments, fallback diagnostics, hidden dependencies, and export eligibility (PLAN-SOURCE-001 S3). */
+  "design.info"(options?: { text?: string }):
+    { ok: boolean; refused: StudioRefusal[]; applied: boolean; isMixed: boolean; design: Record<string, unknown> | null;
+      assignments: Record<string, unknown> | null; analysis: Record<string, unknown> | null; exportEligibility: Record<string, unknown> | null; rev: string };
+  /** Explicitly opt into draft-mixed without silently overwriting legacy single-mode designs. Records one timeline entry. */
+  "design.enableMixed"(options?: { dryRun?: boolean; label?: string; id?: string; idSuffix?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; design: Record<string, unknown> | null;
+      backup: Record<string, unknown> | null; converted: boolean; warnings?: unknown[]; rev: string };
+  /** Assign a source for initial/medial/final/standalone/default role. Refuses with MIXED_OPT_IN_REQUIRED on legacy single-mode designs unless allowMixed is true. */
+  "design.setRoleSource"(request: { role: "initial" | "medial" | "final" | "standalone" | "default"; spec: Record<string, unknown> | null;
+    allowMixed?: boolean; dryRun?: boolean; label?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; sourceId: string | null; converted: boolean;
+      backup?: Record<string, unknown> | null; design: Record<string, unknown> | null; analysis?: Record<string, unknown> | null; rev: string };
+  /** Update fallback source chain and primitive fallback policy. Records one timeline entry. */
+  "design.setFallback"(request: { sourceIds?: string[]; allowPrimitive?: boolean; onComposeFailure?: "error" | "direct" | "primitive";
+    dryRun?: boolean; label?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; design: Record<string, unknown> | null;
+      analysis?: Record<string, unknown> | null; rev: string };
+  /** Check TTF/WOFF export eligibility using aligned refusal codes (EXPORT_MIXED_UNSUPPORTED / EXPORT_DYNAMIC_UNSUPPORTED / EXPORT_UNSUPPORTED_FACE). */
+  "design.exportCheck"(options?: { text?: string }):
+    { ok: boolean; refused: StudioRefusal[]; eligibility: Record<string, unknown> | null; hiddenDependencies: unknown[]; rev: string };
+  /** Apply a per-jamo or recipe-part source override (PLAN-SOURCE-001 S4 precision controls). Records one timeline entry. */
+  "design.setPartOverride"(request: { jamo: string; role?: "initial" | "medial" | "final" | "standalone" | null; recipe?: string | null;
+    part?: string | null; sourceId?: string; sourceSpec?: Record<string, unknown>; method?: "auto" | "direct" | "compose";
+    partMethod?: "auto" | "direct" | "compose"; allowMixed?: boolean; dryRun?: boolean; label?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; ruleId: string | null; sourceId: string | null; converted: boolean;
+      design: Record<string, unknown> | null; analysis?: Record<string, unknown> | null; rev: string };
+  /** Assign symbol/character candidate material (e.g. #, -, ;, |, $) for a jamo with optional deterministic preview seed and lock (PLAN-SOURCE-001 S4). */
+  "design.setSymbolMaterial"(request: { jamo: string; candidates?: (string | { id?: string; text: string })[]; text?: string;
+    role?: "initial" | "medial" | "final" | "standalone" | null; sourceId?: string; family?: string; weight?: number;
+    selected?: string; locked?: boolean; seed?: string; jamoSeeds?: boolean; recipe?: string; part?: string;
+    assignRule?: boolean; allowMixed?: boolean; dryRun?: boolean; label?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; sourceId: string | null; converted: boolean;
+      design: Record<string, unknown> | null; analysis?: Record<string, unknown> | null; rev: string };
+  /** Confirm borrowed sprite slice bounds (inkBox/anchor/margin/fit) and flip boundsConfirmed to true (PLAN-SOURCE-001 S6). */
+  "design.confirmSpriteBounds"(request: { sourceId: string; sliceKey: string; inkBox?: [number, number, number, number];
+    anchor?: [number, number]; margin?: [number, number, number, number]; fit?: "preserve-aspect" | "allow-anisotropic";
+    rotate?: number; confirm?: boolean; dryRun?: boolean; label?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; sourceId: string | null; sliceKey: string | null;
+      slice: Record<string, unknown> | null; design: Record<string, unknown> | null; analysis?: Record<string, unknown> | null; rev: string };
+  /** Non-destructively revert a borrowed sprite source back to original sprite/fallback without modifying sheet assets (PLAN-SOURCE-001 S6). */
+  "design.revertSpriteBorrow"(request: { sourceId: string; fallbackSourceId?: string; dryRun?: boolean; label?: string }):
+    { applied: boolean; dryRun?: boolean; refused: StudioRefusal[]; removedSourceId: string | null; replacementSourceId?: string | null;
+      clearedRoles?: string[]; droppedRules?: string[]; design: Record<string, unknown> | null; analysis?: Record<string, unknown> | null; rev: string };
 }
 
 export type StudioApiMethod = keyof StudioApiCalls;

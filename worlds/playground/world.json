@@ -1,7 +1,7 @@
 {
   "id": "playground",
   "name": "한글 놀이터",
-  "description": "글자를 당기고 놓으며 자모의 움직임을 바꿉니다.",
+  "description": "말이 바뀌어도 받침만 같은 박자로 뜁니다.",
   "order": 30,
   "category": [
     "상호작용"
@@ -11,15 +11,16 @@
     "use",
     "build",
     "make",
-    "edit"
+    "edit",
+    "export"
   ],
   "lead": "express",
   "appearance": "dark",
   "releasedOn": "2026-12-12",
   "status": "published",
   "aliases": [],
-  "title": "한 글자 안에서\n따로 놀아요",
-  "intro": "폰꾸로 만든 한글 글꼴은 자모마다 따로 움직여요. 문장을 넣고 받침만 튕겨 보세요.",
+  "title": "받침으로 박자를 맞춰요",
+  "intro": "말이 바뀌어도 받침만 같은 박자로 뜁니다.",
   "action": "받침 튕기기",
   "colors": [
     "#52239e",
@@ -27,5 +28,6 @@
     "#d5ff56",
     "#ff9f8f",
     "#8c55d6"
-  ]
+  ],
+  "teaser": "쿵짝쿵"
 }

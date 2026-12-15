@@ -1,0 +1,74 @@
+/* 도구와 그 도구에서 얻는 결과를 함께 보여 주는 목차 */
+.dir-head { margin-block: clamp(2rem, 5vw, 4rem) 2rem; }
+.dir-eyebrow { color: var(--tool-accent); font-size: .94rem; font-weight: 750; }
+.dir-head h1 { margin: .5rem 0 1.5rem; font-size: clamp(2.1rem, 5.2vw, 4.6rem); letter-spacing: -.067em; line-height: 1.16; }
+.dir-head h1 span { color: var(--tool-accent); }
+.dir-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.dir-filters button {
+  min-height: 42px; border-radius: 25px; border: 1px solid #dcded3;
+  padding: .52rem 1rem; background: white; font: 650 .95rem var(--k-sans); color: var(--tool-ink); cursor: pointer;
+}
+.dir-filters [aria-pressed=true] { background: #1f252c; color: white; border-color: #1f252c; }
+.dir-filters button:hover { border-color: #1f252c; }
+#apps .k-apps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem 1.25rem; }
+.dir-item { position: relative; min-width: 0; container-type: inline-size; }
+.dir-item .k-app-preview {
+  aspect-ratio: 2.1; min-block-size: auto; width: 100%; border-radius: 16px; border: 1px solid #231c1310;
+  font-size: 13cqw; transition: border-color .18s;
+}
+.dir-item .k-app-card { gap: 0; height: 100%; align-content: start; grid-template-rows: auto auto 1fr; }
+.dir-item [data-app="handwriting"] { height: auto; }
+.dir-studio { display: inline-block; padding-block: .55rem; font-size: .95rem; }
+.dir-item .k-app-card:hover .k-app-preview { border-color: #231c1350; }
+.dir-item h2 { margin: 1.15rem 2.4rem .33rem 0; font-size: clamp(1.18rem, 5.6cqw, 1.5rem); letter-spacing: -.036em; }
+.dir-item h2::after { content: none; }
+.dir-item p { max-width: 32ch; line-height: 1.62; }
+.dir-item .k-app-preview i { font-size: 7cqw; font-style: normal; }
+.dir-share {
+  position: absolute; top: calc(100cqw / 2.1 + 9px); right: 0; display: grid; place-items: center;
+  width: 42px; height: 42px; border: none; color: #536157; border-radius: 50%; cursor: pointer; background: transparent;
+}
+.dir-share:hover { color: #22271f; background: #e6e8dc; }
+#dir-status:not(.dir-pop) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dir-pop { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 20; margin: 0; border-radius: 16px; background: #172e26; color: #fff; padding: 12px 24px; width: max-content; max-width: 92vw; }
+.dir-pop input { display: block; width: 100%; font: inherit; }
+.dir-keyboard { margin-block: 3.6rem 1.5rem; border-top: 1px solid #d8dcd3; padding-top: 1.1rem; }
+.dir-keyboard summary { min-height: 44px; padding: .45rem 0; font-size: 1.06rem; font-weight: 700; cursor: pointer; }
+.dir-keyboard .tool-section { border: none; }
+.dir-handwriting { background: #efe0ce; }
+.dir-cells { width: 65%; transform: rotate(-7deg); background: #fffdf8; box-shadow: 1px 8px 13px #603a131c; }
+.dir-type { background: #dfedd8; gap: 5cqw; }
+.dir-type kbd { font: 5cqw var(--k-mono); padding: 2cqw 3cqw; background: #fefff9; box-shadow: 0 4px 0 #b6c1ae; border-radius: 7px; transform: rotate(-4deg); }
+.dir-memo { background: #dcd4f4; }
+.dir-slip { display: flex; justify-content: center; align-items: center; width: 61%; aspect-ratio: 2.12; background: #fffef1; transform: rotate(6deg); box-shadow: 0 8px 17px #27163225; }
+.dir-sign { background: radial-gradient(#ffffff2b .75px, transparent .9px) 0 0 / 5px 5px, #191b29; font-size: 14cqw; }
+.dir-sign font-kku { --fy-sprite-filter: url(#k-app-led); }
+.dir-text { background: #163930; color: #c1e4d4; gap: 4.5cqw; }
+.dir-text code { background: none; color: #7bb6a5; font-size: 10cqw; }
+.dir-lines { display: flex; align-items: center; flex-direction: column; font-size: 10cqw; }
+.dir-lines br { display: none; }
+.dir-mix { background: #ffda56; }
+.dir-mix font-kku { font-size: 19cqw; }
+.dir-mix font-kku:first-child [part~="choseong"] { color: #c63b26; }
+.dir-item .dir-device { background:#ffda72; color:#182c76; font-size:23cqw; }
+html:not([data-hangul-font=none]) .dir-device font-kku { --fy-face:device; --fy-font-family:system-ui, sans-serif; }
+.dir-device [part~="choseong"] { color:#a22f16; }
+.dir-title { background: #fad2df; }
+.dir-title font-kku [part~="jongseong"] { color: #c62255; translate: 0 .06em; }
+.dir-ai-font { background: #cfdafa; color: #353991; gap: 3cqw; }
+.dir-ai-font > span { align-self: flex-start; font-size: 10cqw; }
+.dir-ai-font i { align-self: flex-end; padding-bottom: 4cqw; }
+.dir-font-file { background: #b4e8d6; }
+.dir-font-file b { display: flex; align-items: flex-end; padding: 0 2cqw 2cqw; width: 26cqw; height: 32cqw; border-radius: 1.5cqw; font: 700 7.5cqw var(--k-mono); box-shadow: 0 4px 9px #19342820; }
+.dir-font-file b:first-child { background: #faf9ee; color: #376659; transform: rotate(-11deg); }
+.dir-font-file b:last-child { margin-left: -2cqw; background: #135746; color: #e1f889; transform: rotate(10deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .dir-item:hover .dir-title [part~="jongseong"] { animation: dir-tap .58s ease-in-out 2; }
+  @keyframes dir-tap { 50% { translate: 0 .21em; } }
+}
+@media (max-width: 900px) { #apps .k-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  #apps .k-apps { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .dir-item p { max-width: 100%; }
+  .dir-filters button { font-size: .88rem; padding-inline: .8rem; }
+}

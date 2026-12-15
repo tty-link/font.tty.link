@@ -90,7 +90,8 @@
 | 글꼴 CSS | font CSS (글꼴의 자리·크기·굵기·재료·음절 나누기를 밝힌 CSS) | `profiles/*.css`, `@layer font-kku.font, font-kku.jamo, font-kku.context` |
 | 기본 제공 글꼴 | shipped font | `spec/fonts.json` |
 | 파생 글꼴 | derived font | `spec/fonts.json` `derivedFrom` |
-| 꾸러미 글꼴 | shortcut font (칠만 다른 파생 글꼴 — 같은 모양을 CSS 한 장으로) | 테마의 `shortcut` (`neon` = `sebul` + 꾸밈 `neon`) |
+| 꾸러미 글꼴 | shortcut font. 글꼴의 배치·재료와 꾸밈을 CSS 한 장으로 묶은 파생 글꼴 | 테마의 `shortcut`. 네온사인(`neon`)은 기기 글꼴을 쓰므로 포스터 세벌(`sebul`)의 원소 획에 꾸밈만 입힌 결과와 다를 수 있다. |
+| 표시 이름 | 작업실과 사이트에서 고를 때 보는 이름. 예전 이름과 글꼴 ID로도 찾을 수 있다. | `spec/themes.json`의 `lineup.entries`. 기우뚱은 `malang`, 파일 안의 이름은 `말랑`이다. |
 | 재료 (계열) | material — 글꼴의 기존 재료 계열. 구체적인 그리기 방식인 face와 구별한다 | `--fy-material` |
 | 기기 글꼴 (재료) | system font | `--fy-material: system` |
 | 그림 자소 | sprite, 스프라이트, 이미지 자소 | `--fy-material: sprite`, `data-sprite-jamo*` |
@@ -124,7 +125,11 @@ ADR-024(재료 축·원소·뼈대)와 ADR-025(부분 수용 — 디자인·조�
 | 디자인 | design — 무엇으로 그릴지(재료·원본), 어떤 조립식을 쓸지, 어떤 글꼴 모양을 입힐지를 담은 구조 설정. 글꼴 CSS와 따로 저장한다 | `FontKku.registerDesign`, `--fy-design`, `--fy-font-design`, `<id>.design.json` |
 | 디자인 검사 · 교체 | design validation (오류를 모두 코드·자리로) · replace | `FontKku.validateDesign`, `DESIGN_*` 오류 코드, `registerDesign(…, { replace: true })`, `unregisterDesign` |
 | 받지 않는 글꼴 | font that takes no design (그림 자소 재료, 표준 잉크 상자 없음) | `data-fy-design-status="DESIGN_UNSUPPORTED_FONT"` |
-| 원본 | source (직접 그린 그림, 글꼴의 글자, 원소) | 디자인 `sources` |
+| 원본 | source — 디자인 JSON `sources[]`에 등록하는 구체적 자원(직접 그린 그림, 글꼴의 글자, 기본 획, 동적 생성기, 자소판 칸) | 디자인 `sources` |
+| 원천 · 원천 선택 | 자모를 얻는 곳을 가리키는 개념·화면 말(기기·웹 글꼴, 칸 계약 SVG, 기본 획, 동적 생성기, 자소판 칸) · 어느 역할·자모·조각에 어떤 원천을 쓸지 정한 규칙([ADR-040](ADR/ADR-040-jamo-sources-and-mixed-composition.md)) | 디자인 `sources`, `rules`, `roleSources` |
+| 혼합 디자인 | 한 디자인 안에서 서로 다른 종류의 원본을 명시적으로 섞어 쓰는 실험 형식. 바탕 요소에는 `data-fy-face="mixed"`, 자모 노드에는 내부 속성 `data-fy-node-face`가 붙는다([ADR-040](ADR/ADR-040-jamo-sources-and-mixed-composition.md)) | `version: "draft-mixed"`, `mode: "mixed"`, `data-fy-face="mixed"`, `data-fy-node-face` |
+| 동적 생성기 | 자모를 그릴 때 문맥·역할·씨앗·매개변수를 받아 SVG 도형을 만드는 선택형 함수 원천. 문서 열기만으로 자동 실행하지 않고 페이지가 명시적으로 연결한 바탕 요소에서만 작동한다([ADR-040](ADR/ADR-040-jamo-sources-and-mixed-composition.md)) | `font-kku-dynamic.js`, `kind: "generator"`, `attachSource` |
+| 자소판 칸 가져오기 | 자소판(SVG·PNG)에서 필요한 자모 칸만 경계 확인(`boundsConfirmed`)을 거쳐 이웃 칸 번짐 없이 표준 잉크 상자 좌표로 빌려 쓰는 기능. 경계가 불분명한 칸은 원본 자소판에 둔다([ADR-040](ADR/ADR-040-jamo-sources-and-mixed-composition.md)) | `kind: "sprite"`, `FontKku.registerSpriteSheet`, `authoring/font-kku-sprite-borrow.js` |
 | 자동 · 직접 · 조합 | auto · direct · compose (자모 짓기 방법) | 디자인 규칙 `method` |
 | 조립 계획 | assembly plan — 자모의 원본·조립식·조각·출처를 풀어 낸 결과. 현재는 자모 하나이며 텍스트 전체·의미 대응 확장은 ADR-032의 계획이다. `spec/render-plan.json`의 깊이별 표시 계획과 구별한다 | `FontKku.planJamo` |
 | 출처 기록 | trace, provenance | `FontKku.traceOf` |
@@ -362,11 +367,13 @@ ADR-024(재료 축·원소·뼈대)와 ADR-025(부분 수용 — 디자인·조�
 | 바탕 | **바탕 요소**(host) | 축 **바탕**(배경색, `tones`) | 파생 글꼴의 **바탕 글꼴**(`derivedFrom`) · 바탕 구간 |
 | 도장 | (없어진 이름) **역할 도장** → 모양 값(`--fy-shape-*`) | 글꼴 id `dojang` | 획 표현 `stamp` |
 | 자모 · 자소 | **자모**: 문자로서의 단위 | **자소**: 화면에 그려진 자모 노드 | — |
+| 원천 · 원본 | **원천**: 자모를 얻는 곳을 가리키는 개념·화면 말 | **원본**: 디자인 JSON `sources[]`에 적는 자원 항목 | — |
 | 짜임 · 자리 | **짜임**: 글자 전체의 모양 갈래(아홉) | **자리**: 자모 하나가 놓이는 이름 붙은 위치(`data-fy-pos`) | — |
 | 합자 모음 · 섞임모음 | 같은 것. **합자 모음**을 쓴다 | — | — |
 | 네모 문맥 · 문맥 배치 · 네모꼴 | 같은 것. **네모꼴**을 쓴다 | — | — |
 
 ## Change Log
+- 2026-12-15: 자모 원천과 혼합 제작([ADR-040](ADR/ADR-040-jamo-sources-and-mixed-composition.md), D47–D53) 용어를 더했다 — 원천·원천 선택(원본과의 구별), 혼합 디자인, 동적 생성기, 자소판 칸 가져오기. 사이트 `src/docs.html` 용어 절 반영은 다음 사이트 배포 때 함께 한다([TODO Next](../TODO_LIST.md#next)).
 - 2026-11-14: 공개 표면의 층(쓰는 계약·제작 계약·내부·실험·폐기 예고, ADR-038)과 '고르지 않음'(`font="auto"`, 결정 D34). 사이트 문서 용어 절에는 다음 공개 때 싣는다
 - 2026-10-31: 용어 맞추기(TODO P1, 2026-10-16 줄) — 작업실 화면의 남은 'binding'(조각 소스)·'네모 문맥'(네모꼴), README·사용 안내·참고 문서·아키텍처 문서의 '섞임모음'(합자 모음·합자모음 짜임)·'문맥 배치'·'네모 문맥'(네모꼴)·'자모 깊이'(음절 나누기)·글꼴 모양을 뜻하는 '배치'(글꼴 모양). ADR·계획·옛 기록과 사이트 `src/docs.html` 본문은 그대로다
 - 2026-10-31: 문서 정비(PLAN-DOCS-001) — 탐침 경로(`tests/matrix_probe.py`), 검수 기록(구현)과 교정 파일(계획)을 나눔, 검증 말(일꾼·측정 캐시·일상/공개 PASS·결정 대기·공개 승인 요청과 묶음·게시 미리 검사·작업 ID), 네모꼴 나누기 맞춤, CSS 글자 재료 선택, 문자 매핑의 고정 통짜 모음(D17·D18). 사이트 `src/docs.html` 용어 절은 사이트 main 작업 트리에 남의 미커밋 변경이 있어 후속으로 남긴다

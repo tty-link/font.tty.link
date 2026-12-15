@@ -88,7 +88,7 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 
 ## 데이터 흐름
 
-1. **불러오기**: 기본 제공 글꼴 목록은 `spec/fonts.json`에서 만든다(22개, 바탕·파생으로 묶음, 별칭은 대상 글꼴로). 머리 막대의 글꼴 고르기 ▾에서 고르면 바로 연다(S2 — 견본 한 줄과 함께). `?font=`는 모든 기본 제공 id를 받고, 모르는 id나 읽지 못한 글꼴은 알리고 기본 글꼴로 연다(2026-10-18 S0 — 전에는 4개뿐이고 파생 id에서 멈췄다). 고친 것이 있으면 다른 글꼴·CSS·프로젝트·파일·초안을 열기 전에 '저장하고 열기 / 버리고 열기 / 취소'를 묻는다(API 열기는 묻지 않음). 기본 제공 글꼴은 `../profiles/<id>.css`, `?src=<url>`은 그 URL을 XHR로 읽는다(`file://`에서 막히면 파일 열기 안내). CSS 파일·프로젝트 JSON은 FileReader로 읽는다. 원문은 **먼저 파싱**하고 성공한 뒤에만 상태를 바꾼다. 구문 오류는 브라우저처럼 복구해 읽고, 구문 오류와 글꼴 계약 검사 결과를 메시지(건수)와 경고 목록(줄 번호·코드)에 보인다(아래 "검사").
+1. **불러오기**: `spec/fonts.json`의 등록 글꼴과 기본 세벌식(`auto`)을 고를 수 있다. `auto`와 포스터 세벌(`sebul`)은 같은 CSS를 읽지만 기본 세벌식은 `sebul-cases-v1` 배치로 연다. 머리 막대의 글꼴 고르기 ▾에서 고르면 바로 연다. `?font=`는 기본 제공 ID와 옛 별칭을 받고, 모르는 id나 읽지 못한 글꼴은 알리고 기본 글꼴로 연다(2026-10-18 S0 — 전에는 4개뿐이고 파생 id에서 멈췄다). 고친 것이 있으면 다른 글꼴·CSS·프로젝트·파일·초안을 열기 전에 '저장하고 열기 / 버리고 열기 / 취소'를 묻는다(API 열기는 묻지 않음). 기본 제공 글꼴은 `../profiles/<id>.css`, `?src=<url>`은 그 URL을 XHR로 읽는다(`file://`에서 막히면 파일 열기 안내). CSS 파일·프로젝트 JSON은 FileReader로 읽는다. 원문은 **먼저 파싱**하고 성공한 뒤에만 상태를 바꾼다. 구문 오류는 브라우저처럼 복구해 읽고, 구문 오류와 글꼴 계약 검사 결과를 메시지(건수)와 경고 목록(줄 번호·코드)에 보인다(아래 "검사").
 2. **미리보기**: 바탕 요소(`<font-kku data-studio-host>`)는 전용 shadow root 안에 있고, 거기에 코어 `font-kku.css`(`<link>`), 선택 표시 스타일시트, 글꼴 스타일시트(constructable), 재료 덮어쓰기가 순서대로 붙는다. 글꼴 CSS가 작업실 화면을 바꿀 수 없다. constructable 스타일시트는 `baseURL`을 무시하므로 미리보기 사본에서만 `url()`·`image-set()` 문자열·`@import`를 글꼴 파일 위치 기준 절대 URL로 바꾼다(`rewriteUrls`, 코어의 `@property --fy-sprite-url` 등록 여부와 무관). `@font-face`·`@property`는 shadow root에서 동작하지 않아 문서 수준 스타일시트로 올린다. 적용 뒤 `FontKku.render` + `FontKku.refreshAll(host)`로 다시 해석한다.
 3. **선택**: 미리보기의 자모 노드를 클릭하면 `createResolver`가 노드에서 글자 요소를 거쳐 바탕 요소까지 요소마다 적중 규칙을 모으고, 조건(`matchMedia`/`CSS.supports`, 모르는 조건은 적용하되 "미확인"), `!important`(레이어 순서 반전), 레이어(Cascade 5, 중첩·익명 레이어 포함), 특이도, 원문 순서로 선언의 승자를 가린다. 선택은 글자 번호·원문 글자·자리·자모로 기억한다.
 4. **해석 체인**: 속성마다(생성된 자리 계약의 접미사 전부) `--fy-<slot>-*` → 부모 자리 → 역할 → 글꼴 기본값 → 내장값 순으로 첫 공급자를 찾고, 누적 보정(`--fy-jamo-*`, `--fy-ctx-*`)을 따로 보여 준다. 공급자마다 레이어·줄·요소(노드·글자·바탕 요소)·중요도·조건을 표시하고, 최종 계산값(`getComputedStyle`)과 모델 값이 다르면 그 행에 "실제 값이 모델과 다름"을 표시한다(등록된 `@property`는 탐침 요소로 같은 형식으로 비교).
@@ -148,6 +148,21 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 - **묶음**(F8, §13.6·§17.3·§18.1): 디자인 JSON과 그 디자인이 쓰는 작업실 그림을 한 파일 `<id>.fkk-bundle.json`(`font-kku-design-bundle` v1)으로 저장하고 연다 — 디자인 JSON은 그린 세트를 이름으로만 가리켜 혼자서는 다시 그릴 수 없어서다. 글꼴 파일은 싣지 않는다. 열기는 바이트 상한(2MB) → JSON → 맨 위 열쇠 허용 목록 → 꼬리표·`url()`·`javascript:`·`data:` URI·`@import`·`@font-face` 거절 → 그림마다 `normalizeDoc` → `validateDesign`을 모두 통과한 뒤에만 이름 겹침을 풀고(`studio-draw-<새 8hex>`, `assetSet`을 고쳐 씀) 편집 하나 '묶음 열기'로 넣는다 — 걸리면 디자인·그림·기록 그대로이고 까닭을 칸마다 보인다. 사전 검사(`[data-bundle-preflight] li[data-code][data-severity]`)는 역할 쌍 67개를 지금 디자인으로 `planJamo`하고 글꼴 재료는 identity를 센다(reproducible = 오류·원소 대체·글꼴 소스 없음). 페이지용 코드(그림 세트 줄 + `registerDesign` + `--fy-design`, 실험)와 그림 세트 `.jamo.js`(`profiles/*.jamo.js`와 같은 `FontKkuJamo` 줄)를 내보낸다. `FontStudio.bundle = { build, save, open, preflight, snippet, jamoJs, exportJamo, copySnippet, last, busy }`
 - **편집 기록·영향 목록**(F9, §13.6): 기록 칸(`ol[data-history-list]`)은 항목마다 이름·지난 시간, 지금 자리(`data-current`)·되돌린 항목(`data-undone`), 맨 위 "처음 상태"를 보이고 누르면 그 자리로 간다(`design.jump`). 검사에 걸린 편집은 기록에 없고 칸이 그렇다고 보인다. `design.setImpactHandler`가 영향을 묻는 편집(`edit`의 `opts.impact` — 소스 빼기·칸 지우기)마다 `impactOf`로 전·후를 견주고, 오류·원소로 떨어짐·그린 원본을 잃음이 있거나 쓰던 소스를 빼면 `dialog[data-impact]`(심각한 차례, 60줄 넘으면 "+n곳 더", 취소가 기본 초점, Esc도 취소)로 묻는다 — 취소하면 디자인·참가자·기록 그대로. 그 밖에는 적용하고 "n개 자모가 바뀜"을 알린다. JSON 적용처럼 묻지 않는 편집이 소스를 빼면 막지 않고 알림 칸(`[data-impact-info]`)에 보인다. `FontStudio.history = { entries, jump, impactOpen, impact, answer, info, open, refresh }`
 - **잠금 저장 자리**: `design.editor.locks = [{ jamo, role?, part? }]`. `validateDesign`·정규화가 `editor`를 보지 않아 그리기는 그대로이고 revision만 바뀐다 — 계획의 대안(잠금을 참가자로)은 쓰지 않았다. 조립식·binding 비교와 글꼴 팔레트가 같은 잠금을 읽고, 자동 섞기는 잠근 칸을 건너뛴다
+
+## 한글 원리와 조각 편집
+
+[ADR-041](../ADR/ADR-041-hangul-engine.md) 작업 브랜치에서 기존 페이지·범위·디자인을 유지한 채 다음 도구를 연결했다. [재현 방법](../../TESTING.md#한글-엔진-개편-검증)과 [작업 예제](../../tests/fixtures/studio-f-bundle/right-mieum.fkk-bundle.json)를 함께 본다.
+
+| 입구 | 사용하는 자료와 쓰는 시점 | 지키는 경계 |
+|---|---|---|
+| 자모 선택 → **원리와 사용처** | [출처](../../studio/font-studio-provenance.js)가 [출처 모델](../../authoring/font-studio-provenance-model.js)에 원문 범위, 실제 획과 요청, 그때의 문장 계획을 건넨다. 기본자·가획·초출·재출은 획과 조립식 정본에서 설명한다. | 사용처는 그린 조각과 칸으로 확인한다. 화면 자리, 조각 수, 음절 위치, 서로 다른 음절을 구분한다. ‘화’의 ㅎ에 빌린 ㅗ는 원문 모음으로 세지 않는다. |
+| 사용처 → **이 문장에 더 그릴 칸 찾기** | 펼칠 때만 SVG 세트의 복제한 칸 목록에 빈칸 하나를 넣고 해당 음절의 선택을 다시 계산한다. 고른 자리·대체 해소·새 음절·역할·짜임 순으로 비교한다. | 잠금·이미 그린 칸·미확인·선택되지 않을 칸은 이유와 함께 제외한다. 그림을 등록하거나 저장하지 않는다. 전체 원형 범위는 별도 수치다. |
+| 디자인 → **짓는 방식 → 나눠서 비교** | [비교 창](../../studio/font-studio-split-compare.js)은 필요할 때 불러온다. 원문과 같은 설정 및 후보를 별도 그림자 트리 두 곳에 그린다. 작업실에서 이번에 뽑은 씨앗 값을 공유한다. | 페이지의 명시적 설정을 보존한다. 생성기와 위치별 자모 변주는 다시 실행하지 않는다. 닫거나 원본이 바뀌면 견본과 임시 디자인 이름을 놓는다. |
+| 디자인 → **조립식** | [조립식 패널](../../studio/font-studio-recipes.js)은 조각을 바꾸기 전 원문에서 같은 자모와 역할의 후보를 보여 준다. ‘원본 우선 · 조각 보관’은 기존 조립식·조각 지정을 두고 방식만 자동으로 바꾼다. | 원본이 있으면 지정이 쉬고, 같은 조립을 고르면 다시 쓰인다. 기존 원본·자동 초기화는 삭제되는 지정을 안내한다. 잠금과 독립 그림은 별도다. |
+| 고치기 → 자모 선택 → **특징 함께 바꾸기** | [특징 편집기](../../studio/font-studio-traits.js)는 현재 문장의 자모와 역할에서 가능한 보정을 찾는다. 임시 복제 화면과 바뀔 규칙을 비교한 뒤 선택한 값만 한 묶음으로 쓴다. | 직접 보정과 더 좁은 범위, 재료별 미지원은 구분한다. 한 조각을 별도로 고칠 수 없으면 그 역할 전체가 바뀐다는 점을 알린다. 묶어 만든 기록은 세션에, 결과는 기존 CSS에 남는다. |
+| 글꼴 파일 → **만들기 취소** | [가져가기](../../studio/font-studio-use.js)가 진행 알림에서 취소·편집 판을 확인한다. 창을 닫은 뒤에도 진행 표시에서 취소할 수 있다. | 취소와 창 닫기는 다르다. 폐기한 결과를 받거나 다시 쓰지 않는다. [D54](../PLAN/hangul-engine.md#파일-좌표-d54)가 파일 위치 보정과 작업실 묶음 크기의 전환 조건이다. |
+
+작업실에서 지정한 미리보기만 런타임의 내부 기호 `Symbol.for("font-kku.usage.v1")`를 통해 관찰한다. 약한 참조로 바탕 요소와 실제 획을 잇고, 원문 범위·현재 조립 깊이·기준 판을 읽는다. 설치 페이지의 공개 속성이나 `traceOf`의 반환 규격에는 추가하지 않는다. 관찰로 생성기나 사용자 해시를 호출하지 않는다. 일치 여부를 판단할 수 없는 슬롯에는 그 상태를 남긴다. 조립 원천이 늦게 준비되거나 새로 등록되면 기존 전체 갱신에서 다시 읽는다.
 
 ## 편집 범위와 결과
 
@@ -265,7 +280,7 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 
 | 칸 | 내용 |
 |---|---|
-| `manifest` | `id`·`name`·`base?: { id, rev? }`(파생 글꼴의 바탕과 판)·`runtime: { version }`·`layouts?`·`contentRev`·`createdAt`·`updatedAt`·`license?` |
+| `manifest` | `id`·`name`·`nameMode?`(자동 `auto`·직접 지정 `manual`)·`base?: { id, rev? }`(파생 글꼴의 바탕과 판)·`runtime: { version }`·`layouts?`·`contentRev`·`createdAt`·`updatedAt`·`license?` |
 | `css` | 그 글꼴 파일에 쓰는 글 그대로(작업실 CSS 파일 저장이 쓰는 `outputCss()`) — 서버는 이 칸만 읽어 글꼴 파일에 쓴다 |
 | `sourceCss?` | 고치던 원문 — `css`와 다를 때만('통째로 풀어 저장'을 고른 파생 글꼴). 다시 열면 이것을 고친다 |
 | `baseUrl?`·`preview?` | 상대 자산 기준 주소, 미리보기 글 |
@@ -310,12 +325,22 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 - 머리 막대(아래 '머리 막대 (S2)')가 '저장' 하나 = `save()`, '열기' 하나 = `openFile()`, '내보내기 ▾'의 글꼴 묶음 파일 = 묶음 내려받기를 부른다.
 - 시험: `tests/font_package.test.js`(형식 판별·손실 없는 왕복·검사 코드·내용 지문·HTTP 창구·local·relay), `tests/test_studio_s2_package.py`(묶음 왕복·자소판 파일·옛 형식·초안 판 2·처음 저장·CSS만 알림·mount `storeUrl`·`store`).
 
+## 내 글꼴 만들기와 가져가기
+
+[그리기](../../studio/font-studio-draw.js)의 첫 화면은 ‘내 문장’, 여덟 자모, ‘편집 원본 열기’와 ‘내 글꼴 가져가기’를 함께 보여 준다. 주소의 `#draw`로 들어가서 아직 그리지 않은 상태는 초안을 쓰지 않는다. 문장은 기존 미리보기 입력과 공유한다. 바탕과 비교할 때도 편집 기록은 그대로다. ‘글자 속 높이’는 디자인의 기존 CSS 보정값을 바꾸므로 작업실의 되돌리기와 묶음 복원에 같이 들어간다.
+
+[가져가기](../../studio/font-studio-use.js)는 작업실 안의 대화상자다. 꺾은선을 그리는 중이라면 획을 마치거나 취소할 수 있도록 그 자리로 안내한다. 글꼴을 만들 때는 편집 결과가 반영되기를 기다리고, 도중에 문장이나 그림이 바뀌면 새로 받도록 알린다. ‘전체 한글’과 ‘현재 문장만’은 TTF와 여기서 얻은 WOFF에만 적용한다. 누락·부분 누락·범위 밖 문자와 잘림은 내보내기 보고서에서 확인한다. 이름이 비어 있는 그림·자소판 편집본에만 글꼴 ID 뒤에 내용 지문 8자리를 붙인다([ADR-015 §5 D46](../ADR/ADR-015-font-file-export.md)).
+
+- **웹**은 현재 문장과 CSS, 적용한 디자인과 그 디자인의 그림을 쓴다. 내려받는 HTML은 필요한 JS·CSS와 사용 조건을 넣고, 복사한 코드는 판을 고정한 CDN을 쓴다. 직접 그린 글꼴의 원본과 수정본을 한 문서에서 쓸 수 있도록 웹 사본에서만 그림 세트·디자인·글꼴 이름을 내용에 따라 구분한다. 기기 글꼴은 그 기기에서 찾는다. 파일 밖의 자원이 필요한 CSS는 이유를 보여 준다.
+- **편집 원본**은 기존 `.font-kku.json`을 유지한다. 표시 이름은 `manifest.name`을 재사용한다. `nameMode`가 `auto`이면 이름 칸을 비워 두고 그림을 고칠 때마다 제안할 이름을 다시 계산한다. 예전 묶음은 기존 이름을 보고 자동 이름이라고 추측하지 않는다. 자소판을 읽은 직후와 현재 캔버스가 같은 PNG로 저장되면 묶음의 원래 PNG를 사용한다. 다른 브라우저에서 열거나 획을 되돌린 뒤에도 내용 지문을 유지하기 위해서다. 디자인 묶음 열기로 이 파일을 고른 경우에도 작업실의 교체 확인을 먼저 거친다. 브라우저에 남은 초안은 마지막으로 본 내용과 비교하고 다른 탭이 바꾼 경우 덮어쓰지 않는다.
+- **글꼴 파일**은 [기존 내보내기](../../font-kku-export.js)를 사용한다. 기기 글꼴을 쓸 때는 웹과 편집 원본을 제공한다. ‘원소 획 사본’은 명시적으로 선택했을 때만 문장을 새 재료로 옮긴다. [작업실 시험](../../tests/test_studio_practical_use.py)은 받은 세 파일을 새 환경에서 연다.
+
 ## 머리 막대 (S2)
 [PLAN-STUDIO-002](../PLAN/studio-redesign.md) '머리 막대 다시 짜기'. 2026-10-18 S2-C. 막대는 `studio/index.html`의 `[data-studio-bar]`, 메뉴·대화상자·상태는 `studio/font-studio-header.js`(+ `font-studio-header.css`), 일은 전처럼 `font-studio.js`가 한다.
 
 | 자리 | 하는 일 | 갈고리 |
 |---|---|---|
-| 글꼴 고르기 ▾ | `spec/fonts.json`의 22개(바탕·파생 묶음, 지금 글꼴에 표시)마다 견본 한 줄 '한글 꾸미기'. 견본은 메뉴를 처음 열 때 넷씩 그린다(견본마다 그림자 트리에 코어 CSS + 그 글꼴 CSS, `FontKku.loadFont(…, { root })`). 저장 창구가 바깥(http·relay)이면 '내 글꼴(저장 창구)' — `FontStudio.storeList()`. 고르면 바로 연다(고친 것이 있으면 묻는다, D12) | `[data-studio-menu-button=font]`, `[data-studio-font-option=<id>]`, `[data-studio-font-group]`, `[data-studio-store-font=<id>]`, `[data-studio-font-current]` |
+| 글꼴 고르기 ▾ | 대표·세벌 비교·질감·직접 만들기·꾸러미·전체에서 표시 이름과 ID, 쓰임을 본다. 견본은 원문의 앞 여섯 글자까지, 빈칸이나 첫 문구는 ‘한글 꾸미기’다. 보이는 분류만 최대 넷씩 그린다(그림자 트리마다 코어 CSS와 글꼴 CSS, `FontKku.loadFont(…, { root })`). 저장 창구가 바깥(http·relay)이면 '내 글꼴(저장 창구)' — `FontStudio.storeList()`. 고르면 바로 연다(고친 것이 있으면 묻는다, D12) | `[data-studio-menu-button=font]`, `[data-studio-font-option=<id>]`, `[data-studio-font-group]`, `[data-studio-store-font=<id>]`, `[data-studio-font-current]` |
 | 열기 | 파일 하나 — CSS·글꼴 묶음·프로젝트·초안·디자인 JSON·디자인 묶음(`openAny`, 남이 준 것은 묶음의 안전 검사), 자소판 PNG(그림 자소 글꼴일 때 `material.importPng`, 아니면 까닭). 글꼴이 바뀌는 것만 먼저 묻는다. 쉬운 모드는 막대 단추 대신 글꼴 ▾ 맨 위의 '파일 열기…'(S3) | `[data-studio-open]`(정밀), `[data-studio-open-item]`(쉬운), `[data-studio-open-file]`, `FontStudio.openFile(File)` |
 | 저장 | 글꼴 묶음 전체를 저장 창구로(`FontStudio.save`). 처음 저장이고 `saveNeedsChoice()`가 있으면 대화상자: '새 글꼴로'(이름 제안 `my-<id>`) / '이 글꼴 그대로'(저장소 작업실 `shippedSave`에서만). 잘못된 이름·거절은 대화상자 안에 보이고 열어 둔다. 쉬운 모드에서 고를 것이 '새 글꼴로' 하나면 묻지 않고 제안 이름으로 바로(S3 '두 모드') | `[data-studio-save-all]`, `[data-studio-save-dialog]`, `[data-studio-save-option=new\|same]`, `[data-studio-save-name]` |
 | 내보내기 ▾ | CSS만 내려받기(빠지는 것을 항목에 미리 — `lostInCss`, 내보낸 뒤 S0 알림도 그대로) · CSS 복사 · CSS를 연결한 파일에 저장(File System Access) · 내 페이지에 쓰기(코드 복사 — 런타임·글꼴 CSS 줄, CSS가 나르지 못하는 디자인·그린 그림 세트가 있으면 그림 세트 줄 + 디자인 등록, `<font-kku font>`) · 글꼴 묶음 파일 · 글꼴 파일(TTF — 그림 자소 글꼴은 편집 중인 자소판으로, 원소 획·칸 계약 그림 세트 글꼴은 미리보기의 글꼴 CSS로 `FontStudio.exportDrawnFont(options)`가 만든다(2026-11-06, ADR-015 §7). 디자인이 걸린 미리보기(맨 주소의 세벌식 디자인, 그리기 탭에서 그린 세트)는 2026-11-08부터 그 디자인 이름(`FontStudio.drawnExportDesign()`)을 넘겨 미리보기와 같은 글꼴로 내보내고, 기기 글꼴 재료만 까닭을 보이고 막는다 — `FontStudio.drawnExportFace()`가 `element`·`svg`·`null`을 돌려준다) · 자소판 PNG(그림 자소 글꼴만) · 그림 세트 `.jamo.js`(그린 칸이 있을 때) · 통째로 풀어 저장(파생 글꼴일 때 체크 칸) | `[data-studio-export-css]`·`[data-studio-copy-css]`·`[data-studio-save]`·`[data-studio-export-page]`·`[data-studio-export-project]`·`[data-studio-export-font]`·`[data-studio-export-sheet]`·`[data-studio-export-jamo]`·`[data-studio-flatten]` |
@@ -326,6 +351,7 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 - 막대의 '새 그림 자소 글꼴'(둘째 입구)은 S3에서 뺐다 — 자소판 시작 안내의 '새 그림 자소 글꼴로 그리기 시작'이 같은 함수다. 파생 글꼴의 바탕에 새 판이 있으면 막대에 '바탕 새 판 받기'(`[data-studio-rebase]`)가 보인다. 자소판 안내의 '예제 열기'는 `FontStudio.openShipped(id)`(글꼴 고르기와 같은 길)를 부른다 — 감춘 '불러오기' 갈고리(`[data-studio-load]`)와 `<select data-studio-shipped>`는 없다.
 - 메뉴 키: 단추에서 Enter·Space·↓(글꼴은 지금 글꼴, 내보내기는 첫 항목)·↑(끝 항목), 메뉴 안 ↑↓·Home·End, Esc는 닫고 단추로, Tab은 닫는다. 바깥을 누르면 닫는다. 항목을 누르면 그 일을 한 뒤 바로 닫는다(체크 칸은 열어 둔다).
 - 휴대폰(700px 이하): 막대 단추·메뉴 항목 44px, 메뉴는 화면 아래 판(`position: fixed`), 저장 상태는 한 줄 차지. 390px에서 가로 넘침이 없다.
+- [글꼴 메뉴](../../studio/font-studio-font-menu.js)는 `spec/themes.json`의 `lineup`에서 만든 `authoring/font-lineup.js`를 읽는다. 검색은 분류를 넘어 새 이름·예전 이름·ID가 정확히 맞는 항목부터 찾는다. 이어서 키워드와 쓰임, 별칭도 찾는다. 새 글꼴에서 ‘한 색으로 비교’를 바꿔도 편집 중인 원본과 미리보기의 칠은 유지된다.
 - 훅: `catalog`(글꼴 목록이 섰을 때 — 메뉴를 다시 만든다), `font`(`{ id, shipped }` — 지금 연·여는 글꼴). 시험·자동화: `FontStudio.header` `{ open(name), close(), current(), save(options), pageCode(), copyPageCode(), sync() }`, 시험 도우미 `tests/studio_header.py`.
 - 시험: `tests/test_studio_s2_header.py`(글꼴 메뉴·견본·묻기, 키보드만, 열기 하나의 형식들, 처음 저장 대화상자, 저장 창구 판 충돌·내 글꼴, 내보내기 항목마다 파일, 되돌리기 툴팁, 휴대폰 폭).
 
@@ -525,7 +551,10 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 | 무리 | 스크립트 | 싣는 때 |
 |---|---|---|
 | `recipes` | `font-studio-recipes.js` | 디자인 페이지에서 자모를 고르면(고른 채 디자인 페이지로 오면) |
+| `splitCompare` | `font-studio-split-compare.js` | 디자인에서 ‘짓는 방식’을 펴고 ‘나눠서 비교’를 누르면 |
+| `traits` | `font-studio-traits.js` | 쉬운 모드나 정밀 모드의 고치기에서 ‘특징 함께 바꾸기’를 누르면 |
 | `provenance` | `font-kku-rule-resolution.js`·`font-studio-provenance-model.js`·`font-studio-provenance.js` | 디자인·고치기 페이지에서 자모를 고르면 |
+| `deviceFit` | `font-kku-device.js` | 기존 글꼴로 만들기에서 기기 글꼴 맞춤이 필요할 때 |
 | `draw`(`drawDetach`) | `font-studio-draw.js`·`font-studio-draw-detach.js` | '그리기 8 → 24 → 40' 입구(처음부터 있는 자리 단추), 주소 `#draw`(mount가 넘긴다), 그림 문서가 든 초안·프로젝트·묶음 |
 | `palette` | `font-studio-palette-model.js`·`font-studio-palette.js` | '글꼴 팔레트' 탭이 깨면(탭 자리는 처음부터) |
 | `export` | `font-kku-export.js` | 글꼴 파일(TTF) 내보내기 — 자소판 글꼴(재료 모듈 `exportFontFile`)과 원소 획·그림 세트 글꼴(`FontStudio.exportDrawnFont`) |
@@ -535,6 +564,8 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
 | `review`(S6) | `font-studio-review.js`(모델 `font-studio-review-model.js`·`font-studio-reproducibility-model.js`는 처음부터) | 검수 페이지가 보이면(`material` 다음 — 자소판 바뀜을 받는다), 자동화 계약 `review.*` |
 
 실린 모듈은 이미 고른 자모·마지막으로 연 프로젝트를 따라잡는다. 그림 문서는 디자인이 `restored`에 들고 있다가 그리기 참가자가 붙을 때 넘긴다.
+
+[한글 편집 도구](#한글-원리와-조각-편집) 두 개는 각각 처음 열 때만 불러온다. 불러오기가 실패하면 요청한 페이지에 기능 이름을 알린다. 다시 불러오면 그 기능의 실패 안내만 지운다. 닫은 직후 ‘특징 함께 바꾸기’를 다시 열면 이전 변경 감시와 비교 사본을 먼저 해제한다. [페이지 전환과 재시도](../../tests/test_studio_s1_lifecycle.py)와 [빠른 재열기](../../tests/test_engine_traits.py)를 따로 검사한다.
 
 **페이지 무리(S6).** `index.html`의 늦은 태그에 `data-studio-lazy-pages="<페이지 …>"`를 적으면 그 페이지가 보일 때(처음 연 페이지 포함) 싣고, `data-studio-lazy-needs="<무리>"`는 그 무리를 먼저 싣는다. 무리가 실리면 작업실이 `module` 사건(`FontStudio.moduleLoaded(이름)` — `font-studio-lazy.js`만 부른다)을 내고, 자동화 계약은 그때 늦게 온 모듈(자소판 바뀜)에 붙는다. 싣는 동안 `FontStudio.loading()`이 참이라 `settled()`·mount ready가 기다린다.
 - 검수 모듈이 아직 없으면 `projectSnapshot()`이 검수 칸을 불러온 그대로 넘긴다(`FontStudioReviewModel.normalize(불러온 review)`, `reproducibility`) — 실리지 않은 모듈은 기록을 바꿀 수 없으니 실렸을 때와 같다. 자소판은 그림 자소 글꼴을 싣는 사이에만 불러온 자소판을 그대로 둔다. 칸 차례는 모듈을 실은 차례와 상관없이 전과 같다(`material` → `design` → `review` → `reproducibility`).
@@ -635,7 +666,7 @@ UI의 전역 객체·DOM·스타일은 iframe 문서 안에서 격리한다. 호
   - 고정 모양(세벌식·직결식)에서 짜임·받침 조건을 고르면 막지 않고 칸 아래 한 줄로 알린다(`[data-design-rule-condition-note]`) — 더하면 아래 '맞지 않는 규칙'의 경고가 된다(ADR-030 §5).
   - 창구: `FontStudio.design.addRule(spec)`·`updateRule(id, spec)`·`deleteRule(id)`·`editRule(id)` → `{ ok, id, refused, errors }`. 순수 변환은 `authoring/font-studio-design-rules.js`(`ruleFromSpec`·`ruleSpec`·`describeRule`·`ruleKind`·`ruleChoices`).
 - **'이 모양과 맞지 않는 규칙'**(`[data-design-mismatch]`, 글꼴 모양 바로 아래 — 쉬운 모드에도): 막음(`[data-design-conflicts][data-severity="block"]` — 고르려는 고정 모양이 그릴 수 없는 통짜 합자 모음 규칙, "통째 규칙 지우고 바꾸기 / 바꾸지 않기")과 경고(`[data-design-principle][data-severity="warn"]` — 지금 모양의 원칙을 깨는 규칙, "원칙대로 되돌리기 / 문맥 규칙 지우기")를 한 칸에. 전에는 둘 다 고급 안(정밀 전용)이라 쉬운 모드에서는 글꼴 모양을 바꿀 수 없다는 알림만 보였다. 줄은 한국어만(`Design.conflictText`·`collisionText` — 'ㄱ(초성)을 가로모음 짜임일 때만 따로 고름'), 규칙 이름·소스 이름은 정밀 모드에서만 덧붙는다. 고급을 억지로 열지 않는다.
-- **쉬운 모드 화면 말**: 그림 세트는 한국어 이름(기본 제공 세트 '둥근·필기·붓 그림 세트', 작업실에서 그린 세트 '직접 그린 세트', 그 밖 '등록한 그림 세트') — 기록 줄 이름(`재료: 직접 그려 만들기 (둥근 그림 세트)`)은 두 모드 같고, 알림·세트 칸은 정밀 모드에서만 id를 붙인다. 알림의 규칙 목록은 쉬운 모드에서 건수(통합 담당이 S5-A에서 찾아 넘김). 휴대폰(560px 이하) 재료 단추는 그림 옆 한 칸에 이름·설명(S3 그림이 첫 칸을 잡아 이름이 한 자씩 접혔다).
+- **쉬운 모드 화면 말**: 그림 세트는 한국어 이름(기본 제공 세트 '둥근 펜 세트·기운 손글씨 세트·붓펜 세트', 작업실에서 그린 세트 '직접 그린 세트', 그 밖 '등록한 그림 세트') — 기록 줄 이름(`재료: 직접 그려 만들기 (둥근 펜 세트)`)은 두 모드 같고, 알림·세트 칸은 정밀 모드에서만 id를 붙인다. 알림의 규칙 목록은 쉬운 모드에서 건수(통합 담당이 S5-A에서 찾아 넘김). 휴대폰(560px 이하) 재료 단추는 그림 옆 한 칸에 이름·설명(S3 그림이 첫 칸을 잡아 이름이 한 자씩 접혔다).
 - **머리 음절 조각 말풍선**(고치기, S4 '낱으로 나눠 고치기'): 미리보기 안 후보(고른 글자 아래·위·옆, 다른 줄 아래·위, 가장자리 — 넓으면 접은 꼴도) 가운데 고른 글자·조각·손잡이와 다른 글자 잉크를 하나도 덮지 않는 가장 가까운 자리에 뜬다. 들 자리가 없으면 미리보기 바로 아래 칸(`[data-studio-piece-dock]`)에 붙는다 — 휴대폰 쉬운 모드(아래 판이 덮음)는 전처럼 쉬운 판의 한 줄만. 전에는 틀 아래·위·오른쪽 차례로 미리보기 안에 드는 첫 자리라 1440에서 회·값·한·글을 가렸다.
 - **'현대 한글 n자'의 가려진 글자**: 자리·자리 가족(바탕 요소 규칙)은 더 가까운 자리 값(`--fy-<더 좁은 자리>-*`)이나 바탕 요소 아래 규칙(자모·문맥 규칙의 같은 변수)이 정하는 자모를 뺀다 — 미리보기 수(`nodesAffectedBy`)와 같은 판정. 작업실이 글꼴 CSS 모형을 넘기고(`reach.count(plans, host, { doc })`), 뼈대는 자리별 노드 색인과 (글꼴 CSS·변수·바탕 속성)마다의 결과를 둔다. gothic 공의 ᄀ(tt) '이 자리 모두': 옹의 ᄋ을 '이 자리의 이 자모'로 위치·크기·회전까지 고친 뒤 2,565 → 2,430자(첫소리 ᄋ 135자). 셈 하나 0.3ms(색인 뒤) — 전에는 바탕 요소 규칙 셈마다 노드 2만여 개를 다시 훑어 약 40ms였다.
 - 시험: `tests/test_studio_s5_design.py`(목록 더하기·고치기·지우기와 JSON 길 같음·막는 것, 조립식 칸·고정 모양 알림, 맞지 않는 규칙 한 칸 쉬운 1440·390·정밀, 말풍선이 잉크·손잡이를 덮지 않음 1440·390, 가려진 글자 빼기와 미리보기 같음, 쉬운 모드 세트 이름, 휴대폰 재료 단추), `tests/studio_f/rule_list.test.js`.

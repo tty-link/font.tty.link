@@ -394,5 +394,18 @@
   :where([data-fy-font="glitch"][data-fy-face="element"]), :where([data-fy-font="glitch"][data-fy-face="svg"]) {
     --fy-font-glow: drop-shadow(calc(-1 * max(0.03em, 1.1px)) 0 0 rgb(0 236 255 / 85%)) drop-shadow(max(0.03em, 1.1px) 0 0 rgb(255 0 170 / 85%));
   }
+  :where([data-fy-font="glitch"][data-fy-face="mixed"]) {
+    --fy-font-glow: drop-shadow(calc(-1 * max(0.03em, 1.1px)) 0 0 rgb(0 236 255 / 85%)) drop-shadow(max(0.03em, 1.1px) 0 0 rgb(255 0 170 / 85%));
+    text-shadow: none;
+  }
+  :where([data-fy-font="glitch"][data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]) {
+    text-shadow: none;
+  }
+  :where([data-fy-font="glitch"][data-fy-face="mixed"]) [part~="jungseong"] {
+    text-shadow: none;
+  }
+  :where([data-fy-font="glitch"][data-fy-face="mixed"]) [part~="jongseong"] {
+    text-shadow: none;
+  }
 }
 /* END GENERATED: scripts/build_looks.js */

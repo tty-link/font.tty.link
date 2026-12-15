@@ -779,11 +779,28 @@
   :where([data-fy-font="riso"][data-fy-face="element"]), :where([data-fy-font="riso"][data-fy-face="svg"]) {
     --fy-font-glow: drop-shadow(0.024em -0.018em 0 rgb(0 120 191 / 0.42));
   }
+  :where([data-fy-font="riso"][data-fy-face="mixed"]) {
+    --fy-font-glow: drop-shadow(0.024em -0.018em 0 rgb(0 120 191 / 0.42));
+  }
+  :where([data-fy-font="riso"][data-fy-face="mixed"]) [part~="jamo"] {
+    text-shadow: none;
+  }
+  :where([data-fy-font="riso"][data-fy-face="mixed"]) [part~="jungseong"] {
+    text-shadow: none;
+  }
   :where([data-fy-font="riso"][data-fy-face="element"]) [part~="jamo"], :where([data-fy-font="riso"][data-fy-face="svg"]) [part~="jamo"] {
     color: rgb(255 72 176);
     opacity: 0.88;
   }
+  :where([data-fy-font="riso"][data-fy-face="mixed"]) [part~="jamo"] {
+    color: rgb(255 72 176);
+    opacity: 0.88;
+  }
   :where([data-fy-font="riso"][data-fy-face="element"]) [part~="jungseong"], :where([data-fy-font="riso"][data-fy-face="svg"]) [part~="jungseong"] {
+    color: rgb(0 120 191);
+    opacity: 0.86;
+  }
+  :where([data-fy-font="riso"][data-fy-face="mixed"]) [part~="jungseong"] {
     color: rgb(0 120 191);
     opacity: 0.86;
   }

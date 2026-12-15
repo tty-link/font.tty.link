@@ -380,5 +380,9 @@
   :where([data-fy-font="geumbak"][data-fy-face="element"]), :where([data-fy-font="geumbak"][data-fy-face="svg"]) {
     --fy-font-glow: drop-shadow(0 calc(-1 * max(0.012em, 1.1px)) 0 #fff6cf) drop-shadow(0 max(0.03em, 1.1px) 0 #6b4510) drop-shadow(0 max(0.05em, 1.1px) 0.04em rgb(15 8 0 / 50%));
   }
+  :where([data-fy-font="geumbak"][data-fy-face="mixed"]) {
+    --fy-font-glow: drop-shadow(0 calc(-1 * max(0.012em, 1.1px)) 0 #fff6cf) drop-shadow(0 max(0.03em, 1.1px) 0 #6b4510) drop-shadow(0 max(0.05em, 1.1px) 0.04em rgb(15 8 0 / 50%));
+    text-shadow: none;
+  }
 }
 /* END GENERATED: scripts/build_looks.js */

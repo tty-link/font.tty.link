@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://font.tty.link/handwriting.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>내 손글씨로 만들기 — 폰꾸 font-kku</title>
+    <meta name="description" content="가로선과 동그라미로 한글 11,172자를 쓰고 원하는 자모와 글자를 직접 그려 보세요. 손글씨를 글꼴 파일로 받거나 메모장과 전광판에 쓸 수 있어요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="내 손글씨로 만들기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="가로선과 동그라미로 한글 11,172자를 쓰고 원하는 자모와 글자를 직접 그려 보세요. 손글씨를 글꼴 파일로 받거나 메모장과 전광판에 쓸 수 있어요." />
+    <meta property="og:image" content="https://font.tty.link/tool-covers/handwriting.png" />
+    <meta property="og:image:alt" content="그리기 칸에 손으로 쓴 ㅁ, ㅇ, ㅅ을 글꼴로 만듭니다." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./handwriting.css" />
+    <link rel="stylesheet" href="./handwriting-principles.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+
+    <main id="handwriting" class="k-wrap hw">
+      <header class="hw-head hw-row">
+        <div>
+          <h1>내 손글씨로 만들기<span>.</span></h1>
+          <p>가로선 하나, 동그라미 하나. 그릴수록 내 글씨를 닮아가요.</p>
+        </div>
+        <div class="hw-row hw-menu">
+          <button id="hw-start-demo" class="hw-soft">▷ 그리는 과정 보기</button>
+          <button id="hw-files-open">편집 파일</button>
+          <button id="hw-share-open">공유</button>
+        </div>
+      </header>
+      <noscript>손글씨를 그리고 미리 보려면 자바스크립트를 켜 주세요.</noscript>
+      <p id="hw-alert" role="alert" hidden></p>
+      <section id="hw-read" class="hw-card hw-stack" hidden aria-labelledby="hw-read-name">
+        <small>공유받은 손글씨 · 읽기 전용</small>
+        <h2 id="hw-read-name"></h2>
+        <div class="hw-paper"><font-kku size="1em" id="hw-read-preview"></font-kku></div>
+        <small id="hw-read-limit" hidden>손글씨 미리보기는 처음 80자까지 보여 드려요. 아래에서 문장 전체를 읽을 수 있어요.</small>
+        <p id="hw-read-text"></p>
+        <p>문장과 글꼴 원본이 담겨 있어요. 고쳐 쓰면 내 초안과 따로 열립니다.</p>
+        <div class="hw-row">
+          <a href="./handwriting.html">내 초안으로 돌아가기</a>
+          <button id="hw-adopt" class="hw-primary">사본 고쳐 쓰기</button>
+        </div>
+      </section>
+      <section id="hw-editor" hidden aria-label="손글씨 편집">
+        <div id="hw-separate" class="hw-row" hidden>
+          <span>따로 연 사본이에요. 이 기기의 초안은 그대로 있어요.</span>
+          <div class="hw-row">
+            <a href="./handwriting.html">내 초안 열기</a>
+            <button id="hw-adopt-local">내 초안으로 저장</button>
+          </div>
+        </div>
+        <div class="hw-modes" role="group" aria-label="그리는 방법">
+          <button data-mode="simple" aria-pressed="true">간편하게</button>
+          <button data-mode="common" aria-pressed="false" disabled>자음과 모음</button>
+          <button data-mode="role" aria-pressed="false" disabled>초성·중성·종성</button>
+          <button data-mode="letter" aria-pressed="false" disabled>글자 한 자씩</button>
+        </div>
+        <div class="hw-workspace">
+          <section id="hw-preview" class="hw-card hw-paper" aria-labelledby="hw-text-title">
+            <div class="hw-row">
+              <h2 id="hw-text-title"><label for="hw-text">내 문장</label></h2>
+              <span id="hw-state"></span>
+              <button class="hw-link" id="hw-compare-open" disabled>비교하기</button>
+              <button class="hw-link" id="hw-jump" hidden>지금 쓰기 ↓</button>
+            </div>
+            <div class="hw-row hw-editline">
+              <textarea aria-label="내 문장" rows="1" maxlength="60000" placeholder="여기에 문장을 적어 보세요" id="hw-text"></textarea>
+              <button id="hw-personal" class="hw-link" hidden>내 문장 ↩</button>
+              <button id="hw-rotate" class="hw-link">다른 예문 ↻</button>
+            </div>
+            <button id="hw-result" class="hw-result" disabled>
+              <font-kku id="hw-now" size="1em"></font-kku>
+            </button>
+            <small id="hw-preview-limit" hidden>처음 80자까지 미리 봅니다. 메모장에는 한글 5,000자, 전광판에는 한 줄 200자까지 보낼 수 있어요.</small>
+            <div class="hw-feedback">
+              <p id="hw-impact" aria-live="polite"></p>
+              <font-kku id="hw-extra" size="1em" hidden></font-kku>
+            </div>
+          </section>
+          <section id="hw-pad" class="hw-card hw-stack" aria-labelledby="hw-pad-title">
+            <div class="hw-row">
+              <h2 id="hw-pad-title">긴 가로획 ㅡ 그리기</h2>
+              <button id="hw-find-open" class="hw-link" disabled>전체에서 찾기 ⌕</button>
+            </div>
+            <div class="hw-slots" id="hw-slots" role="group" aria-label="그릴 모양 고르기"></div>
+            <div class="kk-lesson" id="hw-lesson" aria-live="polite" aria-atomic="true" hidden></div>
+            <div class="hw-pad-sheet">
+              <div class="hw-square">
+                <div aria-hidden="true" data-hw-ghost></div>
+                <svg id="hw-ink" viewBox="0 0 100 100" tabindex="0" role="application" aria-label="손글씨 그리기"
+                  aria-describedby="hw-lesson hw-key-info" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"></svg>
+              </div>
+              <span id="hw-ink-label"></span>
+            </div>
+            <div class="hw-row hw-history">
+              <button id="hw-undo" class="hw-link" aria-label="이 칸의 한 획 또는 직전 변경 되돌리기" disabled>↶ 되돌리기</button>
+              <button id="hw-redo" class="hw-link" aria-label="이 칸의 변경 다시 실행" disabled>↷ 다시</button>
+              <button id="hw-erase" class="hw-link" disabled>이 칸 지우기</button>
+              <button id="hw-ghost-toggle" class="hw-link" aria-pressed="true">안내선 끄기</button>
+            </div>
+            <div id="hw-extend" class="hw-row" hidden>
+              <span id="hw-extend-state"></span>
+              <button id="hw-extend-open" class="hw-link">받침을 붙여 보기</button>
+            </div>
+            <div class="hw-row hw-footline">
+              <span id="hw-prompt" role="status"></span>
+              <button id="hw-next" class="hw-primary">다음 칸 →</button>
+            </div>
+          </section>
+          <section class="hw-card hw-stack" id="hw-tips" aria-labelledby="hw-tip-title">
+            <div class="hw-row">
+              <h2 id="hw-tip-title">두 칸부터 시작해요</h2>
+              <select id="hw-strategy" aria-label="다음 모양 추천 기준" hidden>
+                <option value="balanced">자주 쓰고 다양하게</option>
+                <option value="mine">내 문장 먼저</option>
+                <option value="frequent">자주 쓰는 순</option>
+              </select>
+            </div>
+            <div class="hw-row" id="hw-range" hidden>
+              <select aria-label="추천할 글자" id="hw-letter-range">
+                <option value="open">받침 없는 399자</option>
+                <option value="closed">받침 있는 10,773자</option>
+              </select>
+              <label><input type="checkbox" id="hw-more" /> 받침까지 고려해 추천</label>
+            </div>
+            <div class="hw-suggestions" id="hw-suggestions"></div>
+            <p id="hw-reason"></p>
+            <button id="hw-sample" class="hw-link">이 칸에 견본 쓰기</button>
+          </section>
+        </div>
+        <section class="hw-row hw-actions" aria-label="지금 쓰기">
+          <div>
+            <strong id="hw-ready"></strong>
+            <span id="hw-count"></span>
+          </div>
+          <div class="hw-row" id="hw-ready-actions" hidden tabindex="-1">
+            <button id="hw-atlas-open">한글 둘러보기</button>
+            <button data-page="memo.html">메모장에 쓰기</button>
+            <button data-page="sign.html">전광판</button>
+            <button id="hw-studio">작업실</button>
+            <button id="hw-export-open" class="hw-accent">글꼴 받기 ↓</button>
+          </div>
+        </section>
+        <div class="hw-row hw-draft">
+          <span id="hw-save-status"></span>
+          <button class="hw-link" id="hw-reset">새 글씨 시작</button>
+        </div>
+        <details id="hw-roots">
+          <summary>여덟 칸에 담긴 한글 창제 원리</summary>
+          <h3>하늘과 땅, 사람을 본뜬 모음</h3>
+          <p>『훈민정음』 해례는 둥근 하늘을 ㆍ(아래아), 평평한 땅을 ㅡ, 서 있는 사람을 ㅣ로 나타냈다고 설명해요. 이 세 모양을 합쳐 다른 모음을 만들었어요.</p>
+          <div class="hw-parts">
+            <div class="kk-lesson" data-compare="ㅡ"></div>
+            <div class="kk-lesson" data-compare="ㆍ"></div>
+          </div>
+          <p>폰꾸에서는 ㆍ 칸에 그린 모양을 ㅏ·ㅓ·ㅗ·ㅜ의 짧은 획으로 써요. 비워 두면 다른 선을 줄여 만들어요.</p>
+          <h3>소리 내는 곳을 본뜬 자음</h3>
+          <p>ㄱ은 혀뿌리가 목구멍을 막는 모습, ㄴ은 혀가 윗잇몸에 닿는 모습에서 나왔어요. ㅁ은 입, ㅅ은 이, ㅇ은 목구멍을 본떴어요. ㄱ에 획을 더해 ㅋ을 만들듯 기본 글자에서 다른 자음도 나왔어요.</p>
+          <p>가로선과 동그라미부터 그리는 건 폰꾸의 방식이에요. 첫 두 칸으로 먼저 써 보고 원하는 순서로 더 그려 보세요.</p>
+          <a href="https://contents.history.go.kr/front/nh/view.do?levelId=nh_026_0020_0020_0020_0040" target="_blank" rel="noopener noreferrer">국사편찬위원회 우리역사넷 〈제자의 원리〉 ↗</a>
+        </details>
+        <details>
+          <summary>그리기와 추천 방법</summary>
+          <p>가로선과 동그라미를 그리면 폰꾸가 그 선을 돌리고 이어서 한글을 만들어요. 두 모양만으로도 모든 음절을 쓸 수 있어요. 내 필체를 그대로 복제하지는 않아요.</p>
+          <p>모양을 하나씩 더 그릴 때마다 그 자리에 내가 쓴 선이 들어가요. 모음을 고치면 중성에도 적용돼요. 글자를 통째로 그리면 그 글자를 먼저 써요. 문장에서 한 글자를 누르면 어떤 모양이 들어갔는지 볼 수 있어요. 추천에 보이는 숫자는 그 칸에 따라 바뀌는 글자 수예요.</p>
+          <p>여러 획을 그려도 같은 칸에 머물러요. 되돌리기는 선택한 칸의 한 획이나 직전 변경을 취소해요. 초안을 다시 열면 이전의 되돌리기 기록은 사라져요.</p>
+          <p id="hw-key-info">키보드로 그릴 때는 그리기 칸에서 방향키로 펜을 움직이고 스페이스로 획을 시작하거나 끝내세요. Shift와 방향키를 함께 누르면 조금씩 움직여요. Esc로 그리고 있는 획을 취소하고 백스페이스로 이전 획을 되돌려요.</p>
+          <p>간편하게는 가로선부터 여덟 모양을 순서대로 권해요. 다른 방법은 표본에서 자주 쓰이고 아직 다듬지 않은 글자에 두루 쓰이는 모양을 먼저 추천해요. 내 문장 먼저는 바뀔 글자의 수를, 자주 쓰는 순은 표본에서 나온 횟수를 우선해요. 계산은 이 브라우저에서 합니다.</p>
+          <p><a href="./handwriting-frequencies.js">추천용 음절 빈도표</a>는 <a href="https://github.com/UniversalDependencies/UD_Korean-GSD/tree/r2.15">UD Korean GSD r2.15</a>의 학습 문장 4,400개에서 한글 음절만 세어 만들었어요. 뉴스와 블로그 등의 글에 치우칠 수 있어요. Jinho Choi, Jayeol Chun, Na-Rae Han, Jena D. Hwang, Ryan McDonald, Joakim Nivre, Daniel Zeman. 원자료와 빈도표의 이용 조건은 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>입니다.</p>
+        </details>
+      </section>
+
+      <dialog id="hw-files" aria-labelledby="hw-files-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-files-title">편집 파일</h2><button data-close aria-label="닫기">×</button></div>
+          <p>문장, 글꼴 이름, 직접 그린 모양을 이 기기에 보관하세요. 두 칸을 채우기 전에도 저장할 수 있어요.</p>
+          <label class="hw-field">글꼴 이름<input id="hw-name" maxlength="60" /></label>
+          <div class="hw-row">
+            <button id="hw-load">파일 열기</button>
+            <input type="file" id="hw-file" accept="application/json,.json" hidden />
+            <button id="hw-save" class="hw-primary">편집 파일 저장 ↓</button>
+          </div>
+          <span id="hw-file-status" role="status"></span>
+        </div>
+      </dialog>
+
+      <dialog id="hw-export" aria-labelledby="hw-export-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-export-title">글꼴 받기</h2><button data-close aria-label="닫기">×</button></div>
+          <p>한글 글꼴을 다른 앱에서 쓰거나 웹에서 불러올 수 있어요. 다시 그리려면 편집 파일도 따로 저장하세요.</p>
+          <label class="hw-field">글꼴 이름<input id="hw-family" maxlength="60" /></label>
+          <label class="hw-field">글자 범위
+            <select id="hw-coverage">
+              <option value="full">한글 11,172자와 자모 전체</option>
+              <option value="text">지금 문장에 있는 한글만</option>
+            </select>
+          </label>
+          <span>전체 글꼴은 만드는 데 시간이 걸려요. 영문과 숫자, 색상은 포함되지 않아요.</span>
+          <progress id="hw-progress" max="1" value="0" hidden></progress>
+          <div class="hw-row">
+            <button data-page="font-file.html">글꼴 파일 도구에서 열기</button>
+            <button id="hw-build" class="hw-primary">글꼴 만들기</button>
+          </div>
+          <span id="hw-export-status" role="status"></span>
+          <div class="hw-row" id="hw-downloads" hidden>
+            <button id="hw-ttf" class="hw-accent">TTF 받기 ↓</button>
+            <button id="hw-woff" class="hw-accent">WOFF 받기 ↓</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="hw-share" aria-labelledby="hw-share-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-share-title">링크로 공유</h2><button data-close aria-label="닫기">×</button></div>
+          <label><input type="radio" name="hw-share-type" value="tool" checked /> 손글씨 도구 주소만</label>
+          <label><input type="radio" name="hw-share-type" value="result" /> 문장과 글꼴 원본까지</label>
+          <p id="hw-share-detail"></p>
+          <div id="hw-share-result" hidden>
+            <strong id="hw-share-name"></strong>
+            <p id="hw-share-text"></p>
+          </div>
+          <button id="hw-copy" class="hw-primary">링크 복사</button>
+          <textarea id="hw-url" hidden readonly aria-label="공유 주소" rows="2"></textarea>
+          <span role="status" id="hw-copy-status"></span>
+        </div>
+      </dialog>
+
+      <dialog id="hw-compare" class="hw-wide" aria-labelledby="hw-compare-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-compare-title">같은 문장, 다른 손글씨</h2><button data-close aria-label="닫기">×</button></div>
+          <div class="hw-pair">
+            <div class="hw-stack">
+              <select id="hw-before-kind" aria-label="이전 모양">
+                <option value="first">처음 두 칸</option>
+                <option value="previous">바로 전 모양</option>
+              </select>
+              <font-kku size="1em" id="hw-before"></font-kku>
+            </div>
+            <div class="hw-stack hw-paper">
+              <strong>지금</strong>
+              <font-kku size="1em" id="hw-after"></font-kku>
+            </div>
+          </div>
+          <p id="hw-compare-note"></p>
+        </div>
+      </dialog>
+
+      <dialog id="hw-demo" class="hw-wide" aria-labelledby="hw-demo-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-demo-title">그릴수록 내 글씨를 닮아가요.</h2><button data-close aria-label="닫기">×</button></div>
+          <div class="hw-demo-visual">
+            <div class="hw-stack">
+              <strong id="hw-demo-key"></strong>
+              <div class="hw-pad-sheet" id="hw-demo-pad"></div>
+              <div id="hw-demo-slots" class="hw-slots" aria-hidden="true"></div>
+            </div>
+            <div class="hw-paper hw-stack">
+              <span>견본 · 고마운 사람</span>
+              <font-kku id="hw-demo-line" size="1em"></font-kku>
+              <span id="hw-demo-origin"></span>
+              <strong id="hw-demo-impact"></strong>
+            </div>
+          </div>
+          <div class="hw-row hw-demo-steps">
+            <button id="hw-play" class="hw-primary">멈추기</button>
+            <div role="group" id="hw-steps" aria-label="견본 단계"></div>
+          </div>
+          <div class="hw-pair" id="hw-demo-comparison" hidden>
+            <div class="hw-stack"><strong>처음 두 칸</strong><font-kku id="hw-demo-first" size="1em"></font-kku></div>
+            <div class="hw-stack hw-paper"><strong>여덟 칸</strong><font-kku id="hw-demo-last" size="1em"></font-kku></div>
+          </div>
+          <div class="hw-row">
+            <span>내 문장과 선은 그대로 남아요.</span>
+            <div class="hw-row">
+              <button id="hw-demo-return">내 글씨로 시작</button>
+              <button id="hw-demo-use" class="hw-accent">이 견본에서 바꾸기</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="hw-find" class="hw-wide" aria-labelledby="hw-find-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-find-title">그릴 모양 찾기</h2><button data-close aria-label="닫기">×</button></div>
+          <div class="hw-modes" role="group" aria-label="찾을 모양">
+            <button data-find="common">자음과 모음</button>
+            <button data-find="role">초성·중성·종성</button>
+            <button data-find="letter">글자 한 자씩</button>
+            <button data-find="drawn">채운 칸</button>
+          </div>
+          <div id="hw-find-list" class="hw-stack"></div>
+        </div>
+      </dialog>
+
+      <dialog id="hw-atlas" class="hw-wide" aria-labelledby="hw-atlas-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-atlas-title">한글 11,172자 둘러보기</h2><button data-close aria-label="닫기">×</button></div>
+          <div class="hw-row hw-atlas-controls">
+            <form class="hw-row" id="hw-search">
+              <input id="hw-char" aria-label="한글 한 자 검색" placeholder="한글 한 자" maxlength="8" />
+              <button class="hw-primary">찾기</button>
+            </form>
+            <div class="hw-row">
+              <button id="hw-prev-group" aria-label="이전 모음 묶음">‹</button>
+              <select id="hw-initial" aria-label="초성"></select>
+              <select id="hw-vowel" aria-label="중성"></select>
+              <button id="hw-next-group" aria-label="다음 모음 묶음">›</button>
+            </div>
+          </div>
+          <p id="hw-atlas-note" role="status"></p>
+          <div class="hw-atlas-grid" id="hw-atlas-grid"></div>
+          <div id="hw-origin" class="hw-stack hw-paper">
+            <div class="hw-row">
+              <h3 id="hw-origin-char"></h3>
+              <button id="hw-whole" class="hw-primary">통째로 그리기</button>
+            </div>
+            <p id="hw-origin-detail"></p>
+            <div id="hw-origin-actions" class="hw-row"></div>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="hw-reuse" aria-labelledby="hw-reuse-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-reuse-title">받침을 붙여 보기</h2><button data-close aria-label="닫기">×</button></div>
+          <strong>이 글자에만 쓰기</strong>
+          <font-kku id="hw-reuse-one" size="1em"></font-kku>
+          <strong>받침을 붙인 글자에도 쓰기</strong>
+          <div class="hw-paper"><font-kku id="hw-reuse-all" size="1em"></font-kku></div>
+          <p id="hw-reuse-detail"></p>
+          <div class="hw-row">
+            <button id="hw-reuse-off">한 글자에만</button>
+            <button id="hw-reuse-on" class="hw-primary">받침에도 적용</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="hw-confirm" aria-labelledby="hw-confirm-title">
+        <div class="hw-stack">
+          <div class="hw-row"><h2 id="hw-confirm-title"></h2><button data-close aria-label="닫기">×</button></div>
+          <p id="hw-confirm-description"></p>
+          <div class="hw-row"><button data-close>취소</button><button id="hw-confirm-yes" class="hw-primary">확인</button></div>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="k-footer">
+      <div class="k-wrap k-footer-inner">
+        <span>폰꾸 font-kku · 코드는 MIT</span>
+        <nav aria-label="바닥 링크">
+          <a href="lib/README.md">README</a>
+          <a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a>
+          <a href="lib/skill/SKILL.md">AI 설명서</a>
+          <a href="lib/docs/GLOSSARY.md">용어집</a>
+          <a href="./docs.html#dev-tools">개발 도구</a>
+        </nav>
+      </div>
+    </footer>
+    <script src="./demo.js"></script>
+    <script src="./kk.js"></script>
+    <script src="./lib/font-kku-export.js"></script>
+    <script src="./lib/authoring/font-studio-util.js"></script>
+    <script src="./lib/authoring/font-studio-draw-model.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="./pen-kit.js"></script>
+    <script src="./handwriting-frequencies.js"></script>
+    <script src="./handwriting-pad.js"></script>
+    <script src="./handwriting-principles.js"></script>
+    <script src="./handwriting-guide.js"></script>
+    <script src="./handwriting-project.js"></script>
+    <script src="./handwriting-browser.js"></script>
+    <script src="./handwriting-demo.js"></script>
+    <script src="./handwriting-files.js"></script>
+    <script src="./handwriting.js"></script>
+  </body>
+</html>

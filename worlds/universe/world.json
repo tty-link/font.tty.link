@@ -1,7 +1,7 @@
 {
   "id": "universe",
   "name": "한글 우주",
-  "description": "별처럼 흩어지는 자모로 한 글자 안의 움직임을 봅니다.",
+  "description": "밤하늘에서 별을 고르듯, 글자에서 받침만 골라 빛냅니다.",
   "order": 10,
   "category": [
     "아트",
@@ -12,15 +12,16 @@
     "build",
     "edit",
     "make",
-    "use"
+    "use",
+    "export"
   ],
   "lead": "express",
   "appearance": "dark",
   "releasedOn": "2026-12-12",
   "status": "published",
   "aliases": [],
-  "title": "받침 하나만\n별이 된다면?",
-  "intro": "폰꾸는 자모를 조립해 한글 글꼴을 만들어요. 그래서 한 문장에서 받침만 골라 빛낼 수 있죠.",
+  "title": "글자 속의 별을 켜다",
+  "intro": "밤하늘에서 별을 고르듯, 글자에서 받침만 골라 빛냅니다.",
   "action": "받침만 빛내기",
   "colors": [
     "#101935",
@@ -28,5 +29,6 @@
     "#ffda83",
     "#8fa4ff",
     "#213d80"
-  ]
+  ],
+  "teaser": "별밤"
 }

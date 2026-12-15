@@ -1,0 +1,337 @@
+/* 내 글꼴 가져가기. 자리와 진행 표시는 작업실 프레임 안에 둔다. */
+.studio-use {
+  /* 진행·완료 문구가 늘어도 다음으로 누를 단추가 위로 움직이지 않게 둔다. */
+  --use-top: max(12px, (100dvh - 760px) / 2);
+  margin-block: var(--use-top) auto;
+  width: min(520px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - var(--use-top) - 12px);
+  padding: 0;
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-lg);
+  color: var(--studio-ink);
+  background: var(--studio-surface);
+  box-shadow: var(--studio-shadow-lg);
+  font: 14px/1.5 var(--studio-sans);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.studio-use::backdrop {
+  background: rgba(28, 26, 22, 0.4);
+}
+
+.studio-use header,
+.studio-use-actions,
+.studio-use-name,
+.studio-use fieldset,
+.studio-use fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-use header {
+  position: sticky;
+  top: 0;
+  justify-content: space-between;
+  background: var(--studio-surface);
+  padding: 14px 22px 6px;
+  z-index: 1;
+}
+
+.studio-use h2,
+.studio-use h3,
+.studio-use p {
+  margin: 0;
+}
+
+.studio-use h2 { font-size: 20px; letter-spacing: -.03em; }
+.studio-use h3 { font-size: 16px; }
+.studio-use p { color: var(--studio-muted); font-size: 13px; }
+.studio-use-inner { padding: 0 22px 16px; }
+.studio-use-name {
+  margin: 8px 0 4px;
+  gap: 12px;
+  font-weight: 650;
+}
+
+.studio-use-name input,
+.studio-use textarea,
+.studio-try input {
+  min-width: 0;
+  flex: 1;
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border-strong);
+  color: var(--studio-ink);
+  border-radius: var(--studio-radius-sm);
+  font: 16px/1.4 var(--studio-sans);
+  padding: 8px 10px;
+}
+
+.studio-use section {
+  border-top: 1px solid var(--studio-rule);
+  padding-top: 13px;
+  margin-top: 13px;
+}
+
+.studio-use section p { margin: 4px 0 8px; }
+.studio-use fieldset {
+  flex-wrap: wrap;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  gap: 4px 18px;
+}
+
+.studio-use legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+.studio-use fieldset label {
+  cursor: pointer;
+  min-height: 34px;
+  font-weight: 650;
+}
+
+.studio-use input[type=radio] {
+  accent-color: var(--studio-accent);
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
+
+.studio-use-actions { flex-wrap: wrap; }
+.studio-use-job button,
+.studio-use button,
+.studio-try button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  font: 650 14px/1.35 var(--studio-sans);
+  padding: 8px 14px;
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--studio-radius-sm);
+  color: var(--studio-ink);
+  background: var(--studio-surface);
+  cursor: pointer;
+}
+
+.studio-use header button { border-color: transparent; color: var(--studio-muted); padding-inline: 8px; }
+.studio-use-job button:hover,
+.studio-use button:hover,
+.studio-try button:hover { background: var(--studio-surface-muted); }
+.studio-use button:disabled,
+.studio-try button:disabled { opacity: .55; cursor: default; }
+.studio-use button.studio-use-primary,
+.studio-try button.studio-use-primary { background: var(--studio-accent); color: #fff; border-color: transparent; }
+.studio-use button.studio-use-primary:hover,
+.studio-try button.studio-use-primary:hover { background: #971829; }
+.studio-use a { color: var(--studio-accent-2); padding: 4px; }
+.studio-use :focus-visible,
+.studio-try :focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 2px; }
+
+.studio-use textarea,
+.studio-use pre {
+  width: 100%;
+  margin: 8px 0 0;
+  font: 12px/1.5 var(--studio-mono);
+  height: 100px;
+  overflow: auto;
+  word-break: break-all;
+}
+
+.studio-use footer {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 22px;
+  background: var(--studio-surface-muted);
+  border-top: 1px solid var(--studio-border);
+  max-height: 35dvh;
+  overflow: auto;
+}
+
+.studio-use footer p { color: var(--studio-ink); }
+.studio-use footer[data-tone=warn] p { color: var(--studio-accent); }
+.studio-use-job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  font: 600 13px/1.4 var(--studio-sans);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.studio-use-job progress { display: block; width: 100%; align-self: center; accent-color: var(--studio-accent); }
+.studio-use-job button { grid-column: 2; grid-row: 1 / 3; min-height: 42px; }
+.studio-use-job button:disabled { opacity: .55; cursor: wait; }
+/* 빠른 내보내기와 대화창을 닫은 경우에도 같은 진행 표시와 취소 단추를 쓴다. */
+body > .studio-use-job {
+  position: fixed;
+  z-index: 50;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(340px, 100% - 24px);
+  padding: 12px;
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--studio-radius-lg);
+  box-shadow: var(--studio-shadow-lg);
+}
+.studio-use summary { cursor: pointer; font-size: 13px; }
+
+@media (max-width: 500px) {
+  .studio-use header,
+  .studio-use-inner,
+  .studio-use footer { padding-inline: 14px; }
+  .studio-use button { padding-inline: 12px; min-height: 42px; }
+  .studio-use-actions { gap: 6px; }
+}
+
+/* 그리기 첫 화면. 원형 8개를 다 그리기 전에도 바로 쓸 수 있다. */
+.studio-try {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "top top" "input tools" "view view" "keys count";
+  gap: 9px 14px;
+  align-items: center;
+  min-width: 0;
+}
+
+.studio-try-top,
+.studio-try-input,
+.studio-try-tools,
+.studio-try-keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.studio-try-top { grid-area: top; flex-wrap: wrap; }
+.studio-try-top [data-try-open] { margin-inline-start: auto; }
+.studio-try-storage { grid-column: 1 / -1; color: var(--studio-accent); font-size: 13px; margin: 0; }
+.studio-try-top h3 { font-size: 20px; letter-spacing: -.025em; }
+.studio-try-input { grid-area: input; }
+.studio-try-input input { width: 100%; }
+.studio-try-tools { grid-area: tools; }
+.studio-try-keys { grid-area: keys; }
+.studio-try-count { grid-area: count; margin: 0; font-size: 13px; color: var(--studio-muted); }
+.studio-draw-line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block: 6px;
+}
+.studio-draw-line-actions p { width: 100%; margin: 0 0 4px; }
+.studio-draw-line-actions button {
+  flex: 1 1 auto;
+  padding: 4px 6px;
+  min-height: 42px;
+  font: 650 12px/1.35 var(--studio-sans);
+  color: var(--studio-ink);
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--studio-radius-sm);
+  cursor: pointer;
+}
+.studio-draw-line-actions button:disabled { opacity: .55; cursor: default; }
+.studio-draw-line-actions button:enabled:first-of-type {
+  background: var(--studio-accent);
+  color: white;
+  border-color: transparent;
+}
+.studio-try-preview {
+  grid-area: view;
+  background: var(--studio-surface-muted);
+  border: 1px solid var(--studio-rule);
+  border-radius: var(--studio-radius-sm);
+  min-width: 0;
+  min-height: 66px;
+  max-height: 136px;
+  overflow: auto;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.studio-try-preview[data-base=true] {
+  color: var(--studio-accent-2);
+  background: var(--studio-accent-2-soft);
+}
+
+.studio-try-keys button {
+  font-size: 18px;
+  min-width: 0;
+  padding-inline: 0;
+  flex: 1 1 40px;
+  max-width: 52px;
+  position: relative;
+}
+
+.studio-try-keys button[data-drawn=true]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.studio-try button[aria-pressed=true] {
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
+  border-color: var(--studio-accent);
+}
+
+details.studio-draw-head { display: block; }
+details.studio-draw-head summary { font-size: 12px; color: var(--studio-muted); cursor: pointer; padding-block: 4px; }
+details.studio-draw-head .studio-draw-stepper { margin-block-start: 6px; }
+
+@media (max-width: 880px) {
+  .studio-try {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "top" "input" "view" "tools" "keys" "count";
+    gap: 7px;
+  }
+  .studio-try-preview { max-height: 104px; padding: 9px; }
+  .studio-try-top h3 { font-size: 16px; }
+  .studio-try-tools button { padding-inline: 4px; flex-grow: 1; }
+  .studio-try-keys { gap: 3px; }
+  .studio-try-keys button { max-width: none; }
+  .studio-try button { min-height: 42px; }
+  .studio-try-count { font-size: 12px; }
+}
+
+@media (max-width: 409px) {
+  .studio-try-top button, .studio-try-input button { padding-inline: 8px; }
+  .studio-try button:not([data-try-jamo]) { font-size: 12px; }
+  .studio-try-input button { white-space: nowrap; }
+  .studio-try button[data-try-jamo] { font-size: 16px; }
+  .studio-try-top [data-try-open] { order: 1; margin: 0; }
+  .studio-try-top h3 { flex-grow: 1; }
+  .studio-try-top [data-try-open] { border: 0; padding: 2px; color: var(--studio-accent-2); text-decoration: underline; }
+}
+
+.studio-draw-height {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 600 13px/1.4 var(--studio-sans);
+}
+
+.studio-draw-height select {
+  font: inherit;
+  padding: 6px;
+  min-height: 38px;
+  min-width: 0;
+  max-width: 65%;
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--studio-radius-sm);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+}

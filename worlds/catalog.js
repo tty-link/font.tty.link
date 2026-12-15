@@ -234,7 +234,7 @@
         <span class="wc-progress"></span>
         ${modal ? '<button type="button" class="wc-close" autofocus>닫기 <span aria-hidden="true">×</span></button>' : ""}
       </div>
-      <p class="wc-lead">같은 한글이 어떻게 달라질까요? 마음에 드는 세계에서 폰꾸를 만나 보세요.</p>
+      <p class="wc-lead">손편지부터 활자 공장까지, 서로 다른 이야기로 폰꾸의 원리를 만나 보세요.</p>
       <div class="wc-nav">
         <button type="button" class="wc-random">무작위로 열기</button>
         <span class="wc-pinned"></span>
@@ -352,10 +352,11 @@
       for (const stage of grid.querySelectorAll(".wc-preview")) root.WorldPreview?.cancel?.(stage);
     }
     function draw(stage) {
-      if (!preview) { stage.textContent = text || "꿈이 피는 봄"; return; }
       const world = catalog.resolve(stage.closest("[data-world-id]").dataset.worldId);
-      try { preview(stage, world, text); }
-      catch (_) { stage.textContent = text || "꿈이 피는 봄"; }
+      const line = text || world.teaser || world.story[0].sample;
+      if (!preview) { stage.textContent = line; return; }
+      try { preview(stage, world, line); }
+      catch (_) { stage.textContent = line; }
     }
     function tileFor(world, state) {
       const tile = element("li", "wc-card");
@@ -529,8 +530,18 @@
     // 주소를 직접 연 경우에도 닫기 한 번으로 현재 세계의 첫 화면이 나온다.
     const origin = "#world=" + encodeURIComponent(currentId);
     const state = { ...history.state, homeWorld: currentId, worldCatalog: true };
-    if (location.hash !== "#worlds") history.pushState(state, "", "#worlds");
-    else if (!history.state?.worldCatalog) history.replaceState(state, "", "#worlds");
+    const restore = history.scrollRestoration;
+    if (location.hash !== "#worlds") {
+      // 목록 아래의 문서는 그대로 있다. 목록을 닫을 때 브라우저가 이 위치를 한 번 더
+      // 복원하면 세계를 바꾼 뒤에 이전 화면의 스크롤이 새 시연을 밀어낸다.
+      if (restore === "auto") history.scrollRestoration = "manual";
+      try {
+        history.pushState(state, "", "#worlds");
+      } finally {
+        // 새 기록이 물려받은 값은 바로 돌려놓아 새로고침·앞으로 가기에도 보존한다.
+        if (restore === "auto") history.scrollRestoration = restore;
+      }
+    } else if (!history.state?.worldCatalog) history.replaceState(state, "", "#worlds");
     dialog = element("dialog", "wc-panel wc-dialog");
     dialog.setAttribute("aria-labelledby", "wc-title");
     document.body.append(dialog);
@@ -559,8 +570,14 @@
     function onBack() {
       if (location.hash === "#worlds") return;
       closePanel();
-      if (chosen) choose(chosen);
-      else if (previous?.isConnected) previous.focus({ preventScroll: true });
+      if (location.hash === origin && restore === "auto") history.scrollRestoration = restore;
+      if (chosen) {
+        // popstate가 끝나고 브라우저가 이전 위치를 복원한 다음 새 세계의 첫 화면으로 간다.
+        // 자료를 이미 읽은 세계는 같은 작업 안에서 열려 스크롤 복원과 겹칠 수 있다.
+        setTimeout(() => {
+          if (!dialog && location.hash === origin && previous?.isConnected) choose(chosen);
+        }, 0);
+      } else if (previous?.isConnected) previous.focus({ preventScroll: true });
     }
     root.addEventListener("popstate", onBack);
     panel.oncancel = event => { event.preventDefault(); back(); };
@@ -583,7 +600,7 @@
   });
   if (direct && worlds.length) {
     function showPage() {
-      const text = session("font-kku:world-text") || "꿈이 피는 봄";
+      const text = session("font-kku:world-text") || "";
       const currentId = catalog.resolve(session("font-kku:world-id"))?.id;
       return mount(direct, { currentId, text, preview: root.WorldPreview?.render });
     }

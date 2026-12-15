@@ -301,10 +301,48 @@
 
 /* 칸 편집기 */
 .studio-draw-editor-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 4px;
+}
+
+.studio-draw-key-row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
+}
+
+.studio-draw-origin {
+  grid-column: 1;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--studio-ink-soft);
+}
+
+.studio-draw-origin strong {
+  display: block;
+  color: var(--studio-accent);
+}
+
+.studio-draw-origin-figure {
+  grid-area: 1 / 2 / 3;
+  width: 48px;
+  height: 48px;
+  margin-inline-start: 6px;
+  border-radius: var(--studio-radius-sm);
+  background: var(--studio-surface);
+  fill: none;
+  stroke: var(--studio-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.studio-draw-origin-figure path:last-child {
+  stroke: var(--studio-accent);
+  stroke-width: 4.1;
 }
 
 .studio-draw-editor {
@@ -333,7 +371,7 @@
 }
 
 .studio-draw-contexts {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
 }
 
 .studio-draw-context {
@@ -637,6 +675,11 @@
 }
 
 @media (max-width: 720px) {
+  /* 제자 원리 두 줄과 그리는 면이 한 화면에 들어오도록 단추의 터치 크기는 두고 간격만 줄인다. */
+  .studio-f-panel.studio-draw { row-gap: 6px; }
+  .studio-draw-editor { padding-block-start: 8px; row-gap: 6px; }
+  .studio-draw-editor-head { row-gap: 3px; }
+
   .studio-draw-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;

@@ -1,6 +1,6 @@
 # 글꼴 모양·재료·디자인 — 지금의 개념 모델
 
-> 상태: 현행 · 마지막 갱신 2026-10-31 · 관련 결정: [ADR-023](../ADR/ADR-023-device-face-fit.md), [ADR-024](../ADR/ADR-024-hangul-principle-rendering.md), [ADR-025](../ADR/ADR-025-hangul-composition-design.md), [ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md), [ADR-034](../ADR/ADR-034-composition-modes.md), [ADR-035](../ADR/ADR-035-scope-ladder.md), [ADR-032](../ADR/ADR-032-hangul-structure-and-materials.md)(제안)
+> 상태: 현행 · 마지막 갱신 2026-12-15 · 관련 결정: [ADR-023](../ADR/ADR-023-device-face-fit.md), [ADR-024](../ADR/ADR-024-hangul-principle-rendering.md), [ADR-025](../ADR/ADR-025-hangul-composition-design.md), [ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md), [ADR-034](../ADR/ADR-034-composition-modes.md), [ADR-035](../ADR/ADR-035-scope-ladder.md), [ADR-039](../ADR/ADR-039-device-font-fit.md)(실험), [ADR-040](../ADR/ADR-040-jamo-sources-and-mixed-composition.md)(실험), [ADR-032](../ADR/ADR-032-hangul-structure-and-materials.md)(제안)
 >
 > 요약: 한 글자가 어떤 값으로 그려지는지 한 장에 모은다. 글꼴 = 글꼴 모양 + 재료이고, 그 위에 디자인과 짓는 방식을 원할 때 더한다. 모두 고르지 않아도 되고, 고르지 않으면 지금 출력 그대로다.
 
@@ -98,6 +98,7 @@
 - 재료(축)는 글꼴이 표준 잉크 상자(`--fy-font-ink-boxes: standard`, 페이지 `--fy-ink-boxes`)를 밝힐 때만 정해진다. 차례는 페이지 `--fy-face` > 글꼴 `--fy-font-face` > `device`다. 알 수 없는 이름은 `FACE_TOKEN_INVALID`, 잉크 상자가 없는 글꼴에 명시하면 `FACE_UNSUPPORTED_FONT`다.
 - 세 재료가 같은 자리에 그리도록 맞추는 정본은 표준 잉크 상자 `spec/jamo-ink-boxes.json`, 원소의 뼈대는 `spec/jamo-skeletons.json`이다. 정적 렌더러는 원소 획을 `spec/element-layer.json` 표로 받는다(ADR-027).
 - 자소판 재료는 [그림 자소 글꼴](./image-sprite-fonts.md)이 다룬다. 표준 잉크 상자·모양·디자인을 받지 않는다.
+- **혼합 디자인(`mixed`, 실험 opt-in — [ADR-040](../ADR/ADR-040-jamo-sources-and-mixed-composition.md))**: CSS `--fy-face` 값은 기존 셋(`element`·`device`·`svg`) 그대로다. 표준 잉크 상자를 밝힌 글꼴에 `version: "draft-mixed"` ⇔ `mode: "mixed"` 디자인을 걸면 바탕 요소에 `data-fy-face="mixed"`(실험 제작 계약), 자모 노드에 내부 속성 `data-fy-node-face`가 붙어 역할·자모·조각별로 서로 다른 원천을 병행 렌더링한다. 단일 재료 바탕 요소의 DOM은 변하지 않는다.
 
 재료(그리는 길)마다 받는 것은 아래 표와 같다(정본 `spec/materials.json`). 못 받는 것을 고르면 지금 설정으로 그리고 표의 진단을 바탕 요소 표시(`data-fy-*-status`)와 `FontKku.fontInfo(host)`에 남긴다. 말없이 다른 것으로 바꾸지 않는다. 글꼴 CSS가 아직 닿지 않은 바탕 요소(맨 아랫줄)는 재료를 모르는 때라 진단을 남기지 않는다 — 닿으면 그 재료의 줄로 다시 본다. 값 자체가 틀린 것(`LAYOUT_NOT_REGISTERED`·`FACE_TOKEN_INVALID`·`DESIGN_TOKEN_INVALID`·`COMPOSITION_INVALID`)은 글꼴과 상관없이 알린다.
 
@@ -107,6 +108,7 @@
 | 원소 획(`element`) | 표준 잉크 상자를 밝힌 글꼴의 재료가 `element` | 받음 | 받음 | 받음 | 받음 | 받음 | 받음 | `jamo`로 되돌림 |
 | 칸 계약 그림 세트(`svg`) | 표준 잉크 상자를 밝힌 글꼴에 칸 계약 세트(`jamo-set`, `frame: "box"`)나 그림 원본 디자인이 걸림 | 받음 | 받음 | 받음 | 받음 | 받음 | 받음 | `jamo`로 되돌림 |
 | 글꼴 글자(`device`) | 표준 잉크 상자를 밝힌 글꼴의 재료가 `device` | 받음 | 받음 | 받음 | 받음 | 글꼴 글자 디자인일 때만(아니면 `COMPOSITION_UNSUPPORTED`) | 받음 | `jamo`로 되돌림 |
+| 혼합 디자인(`mixed`) | 표준 잉크 상자를 밝힌 글꼴에 혼합 디자인(`version: "draft-mixed"`, `mode: "mixed"`)이 걸림 | 받음 | 받음 | 받음 | 받음 | 받음 | 받음 | `jamo`로 되돌림 |
 | 맞춤 없는 글자(`plain`) | 표준 잉크 상자를 밝히지 않은 글꼴(페이지 `--fy-ink-boxes: none` 포함) | `LAYOUT_UNSUPPORTED_FONT` | `FACE_UNSUPPORTED_FONT` | `DESIGN_UNSUPPORTED_FONT` | 글꼴의 기본 나누기일 때만(다른 나누기는 맞춤 없이 그리고 `COMPOSITION_SPLIT_UNSUPPORTED`) | `COMPOSITION_UNSUPPORTED` | `GLYPH_UNSUPPORTED_FONT` | `jamo`로 되돌림 |
 | 자소판(`sprite`) | 재료 계열 `--fy-material: sprite` | `LAYOUT_UNSUPPORTED_FONT` | `FACE_UNSUPPORTED_FONT` | `DESIGN_UNSUPPORTED_FONT` | `COMPOSITION_SPLIT_UNSUPPORTED` | `COMPOSITION_UNSUPPORTED` | `GLYPH_UNSUPPORTED_FONT` | `jamo`로 되돌림 |
 | 벡터 자소(`vector`) | 자소판 글꼴에 자소판 칸 계약 세트(`jamo-set`, `frame: "sprite"`)가 걸림 | `LAYOUT_UNSUPPORTED_FONT` | `FACE_UNSUPPORTED_FONT` | `DESIGN_UNSUPPORTED_FONT` | `COMPOSITION_SPLIT_UNSUPPORTED` | `COMPOSITION_UNSUPPORTED` | `GLYPH_UNSUPPORTED_FONT` | 받음 |
@@ -125,6 +127,7 @@
 - 조립식의 정본은 `spec/jamo-recipes.json`이다. 연산은 병서·겹받침·합용·가획·자리 밝힘이다([용어집](../GLOSSARY.md#글꼴을-짓는-체계) '조립식').
 - 디자인을 받지 않는 글꼴(자소판 재료, 표준 잉크 상자 없음)에는 `data-fy-design-status="DESIGN_UNSUPPORTED_FONT"`가 붙는다.
 - ADR-025는 2026-10-31에 구현된 절(§1–§13)을 수용했다. 남은 제안(조각 보정, 디자인을 아는 정적 렌더러 이식, 글꼴 팔레트의 WebKit·Android 확인 등)은 그 ADR의 Status를 본다.
+- **혼합 디자인과 추가 원천(실험 opt-in — [ADR-040](../ADR/ADR-040-jamo-sources-and-mixed-composition.md))**: `version: "draft-mixed"`와 `mode: "mixed"`를 함께 명시하면 한 디자인의 `sources[]`에 글꼴(`font`)·그림 세트(`svg`)·기본 획(`primitive`, `direct` 직접 선택 허용)·동적 생성기(`generator`, 선택 모듈 `font-kku-dynamic.js` 명시 연결)·자소판 칸 가져오기(`sprite`, `FontKku.registerSpriteSheet`와 `boundsConfirmed` 경계 확인)를 섞을 수 있다. 구판 `1.0`–`2.0`은 단일 `mode` 계약을 그대로 지킨다.
 
 ## 짓는 방식
 
@@ -174,7 +177,8 @@ family      slot          slotJamo           jamo               case            
 
 - **ADR-025**(디자인): 해석기·디자인 등록·원형 8 조립·기본 정적 원소 출력은 구현되었다. 조각 보정과 디자인을 아는 정적 렌더러 이식이 남았다. 자세한 범위는 ADR Status와 [PLAN-HANGUL-001](../PLAN/hangul-composition-refactor.md)을 본다.
 - **ADR-032**(옛한글과 표현 재료): 문자 매핑의 첫 범위가 구현되었다. 한글 원문을 그대로 두고 그릴 글자만 바꾸며(`--fy-glyph-text`, 디자인 원본의 글자 후보 `sources[].glyphs`), 결과는 `fontInfo(host).glyphMapping`으로 읽는다. 옛한글 문자 구조·관계 자료·의미 ID는 계획이다([용어집](../GLOSSARY.md#한글-구조와-문자-매핑-확장-계획)).
-- 그림 자소판 재료에 모양·디자인을 입히는 일은 아직 정하지 않았다(ADR-030 §1).
+- **ADR-040**(혼합 디자인·동적 생성기·자소판 칸 가져오기, 실험 opt-in): 웹 제목과 4페이지 작업실·글꼴 묶음 v1 왕복을 로컬 `master`에 반영했다. 보류 범위(D52: 혼합 편집 중 ADR-039 단일 서체 보정, 혼합·동적 TTF/WOFF 글꼴 파일 내보내기, 4개 언어 정적 렌더러 혼합 이식, 옛한글 확장)와 정식 판(`3.0`)·npm `exports` 승격은 별도 결정으로 남겼다.
+- 그림 자소판 재료에 모양·디자인을 입히는 일은 아직 정하지 않았다(ADR-030 §1). 다만 필요한 칸만 경계 확인을 거쳐 표준 잉크 상자로 빌려 오는 경로는 ADR-040(실험)으로 분리해 제공한다.
 
 ## 어디에 무엇이
 
@@ -190,4 +194,5 @@ family      slot          slotJamo           jamo               case            
 | 글꼴 목록 · 기본 나누기 | `spec/fonts.json` |
 
 ## Change Log
+- 2026-12-15: [ADR-040](../ADR/ADR-040-jamo-sources-and-mixed-composition.md)(D47–D53) 채택에 따라 실험 opt-in 혼합 디자인(`draft-mixed`), 호스트 `data-fy-face="mixed"`와 내부 `data-fy-node-face`, 동적 생성기, 자소판 칸 가져오기와 D52 보류 범위를 반영했다.
 - 2026-10-31: 새로 씀 — ADR-024·025·030·034·035에 흩어진 지금의 개념 모델(모양 + 재료 + 디자인 + 짓는 방식, 레이어 차례, 범위 사다리)을 한 문서로 묶음(PLAN-DOCS-001)

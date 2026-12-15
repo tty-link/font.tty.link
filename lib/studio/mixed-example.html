@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>폰꾸 역할별 원천 섞기 웹 예제 (PLAN-SOURCE-001)</title>
+  <link rel="stylesheet" href="../font-kku.css" />
+  <link rel="stylesheet" href="../profiles/sebul.css" />
+  <style>
+    :root {
+      color-scheme: light;
+      --ex-bg: #faf8f4;
+      --ex-surface: #ffffff;
+      --ex-border: #d9d2c5;
+      --ex-ink: #1f1b16;
+      --ex-muted: #5d554a;
+      --ex-accent: #1d5d48;
+      --ex-accent-soft: #e6f2ed;
+      --ex-warn: #9b3d1e;
+      --ex-warn-soft: #fdf0ea;
+      --ex-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ex-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(16px, 4vw, 36px);
+      background: var(--ex-bg);
+      color: var(--ex-ink);
+      font: 14px/1.6 var(--ex-sans);
+    }
+    main {
+      max-inline-size: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 3vw, 26px);
+    }
+    header p {
+      margin: 0;
+      color: var(--ex-muted);
+    }
+    .ex-card {
+      background: var(--ex-surface);
+      border: 1px solid var(--ex-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .ex-preview {
+      min-block-size: 132px;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px dashed var(--ex-border);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+      background: #fffdf9;
+    }
+    .ex-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .ex-input-row {
+      display: grid;
+      gap: 6px;
+    }
+    .ex-input-row input[type="text"] {
+      inline-size: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--ex-border);
+      border-radius: 8px;
+      font: 16px/1.4 var(--ex-sans);
+    }
+    button {
+      border: 1px solid var(--ex-border);
+      border-radius: 8px;
+      background: var(--ex-surface);
+      color: var(--ex-ink);
+      padding: 7px 12px;
+      font: 13px/1.3 var(--ex-sans);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button.ex-primary {
+      border-color: var(--ex-accent);
+      background: var(--ex-accent-soft);
+      color: var(--ex-accent);
+      font-weight: 600;
+    }
+    .ex-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .ex-badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--ex-border);
+      background: var(--ex-bg);
+    }
+    .ex-badge[data-state="ok"] {
+      border-color: var(--ex-accent);
+      background: var(--ex-accent-soft);
+      color: var(--ex-accent);
+    }
+    .ex-badge[data-state="fallback"] {
+      border-color: var(--ex-warn);
+      background: var(--ex-warn-soft);
+      color: var(--ex-warn);
+    }
+    .ex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .ex-table th, .ex-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--ex-border);
+      vertical-align: top;
+    }
+    .ex-table code {
+      font: 12px/1.3 var(--ex-mono);
+    }
+    .ex-notice {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--ex-warn);
+      background: var(--ex-warn-soft);
+      color: var(--ex-warn);
+      font-size: 13px;
+    }
+    .ex-info {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--ex-border);
+      background: var(--ex-bg);
+      color: var(--ex-muted);
+      font-size: 12px;
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f5f1e8;
+      overflow: auto;
+      font: 12px/1.45 var(--ex-mono);
+      max-block-size: 260px;
+    }
+  </style>
+</head>
+<body>
+  <main data-mixed-example>
+    <header>
+      <h1>역할별 원천 섞기 웹 예제</h1>
+      <p>첫소리는 기존 글꼴, 모음은 직접 그린 SVG 세트, 받침은 선·원(기본 획)으로 섞은 디자인으로 새 문장을 바로 입력해 볼 수 있습니다.</p>
+    </header>
+
+    <section class="ex-card" aria-label="미리보기와 문장 입력">
+      <div class="ex-preview">
+        <font-kku data-example-host font="sebul" size="76px" wrap-unit="glyph">봉선화 밭</font-kku>
+      </div>
+      <div class="ex-input-row">
+        <label for="example-text"><strong>문장 입력</strong> — 아무 한글 문장이나 입력해 보세요</label>
+        <input id="example-text" type="text" data-example-text value="봉선화 밭" autocomplete="off" />
+      </div>
+      <div class="ex-chips" aria-label="예시 문장">
+        <span>예문:</span>
+        <button type="button" data-example-preset="봄밤">봄밤</button>
+        <button type="button" data-example-preset="봉선화 밭">봉선화 밭</button>
+        <button type="button" data-example-preset="여름의 마음">여름의 마음</button>
+        <button type="button" data-example-preset="바다">바다 (숨은 의존성)</button>
+        <button type="button" data-example-preset="밤">밤</button>
+      </div>
+      <div class="ex-controls">
+        <button type="button" class="ex-primary" data-example-toggle-eo aria-pressed="false">내 그림 세트에 ‘ㅓ’ 채우기</button>
+        <button type="button" data-example-roundtrip>.font-kku.json 왕복 확인</button>
+        <span class="ex-badge" data-example-runtime-badge></span>
+      </div>
+      <p class="ex-info" data-example-roundtrip-status hidden role="status"></p>
+    </section>
+
+    <section class="ex-card" aria-label="자모별 출처와 대체 이유">
+      <h2>자모별 출처 · 대체 이유</h2>
+      <div class="ex-notice" data-example-hidden hidden role="status"></div>
+      <div class="ex-notice" data-example-export role="status"></div>
+      <table class="ex-table">
+        <thead>
+          <tr>
+            <th>글자</th>
+            <th>역할</th>
+            <th>자모</th>
+            <th>요청 원천</th>
+            <th>실제 그린 원천</th>
+            <th>상태 · 이유</th>
+          </tr>
+        </thead>
+        <tbody data-example-rows></tbody>
+      </table>
+    </section>
+
+    <section class="ex-card" aria-label="혼합 디자인 JSON">
+      <details>
+        <summary>디자인 JSON 보기 (version: draft-mixed · 저장본에 대체 결과를 덮어쓰지 않음)</summary>
+        <pre data-example-json></pre>
+      </details>
+    </section>
+  </main>
+
+  <script src="../font-kku.js"></script>
+  <script src="../authoring/font-studio-util.js"></script>
+  <script src="../authoring/font-kku-rule-resolution.js"></script>
+  <script src="../authoring/font-studio-refusals.js"></script>
+  <script src="../authoring/font-studio-design-model.js"></script>
+  <script src="../authoring/font-studio-provenance-model.js"></script>
+  <script src="../authoring/font-studio-package.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var FontKku = window.FontKku;
+      var Design = window.FontStudioDesign;
+      var Package = window.FontStudioPackage;
+      var Refusals = window.FontStudioRefusals;
+
+      var host = document.querySelector("[data-example-host]");
+      var input = document.querySelector("[data-example-text]");
+      var toggleEo = document.querySelector("[data-example-toggle-eo]");
+      var roundtripBtn = document.querySelector("[data-example-roundtrip]");
+      var roundtripStatus = document.querySelector("[data-example-roundtrip-status]");
+      var runtimeBadge = document.querySelector("[data-example-runtime-badge]");
+      var hiddenBox = document.querySelector("[data-example-hidden]");
+      var exportBox = document.querySelector("[data-example-export]");
+      var rowsBody = document.querySelector("[data-example-rows]");
+      var jsonPre = document.querySelector("[data-example-json]");
+
+      var BASE_CELLS = {
+        "ㅗ": { box: [16, 18, 84, 58], shapes: ["M50 18 V58", "M16 58 H84"] },
+        "ㅏ": { box: [34, 12, 78, 88], shapes: ["M34 12 V88", "M34 50 H78"] }
+      };
+      var EO_PATH = { box: [22, 12, 66, 88], shapes: ["M66 12 V88", "M22 50 H66"] };
+      var DESIGN_NAME = "mixed-web-example";
+      var SET_NAME = "my-vowels";
+      var hasEo = false;
+
+      var design = Design.createMixedStarter(FontKku.layoutProfiles, {
+        id: "mixed-web-example",
+        title: "봄밤 혼합 예제",
+        fontFamily: "Malgun Gothic",
+        fontWeight: 700,
+        assetSet: SET_NAME
+      });
+
+      function currentCells() {
+        var cells = Object.assign({}, BASE_CELLS);
+        if (hasEo) {
+          cells["ㅓ"] = EO_PATH;
+        }
+        return cells;
+      }
+
+      function runtimeSupportsMixed() {
+        try {
+          return Boolean(FontKku.validateDesign({
+            version: Design.MIXED_VERSION,
+            mode: Design.MIXED_MODE,
+            sources: { a: { kind: "primitive" } },
+            defaults: { source: "a" }
+          }).ok);
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function registerAssets() {
+        var cells = currentCells();
+        FontKku.registerJamo(SET_NAME, cells, { frame: "box", stroke: 8 });
+        var nativeMixed = runtimeSupportsMixed();
+        if (nativeMixed) {
+          FontKku.registerDesign(DESIGN_NAME, design, { replace: true });
+          host.style.setProperty("--fy-design", DESIGN_NAME);
+          runtimeBadge.textContent = "런타임 혼합 그리기 활성";
+          runtimeBadge.dataset.state = "ok";
+        } else {
+          /* S2 런타임 혼합 등록 전에도 S1 계획·출처·대체 분석과 미리보기가 오류 없이 동작한다 */
+          var previewCopy = Design.toLegacyCopy(design, "svg").design;
+          FontKku.registerDesign(DESIGN_NAME, previewCopy, { replace: true });
+          host.style.setProperty("--fy-design", DESIGN_NAME);
+          runtimeBadge.textContent = "순수 규칙 분석 모드 (S1 계획)";
+          runtimeBadge.dataset.state = "ok";
+        }
+      }
+
+      function render() {
+        var text = input.value;
+        var cells = currentCells();
+        var envSets = {};
+        envSets[SET_NAME] = Object.keys(cells);
+
+        FontKku.render(host, { text: text });
+        FontKku.refreshAll(host);
+
+        var analysis = Design.analyzeMixed(design, text, {
+          sets: envSets,
+          layoutProfiles: FontKku.layoutProfiles
+        });
+
+        /* 숨은 의존성 안내 ('바다' → '밤' 받침 원천) */
+        if (analysis.hiddenDependencies.length) {
+          hiddenBox.hidden = false;
+          hiddenBox.textContent = "숨은 의존성: " + analysis.hiddenDependencies.map(function (dep) {
+            return dep.easyText + " (" + dep.preciseText + ")";
+          }).join(" · ");
+        } else {
+          hiddenBox.hidden = true;
+          hiddenBox.textContent = "";
+        }
+
+        /* 내보내기 거절 코드 정렬 확인 */
+        var elig = analysis.exportEligibility;
+        if (!elig.ok && elig.refusal) {
+          exportBox.textContent = Refusals.line(elig.refusal) + " [" + elig.code + "]";
+          exportBox.dataset.exportCode = elig.code;
+        } else {
+          exportBox.textContent = "정적 글꼴 파일 내보내기 가능";
+          exportBox.dataset.exportCode = "";
+        }
+
+        /* 자모별 출처 표 */
+        rowsBody.textContent = "";
+        var glyphs = analysis.plan ? analysis.plan.glyphs : [];
+        glyphs.forEach(function (glyph) {
+          (glyph.slots || []).forEach(function (slot) {
+            var tr = document.createElement("tr");
+            var prov = slot.provenance || {};
+            var req = prov.requestedSource || {};
+            var res = prov.resolvedSource || {};
+            var fb = prov.fallback || {};
+            var isFb = Boolean(fb.used) || slot.status === "degraded" || slot.status === "error";
+            tr.dataset.syllable = glyph.syllable;
+            tr.dataset.role = slot.role;
+            tr.dataset.jamo = slot.jamo;
+            tr.dataset.requested = req.id || "";
+            tr.dataset.resolved = res.id || (fb.sourceId || "");
+            tr.dataset.fallback = String(isFb);
+            if (fb.reason || slot.diagnostic) {
+              tr.dataset.reason = fb.reason || slot.diagnostic;
+            }
+            var cellsText = [
+              glyph.syllable,
+              Design.EASY_ROLE_LABELS[slot.role] || slot.role,
+              slot.jamo,
+              (req.id || "-") + (req.kind ? " (" + req.kind + ")" : ""),
+              (res.id || fb.sourceId || "-") + (res.kind ? " (" + res.kind + ")" : "")
+            ];
+            cellsText.forEach(function (txt, idx) {
+              var td = document.createElement("td");
+              if (idx >= 3) {
+                var code = document.createElement("code");
+                code.textContent = txt;
+                td.appendChild(code);
+              } else {
+                td.textContent = txt;
+              }
+              tr.appendChild(td);
+            });
+            var statusTd = document.createElement("td");
+            var badge = document.createElement("span");
+            badge.className = "ex-badge";
+            badge.dataset.state = isFb ? "fallback" : "ok";
+            badge.textContent = isFb ? "대체됨 (" + (fb.reason || slot.diagnostic || "SOURCE_MISSING") + ")" : "요청 원천 그대로";
+            statusTd.appendChild(badge);
+            tr.appendChild(statusTd);
+            rowsBody.appendChild(tr);
+          });
+        });
+
+        jsonPre.textContent = Design.pretty(design);
+        toggleEo.setAttribute("aria-pressed", String(hasEo));
+        toggleEo.textContent = hasEo ? "내 그림 세트에서 ‘ㅓ’ 빼기 (대체 확인)" : "내 그림 세트에 ‘ㅓ’ 채우기 (자동 복원)";
+      }
+
+      input.addEventListener("input", render);
+      document.querySelectorAll("[data-example-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          input.value = btn.dataset.examplePreset;
+          render();
+        });
+      });
+      toggleEo.addEventListener("click", function () {
+        hasEo = !hasEo;
+        registerAssets();
+        render();
+      });
+      roundtripBtn.addEventListener("click", function () {
+        var pkg = Package.fromProject({
+          font: { id: "sebul", css: "/* mixed web example */" },
+          preview: { text: input.value },
+          design: { json: design, applied: true }
+        }, { id: "mixed-web-example" });
+        var serialized = Package.serialize(pkg);
+        var reopened = Package.fromAny(serialized);
+        var preservedMedial = reopened.ok && reopened.package.design.json.roleSources.medial === "ink";
+        roundtripStatus.hidden = false;
+        roundtripStatus.textContent = preservedMedial
+          ? "왕복 확인 통과: .font-kku.json(v1)에 draft-mixed가 그대로 담겼고 모음 요청 원천(ink)이 대체 값으로 덮어쓰이지 않았습니다."
+          : "왕복 확인 실패: 디자인 원천이 보존되지 않았습니다.";
+        roundtripStatus.dataset.roundtripOk = String(preservedMedial);
+      });
+
+      registerAssets();
+      render();
+      window.MixedExample = {
+        design: function () { return Design.clone(design); },
+        setHasEo: function (flag) { hasEo = Boolean(flag); registerAssets(); render(); },
+        render: render
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -102,6 +102,28 @@ body { background: var(--k-paper-2); }
 }
 
 #ime-keys { font-family: var(--k-mono); }
+#ime-title { scroll-margin-top: 5rem; }
+#apps .tool-head { padding-block-end: 1.2rem; }
+#apps [data-ime-demo] { margin-block-start: 0; }
+#apps .k-apps { margin-block-start: 2rem; }
+#apps .ime-entry, #apps .ime-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+#apps .ime-entry { justify-content: space-between; }
+#apps .ime-actions { justify-content: center; }
+#apps [data-ime-clear] {
+  background: transparent; color: var(--k-muted); font: inherit; font-size: .9rem;
+  text-decoration: underline; text-underline-offset: .2em; cursor: pointer; border: 0;
+  padding: 0; min-block-size: 2.5rem;
+}
+#apps .ime-actions button:disabled, #apps [data-ime-clear]:disabled { cursor: default; opacity: .6; }
+#apps .ime-how { margin-block: 1.4rem .5rem; }
+#apps details { font-size: .94rem; }
+#apps summary { cursor: pointer; font-weight: 700; padding-block: .5rem; }
+#apps details p { margin-block: .35rem; }
+#apps [data-ime-status] { background: var(--k-paper); font-size: .9rem; }
+#apps [data-ime-status]:empty { display: none; }
+#apps .tool-result .ime-actions { overflow: visible; }
+#apps [data-ime-out] { max-inline-size: 100%; }
+
 .tool-result {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

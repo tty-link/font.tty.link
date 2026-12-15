@@ -89,3 +89,129 @@
   color: var(--studio-accent);
   background: var(--studio-accent-soft);
 }
+
+/* 사용처는 자모를 고른 뒤 펼칠 수 있다. 긴 목록만 안에서 넘긴다. */
+.studio-usage-toggle,
+.studio-usage-select,
+.studio-usage-target {
+  padding: 6px 9px;
+  border: 1px solid var(--studio-border);
+  border-radius: 6px;
+  font: 600 13px/1.45 var(--studio-sans);
+  text-align: start;
+  color: var(--studio-accent);
+  background: var(--studio-surface);
+  cursor: pointer;
+}
+
+.studio-usage-toggle { justify-self: start; }
+.studio-usage-toggle::after { content: " ＋"; }
+.studio-usage-toggle[aria-expanded="true"]::after { content: " −"; }
+
+.studio-usage-toggle[aria-expanded="true"],
+.studio-usage-target[aria-pressed="true"],
+.studio-usage-target:hover {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+}
+
+.studio-usage-toggle:focus-visible,
+.studio-usage :focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 2px;
+}
+
+.studio-usage:not([hidden]),
+.studio-usage-origin,
+.studio-usage-label,
+.studio-usage-result,
+.studio-usage-list li {
+  display: grid;
+  min-inline-size: 0;
+  gap: 4px;
+  font: 13px/1.5 var(--studio-sans);
+  color: var(--studio-ink);
+  overflow-wrap: anywhere;
+}
+
+.studio-usage:not([hidden]) { gap: 10px; }
+.studio-usage-origin {
+  padding: 10px;
+  border-radius: var(--studio-radius);
+  background: var(--studio-surface-muted);
+}
+
+.studio-usage-select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--studio-ink);
+}
+
+.studio-usage-counts {
+  margin: 0;
+  font-weight: 600;
+}
+
+.studio-usage-list {
+  max-block-size: min(24rem, 45vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.studio-usage-list li + li {
+  margin-block-start: 8px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--studio-border);
+}
+
+.studio-usage-list li:is([data-usage-state="replaced"], [data-usage-state="unknown"]) span { color: var(--studio-seal); }
+.studio-usage-suggestions {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--studio-border);
+}
+.studio-usage-principles summary,
+.studio-usage-suggestions summary {
+  padding-block: 5px;
+  color: var(--studio-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-usage-principles > div {
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--studio-border);
+}
+.studio-usage-principles > div + div { margin-block-start: 5px; }
+.studio-usage-suggestions p { margin: 4px 0 8px; }
+.studio-usage-suggestions .studio-usage-list {
+  margin-block-end: 8px;
+  border-block-end: 1px solid var(--studio-border);
+}
+.studio-usage-suggestions small {
+  display: block;
+  font-size: 12px;
+  color: var(--studio-muted);
+}
+.studio-usage-detail {
+  color: var(--studio-muted);
+  font: 12px/1.45 var(--studio-mono);
+}
+
+.studio-usage-mark {
+  position: fixed;
+  z-index: 10;
+  box-sizing: border-box;
+  border: 2px solid var(--studio-accent, #23674e);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--studio-surface, white);
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .studio-usage-toggle,
+  .studio-usage-select,
+  .studio-usage-target,
+  .studio-usage-principles summary,
+  .studio-usage-suggestions summary { min-block-size: 44px; }
+}

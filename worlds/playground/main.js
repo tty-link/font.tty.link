@@ -80,135 +80,41 @@ WorldStage.define("playground", ctx => {
 });
 
 window.WorldFilm?.define("playground", {
-  title: "받침이 박자를 놓쳤다",
-  duration: 18,
-  example: "긴긴 밤",
+  example: "쿵짝쿵",
   cues: [
-    [0, "첫소리 ㅂ이 고개를 까딱. 하나, 둘, 셋!"],
-    [2.1, "가운뎃소리 ㅏ는 옆으로 쭉 늘어나요."],
-    [4.2, "받침 ㅁ은 톡, 톡… 어라, 반 박자 늦었네요."],
-    [6.9, "ㅁ 한 칸을 둥글리면 세 받침이 함께 바뀌어요."],
-    [10.5, "폰꾸는 손이나 AI로 그린 여덟 칸을 한글 11,172자로 조립해요."],
-    [14.2, "웹에서 자모마다 색과 박자를 달리해도 원문은 그대로 복사돼요."]
+    [0, "받침만 뛰게 하면 어떤 박자가 나올까요?"],
+    [2, "‘두비둥’에서 뛸 수 있는 받침은 ‘둥’의 ㅇ 하나."],
+    [4.8, "말을 ‘쿵짝쿵’으로 바꿔 볼게요. 이번엔 ㅇ, ㄱ, ㅇ."],
+    [7.5, "말이 달라져도 같은 규칙으로 받침만 통통 뜁니다."]
   ],
-  setup({root, text, cell, motion}) {
-    const find = s => root.querySelector(s);
-    const size = "min(27cqw, 49cqh)";
-    const pop = "cubic-bezier(.15,1.38,.4,1)";
-    const ink = "#211729", grape = "#6920cb", hot = "#e62a42";
+  setup({root, text, motion, flower}) {
     root.innerHTML = `
-      <div class="pg-intro">
-        <svg class="pg-lines" viewBox="0 0 960 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M-15 107Q125 30 236 69M-15 117Q125 40 228 77M-15 127Q125 50 220 85"/>
-          <path d="M778 338Q869 358 981 258M783 350Q869 368 981 268M788 362Q869 378 981 278"/>
-        </svg>
-        <svg class="pg-star" viewBox="0 0 160 160" fill="currentColor">
-          <path fill="#ff7baa" stroke="currentColor" stroke-width="3" d="M33 39L70 50L88 4L97 47L144 31L114 70L156 90L109 100L118 144L80 118L54 156L53 108L3 117L38 83L4 59L48 65Z"/>
-          <g transform="rotate(-18 82 77)">
-            <ellipse cx="78" cy="69" rx="4" ry="12"/><ellipse cx="96" cy="69" rx="4" ry="12"/>
-            <path d="M64 83Q82 112 105 83" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-          </g>
-        </svg>
-        <svg class="pg-disc" viewBox="0 0 200 200" fill="currentColor">
-          <circle cx="100" cy="100" r="99"/>
-          <g fill="none" stroke="#786d84" stroke-width=".7">
-            ${[51,56,60,68,72,76,80,88,92].map(r => `<circle cx="100" cy="100" r="${r}"/>`).join("")}
-          </g>
-          <path fill="#ece4ff" opacity=".18" d="M100 100L17 147Q7 133 5 115ZM100 100L182 53Q192 67 195 85Z"/>
-          <circle cx="100" cy="100" r="44" fill="#ff7147"/><circle cx="100" cy="100" r="6"/>
-          <path d="M74 99A26 26 0 0 1 126 99Z"/><path d="M82 116H118M90 122H110" stroke="currentColor" stroke-width="4"/>
-        </svg>
-        <svg class="pg-flash" viewBox="0 0 94 76" fill="currentColor">
-          <path d="M23 60L29 3L48 8L33 61ZM42 64L78 19L90 36L47 70ZM10 62L1 27L14 28L17 63Z"/>
-        </svg>
-        <div class="pg-beats"><i></i><i></i><i></i></div>
-      </div>
-      <div class="pg-score">
-        <div class="pg-stave"></div>
-        <svg class="pg-ties" viewBox="0 0 100 100" preserveAspectRatio="none">
-          ${[22,50,78].map(x => `<path pathLength="1" d="M33.5 78C33.5 54 ${x} 68 ${x} 39"/>`).join("")}
-        </svg>
-        <div class="pg-pads"></div>
-        <svg class="pg-pen" viewBox="0 0 100 100" stroke="currentColor" stroke-width="3">
-          <path d="M2 98L11 70L78 3Q82 -1 93 10L96 14Q100 18 96 22L30 89Z" fill="#fff8dc"/>
-          <path d="M11 70L30 89L86 32L67 13Z" fill="#ff7346"/><path d="M4 96L8 85L15 92Z"/>
-        </svg>
-      </div>
-      <div class="pg-trio">${'<div class="pg-note"><i></i></div>'.repeat(3)}</div>
-      <div class="pg-finale"><div class="pg-count">11,172<small>자</small></div><div class="pg-title"></div>
-        <div class="pg-plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M7 7H21V22H7ZM3 16V2H16"/></svg>긴긴 밤</div>
-      </div>`;
-
-    motion(find(".pg-disc"), [{rotate:"0deg"}, {rotate:"360deg"}], 0, 7.2);
-    motion(find(".pg-star"), Array.from({length:23}, (_, i) =>
-      ({rotate:i%2 ? "-8deg" : "7deg", scale:i%2 ? "1.09" : "1"})), 0, 6.6);
-    motion(find(".pg-flash"), [{scale:"1"}, {scale:"0",offset:.1}, {scale:"0",offset:.85}, {scale:"1.3"}, {scale:"1"}], 0, 6.5);
-    motion(find(".pg-intro"), [{opacity:1}, {opacity:0}], 6.45, .48);
-    motion(find(".pg-score"), [{translate:"0 101%"}, {translate:"0 0"}], 6.4, .75, "ease-in-out");
-
-    // 세 글자의 받침을 떼지 않고 같은 노드를 오선 위로 옮긴다.
-    const pads = find(".pg-pads");
-    const sources = FontKkuWorlds.topics.build.cells.map(key => {
-      const pad = document.createElement("div");
-      const node = cell(key);
-      pad.append(node);
-      pads.append(pad);
-      return node;
-    });
-    const square = sources[2].firstElementChild;
-    const round = cell("ㅁ", "world-round").firstElementChild;
-    const heads = [square];
-    root.querySelectorAll(".pg-note").forEach((note, i) => {
-      const word = text(note, "밤", {size, width:".127em"});
-      const [first, middle, last] = word.querySelectorAll('[part~="jamo"]');
-      heads.push(last.querySelector("path"));
-      const color = i === 1 ? grape : ink;
-      const pose = {rotate:(i-1)*10+"deg", translate:i === 1 ? "0 -10%" : "0 5%"};
-      motion(note, [pose, {rotate:"0deg",translate:"0 calc(-.38em - 15cqh)"}], 6.52, .73, "ease-in-out");
-      const idle = {scale:"1", rotate:"0deg", translate:"0 0", color};
-      motion(first, [idle, {scale:"1.18 .7", rotate:"-16deg", translate:"0 .085em", color:hot},
-        {scale:".93 1.12", rotate:"8deg"}, idle], .15+i*.6, .63, "ease-in-out");
-      motion(middle, [idle, {scale:"1.38 .74", translate:".06em 0", color:hot}, {scale:".87 1.07"}, idle],
-        2.22+i*.6, .72, "ease-in-out");
-      for (const el of [first, middle]) motion(el, [{opacity:1},{opacity:0}], 6.45, .36);
-      const beat = 4.28+i*.6+(i === 2 ? .3 : 0);
-      motion(last, [idle, {translate:"0 .09em",scale:"1.16 .72",color:hot},
-        {translate:"0 -.18em",scale:".86 1.16",color:hot}, {translate:"0 .02em",scale:"1.1 .87"}, idle], beat, .74);
-      motion(note.firstElementChild, [{scale:"1 0"},{scale:"1 1"}], 7.04+.1*i, .38, pop);
-      const bars = [.15+i*.6, 2.22+i*.6, beat];
-      motion(find(".pg-beats").children[i], bars.flatMap(t => [1,1.5,1].map((scale,n) =>
-        ({offset:(t+n*.25)/6.5,scale:String(scale)}))), 0, 6.5);
-      motion(find(".pg-ties").children[i], [{strokeDashoffset:1}, {strokeDashoffset:0}], 7.62+.08*i, .7);
-    });
-    motion(find(".pg-pen"), [
-      {opacity:0,translate:"15cqw -30cqh"}, {opacity:1,translate:"0 -3cqh"},
-      {translate:"min(2cqw,4cqh) 0"}, {opacity:1,translate:"0 3cqh"}, {opacity:0,translate:"9cqw -12cqh"}
-    ], 8.02, 1.96, "ease-in-out");
-    sources.forEach((node,i) => motion(node.parentElement, [{scale:"1"},{scale:"1.24"},{scale:"1"}], 10.5+i*.14, .37));
-
-    const title = text(find(".pg-title"), "긴긴 밤", {set:"world-round", size:"min(21cqw,46cqh)"});
-    motion(find(".pg-finale"), [{clipPath:"circle(0% at 33.5% 78%)"}, {clipPath:"circle(122% at 33.5% 78%)"}],
-      11.57, .91, "ease-in-out");
-    motion(find(".pg-count"), [{scale:".3",opacity:0}, {scale:"1",opacity:1,offset:.25},
-      {scale:"1.07",opacity:1,offset:.79}, {scale:"1.25",opacity:0}], 11.94, 2.3);
-    title.querySelectorAll('[part~="jamo"]').forEach((el,i) => {
-      motion(el, [{opacity:0,translate:"0 1em",rotate:"22deg"}, {opacity:1,translate:"0 0",rotate:"0deg"}],
-        13.98 + i*.075, .58, pop);
-    });
-    title.querySelectorAll('[part~="jongseong"]').forEach((el,i) => {
-      motion(el, [{scale:"1"},{scale:"1.25 .68"}, {scale:".93 1.17"}, {scale:"1"}], 15.45+i*.35, .65);
-    });
-    motion(find(".pg-plain"), [{opacity:0,translate:"0 1em"}, {opacity:1,translate:"0 0"}], 16, .48);
-
-    // ㅁ 원형의 경로 하나가 세 군데에 쓰인다. 어느 방향으로 탐색해도 같은 시각에 교체한다.
-    const paths = [square.getAttribute("d"), round.getAttribute("d")];
-    let active = 0;
-    return time => {
-      const next = Number(time >= 9.1);
-      if (next === active) return;
-      active = next;
-      for (const path of heads) path.setAttribute("d", paths[active]);
-    };
+      <span class="pg-flower">${flower()}</span>
+      <div class="pg-note"></div><div class="pg-note"></div><div class="pg-note"></div>
+      <i>✳</i><b>♪</b>`;
+    motion(root.querySelector("svg"), [{rotate:"0deg"}, {rotate:"130deg"}], 0, 10);
+    const notes = root.querySelectorAll(".pg-note");
+    for (const [i, note] of notes.entries()) {
+      const old = text(note, "두비둥"[i], {size:"1em",width:".11em"});
+      const next = text(note, "쿵짝쿵"[i], {size:"1em",width:i === 1 ? ".09em" : ".11em"});
+      old.classList.add("pg-first");
+      next.classList.add("pg-next");
+      const change = 4.54 + i*.16;
+      motion(note, [{rotate:"0deg"}, {rotate:((-1)**(i+1)*9)+"deg"}], change, .6, "ease-out");
+      motion(old, [{opacity:1,scale:"1"}, {opacity:0,scale:".4"}], change, .19);
+      motion(next, [{opacity:0,scale:".35"}, {opacity:1,scale:"1"}], change+.19, .25);
+      function beat(word, start, count) {
+        // ㅈ·ㅏ에는 손대지 않는다. 글자가 바뀌어도 선택 조건은 받침 한 가지다.
+        const tail = word.querySelector('[part~="jongseong"]');
+        if (!tail) return;
+        const frames = [];
+        for (let j=0; j<count; j++) {
+          frames.push({translate:"0 0"}, {translate:"0 .13em", easing:"ease-in"}, {translate:"0 -.025em"}, {translate:"0 0"});
+        }
+        motion(tail, frames, start, count*.86);
+      }
+      beat(old, 1.25, 4);
+      beat(next, 5.45 + .18*i, 4);
+    }
   }
 });

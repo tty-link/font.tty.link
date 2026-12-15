@@ -1,17 +1,27 @@
 <!doctype html>
-<html lang="ko" data-en-title="Korean typing tools — font-kku">
+<html lang="ko" data-en-title="Tools — font-kku">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href="https://font.tty.link/apps.html" />
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
-    <title>한글 도구 · 전광판과 메모장 — 폰꾸 font-kku</title>
-    <meta name="description" content="한글 글꼴과 입력기가 없는 기기에서도 영문 자판으로 한글을 써 보세요. 두벌식과 세벌식으로 글을 쓰고 전광판을 공유하거나 메모를 저장할 수 있습니다." />
+    <title>도구 모음 · 글꼴 만들기와 한글 입력 — 폰꾸 font-kku</title>
+    <meta name="description" content="손글씨로 글꼴을 만들고, 쓰던 글꼴의 자모로 제목을 꾸미세요. 영문 자판으로 한글을 쓰고 메모와 전광판·일반 텍스트로 나누세요. 폰꾸의 도구를 한곳에 모았습니다." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="도구 모음 · 글꼴 만들기와 한글 입력 — 폰꾸 font-kku" />
+    <meta property="og:description" content="손글씨로 글꼴을 만들고, 쓰던 글꼴의 자모로 제목을 꾸미세요. 영문 자판으로 한글을 쓰고 메모와 전광판·일반 텍스트로 나누세요. 폰꾸의 도구를 한곳에 모았습니다." />
+    <meta property="og:image" content="https://font.tty.link/tool-covers/apps.png" />
+    <meta property="og:image:alt" content="손글씨와 한글 입력, 문서 변환 등 열 가지 폰꾸 도구." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script src="lib/font-kku.js" data-fonts="sebul pixel sprite-system"></script>
     <script src="lib/font-kku-ime.js"></script>
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./apps.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
     <link rel="stylesheet" href="./tools.css" />
+    <link rel="stylesheet" href="./directory.css" />
   </head>
   <body>
     <header class="k-header">
@@ -25,44 +35,143 @@
     </header>
 
     <main id="apps" class="k-wrap tool-page" aria-labelledby="apps-title">
-      <header class="k-page-head tool-head">
-        <h1 id="apps-title" class="font-kku k-h1 k-mark" data-size="clamp(40px, 5.2vw, 68px)">한글 도구</h1>
-        <p data-en="Type Korean on an English keyboard, even on a device without Korean fonts or an input method.">
-          한글 글꼴이나 입력기가 없어도 영문 자판으로 한글을 쓸 수 있어요.
-        </p>
+      <header class="dir-head">
+        <span class="dir-eyebrow" data-en="Font-kku tools">폰꾸 도구 모음</span>
+        <h1 id="apps-title" data-en="What would you like to do?">지금 무엇을 할까요<span>?</span></h1>
+        <div class="app-nofont">
+          <span lang="en">No Korean keyboard or fonts?</span>
+          <a class="tool-link" href="./type.html?hangul-font=none" lang="en">Type Korean</a>
+        </div>
+        <div class="dir-filters" role="group" aria-label="도구 분류" data-en-label="Tool category">
+          <button type="button" data-filter="all" aria-pressed="true" data-en="All">전체</button>
+          <button type="button" data-filter="make" aria-pressed="false" data-en="Make a font">글꼴 만들기</button>
+          <button type="button" data-filter="write" aria-pressed="false" data-en="Write Korean">한글로 쓰기</button>
+          <button type="button" data-filter="share" aria-pressed="false" data-en="Style and share">꾸미고 나누기</button>
+        </div>
       </header>
-
-      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
-        <filter id="k-app-led" color-interpolation-filters="sRGB"><feFlood flood-color="#ff3b30" /><feComposite in2="SourceAlpha" operator="in" /></filter>
+      <p id="dir-status" role="status"></p>
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+        <filter id="k-app-led" color-interpolation-filters="sRGB"><feFlood flood-color="#ffdf67" /><feComposite in2="SourceAlpha" operator="in" /></filter>
       </svg>
       <div class="k-apps">
-        <a class="k-app-card" href="./sign.html" data-app="sign" aria-labelledby="open-sign">
-          <span class="k-app-preview k-app-preview--sign" aria-hidden="true">
-            <font-kku font="pixel" size="clamp(34px, 8vw, 68px)">어서 오세요</font-kku>
-          </span>
-          <h2 id="open-sign" data-en="LED sign">전광판</h2>
-          <p data-en="Scroll, blink or hold the text still. Set the font, speed, colour and size, then go full screen or share a link.">
-            흐르기·깜빡이기·멈춤 중 하나를 고르세요. 글꼴과 색, 크기와 속도를 조절해 전체 화면으로 띄우거나 링크로 공유할 수 있어요.
-          </p>
-        </a>
-        <a class="k-app-card" href="./memo.html" data-app="memo" aria-labelledby="open-memo">
-          <span class="k-app-preview k-app-preview--memo" aria-hidden="true">
-            <font-kku font="sprite-system" size="clamp(30px, 7vw, 52px)">오늘 할 일</font-kku>
-          </span>
-          <h2 id="open-memo" data-en="Notepad">메모장</h2>
-          <p data-en="Use the on-screen keyboard to write and edit Korean. Notes are saved in this browser. Copy the text or download a .txt file.">
-            화면 자판에서 자모를 골라 쓰면 이 브라우저에 메모가 저장돼요. 조합 중인 글자도 고칠 수 있고, 쓴 글은 복사하거나 .txt 파일로 받을 수 있어요.
-          </p>
-        </a>
+        <article class="dir-item" data-category="make">
+          <a class="k-app-card" href="./handwriting.html" data-app="handwriting" aria-labelledby="open-handwriting" aria-describedby="info-handwriting">
+            <span class="k-app-preview dir-handwriting" aria-hidden="true">
+              <svg viewBox="0 0 274 108" class="dir-cells" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke="#ddd7c7" stroke-width="1.5"><path d="M12 12H92V96H12ZM97 12H177V96H97ZM182 12H262V96H182Z"/></g>
+                <path d="M24 55Q49 52 79 54M147 26C118 20 90 80 139 80C168 80 173 40 144 28" />
+                <path stroke="#b63e25" d="M229 23C206 18 188 62 223 62C244 62 248 33 227 24M193 80Q219 77 250 79" />
+              </svg>
+            </span>
+            <h2 id="open-handwriting" data-en="Make a handwritten font">손글씨로 글꼴 만들기</h2>
+            <p id="info-handwriting" data-en="Start with a line and a circle. Write a note or download a font.">가로선과 동그라미부터 그려 메모를 쓰거나 글꼴을 받아요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="손글씨로 글꼴 만들기 도구 주소 복사" data-en-label="Copy link to Make a handwritten font"></button>
+          <a class="tool-link dir-studio" href="./font-studio.html#draw" data-en="Draw individual letters in Studio">작업실에서 자모별로 직접 그리기</a>
+        </article>
+        <article class="dir-item" data-category="make">
+          <a class="k-app-card" href="./device-font.html" data-app="device-font" aria-labelledby="open-device-font" aria-describedby="info-device-font">
+            <span class="k-app-preview dir-device" aria-hidden="true">
+              <font-kku size="1em" data-nofont-font="pixel">봄밤</font-kku>
+            </span>
+            <h2 id="open-device-font" data-en="Design with a device font">기존 글꼴로 만들기</h2>
+            <p id="info-device-font" data-en="Rearrange letters from a Korean font on your device for web headings.">기기의 한글 글꼴에서 자음과 모음을 가져와 웹 제목을 만들어요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="기존 글꼴로 만들기 도구 주소 복사" data-en-label="Copy link to Design with a device font"></button>
+        </article>
+        <article class="dir-item" data-category="write">
+          <a class="k-app-card" href="./type.html" data-app="type" aria-labelledby="open-type" aria-describedby="info-type">
+            <span class="k-app-preview dir-type" aria-hidden="true">
+              <kbd>gksrmf</kbd><i>→</i><font-kku font="sprite-system" size="1em">한글</font-kku>
+            </span>
+            <h2 id="open-type" data-en="Type Korean">한글 입력기</h2>
+            <p id="info-type" data-en="Use your keyboard or tap the Korean keys.">한글 글꼴과 입력기가 없어도 영문 키로 한글을 써요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="한글 입력기 도구 주소 복사" data-en-label="Copy link to Type Korean"></button>
+        </article>
+        <article class="dir-item" data-category="write share">
+          <a class="k-app-card" href="./memo.html" data-app="memo" aria-labelledby="open-memo" aria-describedby="info-memo">
+            <span class="k-app-preview dir-memo" aria-hidden="true">
+              <span class="dir-slip"><font-kku size="1em">고마워</font-kku></span>
+            </span>
+            <h2 id="open-memo" data-en="Notepad">웹 메모장</h2>
+            <p id="info-memo" data-en="Take a note, change its lettering and share a link.">글을 남기고 내 글씨로 꾸며서 링크로 나눠요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="웹 메모장 도구 주소 복사" data-en-label="Copy link to Notepad"></button>
+        </article>
+        <article class="dir-item" data-category="write share">
+          <a class="k-app-card" href="./sign.html" data-app="sign" aria-labelledby="open-sign" aria-describedby="info-sign">
+            <span class="k-app-preview dir-sign" aria-hidden="true">
+              <font-kku font="pixel" size="1em">반가워</font-kku>
+            </span>
+            <h2 id="open-sign" data-en="LED sign">전광판</h2>
+            <p id="info-sign" data-en="Show a message full screen with your own colors and speed.">문장을 크게 띄우고 색과 속도를 바꿔요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="전광판 도구 주소 복사" data-en-label="Copy link to LED sign"></button>
+        </article>
+        <article class="dir-item" data-category="share">
+          <a class="k-app-card" href="./text.html" data-app="text" aria-labelledby="open-text" aria-describedby="info-text">
+            <span class="k-app-preview dir-text" aria-hidden="true">
+              <code>#</code><i>→</i><span class="dir-lines"><font-kku size="1em">보　ㄴㅏ</font-kku><br><font-kku size="1em">ㅁ　　ㄹ</font-kku></span>
+            </span>
+            <h2 id="open-text" data-en="Plain text converter">읽기 좋은 텍스트로</h2>
+            <p id="info-text" data-en="Turn Markdown and HTML into plain text with two-line headings.">마크다운과 HTML을 두 줄 제목과 목록이 있는 평문으로 바꿔요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="읽기 좋은 텍스트로 도구 주소 복사" data-en-label="Copy link to Plain text converter"></button>
+        </article>
+        <article class="dir-item" data-category="make">
+          <a class="k-app-card" href="./mix.html" data-app="mix" aria-labelledby="open-mix" aria-describedby="info-mix">
+            <span class="k-app-preview dir-mix" aria-hidden="true">
+              <font-kku size="1em">봄</font-kku><font-kku font="pixel" size="1em">밤</font-kku>
+            </span>
+            <h2 id="open-mix" data-en="Mix fonts">글꼴 섞기</h2>
+            <p id="info-mix" data-en="Pick letters and syllables from different fonts.">다른 글꼴의 자모나 글자를 골라 새로운 필체를 만들어요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="글꼴 섞기 도구 주소 복사" data-en-label="Copy link to Mix fonts"></button>
+        </article>
+        <article class="dir-item" data-category="share">
+          <a class="k-app-card" href="./title.html" data-app="title" aria-labelledby="open-title" aria-describedby="info-title">
+            <span class="k-app-preview dir-title" aria-hidden="true">
+              <font-kku size="1em">두비둥</font-kku>
+            </span>
+            <h2 id="open-title" data-en="Animate a title">움직이는 제목</h2>
+            <p id="info-title" data-en="Color and move selected parts of a letter and get the code.">고른 자모에만 색과 움직임을 주고 웹 코드를 받아요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="움직이는 제목 도구 주소 복사" data-en-label="Copy link to Animate a title"></button>
+        </article>
+        <article class="dir-item" data-category="make">
+          <a class="k-app-card" href="./ai-font.html" data-app="ai-font" aria-labelledby="open-ai-font" aria-describedby="info-ai-font">
+            <span class="k-app-preview dir-ai-font" aria-hidden="true">
+              <span>✦</span><font-kku size="1em">나만의</font-kku><i>✧</i>
+            </span>
+            <h2 id="open-ai-font" data-en="Design with AI">AI와 글꼴 만들기</h2>
+            <p id="info-ai-font" data-en="Write a prompt, then review and edit the SVG you receive.">요청문을 만들고 AI가 그린 자모를 한 칸씩 다듬어요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="AI와 글꼴 만들기 도구 주소 복사" data-en-label="Copy link to Design with AI"></button>
+        </article>
+        <article class="dir-item" data-category="make">
+          <a class="k-app-card" href="./font-file.html" data-app="font-file" aria-labelledby="open-font-file" aria-describedby="info-font-file">
+            <span class="k-app-preview dir-font-file" aria-hidden="true">
+              <b>WOFF</b><b>TTF</b>
+            </span>
+            <h2 id="open-font-file" data-en="Download a font">글꼴 파일 받기</h2>
+            <p id="info-font-file" data-en="Export TTF for documents or WOFF for web pages.">문서에 설치할 TTF와 웹에서 쓸 WOFF를 만들어요.</p>
+          </a>
+          <button class="dir-share" type="button" aria-label="글꼴 파일 받기 도구 주소 복사" data-en-label="Copy link to Download a font"></button>
+        </article>
       </div>
-
+      <details class="dir-keyboard">
+        <summary data-en="Try typing here without opening a tool">이 화면에서 한글 입력 맛보기</summary>
       <section class="tool-section" data-ime-demo aria-labelledby="ime-title">
         <h2 id="ime-title" data-en="Try the keyboard">영문 자판으로 쓰는 한글</h2>
         <div class="tool-grid">
           <div class="tool-controls">
-            <label for="ime-keys" data-en="Type English letters">영문으로 입력해 보세요</label>
-            <input class="k-input" id="ime-keys" type="text" value="dkssudgktpdy" maxlength="40"
-                   autocomplete="off" autocapitalize="off" spellcheck="false" data-ime-keys />
+            <div class="ime-entry">
+              <label for="ime-keys" data-en="Type English letters">영문으로 입력해 보세요</label>
+              <button type="button" data-ime-clear data-en="Clear">지우기</button>
+            </div>
+            <input class="k-input" id="ime-keys" type="text" value="dkssudgktpdy" maxlength="40" lang="en"
+                   autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-ime-keys />
             <div class="k-chips" role="group" aria-labelledby="ime-title">
               <button type="button" data-ime-layout="dubeol" aria-pressed="true" data-en="2-set">두벌식</button>
               <button type="button" data-ime-layout="sebeol-390" aria-pressed="false" data-en="3-set 390">세벌식 390</button>
@@ -71,17 +180,37 @@
           </div>
           <div class="tool-result k-manuscript">
             <div aria-live="polite" aria-atomic="true"><font-kku font="sprite-system" size="clamp(30px, 6vw, 48px)" wrap-unit="glyph" data-ime-out>안녕하세요</font-kku></div>
-            <a class="tool-link" data-ime-sign data-en="Show on LED sign" href="./sign.html">전광판에 띄우기</a>
+            <div class="ime-actions">
+              <a class="tool-link" href="./type.html" data-ime-full data-en="Open full keyboard">입력기에서 이어 쓰기</a>
+              <button type="button" class="k-btn k-btn--small" data-ime-copy data-en="Copy text">한글 복사</button>
+              <a class="tool-link" data-ime-sign data-en="Show on LED sign" href="./sign.html">전광판에 띄우기</a>
+            </div>
+            <span data-ime-status role="status"></span>
           </div>
         </div>
-        <p class="k-note">
-          <a href="./docs.html#nofont-ime" data-en="The input module (font-kku-ime.js)">입력기 <code>font-kku-ime.js</code></a><span data-en=" composes the letters. Both tools support four image-based fonts.">가 자모를 조합합니다. 전광판과 메모장에서 쓰는 그림 자소 글꼴도 살펴보세요.</span>
-          <a href="./fonts.html#pixel" data-en="Dot">도트</a> ·
-          <a href="./fonts.html#sprite-system" data-en="Plain">실측판</a> ·
-          <a href="./fonts.html#dojang" data-en="Stamp">도장</a> ·
-          <a href="./fonts.html#chalk" data-en="Chalk">분필</a>
+        <p class="ime-how" data-en="The input module combines keystrokes into Korean text. The page draws each syllable from images of consonants and vowels. Copy the text to use it elsewhere.">
+          입력기가 영문 키를 한글로 조합하고, 폰꾸가 자음과 모음 그림을 모아 한 글자씩 그려요. 복사하면 입력한 한글이 그대로 남아요.
         </p>
+        <details>
+          <summary data-en="Where does this work?">어떤 환경에서 쓸 수 있나요?</summary>
+          <p data-en="Pages with the font-kku renderer and input module can display and type modern Korean if JavaScript, CSS and the SVG image sheet are allowed. Some browsers also use blob images.">
+            폰꾸와 입력기를 붙인 웹페이지에서 자바스크립트, CSS와 SVG 자소판 이미지를 불러올 수 있으면 현대 한글을 표시하고 입력할 수 있어요. 브라우저에 따라 blob 이미지도 허용해야 해요.
+          </p>
+          <p data-en="Other apps still need their own Korean font to display pasted text.">
+            다른 앱에 붙여 넣은 글을 읽으려면 그 앱에서도 한글을 표시할 수 있어야 해요.
+          </p>
+          <a class="tool-link" href="./docs.html#nofont-ime" data-en="Add Korean input to a page">웹페이지에 한글 입력기 붙이기</a>
+        </details>
       </section>
+
+      </details>
+      <p class="k-note">
+        <span data-en="Image fonts for the LED sign and notepad">전광판과 메모장의 그림 자소 글꼴</span>　
+        <a href="./fonts.html#pixel" data-lineup-name="pixel" data-en="Dot">도트</a> ·
+        <a href="./fonts.html#sprite-system" data-lineup-name="sprite-system" data-en="Plain">실측판</a> ·
+        <a href="./fonts.html#dojang" data-lineup-name="dojang" data-en="Stamp">도장</a> ·
+        <a href="./fonts.html#chalk" data-lineup-name="chalk" data-en="Chalk">분필</a>
+      </p>
     </main>
 
     <footer class="k-footer">
@@ -96,7 +225,10 @@
     </footer>
 
     <script src="./demo.js"></script>
+    <script src="./lib/authoring/themes-data.js"></script>
+    <script src="./font-names.js"></script>
     <script src="./app-kit.js"></script>
+    <script src="./tool-kit.js"></script>
     <script src="./apps.js"></script>
   </body>
 </html>

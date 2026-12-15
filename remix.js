@@ -52,7 +52,7 @@
   }
 
   /* 패키지에 든 그림 세트 — 자모를 모두 그려 둔 세트라 등록 코드 없이 jamo-set 이름만 건다(draw-jamo.md) */
-  var BUILTIN_SETS = { "pilgi-box": "필기", "dunggeun-box": "둥근", "butgeul-box": "붓" };
+  var BUILTIN_SETS = { "pilgi-box": fontName("pilgi"), "dunggeun-box": fontName("dunggeun"), "butgeul-box": fontName("butgeul") };
 
   function remixSet(id) {
     if (!id || !S) return null;
@@ -76,7 +76,7 @@
         (draft.edited.length ? " — 고친 칸: " + escapeHtml(draft.edited.join(" ")) : "") + ". 굵기 " + escapeHtml(draft.width) + ".";
     }
     if (BUILTIN_SETS[id]) {
-      return "폰꾸에 든 " + BUILTIN_SETS[id] + " 세트입니다. <code>jamo-set=&quot;" + id + "&quot;</code>만 적으면 폰꾸가 자모 그림을 불러옵니다.";
+      return "폰꾸에 든 " + escapeHtml(BUILTIN_SETS[id]) + " 세트입니다. <code>jamo-set=&quot;" + id + "&quot;</code>만 적으면 폰꾸가 자모 그림을 불러옵니다.";
     }
     var set = S.byId(id);
     if (!set) return "";

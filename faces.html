@@ -99,14 +99,14 @@
             </label>
             <label>
               글꼴
-              <select name="font">
-                <option value="sebul" selected>sebul (세벌 — 글꼴 모양 네모꼴)</option>
-                <option value="gothic">gothic (고딕 — 글꼴 모양 네모꼴)</option>
+              <select name="font" data-lineup>
+                <option value="sebul" data-lineup-note="글꼴 모양 네모꼴" selected>sebul (세벌 — 글꼴 모양 네모꼴)</option>
+                <option value="gothic" data-lineup-note="글꼴 모양 네모꼴">gothic (고딕 — 글꼴 모양 네모꼴)</option>
               </select>
             </label>
             <label>
               그림 세트
-              <select name="set">
+              <select name="set" data-lineup>
                 <option value="pilgi-box">pilgi-box (필기)</option>
                 <option value="dunggeun-box" selected>dunggeun-box (둥근)</option>
                 <option value="butgeul-box">butgeul-box (붓)</option>
@@ -204,6 +204,8 @@
 
     <script src="lib/font-kku.js" data-fonts="sebul gothic" data-jamo-sets="pilgi-box dunggeun-box butgeul-box"></script>
     <script src="./demo.js"></script>
+    <script src="./lib/authoring/themes-data.js"></script>
+    <script src="./font-names.js"></script>
     <script>
       window.FontKkuDemo.renderNav("faces");
 

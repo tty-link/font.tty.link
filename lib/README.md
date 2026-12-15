@@ -8,17 +8,21 @@
 
 포스터, 제목, 배너, 짧은 강조 문구처럼 조형성과 상호작용이 중요한 글에 잘 맞습니다. 글자마다 관리 DOM을 만들기 때문에 일반 웹 글꼴이나 장문 본문 렌더러를 대신하지는 않습니다.
 
+<!-- example: title-minimal -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul neon"></script>
-<font-kku font="neon" size="64">을지로 네온</font-kku>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul"></script>
+<h1 class="font-kku" data-size="56">봄날</h1>
 ```
+
+[입력으로 제목 바꾸기](#입력으로-제목-바꾸기) · [npm 프로젝트](#npm--번들러) · [내 앱에 작업실 붙이기](#내-앱에-작업실-붙이기) · [내 글꼴 만들기](https://font.tty.link/font-studio.html#draw) · [TTF 받기](#글꼴-파일로-내보내기)
 
 스크립트 한 줄이 런타임 옆의 `font-kku.css`와 `profiles/<글꼴>.css`를 함께 붙입니다([한 줄 설치](#한-줄-설치)). 주소의 `font-kku.min.js`는 jsDelivr가 즉석으로 만든 압축본이고, 소스를 읽을 때는 `.min`을 뺀 `font-kku.js`입니다.
 
 글꼴 하나에 꾸밈·변주·움직임·상호작용을 클래스와 속성으로 얹어 **조합**할 수도 있습니다. 네온 칠은 세벌에도, 고딕에도, 도트 그림 자소에도 같은 클래스로 걸립니다([조합 — 여섯 축과 테마](#조합--여섯-축과-테마)).
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="gothic" data-addons="looks motion"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="gothic" data-addons="looks motion"></script>
 <font-kku font="gothic" class="kku-look-neon" animate="flicker" size="64">을지로 네온</font-kku>
 ```
 
@@ -34,7 +38,7 @@
 | 손글씨 느낌인데 '하하하하'가 도장 찍은 듯 똑같다 | 자모마다 씨앗값으로 기울기·잉크·색이 따로 흔들립니다. `seed="auto"`면 매번 새로, `seed="민지"`면 그 이름만의 모양을 언제나 똑같이([씨앗 반응 글꼴](docs/ADR/ADR-016-seed-aware-fonts.md)) |
 | 사용자가 입력한 문장의 받침만 떨어뜨리고 싶은데 고정 문구 애니메이션밖에 안 된다 | 어떤 문장이든 초성·중성·받침이 각자 노드라 따로 칠하고 따로 움직입니다(`animate="drop"`, `part` 선택자). 화면 읽기와 복사에는 원문이 남습니다 |
 
-맞지 않는 곳도 있습니다. 고정된 제목 하나만 꾸미려면 웹폰트(부분 집합)가 더 가볍고, 제목·강조용이라 본문에는 쓰지 않으며, 브라우저에서는 JS가 필요합니다. 글꼴 파일(TTF·WOFF)은 자소판·벡터 세트·원소 획 글꼴과 `jamo-set`으로 건 그림 세트에서 나옵니다(원소 획·그림 세트는 0.1.4부터). 디자인으로 그린 글자와 기기 글꼴 재료에서는 나오지 않습니다. 문제·증명·경계와 뺀 주장은 [해결하는 문제와 쓰임](docs/PRD/problems-and-use-cases.md)과 [소개 페이지](https://font.tty.link/)에 있습니다.
+고정 문구에는 웹폰트 부분 집합이 더 가볍습니다. 폰꾸는 브라우저에서 JS로 짧은 제목을 조립합니다. 직접 그린 획과 그림은 [TTF로 내보낼 수 있습니다](#글꼴-파일로-내보내기). 기기 글꼴과 웹 효과는 HTML에서 사용하세요. 자세한 [쓰임과 한계](docs/PRD/problems-and-use-cases.md), [소개 페이지](https://font.tty.link/)도 볼 수 있습니다.
 
 ### 자소를 무엇으로 그리는가 — 재료
 
@@ -68,9 +72,219 @@
 
 ## 빠른 시작
 
+### 입력으로 제목 바꾸기
+
+아래를 `index.html`로 저장해 인터넷이 연결된 브라우저에서 여세요. ‘마음과 값’을 입력하면 화면과 탭 제목이 같이 바뀝니다. 입력을 지우면 ‘봄날’로 돌아옵니다.
+
+<!-- example: title-cdn -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봄날</title>
+<style>
+  body { display: grid; justify-items: center; margin: 12vh 1rem; color: #245343; background: #fffbf2; }
+  h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  input { font: inherit; padding: .5em; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul"></script>
+<h1 class="font-kku" data-size="56" data-wrap-unit="glyph">봄날</h1>
+<label>제목 입력 <input placeholder="예) 마음과 값"></label>
+<script>
+  const title = document.querySelector("h1");
+  const input = document.querySelector("input");
+  const initial = document.title;
+  title.addEventListener("font-kku:loaderror", event => console.warn(event.detail.url));
+  window.addEventListener("load", () => {
+    const ready = window.FontKku?.fontInfo(title)?.loaded;
+    const plain = ready ? null : document.createElement("h1");
+    if (plain) title.replaceWith(plain);
+    function update() {
+      const text = input.value.trim() || initial;
+      document.title = text;
+      if (plain) plain.textContent = text;
+      else FontKku.refresh(title, { text });
+    }
+    if (!ready || input.value) update();
+    input.addEventListener("input", update);
+  });
+</script>
+</html>
+```
+
+`data-fonts="sebul"`은 CSS를 미리 받습니다. 제목의 글꼴은 따로 고릅니다. 위처럼 생략하거나 `data-font="auto"`를 쓰면 기본 세벌식이고, `data-font="sebul"`을 쓰면 네모꼴입니다. 전용 태그에서는 `font="auto"`와 `font="sebul"`입니다.
+
+### npm / 번들러
+
+Node.js 18 이상과 npm을 씁니다. 빈 폴더에서 사용할 판을 고정해 설치합니다. 예제에서는 esbuild로 브라우저용 JS와 CSS를 만듭니다.
+
+<!-- example: title-install -->
+```sh
+npm init -y
+npm install --save-exact @tty.link/font-kku@0.1.6
+npm install --save-dev --save-exact esbuild@0.25.12
+mkdir public
+```
+
+**`public/index.html`**에 제목과 입력창을 놓습니다. JS에서 가져온 CSS는 별도 파일로 나오므로 `<link>`를 꼭 넣으세요.
+
+<!-- example: title-html -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봄날</title>
+<style>
+  body { display: grid; justify-items: center; margin: 12vh 1rem; color: #245343; background: #fffbf2; }
+  h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  input { font: inherit; padding: .5em; }
+</style>
+<link rel="stylesheet" href="./main.css">
+<script type="module" src="./main.js"></script>
+<h1 class="font-kku" data-size="56" data-wrap-unit="glyph">봄날</h1>
+<label>제목 입력 <input placeholder="예) 마음과 값"></label>
+</html>
+```
+
+**`main.js`**는 `package.json` 옆에 둡니다. 모듈이 문서 준비 후 실행되면 폰꾸가 제목을 찾아 그립니다.
+
+<!-- example: title-js -->
+```js
+import FontKku from "@tty.link/font-kku";
+import "@tty.link/font-kku/font-kku.css";
+import "@tty.link/font-kku/profiles/sebul.css";
+
+const title = document.querySelector("h1");
+const input = document.querySelector("input");
+const initial = document.title;
+input.addEventListener("input", () => {
+  const text = input.value.trim() || initial;
+  document.title = text;
+  FontKku.refresh(title, { text });
+});
+```
+
+아래 명령을 실행하고 [제목 페이지](http://127.0.0.1:8000/)를 엽니다. 코드를 바꾸면 Ctrl+C로 서버를 끄고 두 명령을 다시 실행합니다.
+
+<!-- example: title-run -->
+```sh
+npx esbuild main.js --bundle --format=esm --loader:.svg=file --outdir=public
+npx esbuild --servedir=public --serve=127.0.0.1:8000
+```
+
+**나중에 문구를 추가하려면** 위 `main.js` 끝에 아래를 붙입니다. `<font-kku>`는 연결될 때 자동으로 그려집니다. 나중에 만든 `.font-kku`에는 `upgrade`를 호출합니다. 그림 자소 글꼴은 CSS가 참조하는 그림까지 필요합니다. 위 `--loader:.svg=file`이 자소판을 복사하고 CSS의 상대 주소를 맞춥니다. 배포할 때는 `public/` 안의 그림도 함께 옮기세요.
+
+<!-- example: title-late -->
+```js
+import "@tty.link/font-kku/profiles/pixel.css";
+
+const note = document.createElement("p");
+note.className = "font-kku";
+note.dataset.font = "pixel";
+note.textContent = "오늘의 문장";
+document.body.append(note);
+FontKku.upgrade(note);
+```
+
+**문제가 생기면** 먼저 개발자 도구에서 JS와 두 CSS의 경로를 확인합니다. npm 예제에서는 두 CSS가 `main.css`로 합쳐집니다. 원문은 `title.dataset.source`, 실제 글꼴과 재료는 `FontKku.fontInfo(title)`로 봅니다. `loaded`가 `false`이면 글꼴 CSS를 확인하세요. 그린 뒤 `textContent`에는 자모까지 섞입니다. 일반 스크립트 예제는 런타임이나 CSS를 받지 못하면 일반 제목으로 원문을 표시합니다. 자동으로 받는 글꼴의 오류는 해당 요소의 `font-kku:loaderror` 이벤트에서 `event.detail.url`로 확인할 수 있습니다.
+
+### 내 앱에 작업실 붙이기
+
+작업실은 별도 문서를 여는 선택 기능입니다. **JS만 묶으면 작업실의 `index.html`과 CSS가 빠집니다.** 아래는 빈 폴더에서 시작해 `/editor/`에 붙이는 예입니다. 서버에는 `public/`만 올립니다.
+
+<!-- example: studio-install -->
+```sh
+npm init -y
+npm install --save-exact @tty.link/font-kku@0.1.6
+npm install --save-dev --save-exact esbuild@0.25.12
+mkdir -p public/editor
+```
+
+**`copy-studio.mjs`**를 `package.json` 옆에 둡니다. 작업실이 나중에 여는 자소판, 검수와 내보내기 도구도 같은 상대 경로를 씁니다.
+
+<!-- example: studio-copy -->
+```js
+import { cpSync } from "node:fs";
+import { basename } from "node:path";
+
+const skip = new Set(["README.md", "index.js", "mount.js", "font-kku-publish-check.js"]);
+const src = "node_modules/@tty.link/font-kku";
+for (const file of [
+  "studio", "authoring", "profiles", "spec/fonts.json",
+  "font-kku.js", "font-kku.css", "font-kku-looks.css", "font-kku-export.js", "font-kku-device.js",
+  "LICENSE", "THIRD_PARTY_NOTICES.md"
+]) {
+  cpSync(src + "/" + file, "public/editor/kku/" + file, {
+    recursive: true,
+    filter: path => !skip.has(basename(path)) && !/\.(mjs|ts|mts)$/.test(path)
+  });
+}
+```
+
+**`public/editor/index.html`**에 작업실을 넣을 자리와 두 버튼을 둡니다.
+
+<!-- example: studio-html -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 글꼴 작업실</title>
+<button id="save" disabled>편집 원본 저장</button>
+<button id="close" disabled>작업실 닫기</button>
+<div id="editor"></div>
+<script type="module" src="./editor.js"></script>
+</html>
+```
+
+**`editor.js`**를 `package.json` 옆에 둡니다. `studioUrl`은 사용자가 열 HTML 기준입니다. 서로 다른 작업에는 서로 다른 `draftKey`를 주어 브라우저 초안을 분리하세요. 이 예제는 새 작업용입니다. 원본을 다시 열 때는 `setText` 대신 `await studio.loadProject(pkg)`로 읽어 온 묶음을 넘기세요.
+
+<!-- example: studio-js -->
+```js
+import { mount } from "@tty.link/font-kku/studio";
+
+export const studio = mount(document.querySelector("#editor"), {
+  studioUrl: "./kku/studio/index.html",
+  draftKey: "my-app:spring"
+});
+await studio.ready;
+await studio.setText("마음과 값");
+
+const save = document.querySelector("#save");
+const close = document.querySelector("#close");
+save.disabled = close.disabled = false;
+save.onclick = async () => {
+  const pkg = await studio.exportPackage();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(pkg)], { type: "application/json" }));
+  link.download = pkg.manifest.id + ".font-kku.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+close.onclick = () => {
+  studio.destroy();
+  save.disabled = close.disabled = true;
+};
+```
+
+아래 명령을 실행하고 [삽입한 작업실](http://127.0.0.1:8000/editor/)을 엽니다. ‘마음과 값’이 보이면 **편집 원본 저장**을 누릅니다. 파일을 확인한 뒤 **작업실 닫기**를 누르면 프레임과 연결이 해제됩니다.
+
+<!-- example: studio-run -->
+```sh
+node copy-studio.mjs
+npx esbuild editor.js --bundle --format=esm --outdir=public/editor
+npx esbuild --servedir=public --serve=127.0.0.1:8000
+```
+
+`--format=esm`은 삽입 모듈이 쓰는 `import.meta.url`과 최상위 `await`를 유지합니다. 문서가 열리지 않으면 먼저 `/editor/kku/studio/index.html`과 `/editor/kku/spec/fonts.json`을 확인합니다. `exportPackage()`는 편집용 묶음을 돌려줍니다. TTF는 작업실에서 별도로 받습니다.
+
+## 설치와 확장 옵션
+
 ### 한 줄 설치
 
-`data-fonts` 속성을 단 classic `<script>`로 런타임을 불러오면, 스크립트 주소를 기준으로 `font-kku.css`와 나열한 글꼴의 `profiles/<이름>.css`를 처음부터 붙입니다(미리 받기). 나열하지 않은 글꼴은 **필요할 때 받습니다** — 그 글꼴을 쓰는 요소가 화면 가까이 오면 런타임이 CSS 한 장(그림 자소면 자소판도)을 그때 받습니다([ADR-019](docs/ADR/ADR-019-load-on-demand.md)). 그래서 `data-fonts`에는 첫 화면에 보이는 글꼴만 적으면 됩니다. 이름은 공백이나 쉼표로 나누고, 비워 두면 base CSS만 붙입니다. CSS가 도착할 때까지(최대 3초) 조립 전 자소가 보이지 않게 가려 둡니다. 필요할 때 받기를 끄려면 `data-autoload="false"`, 번들러·ESM에서는 `globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/" }`로 자리를 알려 줍니다.
+`data-fonts` 속성을 단 classic `<script>`로 런타임을 불러오면, 스크립트 주소를 기준으로 `font-kku.css`와 나열한 글꼴의 `profiles/<이름>.css`를 처음부터 붙입니다(미리 받기). 나열하지 않은 글꼴은 **필요할 때 받습니다** — 그 글꼴을 쓰는 요소가 화면 가까이 오면 런타임이 CSS 한 장(그림 자소면 자소판도)을 그때 받습니다([ADR-019](docs/ADR/ADR-019-load-on-demand.md)). 그래서 `data-fonts`에는 첫 화면에 보이는 글꼴만 적으면 됩니다. 이름은 공백이나 쉼표로 나누고, 비워 두면 base CSS만 붙입니다. CSS가 도착할 때까지(최대 3초) 조립 전 자소가 보이지 않게 가려 둡니다. 필요할 때 받기를 끄려면 `data-autoload="false"`, 번들러·ESM에서는 `globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/" }`로 자리를 알려 줍니다.
 
 공개 페이지에는 jsDelivr의 `font-kku.min.js`를 씁니다. jsDelivr는 `.min`을 붙인 주소에 원본에서 즉석으로 만든 압축본(소스 맵 포함)을 보내고, 런타임은 그 이름을 보고 CSS·글꼴·확장·자소 모듈도 `.min` 압축본으로 받습니다([ADR-019](docs/ADR/ADR-019-load-on-demand.md) §2). 소스를 읽거나 오류를 따라갈 때는 `.min`을 뺀 `font-kku.js`를 씁니다(CSS·확장도 원본으로 받습니다). unpkg는 압축본을 만들지 않으므로 unpkg에서는 `font-kku.js`를 씁니다. 즉석 압축본에는 SRI(`integrity`)를 걸지 않습니다.
 
@@ -79,7 +293,7 @@
 <script src="./font-kku.js" data-fonts="sebul neon"></script>
 
 <!-- jsDelivr의 npm 패키지 주소 — .min이면 CSS·글꼴·확장도 .min으로 (unpkg는 .min 없이 font-kku.js) -->
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul neon"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul neon"></script>
 ```
 
 `data-addons`를 더하면 같은 자리의 확장도 함께 붙습니다([조합](#조합--여섯-축과-테마)). `data-fonts` 없이 `data-addons`만 써도 됩니다.
@@ -96,13 +310,26 @@
 
 확장 스크립트(`fx`)는 파서를 막지 않고 런타임 뒤에 순서대로 실행됩니다. 인라인 코드에서 `FontKkuFx`를 바로 부르려면 `load` 뒤에 부르거나 `font-kku-fx.js`를 직접 `<script>`로 싣습니다.
 
-ES module(`font-kku.mjs`)과 번들러 경로에는 스크립트 태그가 없으므로 아래처럼 CSS를 직접 import합니다.
+ES module(`font-kku.mjs`)과 번들러 경로에는 스크립트 태그가 없으므로 [npm 예제](#npm--번들러)처럼 CSS를 직접 import합니다.
+
+루트 패키지는 CommonJS `require()`, ESM 기본·이름 내보내기, TypeScript 선언, CSS·글꼴·명세 하위 경로를 제공합니다. 조합 확장은 서브패스로 가져옵니다.
+
+```js
+import "@tty.link/font-kku/font-kku-looks.css";   // 꾸밈 kku-look-* · 변주 kku-vary-*
+import "@tty.link/font-kku/font-kku-motion.css";  // 자모 움직임
+import FontKkuFx from "@tty.link/font-kku/fx";     // 상호작용
+import themes from "@tty.link/font-kku/spec/themes.json" with { type: "json" }; // 축 목록과 테마 (Node ESM은 with가 필요, 번들러는 대개 없어도 된다)
+```
+
+TypeScript는 별도 `@types` 패키지 없이 `font-kku.d.ts`를 읽습니다. 글꼴 저자는
+`@tty.link/font-kku/spec/css-variables.json`, 렌더러 저자는 `tables.json`,
+`test-cases.json`, `html-cases.json`을 패키지 서브패스로 가져올 수 있습니다.
 
 ### 0.1.0에서 올릴 때
 
 0.1.1은 기존 페이지의 출력이 바뀌는 패치입니다. npm `^0.1.0`으로 받는 곳은 저절로 받고, CDN 주소에 판을 박은 페이지(`@0.1.0`)는 주소를 바꿀 때만 바뀝니다. 전체 목록은 [CHANGELOG.md의 0.1.1](CHANGELOG.md#011)입니다.
 
-- **기본 배치:** 글꼴을 밝히지 않은 `<font-kku>`·`class="font-kku"`가 세벌 고정(0.1.4부터 직결식 `jikgyeol`)으로 그립니다([아래](#기본-제공-글꼴과-꾸러미-글꼴)). 예전 배치는 `font="sebul"`을 적습니다.
+- **기본 배치:** 글꼴을 밝히지 않은 `<font-kku>`·`class="font-kku"`는 0.1.1–0.1.3에서 직결식(`font="jikgyeol"`), 0.1.4부터 세벌식으로 그립니다([글꼴 목록](#기본-제공-글꼴과-꾸러미-글꼴)). 0.1.0의 네모꼴은 `font="sebul"`을 적습니다.
 - **재료:** `sebul`·`gothic`·`malang`과 글꼴을 밝히지 않은 글이 자모를 기기 한글 글꼴 대신 CSS 획(원소 획)으로 긋습니다([재료](#자소를-무엇으로-그리는가--재료)). 원소 획에는 `text-shadow`·`-webkit-text-stroke`·`--fy-weight`가 듣지 않으므로 그림자·테두리는 `[part="glyph"]`의 `filter: drop-shadow(…)`, 굵기는 `--fy-element-width`로 옮깁니다. 0.1.0과 같은 모양은 `font="sebul"`에 페이지 CSS `--fy-face: device`를 더합니다. 꾸러미 글꼴(`neon`·`sticker` …)은 전처럼 기기 글꼴로 그립니다.
 - **정적 렌더러:** 글꼴을 밝히지 않은 `render_html(text)`가 세벌 고정(0.1.4부터 세벌식)과 원소 획을 냅니다. 예전 출력은 `font="sebul"`, 배치는 두고 기기 글꼴 글자만 원하면 `face="device"`([보조 렌더러](#보조-렌더러)).
 - **접근성:** 런타임과 정적 렌더러가 바탕 요소에 `aria-label`을 쓰지 않습니다. 원문은 sr-source 하나로 읽히고, 직접 단 `aria-label`·`role`은 그대로 둡니다([접근성](#움직임-변주-접근성)). 원문을 코드에서 읽으려면 `data-source`.
@@ -123,45 +350,14 @@ ES module(`font-kku.mjs`)과 번들러 경로에는 스크립트 태그가 없�
 - **기본 배치:** 글꼴을 밝히지 않은 `<font-kku>`·`class="font-kku"`가 세벌식으로 그립니다([ADR-028](docs/ADR/ADR-028-sebeol-cases-and-jikgyeol.md)). 짜임(모음 모양·받침)마다 다듬은 자리라, 가로 모음 글자의 초성이 막대 가운데에 서고 받침 없는 글자는 아래를 비웁니다. 0.1.3까지의 모양(같은 자모가 어느 글자에서나 같은 자리)은 새 글꼴 `font="jikgyeol"`(직결식)입니다. 저장한 디자인의 `layout.profile: "sebul-fixed-v1"`은 그대로 직결식으로 그립니다.
 - **정적 렌더러:** 글꼴을 밝히지 않은 `render_html(text)`도 세벌식입니다. 직결식은 정적 렌더러에 없으니 그 출력이 꼭 필요하면 0.1.3 렌더러를 씁니다.
 
-### npm / 번들러
-
-루트 패키지는 CommonJS `require()`, 빌드 없는 ESM 진입점(`font-kku.mjs`, default와
-named export), TypeScript 선언, CSS·글꼴·spec 서브패스 export를 제공합니다.
-
-```bash
-npm install @tty.link/font-kku
-# 저장소 checkout에서 시험할 때: npm pack 뒤 npm install /path/to/tty.link-font-kku-0.1.5.tgz
-```
-
-```js
-import FontKku from "@tty.link/font-kku";
-import "@tty.link/font-kku/font-kku.css";
-import "@tty.link/font-kku/profiles/sebul.css";
-
-FontKku.renderText("안녕하세요").forEach(console.log);
-```
-
-조합 확장은 서브패스로 가져옵니다.
-
-```js
-import "@tty.link/font-kku/font-kku-looks.css";   // 꾸밈 kku-look-* · 변주 kku-vary-*
-import "@tty.link/font-kku/font-kku-motion.css";  // 자모 움직임
-import FontKkuFx from "@tty.link/font-kku/fx";     // 상호작용
-import themes from "@tty.link/font-kku/spec/themes.json" with { type: "json" }; // 축 목록과 테마 (Node ESM은 with가 필요, 번들러는 대개 없어도 된다)
-```
-
-TypeScript는 별도 `@types` 패키지 없이 `font-kku.d.ts`를 읽습니다. 글꼴 저자는
-`@tty.link/font-kku/spec/css-variables.json`, 렌더러 저자는 `tables.json`,
-`test-cases.json`, `html-cases.json`을 패키지 서브패스로 가져올 수 있습니다.
-
 ### 빌드 없는 정적 사용
 
 CDN 없이 파일을 직접 제공하려면 npm 패키지의 파일을 프로젝트에 복사합니다. 설치했다면
 `node_modules/@tty.link/font-kku/`에, 설치하지 않았다면 받은 묶음의 `package/` 폴더에 그대로 들어 있습니다.
 
 ```bash
-npm pack @tty.link/font-kku
-tar -xzf tty.link-font-kku-0.1.5.tgz   # package/ 아래 font-kku.js, font-kku.css, profiles/ …
+npm pack @tty.link/font-kku@0.1.6
+tar -xzf tty.link-font-kku-0.1.6.tgz   # package/ 아래 font-kku.js, font-kku.css, profiles/ …
 ```
 
 한 줄 설치 대신 CSS를 직접 연결하려면 `font-kku.js`, base CSS, 사용할 글꼴 CSS를 같은 폴더 구조로 둡니다.
@@ -192,12 +388,7 @@ ES module로 쓰려면 classic script 대신 `font-kku.mjs`를 import합니다. 
 </script>
 ```
 
-패키지의 독립 작업실은 정적 서버에서 확인합니다. 일부 브라우저는 `file://`에서 자소판 그림을 제한합니다.
-
-```bash
-python3 -m http.server 8000
-# http://127.0.0.1:8000/studio/index.html
-```
+패키지의 독립 작업실도 HTTP 서버에서 엽니다. [작업실 붙이기](#내-앱에-작업실-붙이기)와 같은 파일 배치라면 `/editor/kku/studio/index.html`을 바로 열 수 있습니다.
 
 ## 두 가지 바탕 요소
 
@@ -280,7 +471,9 @@ attribute와 `data-*`는 지속 옵션입니다. `FontKku.render()`나 `refresh(
 | `dunggeun` 둥근 | 그림 자소 (`sprite-system` 짜임) | 굵고 둥근 끝, 둥글린 모서리 |
 | `butgeul` 붓 | 그림 자소 (`sprite-system` 짜임) | 누르며 들어가 빼며 나가는 붓 굵기 변화 |
 
-필기·둥근·붓은 마스크 칠 글꼴이라 `color`나 꾸밈으로 먹색을 바꿉니다.
+[기운 손글씨·둥근 펜·붓펜](skills/font-kku-use/fonts.md)은 `color`나 꾸밈으로 먹색을 바꿉니다.
+
+작업실에서 대표 여덟 종에 같은 문장을 넣고 비교해 보세요. ‘말랑’으로 검색하면 ‘기우뚱’을 찾을 수 있습니다. 예전 코드의 `font="malang"`도 그대로 쓸 수 있습니다.
 
 **파생 글꼴**은 기본 제공 글꼴의 자모 배치를 그대로 물려받고 칠·그림자·기울기·재료만 바꾼 글꼴입니다. 그중 칠만 다른 여덟(`neon`·`sticker`·`geumbak`·`glitch`·`retro`·`saekdong`·`riso`·`blueprint`)은 **꾸러미 글꼴**입니다. `font="neon"`은 `font="sebul" class="kku-look-neon"`과 같은 꾸밈을 쓰고(꾸밈이 그 글꼴의 꾸밈 구간에서 생성됩니다), 확장 없이 CSS 한 장으로 끝납니다. 다만 꾸러미 글꼴은 기기 한글 글꼴로 그리고, `sebul`에 건 꾸밈은 원소 획에 칠합니다(한글 글꼴이 없는 기기에서도 보입니다). 기울기가 다른 `malang`, 획 뼈대가 다른 `pilgi`·`dunggeun`·`butgeul`, 획 표현이 다른 그림 자소 다섯은 글꼴 축의 글꼴입니다. `spec/fonts.json`의 `derivedFrom`이 기반 글꼴을 가리키고, `node scripts/build_derived_fonts.js --write`가 기반 글꼴의 배치를 각 파일의 GENERATED 구간에 복사합니다. 꾸밈은 그 아래에 손으로 씁니다. 기반 글꼴이 다시 교정되면 같은 명령으로 따라가며, `npm test`가 어긋난 파생 글꼴을 거부합니다.
 
@@ -304,11 +497,26 @@ attribute와 `data-*`는 지속 옵션입니다. `FontKku.render()`나 `refresh(
 
 그림 자소 글꼴은 자소판 대신 **자모마다 SVG**로도 그립니다(벡터 자소, [ADR-013](docs/ADR/ADR-013-vector-jamo.md)). `jamo-set="sprite-system"`처럼 자모 세트를 고르면 자모 노드마다 인라인 SVG가 들어가, 획이 글자 색(`color`)을 따르고 자리가 눌려도 굵기가 그대로이며 자모마다 색·굵기·끝 모양을 CSS로 바꿉니다. 자모 세트는 코드로 등록합니다 — 기본 세트 `profiles/sprite-system.jamo.js`·`sprite-example.jamo.js`·`pixel.jamo.js`, 또는 `FontKku.registerJamo("brush", { "r0-ㄱ": "M5 12 H45 V28 Q45 54 11 65", … })`.
 
-그림 자소·벡터 자소 글꼴은 **보통 글꼴 파일(TTF·WOFF)로 내보낼 수** 있습니다(`font-kku-export.js`, [ADR-015](docs/ADR/ADR-015-font-file-export.md)) — 런타임이 조립한 자리 변환과 칸 외곽선으로 한글 11,172자를 브라우저에서 몇 초 만에 만들고(WOFF2 약 20KB), 손으로 그린 PNG 자소판도 외곽선을 따서 같은 길로 갑니다. 원소 획 글꼴(`sebul`·`gothic`·`jikgyeol`·`malang`)과 세벌·고딕에 `jamo-set`으로 건 칸 계약 그림 세트(`pilgi-box`·`dunggeun-box`·`butgeul-box`와 등록한 `frame: "box"` 세트)도 같은 길로 글꼴 파일이 됩니다 — 0.1.4부터이고, 원소 획 글꼴 전체는 50초쯤 걸리며, 속 빈 획(꾸밈의 outline)은 속이 찬 획으로 나갑니다(문맥 잘림은 0.1.5부터 적용 — `report.unclipped`는 `inset`이 아닌 잘림만 셉니다). `font`를 비우면(`exportFont({ text })`, `export_font_file.py`에 `--font` 없이) 그 문서에서 글꼴을 밝히지 않은 `<font-kku>`가 그리는 기본 세벌식으로 만들고, `font: "sebul"`은 글꼴을 밝힌 sebul(네모꼴)입니다 — 0.1.4는 `font`가 꼭 있어야 하니 페이지에 `--fy-layout: sebul-cases-v1`을 걸고 `font: "sebul"`로 부릅니다. 디자인([ADR-025](docs/ADR/ADR-025-hangul-composition-design.md))으로 그린 글꼴 — 글꼴 작업실에서 그린 세트, 맨 주소의 세벌식 디자인 — 도 0.1.5부터 `exportFont({ font, jamoSet, design: "<등록한 이름>" })`(CLI `--design-json`)로 미리보기와 같은 글꼴 파일이 됩니다(0.1.4는 `EXPORT_DESIGN_UNSUPPORTED`). 글꼴 작업실의 내보내기 ▾, 글꼴 시험대의 "글꼴 파일 받기", `python scripts/export_font_file.py`에서 씁니다. 넣을 글자가 하나도 없으면(기기 글꼴 재료, 실리지 않은 글꼴, 한글 없는 `text`, 빈 자소판) 빈 글꼴 파일 대신 `error.code`(`EXPORT_UNSUPPORTED_FACE` 등)가 달린 오류로 거절합니다. 디자인으로 그린 글꼴은 규칙·소스를 담지 못해 `EXPORT_DESIGN_UNSUPPORTED`로 거절합니다.
-
 기본 제공 자소판은 `scripts/build_jamo_svg.js`가 같은 획 정의를 `spec/sprite-layout.json`의 자리 상자에 놓고 그린 SVG입니다([ADR-011](docs/ADR/ADR-011-svg-jamo-sheets.md)). 자소판 하나는 **획 뼈대**(곧은 `plain`·필기 `pilgi`·둥근 `dunggeun`·붓 `butgeul` — 획을 어떻게 긋는가)와 **획 표현**(민획 `plain`·도트 `dot`·인주 `stamp`·분필 `chalk`·크레용 `crayon`·실땀 `stitch` — 그은 획에 입히는 재료)의 조합이며, 어느 뼈대에나 어느 표현이든 `STYLES` 한 줄로 붙습니다. 벡터라 크게 띄워도 계단이 지지 않습니다. 획 정의를 고친 뒤 `node scripts/build_jamo_svg.js --write`로 다시 그리지 않으면 `npm test`가 실패합니다. 같은 자리 상자 안에 그리면 사람이든 AI 에이전트든 새 자소판이 sprite-system의 보정된 배치를 그대로 씁니다.
 
 `default`와 `classic`은 `sebul`, `gothic2`는 `gothic`의 사용 중단된 별칭입니다. 런타임이 별칭을 canonical `data-fy-font` 값으로 정규화하므로 새 CSS와 예제에서는 canonical 이름만 씁니다.
+
+### 글꼴 파일로 내보내기
+
+웹에서 색과 움직임을 유지하려면 HTML을, 나중에 이어 그리려면 글꼴 묶음(`.font-kku.json`)을, 폰꾸 없이 쓰려면 TTF를 받습니다. [직접 그려 TTF 받는 예제](skills/font-kku-use/draw-jamo.md#글꼴-파일로-내보내기)는 HTML 한 장에 ㅁ 등록과 미리보기, 내려받기까지 들어 있습니다.
+
+| 그릴 때 쓴 재료 | TTF로 가져갈 수 있는 것 |
+|---|---|
+| 자소판(PNG·SVG)과 벡터 자소 | 자소판 칸이나 등록한 벡터의 외곽선 |
+| 원소 획과 그림 세트(`frame: "box"`) | 조립된 획과 그림의 외곽선. 0.1.5부터 등록한 원소·그림 디자인도 지원합니다. |
+| 기기 글꼴과 글꼴 디자인(`mode: "font"`) | 파일을 만들 수 없습니다. 기기 글꼴이 있는 환경에서 웹 결과를 사용하세요. |
+
+브라우저에서 `@tty.link/font-kku/export` 또는 `font-kku-export.js`의 `exportFont`를 씁니다. 화면에 등록한 그림 세트 이름을 `jamoSet`에, 디자인 이름을 `design`에 전달하세요. 디자인 JSON은 먼저 `FontKku.registerDesign`으로 등록합니다. `font`를 생략하거나 `"auto"`로 주면 기본 세벌식이고, `"sebul"`은 네모꼴입니다.
+
+- `text: "마음과 값"`은 이 문장에 쓰인 글자만 담습니다. `text`를 빼면 현대 한글 음절 11,172자와 호환 자모 51자를 만듭니다. 공백은 별도입니다. 전체 파일은 수십 초 걸릴 수 있습니다.
+- 영문·숫자·기호, 색·빛·움직임·매번 달라지는 변주는 파일에 담지 않습니다. 속 빈 획은 찬 획으로 나옵니다. `ttf`는 바이트 배열이고 `woff`는 압축을 지원하지 않는 환경에서 `null`입니다.
+- [내보내기 보고서](font-kku-export.d.ts)의 `missing`은 빠진 글자, `partial`은 일부 자모가 빠진 글자, `skipped`는 범위 밖 문자, `unclipped`는 반영하지 못한 잘림 수입니다. 실패하면 `error.code`를 확인하세요. 예를 들어 기기 글꼴은 `EXPORT_UNSUPPORTED_FACE`, 등록하지 않은 디자인은 `EXPORT_DESIGN_UNSUPPORTED`입니다.
+- [내보내기 설계](docs/ADR/ADR-015-font-file-export.md)와 [디자인 형식](docs/ADR/ADR-025-hangul-composition-design.md)을 참고하세요. Python 변환 도구(`scripts/export_font_file.py`, WOFF2 선택 출력)는 개발 저장소에만 있습니다.
 
 ## JavaScript API
 
@@ -361,6 +569,7 @@ FontKku.bootstrap(document.querySelector("#poster"));
 자모마다 무엇으로 그리고(원소 획·그림 세트·글꼴), 그림이 있어도 조립할지, 어떤 글꼴 모양으로 찍을지를 **디자인** JSON으로 정합니다([ADR-025](docs/ADR/ADR-025-hangul-composition-design.md), 형식 `spec/design.schema.json`). 0.1.1부터 있는 실험 API라 이름과 형식이 바뀔 수 있습니다. 구조는 JSON으로 등록하고 CSS는 이름만 고릅니다.
 
 ```html
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul" data-jamo-sets="pilgi-box dunggeun-box"></script>
 <script>
   FontKku.registerDesign("mix", {
     version: "1.2",
@@ -394,7 +603,7 @@ FontKku.bootstrap(document.querySelector("#poster"));
 브라우저 CSS 없이 한글을 2줄 평문으로 분해할 수 있습니다. 이 모드에는 `font`, `size`, 움직임이 적용되지 않습니다.
 
 ```js
-const FontKku = require("./font-kku.js");
+const FontKku = require("@tty.link/font-kku");
 
 FontKku.renderText("안녕하세요").forEach((line) => console.log(line));
 ```
@@ -462,23 +671,11 @@ Python, Go, Rust, Ruby 구현은 JavaScript 코어를 감싼 것이 아니라 `s
 
 제작 모델은 `@tty.link/font-kku/authoring`에서 불러옵니다. CSS 편집·글꼴 검사·디자인·그림 문서 모델은 DOM이나 런타임을 초기화하지 않습니다. 런타임이 필요한 제작 연산에만 `FontKku`를 전달합니다.
 
-완성된 작업실은 선택형 UI로 붙일 수 있습니다.
-
-```js
-import { mount } from "@tty.link/font-kku/studio";
-
-const studio = mount(document.querySelector("#editor"), { font: "gothic" });
-await studio.ready;
-const project = await studio.exportProject();
-// 사용을 마치면 이벤트와 작업실 문서를 해제합니다.
-studio.destroy();
-```
-
-작업실은 자체 문서 안에서 실행돼 호스트의 스타일·전역 상태와 분리됩니다. 정적 classic script 사용, 프로젝트 열기와 별도 초안 키는 [작업실 구조](docs/ARCHITECTURE/font-studio.md)를 참고하세요. 런타임만 쓰는 페이지에는 제작 도구를 추가로 불러오지 않습니다.
+앱에 브라우저 편집기를 붙일 때는 [작업실 삽입 예제](#내-앱에-작업실-붙이기)를 사용하세요. `exportProject()`는 프로젝트 v2, `exportPackage()`는 편집 원본인 글꼴 묶음을 돌려줍니다. [작업실 구조](docs/ARCHITECTURE/font-studio.md)에 정적 스크립트 사용법과 자동화 계약이 있습니다.
 
 ## 데모 사이트
 
-공개 사이트는 [https://font.tty.link/](https://font.tty.link/)입니다. 사이트 원본·페이지 시험·빌드는 별도 `font.tty.link` 저장소에서 관리하며, 이 저장소의 패키지를 가져다 씁니다. 이 저장소에서는 `studio/index.html`을 독립적으로 실행할 수 있습니다. 공개 메뉴는 여섯입니다.
+공개 사이트는 [https://font.tty.link/](https://font.tty.link/)입니다. 사이트 원본·페이지 시험·빌드는 별도 `font.tty.link` 저장소에서 관리하며, 이 저장소의 패키지를 가져다 씁니다. 이 저장소에서는 `studio/index.html`을 독립적으로 실행할 수 있습니다.
 
 - [소개](https://font.tty.link/): **8칸만 그리면, 세상에 없던 한글 글꼴** — AI가 그린 8칸이 획순대로 그어지고 그 8칸으로 문장이 조립되는 데모(칸을 눌러 직접 그으면 그 자모가 든 글자가 모두 바뀌고 바뀐 글자 수를 센다), 만들어야 하는 양 비교·자모 지도·11,172자 모두 그려 보기, AI에게 맡기는 프롬프트와 실제로 받은 답(고치지 않음), 자모마다 다른 씨앗 변주, 아무 문장이나 자모 단위로 칠하고 움직이기, 내 페이지에 쓰는 코드, 한계와 무게
 - [사례](https://font.tty.link/showcase.html): 포스터·블로그·발표 표지·메뉴판·학습지·게임 공지·상장·청첩장·네온 간판·예능 자막·RPG 대화창·그림일기·개발자 밋업 포스터·공방 클래스, 요청 글 하나로 AI에게 받은 집들이 쪽지·빵집 칠판(고치지 않은 첫 답) 완성 페이지(사이트 저장소의 `src/examples/`) — 그대로 쓰기(열어 보기, HTML 복사·내려받기, 런타임 주소는 jsDelivr로 바뀜), 고쳐 쓰기(글씨를 AI가 그린 8칸이나 내가 그린 8칸으로 갈아 끼운 HTML), 새로 만들기(AI에게 줄 요청 글 만들기, 사례마다 템플릿을 고쳐 달라는 요청 글)
@@ -486,7 +683,7 @@ studio.destroy();
 - [글꼴](https://font.tty.link/fonts.html): 여섯 축(글꼴·꾸밈·변주·움직임·상호작용·바탕)으로 나눈 **테마 갤러리**(축을 섞은 테마 21가지, 꾸밈 하나·글꼴 하나만 고른 14가지는 접어 둠, 조합 배지와 코드 복사)와 축을 하나씩 고르는 **조합기**, 글꼴 견본(기본 제공 12종, AI가 그린 8칸 그림 세트 3종, 출발용 뼈대)과 문장·크기·바탕·씨앗 시험대, 글꼴별 **꾸미기**(색·외곽선·그림자·변주·움직임을 얹어 꾸밈 CSS로 가져가기), **내 글꼴 만들기**(8칸 그리기·AI에게 맡기기·작업실·씨앗 변주·꾸미기·글꼴 뽑기·자소판 40칸과 TTF)
 - [움직임](https://font.tty.link/effects.html): 자모 단위 움직임(조립·받침 톡·물결·깜빡임·색 순환·반짝·스크롤 조립과 코어 글자 움직임)과 상호작용(두벌식 타자·흩어졌다 모이기·커서 자석·씨앗 섞기) — 카드마다 `data-addons`로 붙이는 짧은 코드
 - [문서](https://font.tty.link/docs.html): 설치, 바탕 요소와 속성, 줄바꿈, 꾸미기(CSS), 움직임·변주, 평문·봇, AI와 쓰기, 글꼴 만들기, API·CSS 레퍼런스
-- [작업실](https://font.tty.link/font-studio.html): 첫 화면의 **디자인** 칸 — 세벌식 기본 디자인에서 선·원/직접 그린 그림/기존 글꼴로 시작하고, 그리기 8 → 24 → 40(칸 편집기·SVG 가져오기), 조립식·binding 비교, 출처, 글꼴 팔레트, 편집 기록과 영향 확인, 디자인 JSON·페이지용 코드·묶음 파일([실험](#디자인-api-실험)). 그 밖에 글꼴 CSS 편집과 [자소판 그리기](https://font.tty.link/font-studio.html?font=sprite-example#studio-material)(재료 탭)
+- 사이트 **폰꾸 소개 → [내 글꼴 만들기](https://font.tty.link/font-studio.html#draw)**에서 ㅁ 한 칸부터 그려 볼 수 있습니다. **내 글꼴 가져가기**가 보이면 **글꼴 이름**을 넣고 **전체 한글** 또는 **현재 문장만**을 고른 뒤 **TTF 받기**를 누릅니다. **HTML 받기**와 **편집 원본 받기**는 따로 쓸 수 있습니다. 공개판 0.1.5에서는 **내보내기 → 글꼴 파일(TTF)**로 전체 파일을 바로 받고 **글꼴 묶음 파일**로 편집 원본을 보관합니다. [SVG 입력부터 파일 확인까지](skills/font-kku-use/draw-jamo.md).
 
 검증·실험용 **개발 도구** 페이지는 메뉴에서 빼고 문서 끝에서 잇습니다: [기본 글](https://font.tty.link/basic-text.html), [줄바꿈](https://font.tty.link/layout-modes.html), [짜임 비교](https://font.tty.link/shape-comparison.html), [놀이터](https://font.tty.link/api-studio.html), [그림 자소 보기](https://font.tty.link/sprite-demo.html), [움직임](https://font.tty.link/animation-catalog.html), [재료와 깊이](https://font.tty.link/faces.html).
 

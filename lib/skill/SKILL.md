@@ -1,26 +1,34 @@
 ---
 name: font-kku-use
-description: 웹페이지·블로그·포스터·발표 화면·초대장 같은 HTML을 만들 때 한글 제목과 강조 문구를 font-kku(폰꾸) 글꼴로 꾸미고, 글꼴에 꾸밈·변주·움직임·상호작용을 조합(테마)하고, 브랜드에 맞는 나만의 꾸밈 글꼴(CSS)을 만들고, 자모를 SVG로 직접 그려 그림 자소 글꼴을 만들고, 봇·터미널 출력에서 한글을 두 줄 평문으로 풀어 쓴다. "폰꾸로 꾸며줘", "제목을 네온/스티커/색동/도장 느낌으로", "나만의 한글 글꼴 만들어줘", "붓글씨·크레용 느낌 한글 글꼴을 그려줘", "슬랙 봇 메시지 한글 크게" 같은 요청에 쓴다. 한글 글꼴·한글 입력기가 없는 기기에서 영문 자판으로 한글을 쓰는 화면("두벌식/세벌식 입력", "한글 글꼴 없는 키오스크")에도 쓴다. 본문 글꼴을 바꾸는 용도가 아니다.
+description: 웹페이지·블로그·포스터·발표 화면·초대장 같은 HTML을 만들 때 한글 제목과 강조 문구를 font-kku(폰꾸) 글꼴로 꾸미고, 글꼴에 꾸밈·변주·움직임·상호작용을 조합(테마)하고, 브랜드에 맞는 나만의 꾸밈 글꼴(CSS)을 만들고, 자모를 SVG로 직접 그려 그림 자소 글꼴을 만들며 작업실에서 HTML·TTF·편집 원본을 받거나 npm으로 삽입한다. 봇·터미널 출력에서 한글을 두 줄 평문으로 풀어 쓴다. "폰꾸로 꾸며줘", "제목을 네온/스티커/색동/도장 느낌으로", "나만의 한글 글꼴 만들어줘", "붓글씨·크레용 느낌 한글 글꼴을 그려줘", "슬랙 봇 메시지 한글 크게" 같은 요청에 쓴다. 한글 글꼴·한글 입력기가 없는 기기에서 영문 자판으로 한글을 쓰는 화면("두벌식/세벌식 입력", "한글 글꼴 없는 키오스크")에도 쓴다. 본문 글꼴을 바꾸는 용도가 아니다.
 ---
 
-# 폰꾸로 한글 제목 꾸미기
+# 폰꾸로 한글 제목과 내 글꼴 만들기
 
-폰꾸(font-kku)는 한글을 초성·중성·종성으로 나눠 다시 조립해 그리는 런타임이다. 글꼴 파일을 받지 않고 자모를 한글의 원리대로 CSS 획으로 그어(어느 기기에서나 같은 모양) 네온·스티커·색동 같은 제목 글꼴을 만들고, 기기의 한글 글꼴이나 직접 그린 자모 그림(그림 자소)으로도 조립한다. 쓰임은 넷이다.
+폰꾸(font-kku)는 한글 음절을 자모로 나눠 조립한다. 웹에서는 자모마다 다르게 칠하고 움직일 수 있다. 한 칸만 직접 그려도 여러 글자에 반영되며 TTF로 가져가 다른 앱에서 쓸 수 있다.
 
-- **웹 페이지 꾸미기**: HTML의 **제목과 짧은 강조 문구만** 꾸민다. 글꼴 하나에 꾸밈·변주·움직임·상호작용을 클래스와 속성으로 얹어 조합한다.
-- **나만의 꾸밈 글꼴 만들기**: 기반 글꼴 위에 색·외곽선·그림자·기울기를 얹은 CSS 한 파일.
-- **그림 자소 글꼴 그리기**: 자모를 SVG로 직접 그려 붓글씨·크레용·도장처럼 글꼴로는 안 나오는 모양을 만든다. 한글 글꼴이 없는 기기에서도 같은 모양이다.
-- **봇·터미널 출력**: 한글을 2줄 평문으로 풀어 메신저·로그·배너에 넣는다(글자가 커지는 것은 아니다).
+## 원하는 결과부터 고르기
+
+npm에서는 이 파일과 같은 폴더의 안내를 읽는다. 웹에서는 표의 링크를 연다.
+
+| 원하는 결과 | 시작할 곳 |
+|---|---|
+| HTML 제목이나 입력으로 바뀌는 npm 페이지 | [setup.md](https://font.tty.link/lib/skill/setup.md)에서 ‘입력으로 제목 바꾸기’ 또는 ‘npm / 번들러’ |
+| 자모 그림만 담은 답 | [draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md#svg-답만-줄-때)에서 칸 이름이 붙은 SVG와 가져올 위치 |
+| 사이트에서 만든 TTF·HTML·편집 원본 | **폰꾸 소개 → [내 글꼴 만들기](https://font.tty.link/font-studio.html#draw)**와 [화면에서 파일 받는 순서](https://font.tty.link/lib/skill/draw-jamo.md#화면에서-내-글꼴-만들기) |
+| 앱에 넣은 작업실을 JS로 조작하기 | [삽입 예제](https://font.tty.link/lib/skill/setup.md#내-앱에-작업실-붙이기)와 [핸들로 SVG 넣기](https://font.tty.link/lib/skill/draw-jamo.md#작업실을-js로-조작하기) |
+| 브라우저 JS로 TTF를 직접 만들기 | [그림 등록과 파일 받기](https://font.tty.link/lib/skill/draw-jamo.md#글꼴-파일로-내보내기)의 HTML 한 장 |
+| CSS 꾸밈, 봇·터미널 출력 | [custom-font.md](https://font.tty.link/lib/skill/custom-font.md), [terminal.md](https://font.tty.link/lib/skill/terminal.md) |
 
 ## 이 설명서 읽는 법
 
 이 파일은 목차다. 전체 그림과 꼭 지킬 것은 여기 있고, 자세한 내용은 할 일에 맞는 파일을 하나둘 더 열어 읽는다. 모든 파일은 이 파일과 같은 폴더에 있다.
 
-설명서 폴더: `https://font.tty.link/lib/skill/` (늘 최신). 판에 고정된 사본은 npm 패키지 안 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/skills/font-kku-use/`
+설명서 폴더: `https://font.tty.link/lib/skill/` (늘 최신). 판에 고정된 사본은 npm 패키지 안 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/skills/font-kku-use/`
 
 | 파일 | 담은 것 | 이럴 때 읽는다 |
 |---|---|---|
-| [setup.md](https://font.tty.link/lib/skill/setup.md) | 스크립트 한 줄 설치, 두 가지 쓰는 법, 속성 표(글꼴·크기·간격·줄바꿈·움직임·씨앗…), 읽기·복사(접근성), 필요할 때 받기, 동적 변경·재시도·이벤트 | 웹 페이지에 붙일 때 늘 |
+| [setup.md](https://font.tty.link/lib/skill/setup.md) | 일반 스크립트, npm 제목 예제, 앱에 작업실 붙이기, 속성 표(글꼴·크기·간격·줄바꿈·움직임·씨앗…), 읽기·복사(접근성), 필요할 때 받기, 동적 변경·재시도·이벤트 | 웹 페이지에 붙일 때 늘 |
 | [fonts.md](https://font.tty.link/lib/skill/fonts.md) | 기본 글꼴 모양 세벌식·직결식(`jikgyeol`)과 `font="sebul"`의 네모꼴, 짓는 방식(화 = 호+ㅏ · ㅎ+ㅗ+ㅏ · 조각 — `--fy-composition`, 고르지 않아도 된다), 재료(원소 획·기기 글꼴·그림 세트), 기본 제공 글꼴 표(분위기·필요한 바탕·어울리는 곳), 꾸러미 글꼴, 글꼴별 색 | 글꼴을 고를 때 |
 | [compose.md](https://font.tty.link/lib/skill/compose.md) | 꾸밈 `kku-look-*` · 변주 `kku-vary-*` · 움직임 `animate` · 상호작용 `data-kku-fx` · 이름 있는 조합(테마) | 움직임·효과, "고딕인데 네온처럼" 같은 조합 |
 | [styling.md](https://font.tty.link/lib/skill/styling.md) | 페이지 CSS로 초성·중성·받침 색 바꾸기, 네온 색·빛, 씨앗(매번 다르게 · 언제나 같게), 고르기와 복사(자모 단위 강조, 원문 복사, 강조 색) | 색을 바꾸거나 자모마다 다르게 할 때, 고르기·복사가 궁금할 때 |
@@ -31,29 +39,15 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 | [no-hangul-device.md](https://font.tty.link/lib/skill/no-hangul-device.md) | 한글 글꼴·입력기 없는 기기에서 한글 보이기와 쓰기(입력기) | 키오스크, 외국 컴퓨터, 최소 설치 리눅스 |
 | [troubleshooting.md](https://font.tty.link/lib/skill/troubleshooting.md) | 자모가 흩어져 보일 때, 글꼴을 못 받을 때, 그림자·굵기가 안 먹을 때, 디자인 진단(`DESIGN_*`), 0.1.0에서 올린 뒤 모양이 바뀌었을 때, 미리보기 화면에서 안 보일 때 | 결과가 이상할 때 |
 
-할 일별로 읽는 순서:
-
-- **웹 페이지 제목 꾸미기**: setup.md → fonts.md. 움직임·효과·테마가 필요하면 compose.md, 색만 바꾸면 styling.md. 처음이면 examples.md의 본보기를 본다.
-- **나만의 꾸밈 글꼴**: setup.md → custom-font.md (흔들림·움직임은 compose.md).
-- **그림 자소 글꼴 그리기·디자인·글꼴 파일**: setup.md → draw-jamo.md.
-- **봇·터미널**: terminal.md 하나.
-- **한글 글꼴 없는 기기**: setup.md → no-hangul-device.md.
-
 ## 가장 짧은 사용법
 
 링크를 더 열 수 없으면 이것만으로 제목을 꾸민다. `<head>`나 `<body>` 끝에 스크립트 한 줄을 넣고, `data-fonts`에 첫 화면에 보이는 글꼴을 공백으로 나열한다.
 
+<!-- example: title-minimal -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="sebul neon sticker"></script>
-
-<!-- 의미 있는 제목: 태그를 그대로 두고 class="font-kku" + data-* (검색·스크린리더에 좋다) -->
-<h1 class="font-kku" data-font="neon" data-size="64">가을 신메뉴</h1>
-
-<!-- 장식용 문구: 전용 태그 -->
-<font-kku font="sticker" size="40">오늘만 1+1</font-kku>
-
-<!-- 글꼴을 밝히지 않으면 기본 글꼴 모양 '세벌식' -->
-<font-kku size="48">한글 제목</font-kku>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul"></script>
+<h1 class="font-kku" data-size="56">봄날</h1>
 ```
 
 - **필요한 만큼만 더한다.** 위의 스크립트 한 줄과 태그 하나로 이미 완성이다. 글꼴·크기·꾸밈·변주·움직임·디자인은 모두 고를 수 있는 것이지 다 써야 하는 것이 아니다 — 빠진 것은 기본값이 맡는다.
@@ -78,15 +72,16 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 
 ## 주소
 
-- 런타임: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js` — jsDelivr가 즉석으로 만든 압축본이다. 기본 CSS와 글꼴 CSS(`profiles/<글꼴>.css`)·확장은 런타임이 이 주소를 기준으로 `.min` 압축본으로 받는다. 스크립트 주소를 바꾸지 않는다. 소스를 읽을 때만 `.min`을 뺀 `font-kku.js`를 연다.
-- npm 패키지: `@tty.link/font-kku` — 번들러를 쓰는 프로젝트(React·Vue 등)는 `npm install @tty.link/font-kku` 뒤 setup.md의 '번들러·ESM에서'를 따른다. 위 주소는 같은 패키지의 파일이다.
+- 런타임: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js` — jsDelivr가 즉석으로 만든 압축본이다. 기본 CSS와 글꼴 CSS(`profiles/<글꼴>.css`)·확장은 런타임이 이 주소를 기준으로 `.min` 압축본으로 받는다. 스크립트 주소를 바꾸지 않는다. 소스를 읽을 때만 `.min`을 뺀 `font-kku.js`를 연다.
+- npm 패키지: `@tty.link/font-kku` — 번들러를 쓰는 프로젝트(React·Vue 등)는 `npm install --save-exact @tty.link/font-kku@0.1.6` 뒤 setup.md의 'npm / 번들러'를 따른다. 위 주소는 같은 패키지의 파일이다.
 - 확장: 꾸밈·자모 움직임·상호작용은 `data-addons="looks motion fx"`로 붙인다. 입력기 `font-kku-ime.js`, 글꼴 파일 내보내기 `font-kku-export.js`는 스크립트를 따로 넣는다.
 - 정본 데이터: 테마 목록 `spec/themes.json`, 그림 자소 칸 자리 `spec/sprite-layout.json`, 획순 `spec/strokes.json`, 글꼴 목록 `spec/fonts.json`, 조립식 `spec/jamo-recipes.json`, 디자인 JSON 형식 `spec/design.schema.json` (모두 런타임과 같은 폴더 아래).
-- 전체 설명서(README): `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/README.md`
+- 전체 설명서(README): `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/README.md`
 - 데모와 사례: `https://font.tty.link/` — 글꼴 보기 `fonts.html`, 사례 `showcase.html`, 효과 `effects.html`, 문서 `docs.html`, 글꼴 작업실 `font-studio.html`(첫 화면의 "디자인" 칸에서 선·원/직접 그린 그림/기존 글꼴로 디자인을 만들고 페이지용 코드를 복사한다 — draw-jamo.md).
 
 ## 결과를 낼 때
 
-- 웹 결과는 HTML 파일 하나로 낸다. 런타임은 위 주소 그대로 `<script>`로 불러온다(파일을 복사해 넣지 않는다).
+- 일반 웹 결과는 판을 고정한 HTML로, npm 프로젝트는 소스와 실행 명령으로 준다. 오프라인이라면 필요한 JS·CSS·그림과 상대 경로를 보존한다.
+- 편집 원본은 `.font-kku.json`이다. TTF와 따로 받아 새 작업실에서 연다. TTF는 폰꾸 없는 페이지에서 읽어 보고 숫자·영문과 웹 효과가 담기지 않는 점을 알린다. 실제로 받은 파일과 확인한 결과만 제공한다.
 - 쓴 글꼴과 바탕 조건이 맞는지, 모바일 폭에서 제목이 넘치지 않는지 확인한다.
 - 미리보기 화면에서 글자가 자모로 흩어져 보이거나 비어 보이면 troubleshooting.md를 본다.

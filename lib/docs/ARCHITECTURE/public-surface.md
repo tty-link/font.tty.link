@@ -58,9 +58,9 @@
 | part 11개 | `root` · `glyph-body` · `cluster` · `jungseong-cluster` · `jongseong-cluster` · `jungseong-base` · `jungseong-tail` · `jongseong-left` · `jongseong-right` · `leaf` · `vector` |
 | 바탕 요소 표시(푼 값) | `data-fy-jamo-set` · `data-fy-stroke-depth` · `data-fy-layout` · `data-fy-face` · `data-fy-design` · `data-fy-composition` · `data-fy-vowel-depth` · `data-fy-coda-depth` · `data-fy-glow` · `data-fy-element-cap` · `data-fy-material` · `data-fy-sprite-kinds` · `data-fy-sprite-paint` |
 | 노드 속성 27개 | `data-fy-pos` · `data-fy-role` · `data-jung-layout` · `data-jong-layout` · `data-layout-key` · `data-fy-layout-bucket` · `data-fy-axis` · `data-fy-open` · `data-fy-jong-count` · `data-fy-at-*` · `data-fy-jamos` · `data-jamo-base` · `data-leaf-source` · `data-leaf-path` · `data-fy-glyph-text` · `data-fy-glyph-candidate` · `data-fy-glyph-mapped` · `data-fy-material-jamo` · `data-fy-material-root` · `data-fy-material-role` · `data-fy-material-path` · `data-fy-material-source` · `data-hoek-drawing` · `data-element-drawing` · `data-fy-root` · `data-fy-sr` · `data-empty` |
-| API 16개 | `registerJamo` · `jamoSets` · `layoutProfiles` · `layoutStability` · `splitFit` · `placementTables` · `compositionPresets` · `resolveComposition` · `registerDesign`(실험) · `validateDesign`(실험) · `unregisterDesign`(실험) · `designs`(실험) · `planJamo`(실험) · `traceOf`(실험) · `stagePreview`(실험) · `authoringProgress`(실험) |
-| 진단 코드 | `DESIGN_*`(실험) · `COMPOSE_SOURCE_MISSING`(실험) · `RECIPE_DEPTH`(실험) · `SOURCE_FALLBACK`(실험) · `SOURCE_MISSING`(실험) |
-| 꾸러미 파일 | `authoring/` · `studio/` · `spec/css-variables.json` · `spec/fonts.json` · `spec/themes.json` · `spec/jamo-ink-boxes.json` · `spec/jamo-skeletons.json` · `spec/jamo-recipes.json` · `spec/strokes.json` · `spec/sprite-layout.json` · `spec/design.schema.json` · `spec/authoring-stages.json` |
+| API 17개 | `registerJamo` · `jamoSets` · `layoutProfiles` · `layoutStability` · `splitFit` · `placementTables` · `compositionPresets` · `resolveComposition` · `registerDesign`(실험) · `validateDesign`(실험) · `unregisterDesign`(실험) · `designs`(실험) · `planJamo`(실험) · `traceOf`(실험) · `stagePreview`(실험) · `authoringProgress`(실험) · `registerSpriteSheet`(실험) |
+| 진단 코드 | `DESIGN_*`(실험) · `COMPOSE_SOURCE_MISSING`(실험) · `RECIPE_DEPTH`(실험) · `SOURCE_FALLBACK`(실험) · `SOURCE_MISSING`(실험) · `DYNAMIC_*`(실험) · `SPRITE_*`(실험) · `HEAD_SOURCE_CONFLICT`(실험) · `RECIPE_CYCLE`(실험) |
+| 꾸러미 파일 | `font-kku-device.*` · `authoring/` · `studio/` · `spec/css-variables.json` · `spec/fonts.json` · `spec/themes.json` · `spec/jamo-ink-boxes.json` · `spec/jamo-skeletons.json` · `spec/jamo-recipes.json` · `spec/strokes.json` · `spec/sprite-layout.json` · `spec/design.schema.json` · `spec/authoring-stages.json` |
 
 ### 내부
 
@@ -70,7 +70,7 @@
 | 코어 CSS가 셈하는 값(dispatch) 14개(펼치면 38) | `--fy-shape-density` · `--fy-shape-stroke` · `--fy-shape-weight` · `--fy-el-w` · `--fy-el-plus` · `--fy-el-o` · `--fy-el-t` · `--fy-el-d` · `--fy-el-tx` · `--fy-el-ty` · `--fy-el-nx` · `--fy-el-ny` · `--fy-el-up` · `--fy-el-dpx` |
 | part | `element` |
 | 바탕 요소 표시 | `data-fy-look` · `data-fy-font-pending` · `data-font-kku-loader`(받는 동안의 가리개 `<style>` 표시) |
-| 노드 속성 14개 | `data-fy-standalone` · `data-fy-draw` · `data-fy-leaves` · `data-fy-probe` · `data-fy-material-probe` · `data-fy-glyph-slice` · `data-fy-sprite-cell` · `data-fy-vector-cell` · `data-fy-select` · `data-fy-selected` · `data-fy-copy-shadow` · `data-element` · `data-cell` · `data-fill` |
+| 노드 속성 15개 | `data-fy-standalone` · `data-fy-draw` · `data-fy-leaves` · `data-fy-probe` · `data-fy-material-probe` · `data-fy-glyph-slice` · `data-fy-sprite-cell` · `data-fy-vector-cell` · `data-fy-select` · `data-fy-selected` · `data-fy-copy-shadow` · `data-element` · `data-cell` · `data-fill` · `data-fy-node-face` |
 | 꾸러미 파일 | `spec/render-plan.json` · `spec/tables.json` · `spec/test-cases.json` · `spec/html-cases.json` · `spec/element-layer.json` · `spec/resolver-cases.json` · `spec/capabilities.json` — 꾸러미에는 그대로 싣는다 |
 
 ### 폐기 예고

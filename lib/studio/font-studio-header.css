@@ -25,7 +25,7 @@
 }
 
 .studio-font-button strong {
-  font: 600 13px/1.2 var(--studio-mono);
+  font: 600 13px/1.2 var(--studio-sans);
   max-inline-size: 14em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -126,27 +126,122 @@
   cursor: pointer;
 }
 
-/* 글꼴 고르기 — 이름 · 바탕 · 견본 한 줄 */
-.studio-toolbar .studio-font-option {
-  grid-template-columns: minmax(8em, max-content) 1fr;
-  align-items: baseline;
+/* 글꼴 고르기 — 검색·분류를 둔 채 견본 목록만 스크롤한다. */
+.studio-font-menu {
+  inline-size: min(476px, calc(100vw - 32px));
+  max-inline-size: none;
+  max-block-size: max(200px, min(calc(100dvh - 152px), 660px));
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding: 10px;
+}
+
+.studio-font-tools,
+.studio-font-groups,
+.studio-font-summary,
+.studio-font-summary label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.studio-font-tools {
+  gap: 8px;
+  padding: 0 2px 6px;
+}
+
+.studio-font-tools input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  font: 14px/1.2 var(--studio-sans);
+  border: 1px solid var(--studio-border-strong);
+  background: var(--studio-surface);
+  border-radius: var(--studio-radius-sm);
+  color: var(--studio-ink);
+}
+
+.studio-font-groups {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.studio-toolbar .studio-font-groups button {
+  padding: 7px;
+  border: 0;
+  color: var(--studio-ink-soft);
+}
+
+.studio-font-groups button:hover {
+  background: var(--studio-surface-muted);
+}
+
+.studio-font-groups button[aria-checked="true"] {
+  color: var(--studio-surface);
+  background: var(--studio-ink);
+}
+
+.studio-font-summary {
+  justify-content: space-between;
+  min-block-size: 28px;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--studio-muted);
+  border-bottom: 1px solid var(--studio-border);
+}
+
+.studio-font-summary label {
+  color: var(--studio-ink);
+  cursor: pointer;
+  white-space: nowrap;
+  accent-color: var(--studio-accent);
+}
+
+.studio-font-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.studio-toolbar .studio-font-menu .studio-font-option {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
   column-gap: 10px;
+  min-block-size: 54px;
+  padding: 4px 8px 4px 12px;
+  overflow-wrap: anywhere;
 }
 
 .studio-font-name {
-  font: 600 13px/1.3 var(--studio-mono);
+  font-weight: 650;
+  font-size: 14px;
 }
 
-.studio-font-base {
-  color: var(--studio-muted);
-  font-size: 11px;
+.studio-font-name .studio-font-id {
+  margin-top: 1px;
+  font-family: var(--studio-mono);
+  font-weight: normal;
+}
+
+.studio-font-use {
+  font-weight: normal;
 }
 
 .studio-font-sample {
-  grid-column: 1 / -1;
-  display: block;
-  min-block-size: 26px;
+  display: grid;
+  align-items: center;
+  min-block-size: 44px;
+  font: 25px/1.25 var(--studio-sans);
+  padding: 4px 12px;
   overflow: hidden;
+  white-space: nowrap;
+  border-radius: var(--studio-radius-xs);
+  pointer-events: none;
+}
+
+.studio-font-sample[data-mono] {
+  background: white !important;
 }
 
 .studio-toolbar .studio-font-option[aria-checked="true"] {
@@ -154,9 +249,12 @@
   background: var(--studio-accent-soft);
 }
 
+.studio-toolbar .studio-font-menu [role^="menuitem"]:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -2px;
+}
+
 .studio-store-fonts {
-  display: grid;
-  gap: 2px;
   margin-block-start: 4px;
   padding-block-start: 4px;
   border-block-start: 1px solid var(--studio-border);
@@ -325,7 +423,47 @@
     max-block-size: 70vh;
   }
 
+  .studio-font-menu {
+    inline-size: auto;
+    inset-block: min(14dvh, 100px) auto;
+    max-block-size: calc(100dvh - min(14dvh, 100px) - 8px);
+  }
+
+  .studio-toolbar .studio-font-tools > *,
+  .studio-toolbar .studio-font-groups button,
+  .studio-font-summary label {
+    min-block-size: 44px;
+  }
+
+  .studio-font-tools input {
+    font-size: 16px;
+  }
+
+  .studio-toolbar .studio-font-tools button,
+  .studio-toolbar .studio-font-groups button {
+    padding-inline: 7px;
+    min-inline-size: 44px;
+  }
+
+  .studio-font-sample {
+    padding-inline: 7px;
+    font-size: clamp(20px, 6vw, 25px);
+  }
+
   .studio-toolbar .studio-menu-panel [role^="menuitem"] {
     min-block-size: 44px;
+  }
+}
+
+/* 가로로 든 휴대폰에서도 선택할 공간을 남긴다. */
+@media (max-height: 480px) {
+  .studio-font-menu {
+    position: fixed;
+    inset-block: 8px auto;
+    inset-inline: 8px;
+    inline-size: auto;
+    max-block-size: calc(100dvh - 16px);
+    overflow: auto;
+    grid-template-rows: auto auto auto minmax(64px, 1fr);
   }
 }

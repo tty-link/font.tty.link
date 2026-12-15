@@ -7,87 +7,22 @@
 .wh-vending .wh-extra [aria-pressed=true] { background:#761338; color:white; }
 @media (max-width:720px){ .wh-vending .wh-frame {margin-top:14px; border-width:6px; border-radius:16px;box-shadow:0 5px #163b32;} }
 
-/* 자판기의 화면, 여덟 칸을 꽂는 입구, 인쇄구 */
-[data-film="vending"] { background:#fa93ac; color:#142b2a }
-.vf-machine,.vf-printer { position:absolute; inset:0; overflow:hidden }
-.vf-machine {
-  background:linear-gradient(90deg,#d95776 2%,#e67c93 2% 2.5%,#fa93ac 2.5% 97.5%,#d95776 97.5%);
+.wh-vending .wh-cover { --mark: #502dcd; color: #211456; background: #ced0ff; }
+.wh-vending .wh-lead { order: 1; }
+[data-film="vending"] { aspect-ratio: 1.23; }
+.ticket {
+  position: absolute; top: 12%; left: 16%; rotate: -4deg; width: 60%; height: 78%;
+  display: grid; grid-template-rows: 1fr 3fr 1fr; grid-template-columns: minmax(0,1fr);
+  padding: 4%; align-items: center; --ticket: #fffefa; background: var(--ticket); color: #2c205b;
+  box-shadow: 0 17px 21px #1d165739; text-align: center; font-size: 3.2cqw;
 }
-.vf-screen,.vf-browser {
-  background:#102e29 radial-gradient(#b5ffc619 1px,transparent 1.2px) center/8px 8px;
-  color:#baffc4; border:2px solid #08291f; border-radius:5cqh;
+.ticket::before { content: ""; position: absolute; inset: -1.6cqw 0 auto; height: 1.8cqw; background: linear-gradient(135deg, transparent 50%,var(--ticket) 51%) 0 0/3cqw 100%,linear-gradient(-135deg,transparent 50%,var(--ticket) 51%) 0 0/3cqw 100%; }
+.ticket > :is(b,span) { display: flex; align-items: center; justify-content: space-between; height: 100%; font-weight: bold; }
+.ticket b { border-bottom: 1px dashed #8c87c1; }
+.ticket i { font-style: normal; }
+.ticket > span { border-top: 1px dashed #8c87c1; }
+.ticket:last-child { top: 15%; --ticket: #312470; color: #f5ffa1; }
+@media (max-width: 760px) {
+  .wh-vending .wh-lead { order: 0; }
+  [data-film="vending"] { margin: auto; width: 94%; max-width: 400px; }
 }
-.vf-screen {
-  position:absolute; inset:6% 6% 32%; box-shadow:0 1.2cqh #ffd0d9,0 -1cqh #c1496a;
-}
-.vf-display,.vf-browser div {
-  display:grid; place-items:center; position:absolute; inset:25% 0 2%;
-  white-space:nowrap; line-height:1;
-}
-.vf-display .font-kku { grid-area:1 / 1 }
-:is(.vf-display,.vf-browser) [part~="jungseong"] { color:#ffd46a }
-:is(.vf-display,.vf-browser) [part~="jongseong"] { color:#ff9fbd }
-.vf-sun { position:absolute; width:min(7cqw,14cqh); color:#ffda68; right:4%; top:42% }
-.vf-lcd {
-  display:flex; justify-content:space-between; align-items:center;
-  height:25%; margin-inline:5%; border-bottom:1px dashed #c7f9b76b;
-  font:700 clamp(12px,4.25cqh,24px)/1 var(--k-sans);
-}
-.vf-lcd span { font:750 1.1em var(--k-mono); letter-spacing:-.04em }
-.vf-mouth {
-  position:absolute; inset:74% 20% 1%; display:grid; justify-items:center; overflow:clip;
-  border-top:2.6cqh solid; border-radius:1cqh; box-shadow:0 -.7cqh #f8b6bd;
-}
-.vf-cartridge,.vf-swap {
-  position:absolute; display:flex; align-items:center; justify-content:space-evenly;
-  width:90%; height:82%; padding-bottom:1.5cqh;
-  background:#ffed92; border:2px solid; border-radius:0 0 2.5cqh 2.5cqh;
-  box-shadow:0 1cqh #b33757,inset 0 -1.4cqh #e5ad42;
-}
-.vf-cartridge svg, .vf-swap svg {
-  width:min(4.4cqw,9.5cqh); fill:none; stroke:currentColor; overflow:visible;
-}
-.vf-swap { width:25%; display:grid; place-items:center }
-.vf-swap svg { grid-area:1 / 1; width:min(8.5cqw,11cqh) }
-.vf-grille,.vf-coin { position:absolute; top:78%; height:11%; width:9%; border-radius:2cqh }
-.vf-grille { left:7%; background:repeating-linear-gradient(#6a2436 0 1.25cqh,transparent 1.25cqh 3cqh) }
-.vf-coin { right:7%; background:#ffd4df; box-shadow:0 1.1cqh #aa315a; border:2px solid; display:grid; place-items:center }
-.vf-coin::before { content:""; width:60%; height:24%; background:#33152e; border-radius:1cqh }
-
-/* 두 영수증의 위쪽은 고정해 두고 종이만 아래로 밀어낸다. */
-.vf-printer {
-  display:flex; justify-content:center; gap:4%; padding-top:5cqh; background:#bd2552;
-  font:700 clamp(11px,min(1.85cqw,4cqh),22px)/1.4 var(--k-sans);
-}
-.vf-roll { width:43%; position:relative; overflow:clip; border-radius:1.2cqh }
-.vf-roll::after {
-  content:""; position:absolute; inset:0 0 auto; height:4cqh; background:#39132c;
-  border-bottom:1cqh solid #ec5173; box-shadow:0 1cqh 2cqh #38060644;
-}
-.vf-paper {
-  margin-inline:4%; position:relative; height:92%; background:#fff9df;
-  box-shadow:1cqh 2.5cqh #3806063d; padding:9cqh 6% 5cqh; rotate:-1.2deg;
-}
-.vf-code .vf-paper { rotate:1.3deg }
-.vf-paper::after {
-  content:""; position:absolute; inset:100% 0 auto; height:2cqh;
-  background:linear-gradient(135deg,#fff9df 50%,transparent 51%) 0 0 / 2cqh 2cqh;
-}
-.vf-order { display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px dashed; padding-bottom:2.5cqh }
-.vf-order b { font-size:1.25em }
-.vf-barcode {
-  position:absolute; inset:auto 12% 6% 12%; height:10%;
-  background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 6px,transparent 6px 8px,currentColor 8px 10px,transparent 10px 14px);
-}
-.vf-note,.vf-source,.vf-browser {
-  position:absolute; inset:29% 6% 23%; display:flex; flex-direction:column; align-items:center; justify-content:center;
-}
-.vf-note { background:repeating-linear-gradient(transparent 0 32%,#33468233 32% calc(32% + 1px)) }
-.vf-note b,.vf-browser b { position:absolute; top:5%; font-weight:700 }
-.vf-note span { font-weight:600; font-size:min(5.4cqw,12cqh); white-space:nowrap }
-.vf-source { color:#96294f; font:600 clamp(11px,min(2.45cqw,5.4cqh),24px)/1.35 var(--k-mono); text-align:center }
-.vf-source span { display:inline-block; white-space:nowrap }
-.vf-source small { font:650 max(10px,.75em)/1.7 var(--k-sans) }
-.vf-source b { color:#102e29 }
-.vf-browser { inset-inline:3%; border-radius:1.5cqh }
-.vf-browser div { inset:18% 0 0 }

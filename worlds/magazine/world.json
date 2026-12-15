@@ -1,7 +1,7 @@
 {
   "id": "magazine",
   "name": "한글 잡지",
-  "description": "내 문장을 잡지의 표제로 바꾸고 웹에 옮겨 봅니다.",
+  "description": "웹에서 만든 글꼴을 TTF로 받아 다른 문서에 새 제목을 씁니다.",
   "order": 40,
   "category": [
     "활용",
@@ -12,15 +12,16 @@
     "build",
     "edit",
     "express",
-    "make"
+    "make",
+    "export"
   ],
   "lead": "use",
   "appearance": "dark",
   "releasedOn": "2026-12-12",
   "status": "published",
   "aliases": [],
-  "title": "제목을 바꿔도\n내 글씨 그대로",
-  "intro": "폰꾸로 만든 한글 글꼴을 웹에 올리면 새 제목도 같은 필체로 바로 쓸 수 있어요.",
+  "title": "다음 호에도 같은 글씨로",
+  "intro": "웹에서 만든 글꼴을 TTF로 받아 다른 문서에 새 제목을 씁니다.",
   "action": "예시 제목 보기",
   "colors": [
     "#ca311c",
@@ -28,5 +29,6 @@
     "#fff7ae",
     "#ffd18a",
     "#a12010"
-  ]
+  ],
+  "teaser": "봄날"
 }

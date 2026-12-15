@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:font-kku:design:1",
-  "title": "font-kku Design — 한글 조립 디자인 설정(ADR-025)",
-  "description": "FontKku.registerDesign(name, design)에 넘기는 디자인 JSON의 모양. 편집기·도구용 보조 스키마이고, 정본 검증은 런타임 registerDesign이다(소스·조립식·조각 참조, 같은 구체성 규칙 충돌) — FontKku.validateDesign이 같은 규칙으로 오류를 모두 코드·자리와 함께 돌려준다. 설계 v1.1 스키마(docs/PLAN/ponkku-final-design-v1.1/spec/design.schema.json)에서 저장소 대조 정정을 넣었다: version·id·rules·fallback은 생략할 수 있고, 짜임은 right·bottom·split-right(v1.0 이름도 받는다). 설계 v1.2(docs/PLAN/ponkku-final-design-v1.2/)의 layout(배치 프로파일·revision)을 더했다 — version 1.2는 layout이 필수다(ADR-026). version 2.0은 font 소스의 glyphs 후보·고정·잠금과 editor.glyphPreview를 지원하며 layout은 선택이다. 이전 판에서는 새 필드를 거부한다.",
+  "title": "font-kku Design — 한글 조립 디자인 설정(ADR-025 · PLAN-SOURCE-001)",
+  "description": "FontKku.registerDesign(name, design)에 넘기는 디자인 JSON의 모양. 편집기·도구용 보조 스키마이고, 정본 검증은 런타임 registerDesign 및 순수 검증기(authoring/font-kku-rule-resolution.js)이다(소스·조립식·조각 참조, 순환, 같은 구체성 규칙 충돌) — validateDesign이 같은 규칙으로 오류를 모두 코드·자리와 함께 돌려준다. 1.0·1.1·1.2·2.0 구판은 단일 재료 mode(primitive|svg|font)만 허용한다(DESIGN_SOURCE_KIND 보존). 1.2는 layout이 필수다(ADR-026). 2.0은 font 소스의 glyphs 후보·고정·잠금과 editor.glyphPreview를 지원한다. PLAN-SOURCE-001의 명시적 혼합 형식(version: \"draft-mixed\", mode: \"mixed\")에서만 이종 원천(primitive|svg|font|generator|sprite) 혼합과 원본 단위 strokeScale을 허용한다.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -14,7 +14,8 @@
         "1.0",
         "1.1",
         "1.2",
-        "2.0"
+        "2.0",
+        "draft-mixed"
       ]
     },
     "id": {
@@ -29,7 +30,8 @@
       "enum": [
         "primitive",
         "svg",
-        "font"
+        "font",
+        "mixed"
       ]
     },
     "layout": {
@@ -49,7 +51,7 @@
         "revision"
       ],
       "additionalProperties": false,
-      "description": "등록된 배치 프로파일(spec/layout-profiles.json)과 그 revision(ADR-026). 모델·문맥 허용성은 프로파일 한 곳에 있고 여기 되풀이하지 않는다. 1.2 디자인은 반드시 적는다. 적지 않은 1.0·1.1 디자인은 지금 배치(legacy)로 그린다."
+      "description": "등록된 배치 프로파일(spec/layout-profiles.json)과 그 revision(ADR-026). 모델·문맥 허용성은 프로파일 한 곳에 있고 여기 되풀이하지 않는다. 1.2 디자인은 반드시 적는다. 적지 않은 1.0·1.1·2.0·draft-mixed 디자인은 바탕 요소의 배치를 물려받는다."
     },
     "composition": {
       "description": "짓는 방식(ADR-034) — 고르지 않아도 된다. 프리셋 하나(auto 모양대로·syllable 음절로·whole 겹모음 통째로·jamo 자모로·pieces 조각으로·origins 원형으로), 또는 축마다(빠진 축은 프리셋 값). 페이지 CSS(--fy-composition·깊이 변수)가 이기고, 자모마다 고른 규칙(rules)이 늘 이긴다. 어느 판의 디자인에도 더할 수 있다.",
@@ -238,7 +240,7 @@
             "jamoSeeds"
           ],
           "additionalProperties": false,
-          "description": "2.0 작업실 미리보기 설정. 디자인 등록만으로 바탕 요소의 씨앗을 바꾸지 않는다. 페이지 코드가 seed/jamo-seeds 속성으로 명시한다."
+          "description": "2.0 및 draft-mixed 작업실 미리보기 설정. 디자인 등록만으로 바탕 요소의 씨앗을 바꾸지 않는다. 페이지 코드가 seed/jamo-seeds 속성으로 명시한다."
         }
       },
       "required": [],
@@ -284,7 +286,9 @@
           "enum": [
             "primitive",
             "svg",
-            "font"
+            "font",
+            "generator",
+            "sprite"
           ]
         },
         "builtin": {
@@ -350,7 +354,136 @@
           "items": {
             "$ref": "#/$defs/glyphMapping"
           },
-          "description": "2.0 문자 원본 목록. 빈 목록은 직접 원본 없음. 후보 ID와 자모+역할 중복 금지, selected는 후보 ID를 가리킨다. 잠그지 않으면 jamo-seeds가 후보를 바꿀 수 있다."
+          "description": "2.0 및 draft-mixed 문자 원본 목록. 빈 목록은 직접 원본 없음. 후보 ID와 자모+역할 중복 금지, selected는 후보 ID를 가리킨다. 잠그지 않으면 jamo-seeds가 후보를 바꿀 수 있다."
+        },
+        "strokeScale": {
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 4,
+          "description": "draft-mixed 전용 — 이종 재료 간 시각 무게 균형을 위한 원본 단위 획 굵기 배율(0.25–4)"
+        },
+        "generatorId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+          "description": "S5 동적 SVG 생성기 논리 참조 ID(draft-mixed 전용 — 문서에 실행 코드를 두지 않는다)"
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 16,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,39}$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "maxLength": 80,
+                "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f<>]*$"
+              }
+            ]
+          },
+          "description": "S5 동적 생성기 조절값(최대 16개, 유한 숫자·불리언·안전 문자열)"
+        },
+        "inputs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "role",
+              "rootJamo",
+              "layout",
+              "hasFinal",
+              "path",
+              "strokes",
+              "seed"
+            ]
+          },
+          "description": "S5 동적 생성기에 전달할 문맥 필드 목록(생략 시 seed 제외 앞 6개)"
+        },
+        "cap": {
+          "enum": [
+            "butt",
+            "round",
+            "square"
+          ],
+          "description": "S5 동적 생성기 선 끝 모양(기본 round)"
+        },
+        "join": {
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ],
+          "description": "S5 동적 생성기 선 꺾임 모양(기본 round)"
+        },
+        "sheet": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "description": "S6 자소판 칸 빌리기 원본 ID(프로필·등록 시트·묶음 재료 ID만 — url()·data: 금지)"
+        },
+        "sheetType": {
+          "enum": [
+            "profile",
+            "registered",
+            "package-material",
+            "vector-set"
+          ],
+          "description": "S6 자소판 출처 갈래(기본 profile)"
+        },
+        "paint": {
+          "enum": [
+            "auto",
+            "image",
+            "mask",
+            "vector"
+          ],
+          "description": "S6 자소판 칠 방식(기본 auto)"
+        },
+        "rendering": {
+          "enum": [
+            "auto",
+            "crisp-edges",
+            "pixelated"
+          ],
+          "description": "S6 자소판 렌더링 힌트(기본 auto)"
+        },
+        "grid": {
+          "type": "object",
+          "properties": {
+            "cols": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "cols",
+            "rows"
+          ],
+          "additionalProperties": false,
+          "description": "S6 자소판 격자 크기(package-material 시트에는 필수)"
+        },
+        "slices": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[ㄱ-ㆎ](?:@(?:cho|bar|jong|solo))?$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/spriteSlice"
+          },
+          "description": "S6 자소판에서 빌린 자모 칸별 좌표·기준점·확인 상태"
         }
       },
       "required": [
@@ -369,16 +502,26 @@
           "then": {
             "not": {
               "anyOf": [
-                {
-                  "required": [
-                    "family"
-                  ]
-                },
-                {
-                  "required": [
-                    "assetSet"
-                  ]
-                }
+                { "required": ["family"] },
+                { "required": ["assetSet"] },
+                { "required": ["cells"] },
+                { "required": ["glyphs"] },
+                { "required": ["weight"] },
+                { "required": ["style"] },
+                { "required": ["stretch"] },
+                { "required": ["sourceMode"] },
+                { "required": ["variationSettings"] },
+                { "required": ["generatorId"] },
+                { "required": ["params"] },
+                { "required": ["inputs"] },
+                { "required": ["cap"] },
+                { "required": ["join"] },
+                { "required": ["sheet"] },
+                { "required": ["sheetType"] },
+                { "required": ["paint"] },
+                { "required": ["rendering"] },
+                { "required": ["grid"] },
+                { "required": ["slices"] }
               ]
             }
           }
@@ -397,16 +540,25 @@
             ],
             "not": {
               "anyOf": [
-                {
-                  "required": [
-                    "family"
-                  ]
-                },
-                {
-                  "required": [
-                    "builtin"
-                  ]
-                }
+                { "required": ["family"] },
+                { "required": ["builtin"] },
+                { "required": ["glyphs"] },
+                { "required": ["weight"] },
+                { "required": ["style"] },
+                { "required": ["stretch"] },
+                { "required": ["sourceMode"] },
+                { "required": ["variationSettings"] },
+                { "required": ["generatorId"] },
+                { "required": ["params"] },
+                { "required": ["inputs"] },
+                { "required": ["cap"] },
+                { "required": ["join"] },
+                { "required": ["sheet"] },
+                { "required": ["sheetType"] },
+                { "required": ["paint"] },
+                { "required": ["rendering"] },
+                { "required": ["grid"] },
+                { "required": ["slices"] }
               ]
             }
           }
@@ -425,18 +577,119 @@
             ],
             "not": {
               "anyOf": [
-                {
-                  "required": [
-                    "assetSet"
-                  ]
-                },
-                {
-                  "required": [
-                    "builtin"
-                  ]
-                }
+                { "required": ["assetSet"] },
+                { "required": ["builtin"] },
+                { "required": ["cells"] },
+                { "required": ["generatorId"] },
+                { "required": ["params"] },
+                { "required": ["inputs"] },
+                { "required": ["cap"] },
+                { "required": ["join"] },
+                { "required": ["sheet"] },
+                { "required": ["sheetType"] },
+                { "required": ["paint"] },
+                { "required": ["rendering"] },
+                { "required": ["grid"] },
+                { "required": ["slices"] }
               ]
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "generator"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "generatorId",
+              "revision"
+            ],
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "not": {
+              "anyOf": [
+                { "required": ["family"] },
+                { "required": ["assetSet"] },
+                { "required": ["builtin"] },
+                { "required": ["glyphs"] },
+                { "required": ["cells"] },
+                { "required": ["weight"] },
+                { "required": ["style"] },
+                { "required": ["stretch"] },
+                { "required": ["sourceMode"] },
+                { "required": ["variationSettings"] },
+                { "required": ["parameters"] },
+                { "required": ["sheet"] },
+                { "required": ["sheetType"] },
+                { "required": ["paint"] },
+                { "required": ["rendering"] },
+                { "required": ["grid"] },
+                { "required": ["slices"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sprite"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sheet",
+              "slices"
+            ],
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "not": {
+              "anyOf": [
+                { "required": ["family"] },
+                { "required": ["assetSet"] },
+                { "required": ["builtin"] },
+                { "required": ["glyphs"] },
+                { "required": ["cells"] },
+                { "required": ["weight"] },
+                { "required": ["style"] },
+                { "required": ["stretch"] },
+                { "required": ["sourceMode"] },
+                { "required": ["variationSettings"] },
+                { "required": ["parameters"] },
+                { "required": ["generatorId"] },
+                { "required": ["params"] },
+                { "required": ["inputs"] },
+                { "required": ["cap"] },
+                { "required": ["join"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "sprite" },
+              "sheetType": { "const": "package-material" }
+            },
+            "required": ["kind", "sheetType"]
+          },
+          "then": {
+            "required": ["grid"]
           }
         },
         {
@@ -454,6 +707,96 @@
           }
         }
       ]
+    },
+    "spriteSlice": {
+      "type": "object",
+      "properties": {
+        "cellKey": {
+          "type": "string",
+          "pattern": "^r\\d+-[ㄱ-ㆎ]$"
+        },
+        "rect": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number" },
+            { "type": "number" },
+            { "type": "number", "exclusiveMinimum": 0 },
+            { "type": "number", "exclusiveMinimum": 0 }
+          ],
+          "items": false,
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "inkBox": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 }
+          ],
+          "items": false,
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "anchor": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 0, "maximum": 1 },
+            { "type": "number", "minimum": 0, "maximum": 1 }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "margin": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 }
+          ],
+          "items": false,
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "bleedGuard": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "fit": {
+          "enum": [
+            "preserve-aspect",
+            "allow-anisotropic"
+          ]
+        },
+        "rotate": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "boundsSource": {
+          "enum": [
+            "sprite-layout",
+            "auto-alpha",
+            "user-confirmed"
+          ]
+        },
+        "boundsConfirmed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inkBox",
+        "boundsConfirmed"
+      ],
+      "anyOf": [
+        { "required": ["cellKey"] },
+        { "required": ["rect"] }
+      ],
+      "additionalProperties": false
     },
     "binding": {
       "$ref": "#/$defs/apply"
@@ -734,8 +1077,149 @@
     {
       "if": {
         "properties": {
+          "mode": {
+            "const": "mixed"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "version"
+        ],
+        "properties": {
           "version": {
-            "const": "2.0"
+            "const": "draft-mixed"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "sources": {
+            "additionalProperties": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "primitive",
+                    "svg",
+                    "font"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "strokeScale"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "draft-mixed"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "mixed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "primitive"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "additionalProperties": {
+              "properties": {
+                "kind": {
+                  "const": "primitive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "svg"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "additionalProperties": {
+              "properties": {
+                "kind": {
+                  "const": "svg"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "font"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "sources": {
+            "additionalProperties": {
+              "properties": {
+                "kind": {
+                  "const": "font"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "enum": [
+              "2.0",
+              "draft-mixed"
+            ]
           }
         },
         "required": [

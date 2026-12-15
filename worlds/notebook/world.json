@@ -1,0 +1,19 @@
+{
+  "id": "notebook",
+  "name": "손글씨 공책",
+  "description": "가로선과 동그라미로 시작한 ‘고마운 사람’이 한 칸씩 더 그릴 때마다 내 글씨를 닮아 갑니다.",
+  "order": 80,
+  "category": ["체험", "원리"],
+  "features": ["make", "build", "edit", "express", "use", "export"],
+  "lead": "make",
+  "appearance": "light",
+  "releasedOn": "2026-12-13",
+  "status": "published",
+  "aliases": [],
+  "handwriting": true,
+  "title": "두 칸에서 시작하는 내 글꼴",
+  "intro": "가로선과 동그라미를 그리면 현대 한글 11,172자를 쓸 수 있어요. 한 칸씩 더 그릴수록 글자가 내 손글씨를 닮아 가요.",
+  "action": "다음 칸 더하기",
+  "colors": ["#d8eee3", "#123c40", "#b3321c", "#177362", "#b4dccc"],
+  "teaser": "고마워"
+}

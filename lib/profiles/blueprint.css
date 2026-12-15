@@ -792,14 +792,37 @@
     --fy-font-element-fill: color-mix(in srgb, currentColor 20%, #0f3d7a);
     --fy-font-glow: drop-shadow(max(0.014em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.014em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.014em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.014em, 1.1px)) 0 currentColor);
   }
+  :where([data-fy-font="blueprint"][data-fy-face="mixed"]) {
+    --fy-font-element-outline: 0px;
+    --fy-font-element-width: max(calc(0.072em - 2 * 0.014em), 1.1px);
+    --fy-font-element-fill: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    --fy-font-glow: drop-shadow(max(0.014em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.014em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.014em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.014em, 1.1px)) 0 currentColor);
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-stroke-color: transparent;
+  }
   :where([data-fy-font="blueprint"][data-fy-face="element"]) [part~="jamo"], :where([data-fy-font="blueprint"][data-fy-face="svg"]) [part~="jamo"] {
     color: #f2f8ff;
+  }
+  :where([data-fy-font="blueprint"][data-fy-face="mixed"]) [part~="jamo"] {
+    color: #f2f8ff;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-stroke-color: transparent;
   }
   :where([data-fy-font="blueprint"][data-fy-face="element"]) [part~="jungseong"], :where([data-fy-font="blueprint"][data-fy-face="svg"]) [part~="jungseong"] {
     color: #7dd3fc;
   }
+  :where([data-fy-font="blueprint"][data-fy-face="mixed"]) [part~="jungseong"] {
+    color: #7dd3fc;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-stroke-color: transparent;
+  }
   :where([data-fy-font="blueprint"][data-fy-face="element"]) [part~="jongseong"], :where([data-fy-font="blueprint"][data-fy-face="svg"]) [part~="jongseong"] {
     color: #ffd666;
+  }
+  :where([data-fy-font="blueprint"][data-fy-face="mixed"]) [part~="jongseong"] {
+    color: #ffd666;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-stroke-color: transparent;
   }
 }
 /* END GENERATED: scripts/build_looks.js */

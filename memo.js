@@ -1,237 +1,254 @@
-/* 메모장 — 영문 자판으로 한글을 쓰고, 폰꾸 그림 자소로 그린 면에서 고치는 메모장.
- * 글·글꼴·크기·배열은 이 브라우저의 localStorage에 저장한다. */
+/* 메모장. 내 메모는 기존 브라우저 저장소를 쓴다. 받은 글은 탭의 별도 초안으로 연다.
+ * 공유 링크는 읽기 화면만 만들며 명시적으로 사본을 열기 전에는 저장소에 쓰지 않는다. */
 (function () {
   "use strict";
 
-  var Apps = window.FontKkuApps;
-  var Site = window.FontKkuSite;
+  const Apps = window.FontKkuApps;
+  const W = window.FontKkuWriting;
+  const { tr } = W;
+  const $ = selector => document.querySelector(selector);
+  const STORAGE_KEY = "font-kku-memo";
+  const SIZES = ["24", "34", "46"];
 
   window.FontKkuDemo.renderNav("memo");
 
-  var STORAGE_KEY = "font-kku-memo";
-  var FONTS = { "sprite-system": "", pixel: "", dojang: "paper", chalk: "board" };
-  var SIZES = ["24", "34", "46"];
-  var DEFAULTS = {
-    text: "오늘 할 일\n- 전광판에 가게 이름 띄우기\n- 한글 글꼴 없는 기기에서 메모 써 보기",
-    font: "sprite-system",
-    size: "34",
-    layout: "dubeol"
-  };
-  var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-  var en = Apps.noFont.active;
-
   function load() {
-    var saved = null;
     try {
-      saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
-    } catch (error) {
-      saved = null;
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch {
+      return {};
     }
-    var state = Object.assign({}, DEFAULTS);
-    if (saved && typeof saved === "object") {
-      if (typeof saved.text === "string") state.text = saved.text.slice(0, 5000);
-      if (Object.prototype.hasOwnProperty.call(FONTS, saved.font)) state.font = saved.font;
-      if (SIZES.indexOf(String(saved.size)) !== -1) state.size = String(saved.size);
-      try {
-        state.layout = window.FontKkuIme.normalizeLayout(saved.layout || DEFAULTS.layout);
-      } catch (error) {
-        state.layout = DEFAULTS.layout;
+  }
+
+  function normalize(value, penId) {
+    const font = W.restoreFont(value.font, penId, "sprite-system");
+    return {
+      text: typeof value.text === "string" ? value.text : "",
+      font,
+      size: SIZES.includes(String(value.size)) ? String(value.size) : "34",
+      layout: W.validLayout(value.layout)
+    };
+  }
+
+  // 폰꾸가 이미 배치한 벡터의 화면 좌표를 그대로 칠한다. 받아 쓸 수 있는 원본 경로,
+  // 글꼴 이름, 문장 데이터는 그림에 넣지 않는다. 스크롤 밖의 줄도 포함한다.
+  async function memoImage(paper, text) {
+    const lines = [...paper.querySelectorAll("font-kku.kk-line, .memo-read font-kku")];
+    if (!lines.length || lines.map(line => line.dataset.source).join("\n") !== text) throw new Error();
+    const glyphs = [...paper.querySelectorAll(".kk-line [part=glyph], .memo-read [part=glyph]")];
+    const first = lines[0].getBoundingClientRect();
+    const last = lines[lines.length - 1].getBoundingClientRect();
+    const padding = Math.ceil(parseFloat(getComputedStyle(lines[0]).fontSize) * .75);
+    let width = padding * 4;
+    for (const glyph of glyphs) width = Math.max(width, glyph.getBoundingClientRect().right - first.left);
+    width = Math.ceil(width) + padding * 2;
+    const height = Math.ceil(last.bottom - first.top) + padding * 2;
+    const scale = Math.min(3, Math.floor(8192 / Math.max(width, height)), Math.floor(Math.sqrt(16000000 / (width * height))));
+    if (!scale) throw new Error();
+    const canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const context = canvas.getContext("2d");
+    context.scale(scale, scale);
+    context.fillStyle = "#fffdf6";
+    context.fillRect(0, 0, width, height);
+    context.translate(padding - first.left, padding - first.top);
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.textBaseline = "middle";
+    for (const glyph of glyphs) {
+      const paths = [...glyph.querySelectorAll("svg path")].filter(path => path.getClientRects().length);
+      if (paths.length) {
+        for (const path of paths) {
+          const matrix = path.getScreenCTM();
+          if (!matrix) throw new Error();
+          const drawing = new Path2D();
+          drawing.addPath(new Path2D(path.getAttribute("d")), matrix);
+          const style = getComputedStyle(path);
+          context.strokeStyle = style.stroke;
+          context.lineWidth = parseFloat(style.strokeWidth);
+          context.stroke(drawing);
+        }
+      } else {
+        if (glyph.dataset.hangul === "true") throw new Error();
+        const style = getComputedStyle(glyph);
+        const box = glyph.getBoundingClientRect();
+        context.fillStyle = style.color;
+        context.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+        context.fillText(glyph.dataset.source, box.left, box.top + box.height / 2);
       }
     }
-    return state;
+    const image = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!image) throw new Error();
+    window.KkuTools.download(image, "handwriting-note.png");
   }
 
-  var state = load();
-  var paper = document.querySelector("[data-memo-paper]");
-  var statusNode = document.querySelector("[data-memo-status]");
-  var saveTimer = 0;
-  var saved = true;
+  W.open((data, source) => {
+    const tab = source === "tab";
+    const penId = W.register(data, "pen-memo");
+    const state = normalize(data || load(), penId);
+    const paper = $("[data-memo-paper]");
+    const intro = $("[data-memo-intro]");
+    const status = $("[data-memo-status]");
 
-  function charCount(text) {
-    return Array.from(text).length;
-  }
-
-  function renderStatus() {
-    var count = charCount(state.text);
-    var label = en
-      ? count + " chars · " + (saved === true ? "saved" : saved === false ? "not saved" : "saving…")
-      : count + "자 · " + (saved === true ? "저장됨" : saved === false ? "저장 못 함" : "저장 중…");
-    statusNode.textContent = label;
-  }
-
-  function save() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      saved = true;
-    } catch (error) {
-      saved = false;
+    function activePen() {
+      return state.font === W.PEN ? penId : "";
     }
-    renderStatus();
-  }
 
-  function queueSave() {
-    saved = null;
-    renderStatus();
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(save, 400);
-  }
-
-  /* 탭을 닫거나 다른 페이지로 갈 때 기다리던 저장을 바로 한다 */
-  function flushSave() {
-    if (saved === null) {
-      clearTimeout(saveTimer);
-      save();
+    function snapshot() {
+      const result = { ...state };
+      if (activePen()) result.pen = W.penWithText(data.pen, state.text);
+      return result;
     }
-  }
-  window.addEventListener("pagehide", flushSave);
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") {
-      flushSave();
-    }
-  });
 
-  var editor = Apps.createEditor(paper, {
-    multiline: true,
-    font: state.font,
-    layout: state.layout,
-    value: state.text,
-    label: "메모 본문",
-    placeholder: "여기에 한글을 써 보세요",
-    maxLength: 5000,
-    onChange: function (value) {
-      if (value !== state.text) {
-        state.text = value;
-        queueSave();
+    function setupActions(editor) {
+      const actions = W.actions({ editor, snapshot, edit: !editor });
+      const button = $("[data-memo-image]");
+      button.addEventListener("click", async () => {
+        if (editor) editor.ime.commit();
+        try {
+          await memoImage(paper, state.text);
+          actions.tell(tr("문장을 PNG 그림으로 저장했어요. 손글씨 원본은 포함되지 않아요.",
+            "Saved a PNG image without the original handwriting data."));
+        } catch {
+          actions.tell(tr("그림을 만들 수 없어요. 문장을 줄이거나 원문을 파일로 받아 주세요.",
+            "Could not create an image. Shorten the text or download a text file."));
+        }
+      });
+      return actions;
+    }
+
+    function tone() {
+      const tone = window.FontKkuThemes?.fonts?.[state.font]?.tone;
+      if (tone === "board" || tone === "paper") paper.dataset.tone = tone;
+      else paper.removeAttribute("data-tone");
+      $("[data-memo-image]").hidden = !activePen();
+    }
+
+    if (source === "link") {
+      intro.textContent = tr(
+        "설치 없이 읽고 복사하세요. 사본을 열면 내 메모를 그대로 둔 채 이어 쓸 수 있어요.",
+        "Read and copy without installing anything. Editing a copy leaves your saved note untouched."
+      );
+      tone();
+      const view = document.createElement("article");
+      view.className = "memo-read";
+      view.style.fontSize = state.size + "px";
+      view.lang = "ko";
+      view.dataset.memoRead = "";
+      for (const text of state.text.split("\n")) {
+        const line = document.createElement("font-kku");
+        line.textContent = text;
+        line.setAttribute("wrap-unit", "glyph");
+        line.setAttribute("size", state.size);
+        if (activePen()) window.PenKit.apply(line, penId);
+        else line.setAttribute("font", state.font);
+        view.appendChild(line);
       }
-    }
-  });
-
-  Apps.bindImeControls(editor, document, function (layout) {
-    state.layout = layout;
-    queueSave();
-  });
-
-  // ── 글꼴·크기 ────────────────────────────────────────────
-  function pressGroup(selector, attr, value) {
-    Array.prototype.forEach.call(document.querySelectorAll(selector + " [" + attr + "]"), function (button) {
-      button.setAttribute("aria-pressed", String(button.getAttribute(attr) === value));
-    });
-  }
-
-  function applyLook() {
-    editor.setFont(state.font);
-    editor.root.style.setProperty("--kk-editor-size", state.size + "px");
-    var tone = FONTS[state.font];
-    if (tone) {
-      paper.setAttribute("data-tone", tone);
-    } else {
-      paper.removeAttribute("data-tone");
-    }
-    pressGroup("[data-font-choices]", "data-font", state.font);
-    pressGroup("[data-sizes]", "data-size", state.size);
-    editor.relayout();
-  }
-
-  document.querySelector("[data-font-choices]").addEventListener("click", function (event) {
-    var button = event.target.closest("[data-font]");
-    if (button) {
-      state.font = button.getAttribute("data-font");
-      applyLook();
-      queueSave();
-    }
-  });
-  document.querySelector("[data-sizes]").addEventListener("click", function (event) {
-    var button = event.target.closest("[data-size]");
-    if (button) {
-      state.size = button.getAttribute("data-size");
-      applyLook();
-      queueSave();
-    }
-  });
-
-  // ── 복사·내려받기·지우기 ─────────────────────────────────
-  document.querySelector("[data-memo-copy]").addEventListener("click", function (event) {
-    Site.copyText(editor.getValue(), event.currentTarget);
-  });
-
-  document.querySelector("[data-memo-download]").addEventListener("click", function (event) {
-    var now = new Date();
-    function pad(n) {
-      return (n < 10 ? "0" : "") + n;
-    }
-    var name = "memo-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" +
-      pad(now.getHours()) + pad(now.getMinutes()) + ".txt";
-    var blob = new Blob([editor.getValue()], { type: "text/plain;charset=utf-8" });
-    var link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
-    var button = event.currentTarget;
-    var label = button.textContent;
-    button.textContent = en ? "Downloaded" : "내려받음";
-    setTimeout(function () { button.textContent = label; }, 1600);
-  });
-
-  /* 확인 창(기기 글꼴로 그린다) 대신 두 번 누르기 */
-  var clearButton = document.querySelector("[data-memo-clear]");
-  var clearArmed = 0;
-  clearButton.addEventListener("click", function () {
-    if (!clearArmed) {
-      var label = clearButton.textContent;
-      clearButton.textContent = en ? "Click again to clear" : "한 번 더 누르면 지웁니다";
-      clearButton.classList.add("k-btn--red");
-      clearArmed = setTimeout(function () {
-        clearArmed = 0;
-        clearButton.textContent = label;
-        clearButton.classList.remove("k-btn--red");
-      }, 2500);
+      paper.appendChild(view);
+      setupActions();
+      window.FontKkuMemo = { state: snapshot, readOnly: true };
       return;
     }
-    clearTimeout(clearArmed);
-    clearArmed = 0;
-    clearButton.textContent = en ? "Clear" : "지우기";
-    clearButton.classList.remove("k-btn--red");
-    editor.setValue("");
-    state.text = "";
-    queueSave();
-    editor.focus();
-  });
 
-  // ── 화면 자판 ────────────────────────────────────────────
-  var keyboardWrap = document.querySelector("[data-keyboard-wrap]");
-  var keyboardToggle = document.querySelector("[data-keyboard-toggle]");
-  var keyboard = Apps.createKeyboard(document.querySelector("[data-keyboard]"), { editor: editor, font: "sprite-system" });
+    intro.textContent = tab
+      ? tr("가져온 글에 한 줄 더 써 보세요. 메모를 완성하면 읽기 전용 링크로 보낼 수 있어요.",
+        "Continue your draft here, then share a read-only link.")
+      : tr("영문 자판으로도 한글을 쓸 수 있어요. 이 메모는 현재 브라우저에 자동으로 저장돼요.",
+        "Write Korean on an English keyboard, even without a Korean font. This note saves in your browser.");
+    $("[data-memo-temporary]").hidden = !tab;
 
-  function showKeyboard(show) {
-    keyboardWrap.hidden = !show;
-    keyboardToggle.setAttribute("aria-expanded", String(show));
-    if (coarse) {
-      if (show) {
-        editor.field.setAttribute("inputmode", "none");
-      } else {
-        editor.field.removeAttribute("inputmode");
-      }
+    let timer;
+    let saved = tab || state.text ? true : undefined;
+    function renderStatus() {
+      const count = Array.from(state.text).length;
+      const place = tab ? tr("이 탭에 저장됨", "Saved in tab") : tr("기기에 저장됨", "Saved on device");
+      const label = saved === undefined ? tr("새 메모", "New note") :
+        saved === null ? tr("저장 중…", "Saving…") :
+        saved ? place : tr("저장하지 못했어요. 파일로 받아 두세요.", "Could not save. Download a copy.");
+      status.textContent = tr(count + "자", count + " chars") + " · " + label;
     }
-  }
-  keyboardToggle.addEventListener("click", function () {
-    showKeyboard(keyboardWrap.hidden);
+
+    function save() {
+      if (saved !== null) return;
+      clearTimeout(timer);
+      if (tab) {
+        const draft = { ...state };
+        if (penId) draft.pen = W.penWithText(data.pen, state.text);
+        saved = W.updateTab(draft);
+      } else {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saved = true;
+        } catch {
+          saved = false;
+        }
+      }
+      renderStatus();
+    }
+
+    function queueSave() {
+      saved = null;
+      renderStatus();
+      clearTimeout(timer);
+      timer = setTimeout(save, 400);
+    }
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") save();
+    });
+
+    const editor = Apps.createEditor(paper, {
+      multiline: true,
+      font: activePen() ? "sprite-system" : state.font,
+      penId: activePen(),
+      layout: state.layout,
+      value: state.text,
+      label: tr("메모 본문", "Note text"),
+      placeholder: tr("오늘 할 일", "Write a note"),
+      maxLength: W.LIMIT,
+      onChange(value) {
+        if (value !== state.text) {
+          state.text = value;
+          queueSave();
+        }
+      }
+    });
+
+    const actions = setupActions(editor);
+    Apps.bindImeControls(editor, document, layout => {
+      state.layout = layout;
+      queueSave();
+      actions.invalidate();
+    });
+
+    const syncFont = W.fontPicker(font => changeLook({ font }));
+
+    function changeLook(patch) {
+      Object.assign(state, patch);
+      applyLook();
+      queueSave();
+      actions.invalidate();
+    }
+
+    function applyLook() {
+      editor.setFont(activePen() ? "sprite-system" : state.font, activePen());
+      editor.root.style.setProperty("--kk-editor-size", state.size + "px");
+      tone();
+      syncFont(state.font);
+      W.pressGroup("[data-sizes]", "data-size", state.size);
+      editor.relayout();
+    }
+
+    $("[data-sizes]").addEventListener("click", event => {
+      const button = event.target.closest("button[data-size]");
+      if (button) changeLook({ size: button.dataset.size });
+    });
+
+    W.clearButton(editor);
+    const keyboard = W.keyboard(editor, true);
+    applyLook();
+    renderStatus();
+    window.FontKkuMemo = { editor, keyboard, state: snapshot, storageKey: STORAGE_KEY, readOnly: false };
   });
-
-  // ── 시작 ─────────────────────────────────────────────────
-  Apps.applyNoFont();
-  applyLook();
-  showKeyboard(true);
-  renderStatus();
-
-  window.FontKkuMemo = {
-    editor: editor,
-    keyboard: keyboard,
-    state: function () {
-      return Object.assign({}, state);
-    },
-    storageKey: STORAGE_KEY
-  };
 })();

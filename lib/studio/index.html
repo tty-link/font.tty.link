@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="./font-studio-pages.css" />
     <link rel="stylesheet" href="./font-studio-composition.css" />
     <link rel="stylesheet" href="./font-studio-review.css" />
+    <link rel="stylesheet" href="./font-studio-use.css" />
+    <link rel="stylesheet" href="./font-studio-device.css" />
   </head>
   <body>
     <div class="studio-shell">
@@ -50,16 +52,37 @@
         <section class="studio-toolbar" aria-label="글꼴 고르기·열기·저장·내보내기">
           <!-- 머리 막대(PLAN-STUDIO-002 S2 '머리 막대 다시 짜기'): 글꼴 고르기 ▾ · 열기 하나 · 저장 하나 · 내보내기 ▾ · 되돌리기·다시(하나의 기록).
                글꼴 목록은 spec/fonts.json에서 만든다(고르면 바로 연다 — 고친 것이 있으면 묻는다). 메뉴는 studio/font-studio-header.js -->
+          <div class="studio-ask" role="alert" data-studio-ui-failure hidden>
+            <p data-studio-ui-note></p>
+            <button type="button" data-studio-ui-retry>다시 받기</button>
+          </div>
           <div class="studio-bar" data-studio-bar>
             <div class="studio-menu" data-studio-menu="font">
               <button type="button" class="studio-menu-button studio-font-button" data-studio-menu-button="font"
-                aria-haspopup="menu" aria-expanded="false" aria-controls="studio-font-menu" title="글꼴 고르기 — 고르면 바로 엽니다">
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="studio-font-menu" title="글꼴 고르기 — 고르면 바로 엽니다">
                 <span class="studio-menu-kicker">글꼴</span>
                 <strong data-studio-font-current>-</strong>
                 <span class="studio-menu-caret" aria-hidden="true">▾</span>
               </button>
-              <div class="studio-menu-panel studio-font-menu" id="studio-font-menu" role="menu" aria-label="글꼴 고르기"
-                data-studio-menu-panel="font" data-studio-font-menu hidden></div>
+              <div class="studio-menu-panel studio-font-menu" id="studio-font-menu" role="dialog" aria-label="글꼴 고르기"
+                data-studio-menu-panel="font" data-studio-font-menu hidden>
+                <div class="studio-font-tools">
+                  <input type="search" data-studio-font-search aria-label="전체 글꼴 검색" aria-controls="studio-font-list"
+                    placeholder="이름·옛 이름·ID" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" />
+                  <button type="button" data-studio-open-item data-studio-easy
+                    title="CSS · 글꼴 묶음 · 프로젝트 · 디자인 · 자소판 PNG">파일 열기…</button>
+                  <button type="button" data-studio-font-close aria-label="글꼴 고르기 닫기">닫기</button>
+                </div>
+                <div class="studio-font-groups" role="radiogroup" aria-label="글꼴 분류" data-studio-font-groups></div>
+                <div class="studio-font-summary">
+                  <span role="status" data-studio-font-status></span>
+                  <label data-studio-font-ink hidden><input type="checkbox" />한 색으로 비교</label>
+                </div>
+                <div id="studio-font-list" class="studio-font-list" role="menu" aria-label="글꼴 목록">
+                  <div role="group" aria-label="기본 제공 글꼴" data-studio-font-choices></div>
+                  <div class="studio-store-fonts" role="group" aria-label="내 글꼴" data-studio-store-fonts hidden></div>
+                </div>
+              </div>
             </div>
             <!-- 쉬운 모드에서는 '글꼴 ▾'의 '파일 열기…'(S3) -->
             <button type="button" data-studio-open data-studio-precise title="CSS · 글꼴 묶음 · 프로젝트 · 디자인 JSON · 디자인 묶음 · 자소판 PNG">열기</button>
@@ -71,10 +94,11 @@
                 aria-haspopup="menu" aria-expanded="false" aria-controls="studio-export-menu">내보내기 <span class="studio-menu-caret" aria-hidden="true">▾</span></button>
               <div class="studio-menu-panel studio-export-menu" id="studio-export-menu" role="menu" aria-label="내보내기"
                 data-studio-menu-panel="export" hidden>
+                <button type="button" role="menuitem" data-studio-use>내 글꼴 가져가기<small>이름 짓기 · 글꼴 파일 · 웹페이지 · 편집 원본</small></button>
                 <button type="button" role="menuitem" data-studio-export-css>CSS만 내려받기<small data-studio-export-lost></small></button>
                 <button type="button" role="menuitem" data-studio-copy-css>CSS 복사</button>
                 <button type="button" role="menuitem" data-studio-save hidden>CSS를 연결한 파일에 저장</button>
-                <button type="button" role="menuitem" data-studio-export-page>내 페이지에 쓰기 — 코드 복사<small>CSS · 그림 세트 · 디자인 등록</small></button>
+                <button type="button" role="menuitem" data-studio-export-page>내 페이지에 쓰기 — 코드 복사<small>직접 파일을 둘 때 · CSS와 폰꾸가 따로 필요합니다</small></button>
                 <button type="button" role="menuitem" data-studio-export-project>글꼴 묶음 파일<small>다시 열면 그대로인 한 파일</small></button>
                 <button type="button" role="menuitem" data-studio-export-font>글꼴 파일(TTF)<small data-studio-export-font-note></small></button>
                 <button type="button" role="menuitem" data-studio-export-sheet>자소판 PNG<small data-studio-export-sheet-note></small></button>
@@ -140,6 +164,15 @@
             <span data-studio-draft-list></span>
             <button type="button" data-studio-discard-draft>초안 버리기</button>
           </div>
+          <section class="studio-device" data-device-recover data-studio-pages="design edit" hidden aria-label="이전 작업실용 사본의 디자인 복구">
+            <strong>이전 작업실용 사본</strong>
+            <p data-device-backup-title></p>
+            <p>사본을 만들 때의 바탕 서체와 자모 배치, 디자인 규칙으로 돌아갑니다. 여기서 고친 CSS와 문장, 보정판 선택은 그대로예요. 한 번에 되돌릴 수 있어요.</p>
+            <div class="studio-device-row">
+              <button type="button" data-device-restore>원래 디자인으로 복구</button>
+              <button type="button" data-device-keep>이번엔 지금 디자인 유지</button>
+            </div>
+          </section>
           <ul class="studio-diagnostics" data-studio-diagnostics data-studio-precise hidden aria-label="구문·글꼴 계약 검사 경고"></ul>
           <!-- 쉬운 모드의 경고 요약 한 줄(목록은 정밀 모드) -->
           <p class="studio-diagnostics-summary" data-studio-diagnostics-summary data-studio-easy hidden></p>
@@ -184,6 +217,15 @@
             <nav data-review-samples aria-label="검수 항목"></nav>
             <div>
               <h3 data-review-title></h3>
+              <details class="studio-device-review" data-device-proof hidden>
+                <summary data-device-proof-title></summary>
+                <p>선택한 보정판과 그 배치가 바뀌면 ‘다시 검수’로 표시합니다. 다른 기기에서도 각 크기에서 보정한 글자를 확인하세요.</p>
+                <div data-device-proof-list></div>
+              </details>
+              <details class="studio-device-review" data-device-review hidden>
+                <summary>서체 맞춤과 내 편집 비교</summary>
+                <div data-device-review-mount></div>
+              </details>
               <div class="studio-review-actions" data-studio-precise><button type="button" data-review-baseline-save>지금을 비교 기준으로 저장</button><button type="button" data-review-baseline-clear hidden>비교 기준 지우기</button><label class="studio-review-diff-toggle" data-review-diff-toggle hidden><input type="checkbox" data-review-diff /> 차이 칠하기</label></div>
               <p class="studio-hint" data-review-baseline-info data-studio-precise>고치기 전에 비교 기준을 저장하면 이전 모습과 견줄 수 있습니다.</p>
               <div class="studio-review-compare" data-review-compare>
@@ -237,12 +279,52 @@
                 <option value="별빛 아래 걷는 밤"></option>
                 <option value="다람쥐 헌 쳇바퀴에 타고파"></option>
                 <option value="닭의 값과 삶의 몫"></option>
+                <option value="맘 밤 품 삶 엄마의 마음"></option>
               </datalist>
               <label class="studio-zoom">
                 <span>보기 크기 <output data-studio-zoom-value>84px</output></span>
                 <input type="range" min="24" max="144" step="4" value="84" aria-label="미리보기 글자 크기" data-studio-zoom />
               </label>
             </div>
+            <section class="studio-device" data-device-controls data-studio-pages="design edit" aria-label="기기 한글 글꼴" hidden>
+              <div class="studio-device-row">
+                <label>바탕 서체
+                  <select data-device-family>
+                    <option value="system">이 기기의 기본 글꼴</option>
+                    <option value="malgun">맑은 고딕 우선</option>
+                    <option value="apple">Apple SD Gothic Neo 우선</option>
+                    <option value="noto">Noto Sans CJK KR 우선</option>
+                    <option value="custom">이름 직접 입력…</option>
+                  </select>
+                </label>
+                <label>자모 배치
+                  <select data-device-layout>
+                    <option value="sebul-cases-v1">세벌식</option>
+                    <option value="square-context-v1">네모꼴</option>
+                    <option value="sebul-fixed-v1">직결식</option>
+                    <option value="" disabled>지금 모양</option>
+                  </select>
+                </label>
+                <button type="button" class="studio-device-primary" data-device-use>웹에서 쓰기 · 원본 받기</button>
+              </div>
+              <div class="studio-device-row" aria-label="다른 문장으로 보기">
+                <button type="button" data-device-view>원래 글자와 비교</button>
+                <button type="button" data-device-example="봄밤">봄밤</button>
+                <button type="button" data-device-example="봉선화 밭">봉선화 밭</button>
+                <button type="button" data-device-example="각" data-device-final>‘각’의 받침 고치기</button>
+                <button type="button" data-device-compare aria-pressed="false" hidden>공통 맞춤과 비교</button>
+                <button type="button" data-device-retry hidden>보정 기능 다시 불러오기</button>
+              </div>
+              <label data-device-sizes hidden>선택한 판의 검수 크기로 보기
+                <select data-device-size></select>
+              </label>
+              <p data-device-message role="status"></p>
+              <p data-device-handoff hidden></p>
+              <details data-device-reasons hidden>
+                <summary>글자별로 확인하기</summary>
+                <div data-device-report></div>
+              </details>
+            </section>
             <p class="studio-page-intro" data-studio-pages="design">
               <strong>디자인</strong> 아래에서 글꼴 모양과 재료를 고르세요. 미리보기의 획을 누르면 어떤 자모로 그렸는지 볼 수 있어요.
             </p>
@@ -276,15 +358,25 @@
               <div class="studio-parts-demo">
                 <strong data-parts-letter></strong><span aria-hidden="true">=</span><div data-parts-list></div>
               </div>
-              <p>미리보기의 획을 눌러 자모를 고르세요. 좁은 획은 아래 목록에서 고를 수 있어요.</p>
+              <p>미리보기의 획을 눌러 자모를 고르세요. 위 그림은 기본 글씨로 자모 구성을 보여 줍니다.</p>
               <label>자모 선택<select data-parts-pick></select></label>
             </section>
             <div class="studio-selection" data-studio-selection>자소를 클릭하세요.</div>
+            <div class="studio-device-selection" data-device-selection tabindex="-1" role="group" aria-label="선택한 자모의 맞춤 정보" hidden>
+              <strong data-device-part></strong>
+              <dl>
+                <dt>표시 문자</dt><dd data-device-drawn></dd>
+                <dt>자리</dt><dd data-device-position></dd>
+                <dt>서체 보정</dt><dd data-device-applied></dd>
+                <dt>내 편집</dt><dd data-device-manual></dd>
+              </dl>
+            </div>
             <!-- 쉬운 고치기(PLAN-STUDIO-002 S3): 뜻 범위 셋 · 위치·크기·회전·굵기 막대와 숫자(지금 보이는 값) · 한국어 경고와 해결 단추.
                  휴대폰에서는 고르면 아래에서 올라오는 판이 된다. 편집은 정밀 모드의 값 칸·끌기와 같은 길(applyInput·nudge·키 한 걸음) -->
             <section class="studio-easy-edit" data-studio-easy-edit data-studio-easy data-studio-pages="edit" aria-label="고른 자모 고치기" hidden>
               <div class="studio-easy-head">
                 <strong data-studio-easy-what></strong>
+                <button type="button" data-device-diagnose hidden>자모 정보</button>
                 <button type="button" class="studio-easy-fold" data-studio-easy-fold aria-expanded="true">접기</button>
               </div>
               <div class="studio-easy-body" data-studio-easy-body>
@@ -296,6 +388,7 @@
                 </fieldset>
                 <p class="studio-easy-note" data-studio-easy-scope-note hidden></p>
                 <p class="studio-easy-count" data-studio-easy-count></p>
+                <button type="button" class="studio-traits-open" data-traits-open aria-haspopup="dialog">특징 함께 바꾸기</button>
                 <div class="studio-easy-sliders" data-studio-easy-sliders></div>
                 <div class="studio-easy-warning" data-studio-easy-warning role="status" hidden></div>
                 <p class="studio-easy-checks" data-studio-easy-checks></p>
@@ -303,6 +396,7 @@
               </div>
             </section>
             <section class="studio-f-panel" data-studio-f="provenance" hidden></section>
+            <button type="button" class="studio-traits-open" data-traits-open data-studio-pages="edit" data-studio-precise aria-haspopup="dialog">특징 함께 바꾸기</button>
             <fieldset class="studio-scope" data-studio-scope data-studio-pages="edit" data-studio-precise disabled>
               <legend>편집 범위 <span class="studio-scope-order" data-studio-scope-order>넓은 것부터 — 아래 범위가 위 범위를 이깁니다</span></legend>
               <label><input type="radio" name="scope" value="family" /> <span data-scope-label="family">자리 가족</span></label>
@@ -348,7 +442,10 @@
           <details class="studio-composition" data-studio-composition>
             <summary>짓는 방식 <span class="studio-composition-current" data-composition-summary>모양대로</span>
               <small>— 고르지 않아도 됩니다</small></summary>
-            <p class="studio-composition-where" data-composition-where></p>
+            <div class="studio-composition-actions">
+              <p class="studio-composition-where" data-composition-where></p>
+              <button type="button" data-composition-compare aria-haspopup="dialog">나눠서 비교</button>
+            </div>
             <div class="studio-composition-presets" role="group" aria-label="짓는 방식" data-composition-presets></div>
             <div class="studio-composition-precise" data-studio-precise data-composition-precise>
               <div class="studio-composition-axes">
@@ -385,7 +482,7 @@
                     <path d="M10 36c6-2 9-10 14-16s10-8 14-8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
                     <path d="M30 8l8 8-4 4-8-8z" fill="currentColor" />
                   </svg>
-                  <strong>직접 그려 만들기</strong><span>원형 8칸부터 그려 24 · 40칸으로 — 고르면 빈 그림 세트로 그리기를 엽니다</span>
+                  <strong>직접 그려 만들기</strong><span>원형 8칸 중 하나부터 그려 보세요. 첫 획을 그으면 견본에서 내 그림 세트로 바뀝니다.</span>
                 </button>
                 <button type="button" data-design-start="font" aria-pressed="false">
                   <svg class="studio-design-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -444,7 +541,8 @@
                 <small>PNG 자소판(그림 자소 글꼴)은 디자인과 다른 재료입니다 — <a href="?page=sheet" data-studio-page-link="sheet">자소판</a></small>
               </div>
               <div class="studio-design-source" data-design-source-for="font" hidden>
-                <label><span>글꼴 이름</span><input type="text" value="Apple SD Gothic Neo" spellcheck="false" data-design-family /></label>
+                <label><span>직접 입력</span><input type="text" value="system-ui" spellcheck="false" data-design-family /></label>
+                <small>위에서 바탕 서체를 고르거나 한 가지 이름을 적으세요. 다른 기기에서는 획 모양이 달라질 수 있어요.</small>
                 <details data-studio-precise>
                   <summary>역할마다 다른 글꼴</summary>
                   <label><span>초성</span><input type="text" placeholder="(기본 글꼴)" spellcheck="false" data-design-family-role="initial" /></label>
@@ -454,6 +552,187 @@
                 <button type="button" data-glyphs-open>글자로 만들기 — 영문·숫자·기호로 자모</button>
                 <output data-design-identity data-studio-precise></output>
               </div>
+              <details class="studio-design-mixed" data-design-mixed>
+                <summary>역할마다 다른 원천 섞기 <span class="studio-design-mixed-badge" data-design-mixed-badge>꺼짐</span></summary>
+                <div class="studio-design-mixed-body">
+                  <div class="studio-design-mixed-optin" data-design-mixed-optin>
+                    <p>첫소리·모음·받침마다 다른 재료를 섞어 쓸 수 있어요. 기존 단일 원천 디자인은 백업으로 남겨 두고 새 혼합 판으로 전환합니다.</p>
+                    <div class="studio-design-buttons">
+                      <button type="button" data-design-mixed-enable>원천 섞기 켜기</button>
+                      <button type="button" data-design-mixed-starter>혼합 예시로 시작하기</button>
+                    </div>
+                  </div>
+                  <div class="studio-design-mixed-panel" data-design-mixed-panel hidden>
+                    <div class="studio-design-mixed-bar">
+                      <span class="studio-design-mixed-samples-label">예문</span>
+                      <button type="button" data-design-mixed-sample="봄밤">봄밤</button>
+                      <button type="button" data-design-mixed-sample="봉선화 밭">봉선화 밭</button>
+                      <button type="button" data-design-mixed-sample="바다">바다</button>
+                      <a href="?page=edit" class="studio-link-button" data-studio-page-link="edit" data-design-mixed-edit-link>고치기 페이지에서 자세히</a>
+                      <button type="button" data-design-mixed-revert hidden>단일 원천 원본으로 되돌리기</button>
+                    </div>
+                    <div class="studio-design-mixed-roles" data-design-mixed-roles>
+                      <div class="studio-design-mixed-row" data-design-mixed-role="initial">
+                        <span class="studio-design-mixed-role-label">첫소리</span>
+                        <select aria-label="첫소리 원천 종류" data-design-mixed-kind="initial">
+                          <option value="">기본 원천 따르기</option>
+                          <option value="font">기존 글꼴</option>
+                          <option value="svg">내 그림·그림 세트</option>
+                          <option value="primitive">선·원</option>
+                          <option value="generator" disabled hidden>동적 생성기</option>
+                          <option value="sprite" disabled hidden>자소판 칸</option>
+                        </select>
+                        <select aria-label="첫소리 글꼴" data-design-mixed-font-preset="initial" hidden>
+                          <option value="Malgun Gothic">맑은 고딕</option>
+                          <option value="Apple SD Gothic Neo">애플 산돌고딕 네오</option>
+                          <option value="Noto Sans CJK KR">본고딕</option>
+                          <option value="system-ui">기기 기본 글꼴</option>
+                          <option value="__custom__">직접 입력…</option>
+                        </select>
+                        <input type="text" aria-label="첫소리 글꼴 이름" data-design-mixed-font="initial" spellcheck="false" hidden />
+                        <select aria-label="첫소리 그림 세트" data-design-mixed-set="initial" hidden></select>
+                        <span class="studio-design-mixed-readonly" data-design-mixed-readonly="initial" hidden></span>
+                      </div>
+                      <div class="studio-design-mixed-row" data-design-mixed-role="medial">
+                        <span class="studio-design-mixed-role-label">모음</span>
+                        <select aria-label="모음 원천 종류" data-design-mixed-kind="medial">
+                          <option value="">기본 원천 따르기</option>
+                          <option value="font">기존 글꼴</option>
+                          <option value="svg">내 그림·그림 세트</option>
+                          <option value="primitive">선·원</option>
+                          <option value="generator" disabled hidden>동적 생성기</option>
+                          <option value="sprite" disabled hidden>자소판 칸</option>
+                        </select>
+                        <select aria-label="모음 글꼴" data-design-mixed-font-preset="medial" hidden>
+                          <option value="Malgun Gothic">맑은 고딕</option>
+                          <option value="Apple SD Gothic Neo">애플 산돌고딕 네오</option>
+                          <option value="Noto Sans CJK KR">본고딕</option>
+                          <option value="system-ui">기기 기본 글꼴</option>
+                          <option value="__custom__">직접 입력…</option>
+                        </select>
+                        <input type="text" aria-label="모음 글꼴 이름" data-design-mixed-font="medial" spellcheck="false" hidden />
+                        <select aria-label="모음 그림 세트" data-design-mixed-set="medial" hidden></select>
+                        <span class="studio-design-mixed-readonly" data-design-mixed-readonly="medial" hidden></span>
+                      </div>
+                      <div class="studio-design-mixed-row" data-design-mixed-role="final">
+                        <span class="studio-design-mixed-role-label">받침</span>
+                        <select aria-label="받침 원천 종류" data-design-mixed-kind="final">
+                          <option value="">기본 원천 따르기</option>
+                          <option value="font">기존 글꼴</option>
+                          <option value="svg">내 그림·그림 세트</option>
+                          <option value="primitive">선·원</option>
+                          <option value="generator" disabled hidden>동적 생성기</option>
+                          <option value="sprite" disabled hidden>자소판 칸</option>
+                        </select>
+                        <select aria-label="받침 글꼴" data-design-mixed-font-preset="final" hidden>
+                          <option value="Malgun Gothic">맑은 고딕</option>
+                          <option value="Apple SD Gothic Neo">애플 산돌고딕 네오</option>
+                          <option value="Noto Sans CJK KR">본고딕</option>
+                          <option value="system-ui">기기 기본 글꼴</option>
+                          <option value="__custom__">직접 입력…</option>
+                        </select>
+                        <input type="text" aria-label="받침 글꼴 이름" data-design-mixed-font="final" spellcheck="false" hidden />
+                        <select aria-label="받침 그림 세트" data-design-mixed-set="final" hidden></select>
+                        <span class="studio-design-mixed-readonly" data-design-mixed-readonly="final" hidden></span>
+                      </div>
+                    </div>
+                    <div class="studio-design-mixed-fallback" data-design-mixed-fallback>
+                      <label><span>빈칸 대체</span>
+                        <select data-design-mixed-fallback-mode>
+                          <option value="primitive">선·원으로 대신 그리기</option>
+                          <option value="none">대체 안 함</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="studio-design-mixed-status" data-design-mixed-fallbacks role="status" aria-live="polite"></div>
+                    <div class="studio-design-mixed-hidden" data-design-mixed-hidden hidden role="status"></div>
+                    <p class="studio-design-mixed-export-note" data-design-mixed-export-note hidden></p>
+                    <div class="studio-design-mixed-head-conflict" data-design-mixed-head-conflict hidden role="status">
+                      <div class="studio-design-mixed-section-head">
+                        <strong>머리 음절 원천 충돌</strong>
+                        <button type="button" data-design-mixed-split-jamo>자모로 나누기 적용</button>
+                      </div>
+                      <ul data-design-mixed-head-conflict-list></ul>
+                    </div>
+                    <div class="studio-design-mixed-precise" data-design-mixed-s4 data-studio-precise>
+                      <div class="studio-design-mixed-section-head">
+                        <strong>자모 · 조각별 원천 예외 (정밀)</strong>
+                        <span class="studio-design-mixed-s4-samples">
+                          <button type="button" data-design-mixed-sample="화">화</button>
+                          <button type="button" data-design-mixed-sample="뽀 보">뽀 보</button>
+                          <button type="button" data-design-mixed-sample="각">각</button>
+                          <button type="button" data-design-mixed-sample="맘">맘</button>
+                        </span>
+                      </div>
+                      <div class="studio-design-mixed-part-form" data-design-mixed-part-form>
+                        <label><span>자모</span><input type="text" maxlength="1" size="3" list="studio-mixed-part-jamos" value="ㅎ" spellcheck="false" autocomplete="off" data-mixed-part-jamo /></label>
+                        <datalist id="studio-mixed-part-jamos">
+                          <option value="ㅎ"></option><option value="ㅃ"></option><option value="ㅂ"></option>
+                          <option value="ㄱ"></option><option value="ㅁ"></option><option value="ㅗ"></option>
+                          <option value="ㅏ"></option><option value="ㅓ"></option><option value="ㅣ"></option><option value="ㅇ"></option>
+                        </datalist>
+                        <label><span>역할</span>
+                          <select data-mixed-part-role>
+                            <option value="">모든 역할</option>
+                            <option value="initial">초성</option>
+                            <option value="medial">중성</option>
+                            <option value="final">종성</option>
+                            <option value="standalone">낱자</option>
+                          </select>
+                        </label>
+                        <label><span>조립식</span><select data-mixed-part-recipe></select></label>
+                        <label><span>조각</span><select data-mixed-part-id disabled></select></label>
+                        <label><span>원천</span><select data-mixed-part-source></select></label>
+                        <button type="button" data-mixed-part-apply>예외 적용</button>
+                      </div>
+                      <p class="studio-design-mixed-part-msg" data-mixed-part-message role="status"></p>
+                      <div class="studio-design-mixed-symbols" data-design-mixed-symbols>
+                        <div class="studio-design-mixed-section-head">
+                          <strong>기호 · 문자 후보 재료</strong>
+                          <span class="studio-design-mixed-symbol-presets" role="group" aria-label="기호 후보 프리셋">
+                            <button type="button" data-mixed-symbol-preset="#">#</button>
+                            <button type="button" data-mixed-symbol-preset="-">-</button>
+                            <button type="button" data-mixed-symbol-preset=";">;</button>
+                            <button type="button" data-mixed-symbol-preset="|">|</button>
+                            <button type="button" data-mixed-symbol-preset="$">$</button>
+                          </span>
+                        </div>
+                        <div class="studio-design-mixed-symbol-fields">
+                          <label><span>자모</span><input type="text" maxlength="1" size="3" value="ㅣ" spellcheck="false" autocomplete="off" data-mixed-symbol-jamo /></label>
+                          <label><span>역할</span>
+                            <select data-mixed-symbol-role>
+                              <option value="">모든 역할</option>
+                              <option value="initial">초성</option>
+                              <option value="medial" selected>중성</option>
+                              <option value="final">종성</option>
+                              <option value="standalone">낱자</option>
+                            </select>
+                          </label>
+                          <label><span>기호 후보</span><input type="text" size="12" value="| # - ; $" spellcheck="false" autocomplete="off" placeholder="# - ; | $" data-mixed-symbol-text /></label>
+                          <label><span>글꼴</span><input type="text" size="12" value="Malgun Gothic" spellcheck="false" data-mixed-symbol-family /></label>
+                          <label><span>시드</span><input type="text" size="8" placeholder="선택" spellcheck="false" autocomplete="off" data-mixed-symbol-seed /></label>
+                          <label class="studio-design-mixed-check"><input type="checkbox" data-mixed-symbol-lock /> 후보 고정</label>
+                          <button type="button" data-mixed-symbol-apply>기호 재료 적용</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="studio-design-mixed-precise" data-design-mixed-generators data-studio-precise hidden>
+                      <div class="studio-design-mixed-section-head">
+                        <strong>동적 생성기 상태</strong>
+                        <small>문서 열기 시 코드 실행 없음 · 정적 TTF/WOFF 내보내기 불가 (EXPORT_DYNAMIC_UNSUPPORTED)</small>
+                      </div>
+                      <div class="studio-design-mixed-card-list" data-design-mixed-generator-list></div>
+                    </div>
+                    <div class="studio-design-mixed-precise" data-design-mixed-sprites data-studio-precise hidden>
+                      <div class="studio-design-mixed-section-head">
+                        <strong>빌린 자소판 칸 · 경계 확인 관문</strong>
+                        <small>경계 확인 전 칸은 원래 자소판 기준 유지 (SPRITE_BOUNDS_UNCONFIRMED)</small>
+                      </div>
+                      <div class="studio-design-mixed-card-list" data-design-mixed-sprite-list></div>
+                    </div>
+                  </div>
+                </div>
+              </details>
             </div>
             <div class="studio-design-compare" data-design-compare data-studio-precise role="group" aria-label="대표 음절 비교 — 같은 역할의 같은 자모가 몇 가지 자리에 찍히는가"></div>
           </div>
@@ -461,6 +740,41 @@
           <section class="studio-f-panel" data-studio-f="recipes" hidden></section>
           <section class="studio-f-panel" data-studio-f="draw" hidden></section>
           <section class="studio-f-panel" data-studio-f="draw-detach" hidden></section>
+          <section class="studio-f-panel studio-device-work" data-studio-f="device" hidden>
+            <div class="studio-device-setup" data-device-setup hidden>
+              <h3>서체에 맞춰 다듬기</h3>
+              <p>고른 서체와 글꼴 모양에서 검수한 글자만 다듬어요. 다른 곳에서는 공통 맞춤과 내 편집을 유지합니다.</p>
+              <p data-device-saved></p>
+              <div data-device-tables></div>
+              <div class="studio-device-row">
+                <button type="button" class="studio-device-primary" data-device-apply hidden>보고 있는 판으로 적용</button>
+                <button type="button" data-device-cancel hidden>미리보기 취소</button>
+                <button type="button" data-device-clear hidden>서체 보정 끄기</button>
+              </div>
+            </div>
+            <details class="studio-device-files" data-device-files data-studio-precise>
+              <summary>보정판 파일 열기 · 등록 관리</summary>
+              <p>검수자가 준 JSON을 이 작업실에서만 등록합니다. 창을 닫거나 새로고침하면 다시 열어야 해요. 등록 후 서체와 배치가 맞는 판을 따로 고르세요.</p>
+              <p>편집 원본에는 판의 이름과 버전만 남아요. 보정판 파일도 따로 보관하세요. 이전 작업실에서는 원본을 덮어쓰지 마세요.</p>
+              <label>보정판 JSON 파일 <input type="file" data-device-file accept=".json,application/json" disabled /></label>
+              <p data-device-file-status role="status"></p>
+              <div data-device-pending hidden>
+                <div data-device-evidence></div>
+                <p>파일에 적힌 검수 기록입니다. 폰꾸는 자료의 형식만 검사합니다. 출처와 검수 범위를 직접 확인해 주세요.</p>
+                <div class="studio-device-row">
+                  <button type="button" data-device-register>확인하고 등록</button>
+                  <button type="button" data-device-discard>취소</button>
+                </div>
+              </div>
+              <div data-device-registry></div>
+            </details>
+            <div data-device-design-mount tabindex="-1" role="group" aria-label="원래 글자와 공통 맞춤 비교"></div>
+            <div class="studio-device-row">
+              <button type="button" data-device-back>내 문장으로 돌아가기</button>
+              <button type="button" data-device-reset hidden>이번에 고친 CSS 되돌리기</button>
+              <p data-device-reset-note hidden>이번에 열거나 마지막으로 저장한 CSS로 돌아갑니다. 바탕 서체와 보정판은 그대로입니다.</p>
+            </div>
+          </section>
           <section class="studio-f-panel" data-studio-f="glyphs" hidden></section>
           <section class="studio-f-panel" data-studio-f="palette" hidden></section>
           <details class="studio-design-advanced" data-design-advanced data-studio-precise>
@@ -527,6 +841,12 @@
         </section>
 
         <div class="studio-material-area" id="studio-material" data-studio-pages="sheet">
+        <section class="studio-material-borrow" data-material-sprite-borrow hidden role="status" aria-label="빌린 자소판 칸 경계 확인">
+          <strong>빌린 자소판 칸 경계 확인 필요</strong>
+          <p data-material-sprite-borrow-easy></p>
+          <ul data-material-sprite-borrow-detail data-studio-precise></ul>
+          <a href="?page=design" class="studio-link-button" data-studio-page-link="design">디자인 페이지에서 경계 확인하기</a>
+        </section>
         <section class="studio-material-intro" data-studio-material-intro hidden aria-label="자소판 그리기 시작">
           <h2>재료 — 자소판</h2>
           <p>
@@ -675,6 +995,155 @@
       </main>
     </div>
 
+    <dialog class="studio-splits" data-splits-dialog aria-labelledby="splits-title">
+      <header>
+        <h2 id="splits-title">글자 나눠서 비교</h2>
+        <button type="button" data-splits-close aria-label="비교 닫기">닫기</button>
+      </header>
+      <p>한 글자의 표시 자리와 조립한 조각을 견주어 보세요. 원본과 편집 기록은 그대로 남습니다.</p>
+      <p data-splits-alert role="status" hidden></p>
+      <div data-splits-body>
+        <div class="studio-splits-controls">
+          <label>견본 글자<select data-splits-letter autofocus></select></label>
+          <label>비교할 방식<select data-splits-preset></select></label>
+        </div>
+        <div class="studio-splits-pair" aria-live="polite" aria-atomic="true">
+          <section data-splits-side="current">
+            <h3>지금 설정</h3>
+            <div class="studio-splits-stage" aria-hidden="true"></div>
+            <strong data-splits-parts></strong>
+            <p data-splits-depth></p>
+            <p data-splits-why></p>
+          </section>
+          <section data-splits-side="sample">
+            <h3>비교용 사본</h3>
+            <div class="studio-splits-stage" aria-hidden="true"></div>
+            <strong data-splits-parts></strong>
+            <p data-splits-depth></p>
+            <p data-splits-why></p>
+          </section>
+        </div>
+        <details>
+          <summary>모음·받침·조각 따로 비교하기</summary>
+          <div class="studio-splits-controls">
+            <label>모음<select data-splits-axis="vowel"></select></label>
+            <label>받침<select data-splits-axis="coda"></select></label>
+            <label>조각 깊이<select data-splits-axis="pieces"></select></label>
+          </div>
+        </details>
+      </div>
+    </dialog>
+    <dialog class="studio-traits" data-traits-dialog aria-labelledby="traits-title">
+      <header>
+        <h2 id="traits-title">특징 함께 바꾸기</h2>
+        <button type="button" data-traits-cancel>취소</button>
+      </header>
+      <div class="studio-traits-inner">
+        <p data-traits-intro></p>
+        <div class="studio-traits-fields">
+          <label>특징
+            <select data-traits-property autofocus>
+              <option value="scale-x">가로 비율</option>
+              <option value="scale-y">세로 비율</option>
+              <option value="rotate">회전</option>
+              <option value="stroke">획 두께</option>
+              <option value="weight">서체 굵기</option>
+              <option value="color">칠</option>
+            </select>
+          </label>
+          <label><span data-traits-unit></span>
+            <input type="number" data-traits-value required />
+            <input type="color" data-traits-color value="#b72033" hidden />
+          </label>
+        </div>
+        <div class="studio-traits-comparison">
+          <figure><figcaption>지금</figcaption><div data-traits-before></div></figure>
+          <figure><figcaption>바꾼 뒤</figcaption><div data-traits-after></div></figure>
+        </div>
+        <p data-traits-scope></p>
+        <p data-traits-notes hidden></p>
+        <fieldset>
+          <legend>함께 바꿀 자모</legend>
+          <div class="studio-traits-choices" data-traits-choices></div>
+        </fieldset>
+        <details data-traits-rules>
+          <summary>글꼴에 쓸 규칙 확인하기</summary>
+          <p data-traits-reach hidden></p>
+          <pre></pre>
+        </details>
+        <p>함께 바꾼 자모도 저장한 뒤에는 따로 고칠 수 있어요. 원본 그림과 조립법은 그대로 남아요.</p>
+      </div>
+      <footer>
+        <p role="status" data-traits-status></p>
+        <button type="button" data-traits-apply disabled>한 번에 적용</button>
+      </footer>
+    </dialog>
+
+    <dialog class="studio-use" data-use-dialog aria-labelledby="use-title">
+      <header>
+        <h2 id="use-title">내 글꼴 가져가기</h2>
+        <button type="button" data-use-close aria-label="가져가기 닫기">닫기</button>
+      </header>
+      <div class="studio-use-inner">
+        <label class="studio-use-name">글꼴 이름
+          <input type="text" data-use-name maxlength="60" autocomplete="off" placeholder="예) 마음 둥근체" autofocus aria-describedby="use-name-hint" />
+        </label>
+        <p id="use-name-hint" data-use-hint></p>
+        <section aria-labelledby="use-font-title">
+          <h3 id="use-font-title">글꼴 파일 받기</h3>
+          <div data-use-font-options>
+            <p>다른 앱에서 설치해 쓰는 한 가지 모양입니다. 색과 움직임은 웹에서 볼 수 있습니다.</p>
+            <fieldset>
+              <legend>파일에 넣을 글자</legend>
+              <label><input type="radio" name="use-range" value="all" checked /> 전체 한글</label>
+              <label><input type="radio" name="use-range" value="text" /> 현재 문장만</label>
+            </fieldset>
+            <p data-use-coverage></p>
+            <div class="studio-use-actions">
+              <button type="button" class="studio-use-primary" data-use-ttf>TTF 받기</button>
+              <button type="button" data-use-woff hidden>WOFF 받기</button>
+              <a data-use-retry hidden>다시 받기</a>
+            </div>
+          </div>
+          <div data-use-unavailable hidden>
+            <p data-use-reason></p>
+            <button type="button" data-use-new>이 문장으로 원소 획 사본 받기</button>
+          </div>
+        </section>
+        <section aria-labelledby="use-web-title">
+          <h3 id="use-web-title">내 웹페이지에 쓰기</h3>
+          <p data-use-web-info>HTML 한 장에 내 문장과 폰꾸를 담아 인터넷 없이 엽니다. 복사한 코드는 인터넷에서 폰꾸를 불러옵니다.</p>
+          <div class="studio-use-actions">
+            <button type="button" data-use-html>HTML 받기</button>
+            <button type="button" data-use-copy>웹 코드 복사</button>
+          </div>
+          <textarea data-use-code spellcheck="false" aria-label="웹페이지 코드" readonly hidden></textarea>
+        </section>
+        <section aria-labelledby="use-project-title">
+          <h3 id="use-project-title">나중에 고치기</h3>
+          <p>위 이름으로 .font-kku.json 사본을 받습니다. 원본은 그대로입니다. ‘편집 원본 열기’ 또는 ‘글꼴 → 파일 열기’로 이어서 고칩니다.</p>
+          <button type="button" data-use-project>편집 원본 받기</button>
+          <details data-use-legacy-help hidden>
+            <summary>이전 작업실에서도 고치려면</summary>
+            <p>공개판 0.1.5에서 열 수 있는 사본을 만듭니다. 배치 판이 다르면 글자 모양이 달라질 수 있어요. 이전 작업실에서는 서체 보정이 보이지 않아요. 편집 기록과 검수 결과는 원본에만 남습니다.</p>
+            <p>원본은 따로 보관하세요. 여기서 사본을 다시 열면 고친 CSS를 유지한 채 원래 디자인을 복구할 수 있습니다.</p>
+            <button type="button" data-use-legacy>이전 작업실용 사본 받기</button>
+          </details>
+        </section>
+      </div>
+      <footer hidden>
+        <div class="studio-use-job" data-use-job hidden>
+          <span data-use-phase></span>
+          <progress max="1" aria-label="글꼴 파일 진행률"></progress>
+          <button type="button" data-use-stop>만들기 취소</button>
+        </div>
+        <p role="status" data-use-status aria-live="polite" aria-atomic="true"></p>
+        <details data-use-detail hidden>
+          <summary>내보내기 보고서</summary>
+          <pre></pre>
+        </details>
+      </footer>
+    </dialog>
     <script src="../font-kku.js"></script>
     <script src="../authoring/font-studio-util.js"></script>
     <script src="../authoring/font-studio-model.js"></script>
@@ -683,14 +1152,19 @@
     <!-- 글꼴 묶음(S2) — 작업실이 시작할 때 초안(묶음 모양)을 읽으므로 font-studio.js 앞 -->
     <script src="../authoring/font-studio-package.js"></script>
     <script src="./font-studio.js"></script>
+    <script src="../authoring/font-kku-rule-resolution.js"></script>
+    <script src="../authoring/font-kku-sprite-borrow.js"></script>
+    <script src="../authoring/font-studio-refusals.js"></script>
     <script src="../authoring/font-studio-design-model.js"></script>
     <script src="../authoring/font-studio-transactions.js"></script>
     <script src="../authoring/font-studio-recipe-catalog.js"></script>
     <script src="../authoring/font-studio-design-rules.js"></script>
     <!-- 진행률 부품 하나(S3) — 디자인 칸과 그리기 탭이 같이 쓴다 -->
     <script src="./font-studio-progress.js"></script>
+    <script src="../authoring/font-lineup.js"></script>
     <script src="./font-studio-design.js"></script>
     <script src="./font-studio-f-shell.js"></script>
+    <script src="./font-studio-device.js"></script>
     <script src="../authoring/font-studio-draw-model.js"></script>
     <script src="../authoring/font-studio-glyphs.js"></script>
     <script src="./font-studio-glyphs.js"></script>
@@ -703,6 +1177,8 @@
     <script src="../authoring/font-studio-review-model.js"></script>
     <!-- 저장 창구(S2 — 로컬·HTTP·mount store 다리) -->
     <script src="./font-studio-store.js"></script>
+    <!-- 이름은 먼저 읽고 무거운 견본과 바탕은 메뉴를 열 때만 받는다. -->
+    <script src="./font-studio-font-menu.js"></script>
     <!-- 처음 쓸 때 싣는 모듈(PLAN-STUDIO-002 S1) — 이 type은 브라우저가 받지 않는다. font-studio-lazy.js가 FontStudio.need(무리)로
          적힌 차례대로 싣는다. 무리: recipes · provenance · draw(독립 SVG 포함) · palette · export · reach · looks ·
          material(자소판 — 자소판 페이지·그림 자소 글꼴) · review(검수 — 검수 페이지, material 다음).
@@ -711,6 +1187,7 @@
     <script type="text/x-font-studio-lazy" data-studio-lazy="material" data-studio-lazy-pages="sheet" src="./font-studio-material.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="review" data-studio-lazy-pages="review" data-studio-lazy-needs="material" src="./font-studio-review.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="recipes" src="./font-studio-recipes.js"></script>
+    <script type="text/x-font-studio-lazy" data-studio-lazy="splitCompare" src="./font-studio-split-compare.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="provenance" data-studio-global="FontKkuRuleResolution" src="../authoring/font-kku-rule-resolution.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="provenance" data-studio-global="FontStudioProvenanceModel" src="../authoring/font-studio-provenance-model.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="provenance" src="./font-studio-provenance.js"></script>
@@ -718,13 +1195,15 @@
     <script type="text/x-font-studio-lazy" data-studio-lazy="draw" src="./font-studio-draw-detach.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="palette" data-studio-global="FontStudioPaletteModel" src="../authoring/font-studio-palette-model.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="palette" src="./font-studio-palette.js"></script>
+    <script type="text/x-font-studio-lazy" data-studio-lazy="deviceFit" data-studio-global="FontKkuDevice" src="../font-kku-device.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="export" data-studio-global="FontKkuExport" src="../font-kku-export.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="reach" src="./font-studio-reach.js"></script>
+    <script type="text/x-font-studio-lazy" data-studio-lazy="traits" src="./font-studio-traits.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="looks" data-studio-global="FontKkuThemes" src="../authoring/themes-data.js"></script>
     <script src="./font-studio-lazy.js"></script>
-    <script src="../authoring/font-studio-refusals.js"></script>
     <script src="./font-studio-api.js"></script>
-    <script src="./font-studio-header.js"></script>
+    <script data-studio-ui="use" src="./font-studio-use.js"></script>
+    <script data-studio-ui="header" src="./font-studio-header.js"></script>
     <script src="./bridge.js"></script>
   </body>
 </html>

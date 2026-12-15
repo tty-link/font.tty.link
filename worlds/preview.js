@@ -11,11 +11,17 @@
       '<circle fill="' + color + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>'
   };
 
-  function define(id, set, paint) {
+  function art(paint) {
     const template = document.createElement("template");
     template.innerHTML = '<div class="world-art" aria-hidden="true"><svg viewBox="0 0 680 350">' +
       paint(paths) + '</svg></div>';
-    designs.set(id, { set, template });
+    return template;
+  }
+  // 체험 배경과 축소 표지는 크기와 역할이 다르다. 표지는 세계 스크립트 없이 그린다.
+  function define(id, set, paint, cover = {}) {
+    const template = art(paint);
+    const miniature = cover.paint ? art(cover.paint) : template;
+    designs.set(id, { set, template, miniature, cover });
   }
 
   function load(world) {
@@ -44,7 +50,7 @@
     card.className = "world-thumb";
     card.setAttribute("aria-hidden", "true");
     style(card, world);
-    const phrase = text.trim() || world.story[0].sample;
+    const phrase = text.trim() || world.teaser || world.story[0].sample;
     const excerpt = FontKkuDemo.previewText(phrase, 9);
     const sample = excerpt === phrase ? phrase : FontKkuDemo.previewText(excerpt, 8) + "…";
     const letters = document.createElement("span");
@@ -53,7 +59,12 @@
     el.replaceChildren(card);
     load(world).then(design => {
       if (!card.isConnected) return;
-      card.prepend(design.template.content.cloneNode(true));
+      const {cover} = design;
+      card.dataset.story = world.id;
+      if (cover.paper) card.style.background = cover.paper;
+      if (cover.ink) card.style.color = cover.ink;
+      if (cover.turn) letters.style.rotate = cover.turn;
+      card.prepend(design.miniature.content.cloneNode(true));
       if (!window.FontKku) return;
       if (design.set) {
         FontKkuLandingSets.register(design.set);
@@ -61,7 +72,7 @@
       }
       letters.dataset.wrapUnit = "glyph";
       const width = Math.max(1, Math.min(9, Array.from(sample).length));
-      letters.dataset.size = "min(38px, " + Math.floor(82 / width) + "cqw)";
+      letters.dataset.size = "min(80px, " + Math.min(cover.size || 21, Math.floor((cover.room || 79) / width)) + "cqw, 57cqh)";
       letters.className = "font-kku";
       FontKku.upgrade(letters);
     }).catch(() => { /* 그림이 늦어도 원문과 이동 링크를 남긴다. */ });

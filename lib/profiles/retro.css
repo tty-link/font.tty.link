@@ -778,5 +778,10 @@
   :where([data-fy-font="retro"][data-fy-face="element"]), :where([data-fy-font="retro"][data-fy-face="svg"]) {
     --fy-font-glow: drop-shadow(max(0.014em, 1.1px) 0 0 #073b4c) drop-shadow(calc(-1 * max(0.014em, 1.1px)) 0 0 #073b4c) drop-shadow(0 max(0.014em, 1.1px) 0 #073b4c) drop-shadow(0 calc(-1 * max(0.014em, 1.1px)) 0 #073b4c) drop-shadow(max(0.03em, 1.1px) max(0.03em, 1.1px) 0 #ef476f) drop-shadow(max(0.03em, 1.1px) max(0.03em, 1.1px) 0 #073b4c);
   }
+  :where([data-fy-font="retro"][data-fy-face="mixed"]) {
+    --fy-font-glow: drop-shadow(max(0.014em, 1.1px) 0 0 #073b4c) drop-shadow(calc(-1 * max(0.014em, 1.1px)) 0 0 #073b4c) drop-shadow(0 max(0.014em, 1.1px) 0 #073b4c) drop-shadow(0 calc(-1 * max(0.014em, 1.1px)) 0 #073b4c) drop-shadow(max(0.03em, 1.1px) max(0.03em, 1.1px) 0 #ef476f) drop-shadow(max(0.03em, 1.1px) max(0.03em, 1.1px) 0 #073b4c);
+    text-shadow: none;
+    -webkit-text-stroke-color: currentColor;
+  }
 }
 /* END GENERATED: scripts/build_looks.js */

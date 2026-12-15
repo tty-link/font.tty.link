@@ -208,6 +208,7 @@
         '<details><summary>답 원문(HTML) · ' + kb(bytes) + " — 칸 " + Object.keys(read.cells).length + "개, 경로 " + shapes + "개, 칸 자료 " + kb(cells) + "</summary>" +
         '<p class="k-answer-meta">' + escapeHtml(set.by) + " · " + escapeHtml(set.where) + " · " + escapeHtml(set.date) + "</p>" +
         "<pre>" + escapeHtml(set.answer) + "</pre>" +
+        '<button type="button" class="k-btn k-btn--small" data-answer-file="' + set.id + '">이 여덟 칸으로 글꼴 파일 만들기 ↓</button> ' +
         '<button type="button" class="k-btn k-btn--small" data-answer-download="' + set.id + '">답 HTML 받기</button></details>' +
         "</article>";
     }).join("");

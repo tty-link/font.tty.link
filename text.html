@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+    <link rel="canonical" href="https://font.tty.link/text.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
+    <title>읽기 좋은 텍스트로 · 마크다운과 HTML 변환 — 폰꾸 font-kku</title>
+    <meta name="description" content="마크다운이나 HTML을 복사해도 제목·인용·목록이 남는 일반 텍스트로 변환하세요. 한글과 영문 두 줄 제목, UTF-8 파일, 서버에 글을 저장하지 않는 공유 링크를 지원합니다." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="읽기 좋은 텍스트로 · 마크다운과 HTML 변환 — 폰꾸 font-kku" />
+    <meta property="og:description" content="마크다운이나 HTML을 복사해도 제목·인용·목록이 남는 일반 텍스트로 변환하세요. 한글과 영문 두 줄 제목, UTF-8 파일, 서버에 글을 저장하지 않는 공유 링크를 지원합니다." />
+    <meta property="og:image" content="https://font.tty.link/tool-covers/text.png" />
+    <meta property="og:image:alt" content="마크다운 제목 봄날이 두 줄 높이의 문자로 바뀝니다." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tool-page.css" />
+    <link rel="stylesheet" href="./text/view.css" />
+  </head>
+  <body>
+    <header class="k-header">
+      <div class="k-wrap k-header-inner">
+        <a class="k-brand" href="./index.html">
+          <span class="k-stamp" aria-hidden="true"><font-kku size="20">꾸</font-kku></span>
+          <span class="k-brand-name"><strong>폰꾸</strong><span>font-kku</span></span>
+        </a>
+        <nav class="k-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서 (SKILL.md)</a></nav>
+      </div>
+    </header>
+    <main class="tx k-wrap" id="converter">
+      <div class="tx-head">
+        <div>
+          <a href="./apps.html" class="tx-back">← 도구 모음</a>
+          <h1>읽기 좋은 텍스트로<span>.</span></h1>
+          <p id="intro">마크다운과 HTML을 정리해요. 복사해도 제목과 목록, 인용이 그대로 남아요.</p>
+        </div>
+        <div class="tx-actions">
+          <a href="./text.html" class="tx-link" id="new" hidden>새 글 변환</a>
+          <button id="save">↓　.txt 받기</button>
+          <button id="share" class="tx-solid">링크 만들기 <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <noscript>브라우저에서 변환하려면 자바스크립트를 켜 주세요.</noscript>
+      <p id="error" role="alert" hidden></p>
+      <div class="tx-stage">
+        <section class="tx-in" aria-label="원문">
+          <div class="tx-top">
+            <div class="tx-choose" role="group" aria-label="원문 형식">
+              <button id="md" aria-pressed="true">마크다운</button>
+              <button id="html" aria-pressed="false">HTML</button>
+            </div>
+            <button id="sample" class="tx-link">예문</button>
+            <button id="clear" class="tx-link">지우기</button>
+          </div>
+          <textarea aria-label="변환할 원문" placeholder="원문을 붙여 넣거나 파일을 열어 주세요." id="src" autocapitalize="off" spellcheck="false" autocomplete="off"></textarea>
+          <div class="tx-base">
+            <span id="chars"></span>
+            <button id="pick" class="tx-link">원문 파일 열기 ↗</button>
+            <input type="file" accept=".md,.markdown,.htm,.html,.txt" hidden id="open" />
+          </div>
+        </section>
+        <section class="tx-out" aria-label="변환한 글">
+          <div class="tx-top">
+            <strong>일반 텍스트</strong>
+            <button id="copy">
+              <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="6" y="6" width="10" height="10" rx="2"/><path d="M3 12H2V2h10v1"/>
+              </svg>결과 복사
+            </button>
+          </div>
+          <pre id="result" tabindex="0" aria-label="일반 텍스트 결과"></pre>
+          <div class="tx-base"><span id="lineCount"></span><span>UTF-8　·　서식 없음</span></div>
+        </section>
+      </div>
+      <div class="tx-options">
+        <label>제목
+          <select id="big">
+            <option value="1">큰 제목만 두 줄</option>
+            <option value="2">중간 제목도 두 줄</option>
+            <option value="0">한 줄로 간결하게</option>
+          </select>
+        </label>
+        <label>영문
+          <select id="style">
+            <option value="1">점 문자</option>
+            <option value="2">블록 문자</option>
+          </select>
+        </label>
+        <label>줄 너비
+          <select id="width">
+            <option value="32">좁게 · 32칸</option>
+            <option value="48" selected>보통 · 48칸</option>
+            <option value="68">넓게 · 68칸</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="links" checked /> 링크를 글 끝에 모으기</label>
+      </div>
+      <p class="tx-note">두 줄 제목은 고정폭 글꼴에서 잘 보여요. 정렬이 어긋나거나 낭독·검색할 때는 ‘한 줄로 간결하게’를 선택하세요.</p>
+      <details>
+        <summary>변환과 공유 방식</summary>
+        <p>기기 안에서 변환하며 입력한 글을 자동으로 저장하지 않아요. 공유할 때 고른 내용이 링크에 담겨요. 원문은 UTF-8 파일이나 텍스트로 한 번에 6만 자까지 넣을 수 있어요. 외부 페이지나 이미지를 열지 않아요.</p>
+        <p>폰꾸가 한글을 두 줄로 조합하고, 영문과 숫자는 점 문자나 블록 문자로 그려요. 점 모양은 시각 효과예요. 긴 제목은 위아래를 함께 나누고, 여전히 길면 원래 글자를 써요. 코드와 주소는 길어도 그대로 보존하고, 넓은 표는 항목별로 풀어요.</p>
+        <p>문서의 구조를 읽기 때문에 복잡한 병합 표, CSS로 숨긴 항목이나 동적 콘텐츠는 페이지와 다를 수 있어요. 보내기 전에 먼저 확인하세요. 마크다운을 읽을 때는 <a href="./text/vendor/marked.LICENSE.txt">Marked</a>를 사용해요.</p>
+      </details>
+    </main>
+    <dialog class="tx tx-dialog" id="dialog" aria-labelledby="share-title">
+      <div class="tx-top"><h2 id="share-title">무엇을 나눌까요?</h2><button id="close" aria-label="닫기">×</button></div>
+      <label><input name="sharewhat" type="radio" id="only" checked />
+        <span><b>변환된 텍스트만</b><small>받는 사람이 완성한 글을 읽고 복사해요.</small></span>
+      </label>
+      <label id="editrow"><input name="sharewhat" type="radio" id="full" />
+        <span><b>원본과 변환 설정</b><small>원문을 열고 수정할 수 있어요. HTML의 주석과 숨긴 내용도 포함돼요.</small></span>
+      </label>
+      <label><input name="sharewhat" type="radio" id="tool" /><span><b>도구 주소만</b><small>지금 작성한 내용은 보내지 않아요.</small></span></label>
+      <p>서버에 저장하지 않아요. 링크를 아는 누구나 내용을 읽을 수 있고, 보낸 링크는 회수할 수 없어요.</p>
+      <details id="sending"><summary>보낼 내용 확인</summary><pre tabindex="0" id="preview"></pre></details>
+      <input id="url" readonly aria-label="공유 주소" type="text" />
+      <div id="hint" role="status"></div>
+      <div class="tx-actions">
+        <a id="test" target="_blank" rel="noopener noreferrer">받는 화면 보기 ↗</a>
+        <button class="tx-solid" id="copyurl">링크 복사</button>
+      </div>
+    </dialog>
+    <dialog class="tx tx-dialog" id="confirm" aria-labelledby="replace-title">
+      <form method="dialog">
+        <h2 id="replace-title">현재 원문을 바꿀까요?</h2>
+        <p id="replace-note"></p>
+        <div class="tx-actions"><button value="cancel" autofocus>취소</button><button class="tx-solid" value="ok">바꾸기</button></div>
+      </form>
+    </dialog>
+    <div id="snack" role="status"></div>
+    <script src="./demo.js"></script>
+    <script src="./tool-kit.js"></script>
+    <script src="./text/vendor/marked.umd.js"></script>
+    <script src="./text/reader.js"></script>
+    <script src="./text/letters.js"></script>
+    <script src="./text/render.js"></script>
+    <script src="./text/share.js"></script>
+    <script src="./text/view.js"></script>
+  </body>
+</html>

@@ -1,6 +1,4 @@
 .wh-magazine .wh-stage {grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
-.wh-magazine .wh-lead {order:1}
-.wh-magazine h1 {font-family:"AppleMyungjo",serif; font-weight:600;}
 .wh-magazine .wh-frame {border-block:3px double;padding-block:38px}
 .wh-magazine .wh-frame.oblique {padding-block:clamp(38px,5vw,65px)}
 @media(max-width:720px) {
@@ -14,64 +12,42 @@
 .wh-magazine .wh-frame:not([data-example])::after {content:"폰꾸　 /　 한글 잡지";position:absolute;bottom:9%;right:6%;font:600 11px var(--k-mono);letter-spacing:.14em}
 @media(max-width:720px){.wh-magazine .wh-frame::before,.wh-magazine .wh-frame:not([data-example])::after{font-size:9px;top:auto;bottom:2px}}
 
-/* 펼친 잡지 두 쪽과 웹 표지 */
-.mf-spread, .mf-web, .mf-issue { position:absolute; inset:0; overflow:hidden }
-.mf-spread {
-  display:flex; isolation:isolate; --tile:min(4.9cqw,9cqh); --mf-size:min(9cqw,28cqh);
-  font:650 clamp(11px,min(1.65cqw,4cqh),22px)/1 var(--k-sans);
+@font-face {
+  font-family: MagazineAutumn;
+  src: url("./autumn.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+AC00,U+C744;
 }
-.mf-spread::after {
-  content:""; position:absolute; inset:0 47%;
-  background:linear-gradient(90deg,transparent,#07030e32 49%,#ffffff36 51%,transparent);
+.wh-magazine .wh-cover { --mark: #ffe7a2; background: #194d39; color: #fff8e1; }
+.wh-magazine .wh-cover .wh-hero { grid-template-columns: 1fr 1fr; gap: 0; padding-block: 3.1vw; align-items: stretch; }
+.wh-magazine .wh-lead {
+  order: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  background: linear-gradient(90deg,#e4dbc5,#fff9e9 6%); color: #143c2e; padding: 6%; --mark: #d24024;
 }
-.mf-page { width:50%; position:relative; overflow:hidden }
-.mf-a { background:#1d3ab0; color:#fffbe7 }
-.mf-b { background:#ffdae0; color:#a00e39 }
-.mf-folio,.mf-credit { position:absolute; inset-inline:8%; display:flex; align-items:center }
-.mf-folio { top:6%; justify-content:space-between; border-bottom:1px solid; padding-bottom:2cqh; }
-.mf-folio b { font:700 1.35em/1.1 "AppleMyungjo",serif; letter-spacing:-.08em }
-.mf-credit { bottom:6%; border-top:3px double; padding-top:2.6cqh; letter-spacing:.04em }
-.mf-flower { position:absolute; z-index:1; height:auto; width:min(18cqw,36cqh) }
-.mf-a .mf-flower { left:-5%; bottom:-7%; color:#ff796c }
-.mf-a .mf-credit { justify-content:flex-end }
-.mf-b .mf-flower { right:-8%; top:-9%; color:#f55477 }
-.mf-b .mf-folio { justify-content:start; gap:1.1em }
-.mf-type,.mf-headline {
-  position:absolute; inset:16% 0 31%; display:flex; align-items:center;
-  justify-content:center; gap:2cqw; white-space:nowrap; line-height:1;
-}
-.mf-blocks, .mf-proof { position:absolute; top:calc(71% - .5 * var(--tile)); display:flex }
-.mf-blocks { left:calc(50% - 4 * var(--tile)) }
-.mf-blocks svg,.mf-proof svg { overflow:visible }
-.mf-blocks svg,.mf-proof {
-  width:var(--tile); height:var(--tile); padding:calc(.19 * var(--tile));
-  stroke:currentColor; fill:none; border:1px solid color-mix(in srgb,currentColor 40%,transparent)
-}
-.mf-b .mf-blocks svg { stroke-linecap:round; stroke-linejoin:round }
-.mf-proof {
-  left:calc(75% - 2 * var(--tile)); z-index:1;
-  color:#112686; background:#ffdd48; border-color:#112686;
-}
-.mf-edited [data-cell="ㅁ"], .mf-web [part~="jongseong"] { color:#ffe449 }
-.mf-band {
-  position:absolute; inset:36% -5%; z-index:2; rotate:-4deg;
-  display:flex; justify-content:center; align-items:center;
-  background:#ffde3c; color:#16287e; box-shadow:0 2cqh 5cqh #14213d33;
-  font-size:min(5.6cqw,12cqh); font-weight:850; letter-spacing:-.06em;
-}
-.mf-band strong { font:italic bold 1.85em/.9 Georgia,serif; letter-spacing:-.07em; padding-right:.1em }
-.mf-web { background:#b92414; color:#fff9ec }
-.mf-web .mf-flower { z-index:auto; right:-4%; top:9%; width:min(24cqw,45cqh); color:#eb4633 }
-.mf-top,.mf-markup { position:absolute; inset-inline:5%; display:flex; align-items:center; justify-content:center }
-.mf-top { top:0; height:20%; border-bottom:3px double; font:700 clamp(12px,4.6cqh,24px)/1.1 "AppleMyungjo",serif }
-.mf-top::before { content:""; position:absolute; left:0; width:.45em; height:.45em; border-radius:50%; background:currentColor; box-shadow:.8em 0,1.6em 0 }
-.mf-headline { inset:20% 0 25% }
-.mf-markup {
-  bottom:0; height:23%; border-top:1px solid; font:600 clamp(11px,min(2.25cqw,5cqh),23px)/1.55 var(--k-mono);
-  white-space:nowrap; gap:.1em;
-}
-.mf-markup b { color:#ffea7b; padding-inline:.12em }
-@container (aspect-ratio < 17/10) {
-  .mf-type { flex-direction:column; gap:0; --mf-size:min(18cqw,19cqh) }
-  .mf-issue .mf-markup { flex-wrap:wrap; align-content:center }
+.wh-magazine .wh-lead small { font-size: clamp(12px,1.16vw,16px); color: #903517; font-weight: 700; }
+.wh-magazine .wh-lead h1 { font-size: clamp(36px,4.35vw,64px); margin: .45em 0 .25em; }
+.wh-magazine .wh-lead p { margin: 0 auto 1.4em 0; font-size: clamp(15px,1.3vw,20px); }
+[data-film="magazine"] { height: 100%; aspect-ratio: 1.44; background: linear-gradient(-90deg,#ad3327,#dc4b30 6%); color: #fff8e1; overflow: hidden; }
+.mag-issue, [data-film="magazine"] > span { position: absolute; left: 6%; top: 8%; font: 700 clamp(14px, 3.2cqw, 24px) var(--k-sans); }
+[data-film="magazine"] > span { top: auto; bottom: 7%; font-size: clamp(12px, 2.6cqw, 20px); }
+.mag-title { position: absolute; top: 25%; left: 5%; }
+.mag-petals { position: absolute; width: 50%; right: -11%; bottom: -23%; color: #ffafa7; }
+.mag-note { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid; width: 100%; padding-top: 1rem; }
+.mag-word { font-size: clamp(30px,3.4vw,46px); line-height: 1.18; }
+.mag-word > span:first-child { display: none; font-family: MagazineAutumn, serif; }
+.mag-word[data-ttf] > span:first-child { display: block; }
+.mag-word[data-ttf] > .font-kku { display: none; }
+@media(max-width:760px) {
+  .wh-magazine .wh-cover .wh-hero { flex-direction: column; align-items: stretch; padding-block: 18px; }
+  .wh-magazine .wh-lead { order: 0; padding: 6%; background: #fff9e9; }
+  .wh-magazine .wh-lead h1 { margin: .4em 0; font-size: clamp(27px,7.4vw,44px); }
+  .wh-magazine .wh-lead h1 br, .wh-magazine .wh-lead p br { display: none; }
+  .wh-magazine .wh-lead p { margin-bottom: .9rem; }
+  .mag-note { padding-top: .55rem; }
+  .mag-word { font-size: 25px; }
+  [data-film="magazine"] { aspect-ratio: 2.6; height: auto; background: #dc4b30; }
+  .mag-title { top: 18%; left: 23%; font-size: .6em; }
+  .mag-title .font-kku { font-size: 23cqw !important; }
+  .mag-issue { top: 12%; left: 4%; font-size: 3.4cqw; }
+  .mag-petals { width: 32%; right: -5%; }
 }

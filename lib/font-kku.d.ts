@@ -34,7 +34,7 @@ declare namespace FontKku {
     /**
      * 필요할 때 받기(ADR-019)의 기준 주소 — `profiles/<font>.css`·`profiles/<set>.jamo.js`가 그 아래에 있다.
      * 한 줄 설치(`<script src=".../font-kku.js" data-fonts=…>`)는 스크립트 주소에서 스스로 정한다.
-     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/").
+     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/").
      */
     fontBase?: string;
     /** false면 아직 받지 않은 글꼴·자소 세트를 스스로 받지 않는다(기본 true). */
@@ -420,8 +420,13 @@ declare namespace FontKku {
    * - `DESIGN_FIXED_CONTEXT`: 모양이 밝힌 원칙(`layoutProfiles[id].match`) 밖의 규칙 조건(`match.vowelLayout`·`match.hasFinal`) —
    *   규칙은 지키므로 같은 역할·자모가 짜임에 따라 다르게 그려진다(세벌식·직결식, ADR-030 §5 — 그 전에는 오류였다)
    * - `DESIGN_FIXED_VARIATION`: 자리마다 변주(`display.variationScope: "occurrence"`)를 막는다고 밝힌 모양(`occurrence: false`)
+   * - `DESIGN_SPRITE_BOUNDS_UNCONFIRMED`: 혼합 디자인의 자소판 칸 경계가 아직 확정되지 않음(`boundsConfirmed: false`) — 확인 전까지 실행 시 보류
    */
-  type DesignWarningCode = "DESIGN_LAYOUT_REVISION_ACCEPTED" | "DESIGN_FIXED_CONTEXT" | "DESIGN_FIXED_VARIATION";
+  type DesignWarningCode =
+    | "DESIGN_LAYOUT_REVISION_ACCEPTED"
+    | "DESIGN_FIXED_CONTEXT"
+    | "DESIGN_FIXED_VARIATION"
+    | "DESIGN_SPRITE_BOUNDS_UNCONFIRMED";
 
   interface DesignWarning {
     code: DesignWarningCode;
@@ -822,6 +827,31 @@ declare namespace FontKku {
     stagePreview(set: string, stage: "full40" | "basic24" | "origin8" | "elements"): Design;
     /** 그림 세트가 원형 8 → 기본 24 → 확장 40 단계마다 그린 자모·남은 자모·단계 밖에 그린 자모(ADR-025 §7) @contract authoring @experimental */
     authoringProgress(target: string | string[]): AuthoringProgress;
+    /** 혼합 디자인 자소판 칸 빌리기(S6)에 쓸 시트 메타를 등록하거나(meta) 지운다(null) @contract authoring @experimental */
+    registerSpriteSheet(id: string, meta: {
+      url?: string;
+      cols?: number;
+      rows?: number;
+      grid?: { cols: number; rows: number };
+      cellPx?: number;
+      width?: number;
+      height?: number;
+      paint?: "image" | "mask" | "vector";
+      rendering?: "auto" | "crisp-edges" | "pixelated";
+      revision?: string | null;
+      sheetType?: "profile" | "registered" | "package-material" | "vector-set";
+      hasTexture?: boolean;
+      isRaster?: boolean;
+      vectorSet?: string | null;
+    } | null): {
+      id: string;
+      grid: { cols: number; rows: number };
+      paint: string;
+      rendering: string;
+      revision: string | null;
+      url: string | null;
+      vectorSet: string | null;
+    } | null;
     /** 짓는 방식(ADR-034): 프리셋 표와 조각 깊이마다 자모 → 조립식(spec/jamo-recipes.json levels). 얼린 사본 @contract authoring */
     readonly compositionPresets: {
       presets: Readonly<Record<CompositionPreset, { vowel: string; coda: string; pieces: CompositionPieces } | null>>;

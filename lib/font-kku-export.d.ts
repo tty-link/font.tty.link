@@ -13,7 +13,7 @@ declare namespace FontKkuExport {
      * 비우면(주지 않음·null·빈 문자열) 그 문서에서 글꼴을 밝히지 않은 `<font-kku>`가 그리는 대로 내보낸다 — 기본 세벌식
      * (sebul-cases-v1)이고 페이지 `--fy-layout`을 따른다(0.1.4 다음 판부터, 0.1.4는 `font`가 꼭 있어야 한다). `font: "sebul"`은
      * 글꼴을 밝힌 sebul(네모꼴)이다. 글꼴 이름 기본값은 `font-kku`, PostScript 이름은 `FontKku-Default`. `font: "auto"`는 비운 것과
-     * 같다('고르지 않음'의 이름 — 이름 기본값과 `report.font: null`도 같다). */
+     * 같다. 글꼴 이름 기본값도 같으며 ExportReport에는 글꼴 id를 넣지 않는다. */
     font?: string | null;
     /** 등록된 디자인 이름(`FontKku.registerDesign`, ADR-025) — 측정 바탕 요소마다 페이지 수준 `--fy-design`으로 걸어 그 디자인이 조립한
      * 대로 내보낸다(작업실 미리보기와 같은 글꼴, 0.1.4 다음 판부터). 표본에 그 디자인이 걸리지 않으면(등록되지 않음·이름 문법·그림 자소

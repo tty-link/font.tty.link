@@ -6,23 +6,18 @@
   var AI_GUIDE_HREF = "lib/skill/SKILL.md";
   var navigation = [
     { id: "intro", title: "폰꾸 소개", en: "Discover", items: [
-      { slug: "about", title: "폰꾸란?", en: "About", desc: "여덟 칸으로 한글을 만드는 원리", hint: "How eight drawings form Hangul" },
-      { slug: "worlds", title: "모든 세계", en: "All themes", desc: "첫 화면을 둘러보고 시작 화면 고르기", hint: "Browse all home themes" }
+      { slug: "about", title: "폰꾸란?", en: "About", desc: "한글을 꾸미고 조합하는 원리", hint: "How font-kku shapes Hangul" },
+      { slug: "worlds", title: "모든 세계", en: "All themes", desc: "다른 이야기로 시작하기", hint: "Browse all home themes" },
+      { slug: "fonts", title: "글꼴 견본", en: "Fonts", desc: "내 문장으로 글꼴 비교하기", hint: "Compare fonts with your own text" },
+      { slug: "draw", href: "./font-studio.html#draw", title: "내 글꼴 만들기", en: "Create a font", desc: "자모를 그리고 웹과 글꼴 파일로 쓰기", hint: "Draw letters for the web and download a font" },
+      { slug: "effects", title: "움직임과 효과", en: "Motion", desc: "자음과 모음이 움직이는 예", hint: "See parts of a letter move" }
     ] },
+    { slug: "apps", title: "도구 모음", en: "Tools" },
     { slug: "showcase", title: "갤러리", en: "Gallery" },
-    { id: "style", title: "글꼴과 효과", en: "Style", items: [
-      { slug: "fonts", title: "글꼴", en: "Fonts", desc: "내 문장으로 글꼴을 비교하고 조합하기", hint: "Compare and combine fonts" },
-      { slug: "effects", title: "움직임", en: "Motion", desc: "자음과 모음에 움직임 더하기", hint: "Animate parts of a letter" }
-    ] },
-    { id: "make", title: "만들기", en: "Create", items: [
-      { slug: "remix", title: "작품 고쳐 쓰기", en: "Remix", desc: "작품의 글꼴을 바꾸고 HTML 받기", hint: "Change fonts and download HTML" },
-      { slug: "create", title: "새 페이지 만들기", en: "New page", desc: "AI에 요청하거나 직접 코드 쓰기", hint: "Start with AI or write your own code" },
-      { slug: "apps", title: "한글 도구", en: "Hangul tools", desc: "영문 자판으로 한글 입력하기", hint: "Type Korean with Latin keys" },
-      { slug: "sign", title: "전광판", en: "LED sign", shortcut: true },
-      { slug: "memo", title: "메모장", en: "Notepad", shortcut: true }
-    ] },
-    { id: "read", title: "문서", en: "Docs", items: [
+    { id: "read", title: "개발 문서", en: "Docs", items: [
       { slug: "docs", title: "사용 설명서", en: "Guide", desc: "설치부터 꾸미기와 API까지", hint: "Installation, styling and API" },
+      { slug: "create", title: "내 페이지에 적용하기", en: "Build a page", desc: "예제 코드와 AI 요청문으로 시작", hint: "Start with sample code or an AI prompt" },
+      { slug: "remix", title: "작품 고쳐 쓰기", en: "Remix", desc: "갤러리 작품에서 HTML 받기", hint: "Change a gallery piece and download HTML" },
       { slug: "terminal", title: "터미널과 봇", en: "Terminal & bots", desc: "텍스트 배너와 봇 예제", hint: "Text banners and bot examples" },
       { slug: "skill", title: "AI 설명서", en: "AI guide", desc: "AI에게 건네는 사용법 · SKILL.md", hint: "Instructions for agents · SKILL.md" }
     ] }
@@ -31,14 +26,15 @@
   var pages = [];
   navigation.concat(studioPage).forEach(function (entry) {
     (entry.items || [entry]).forEach(function (page) {
-      if (page.slug === "skill") return;
+      // 다른 페이지 안의 작업으로 바로 가는 링크는 독립 페이지 목록에 넣지 않는다.
+      if (page.slug === "skill" || page.slug === "draw") return;
       page.href = "./" + page.slug + ".html";
       pages.push(page);
     });
   });
 
   /* 메뉴에 없는 이름이 어느 메뉴를 밝히는지 — 자소판 그리기는 작업실의 자소판 페이지다. */
-  var aliases = { "sprite-draw": "font-studio" };
+  var aliases = { "sprite-draw": "font-studio", memo: "apps", sign: "apps" };
 
   /* 개발 도구 — 짜임·그리기 검증과 실험 페이지. 공개 메뉴에서 빼고 문서 끝과 서로의
    * 머리말(이전·다음)에서만 잇는다. 브라우저 회귀 테스트가 이 페이지들을 쓴다. */
@@ -82,6 +78,7 @@
     worlds: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z",
     fonts: "M3 5h10c0 6-3 11-10 14M18 3v18m0-10h4",
     effects: "M2 12q5-13 10 0t10 0M3 19h4M17 5h4",
+    draw: "M3 21l3-8L17 2l5 5-11 11-8 3zm3-8 5 5m3-13 5 5M14 21h7",
     remix: "M4 8a9 9 0 0 1 16 0l1 2m0-6v6h-6M3 14l1 2a9 9 0 0 0 16 0M3 20v-6h6",
     create: "M5 2.5h9L19 8v13.5H5zM14 3v5h5m-7 3v7m-3.5-3.5h7",
     apps: "M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15.5h8",
@@ -104,8 +101,16 @@
     var current = aliases[activeSlug] || activeSlug;
     function link(page) {
       // AI 설명서는 HTML 페이지가 아니다. JS 없이 읽는 도구를 위해 각 페이지 원본에도 링크를 둔다.
-      var attrs = page.slug === "skill" ? 'href="' + AI_GUIDE_HREF + '" data-demo-nav-ai' :
-        'href="' + page.href + '" data-demo-nav-link="' + page.slug + '"';
+      var attrs;
+      if (page.slug === "skill") {
+        attrs = 'href="' + AI_GUIDE_HREF + '" data-demo-nav-ai';
+      } else if (page.slug === "draw") {
+        attrs = 'href="' + page.href + '" data-demo-nav-draw';
+        // 같은 주소의 해시만 바꾸면 이미 열린 작업실 프레임에는 전달되지 않는다.
+        if (current === "font-studio") attrs += ' target="_blank" rel="noopener" aria-label="내 글꼴 만들기 (새 탭)"';
+      } else {
+        attrs = 'href="' + page.href + '" data-demo-nav-link="' + page.slug + '"';
+      }
       if (page.slug === current) attrs += ' aria-current="page"';
       var label = '<span class="demo-nav-label" data-en="' + page.en + '">' + page.title + '</span>';
       if (page.desc) {
@@ -120,12 +125,10 @@
       var id = "nav-" + entry.id;
       var title = '<span data-en="' + entry.en + '">' + entry.title + '</span>';
       var selected = entry.items.some(function (item) { return item.slug === current; });
-      var shortcuts = entry.items.filter(function (item) { return item.shortcut; });
       return '<div class="nav-group" data-nav-group="' + entry.id + '"' + (selected ? " data-current" : "") + '>' +
         '<button type="button" aria-expanded="false" aria-controls="' + id + '">' + title + icon("down") + '</button>' +
         '<div class="nav-panel" id="' + id + '"><strong class="nav-heading">' + title + '</strong>' +
-        entry.items.filter(function (item) { return !item.shortcut; }).map(link).join("") +
-        (shortcuts.length ? '<div class="nav-shortcuts">' + shortcuts.map(link).join("") + '</div>' : '') +
+        entry.items.map(link).join("") +
         (entry.id === "read" ? debug : "") + '</div></div>';
     }
     return '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-sections">' +
@@ -138,7 +141,8 @@
     var toggle = nav.querySelector(".nav-toggle");
     var sections = nav.querySelector(".nav-sections");
     var gallery = nav.querySelector('[data-demo-nav-link="showcase"]');
-    var beforeGallery = gallery.previousElementSibling;
+    var tools = nav.querySelector('[data-demo-nav-link="apps"]');
+    var beforeTools = tools.previousElementSibling;
     var studio = nav.querySelector('[data-demo-nav-link="font-studio"]');
     var compact = window.matchMedia("(max-width: 55em)");
     var open = null;
@@ -151,19 +155,19 @@
     }
 
     function layout() {
-      // 작은 화면에서도 갤러리와 작업실은 바로 연다. 보이는 순서와 탭 순서를 일치시킨다.
+      // 작은 화면에서도 도구 모음·갤러리·작업실은 바로 연다. 보이는 순서와 탭 순서를 일치시킨다.
       var focus = document.activeElement;
       var inside = sections.contains(focus) || focus === toggle;
       setOpen(null);
       nav.toggleAttribute("data-compact", compact.matches);
       if (compact.matches) {
-        nav.prepend(gallery, studio);
+        nav.prepend(tools, gallery, studio);
       } else {
-        beforeGallery.after(gallery);
+        beforeTools.after(tools, gallery);
         nav.append(studio);
       }
-      if (inside && focus !== gallery) (compact.matches ? toggle : sections.querySelector("button")).focus();
-      if (focus === gallery || focus === studio) focus.focus();
+      if (inside && focus !== gallery && focus !== tools) (compact.matches ? toggle : sections.querySelector("button")).focus();
+      if (focus === tools || focus === gallery || focus === studio) focus.focus();
     }
 
     layout();

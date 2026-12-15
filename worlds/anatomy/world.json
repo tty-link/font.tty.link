@@ -1,7 +1,7 @@
 {
   "id": "anatomy",
   "name": "한글 해부실",
-  "description": "두 글자의 공통 받침을 찾아 함께 고칩니다.",
+  "description": "‘봄밤’에서 ㅂ이 놓일 자리를 정하고, 다음 제목 ‘봉선화 밭’에서도 써 보세요.",
   "order": 50,
   "category": [
     "원리"
@@ -11,15 +11,16 @@
     "build",
     "express",
     "make",
-    "use"
+    "use",
+    "export"
   ],
   "lead": "edit",
   "appearance": "light",
   "releasedOn": "2026-12-12",
   "status": "published",
   "aliases": [],
-  "title": "‘꿈’과 ‘봄’은\n어디서 만날까요?",
-  "intro": "폰꾸로 한글 글꼴을 만들 땐 ㅁ을 한 번만 그려요. 두 글자의 받침을 함께 바꿔 보세요.",
+  "title": "같은 자음이 자리를 잡는 법",
+  "intro": "‘봄밤’에서 ㅂ이 놓일 자리를 정하고, 다음 제목 ‘봉선화 밭’에서도 써 보세요.",
   "action": "ㅁ 모양 바꾸기",
   "colors": [
     "#e1f4ff",
@@ -27,5 +28,6 @@
     "#b72b11",
     "#5698c1",
     "#bedcf6"
-  ]
+  ],
+  "teaser": "봄밤"
 }

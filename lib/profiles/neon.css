@@ -387,11 +387,30 @@
     --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
     --fy-font-glow: drop-shadow(max(0.016em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.016em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.016em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.016em, 1.1px)) 0 currentColor) drop-shadow(0 0 0.05em currentColor) drop-shadow(0 0 0.16em color-mix(in srgb, currentColor 70%, transparent));
   }
+  :where([data-fy-font="neon"][data-fy-face="mixed"]) {
+    --fy-font-element-outline: 0px;
+    --fy-font-element-width: max(calc(0.1em - 2 * 0.016em), 1.1px);
+    --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
+    --fy-font-glow: drop-shadow(max(0.016em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.016em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.016em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.016em, 1.1px)) 0 currentColor) drop-shadow(0 0 0.05em currentColor) drop-shadow(0 0 0.16em color-mix(in srgb, currentColor 70%, transparent));
+    text-shadow: none;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 25%, #fff);
+    -webkit-text-stroke-color: transparent;
+  }
   :where([data-fy-font="neon"][data-fy-face="element"]) [part~="jamo"], :where([data-fy-font="neon"][data-fy-face="svg"]) [part~="jamo"] {
     color: #ff6fdf;
   }
+  :where([data-fy-font="neon"][data-fy-face="mixed"]) [part~="jamo"] {
+    color: #ff6fdf;
+    text-shadow: none;
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 25%, #fff);
+    -webkit-text-stroke-color: transparent;
+  }
   :where([data-fy-font="neon"][data-fy-face="element"]) [part~="jungseong"], :where([data-fy-font="neon"][data-fy-face="svg"]) [part~="jungseong"] {
     color: #6ff4ff;
+  }
+  :where([data-fy-font="neon"][data-fy-face="mixed"]) [part~="jungseong"] {
+    color: #6ff4ff;
+    -webkit-text-stroke-color: transparent;
   }
 }
 /* END GENERATED: scripts/build_looks.js */

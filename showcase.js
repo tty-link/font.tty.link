@@ -73,8 +73,9 @@
 
   function searchable(item) {
     var fonts = item.fonts || [];
+    var terms = fonts.flatMap(function (id) { return window.FontKkuFontNames.words(id === "fixed" ? "auto" : id); });
     return normalized([item.title, item.kind, item.summary, baseName(item.file), madeOf(item) ? "AI 답" : ""]
-      .concat(fonts, fonts.map(catalog.fontName), item.features || []).join(" "));
+      .concat(fonts, terms, item.features || []).join(" "));
   }
 
   // 한국어로 검색할 때만 글꼴 이름표를 읽는다. 기다리는 동안에도 제목·분류·설명·기능으로 바로 찾는다.

@@ -1,0 +1,18 @@
+/* 도구 화면은 작은 터치 화면에서도 공통 머리와 바로가기를 유지한다. */
+:root {
+  --tool-paper: #f8f7f2;
+  --tool-ink: #222b25;
+  --tool-accent: #bc391e;
+  --tool-green: #1a4539;
+  --tool-line: #deded4;
+  --tool-muted: #535e55;
+  --tool-seed: #f6e7d2;
+}
+html { scroll-padding-top: 5rem; }
+body { background-color: var(--tool-paper); color: var(--tool-ink); }
+.k-header { background-color: var(--tool-paper); }
+:where(main) :is(a, button, summary, select, input, textarea):focus-visible {
+  outline: 3px solid #245ec3;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -394,5 +394,9 @@
   :where([data-fy-font="sticker"][data-fy-face="element"]), :where([data-fy-font="sticker"][data-fy-face="svg"]) {
     --fy-font-glow: drop-shadow(0.045em 0 0 #fff) drop-shadow(-0.045em 0 0 #fff) drop-shadow(0 0.045em 0 #fff) drop-shadow(0 -0.045em 0 #fff) drop-shadow(max(0.03em, 1.1px) max(0.05em, 1.1px) 0.02em rgb(60 20 40 / 35%));
   }
+  :where([data-fy-font="sticker"][data-fy-face="mixed"]) {
+    --fy-font-glow: drop-shadow(0.045em 0 0 #fff) drop-shadow(-0.045em 0 0 #fff) drop-shadow(0 0.045em 0 #fff) drop-shadow(0 -0.045em 0 #fff) drop-shadow(max(0.03em, 1.1px) max(0.05em, 1.1px) 0.02em rgb(60 20 40 / 35%));
+    text-shadow: none;
+  }
 }
 /* END GENERATED: scripts/build_looks.js */

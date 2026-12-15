@@ -124,6 +124,12 @@
   }
 
   main.addEventListener("click", event => {
+    if (event.target.closest("[data-answer-file]")) {
+      measureBar();
+      setLocation({topic:"export"});
+      show(document.getElementById("font-files"));
+      return;
+    }
     if (!event.target.closest("[data-maker-set], [data-maker-cell], [data-maker-done]")) return;
     const cell = main.querySelector('[data-maker-cell][aria-pressed="true"]');
     if (cell) {

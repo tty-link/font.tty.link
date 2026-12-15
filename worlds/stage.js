@@ -5,7 +5,6 @@
   const scenes = new Map();
   const FK = window.FontKku;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const names = { build:"조립", edit:"수정", make:"제작", express:"표현", use:"웹 활용" };
   const origins = {
     "ㄱ": [[10,10,90,90], "M10 10H90V90"],
     "ㄴ": [[10,10,90,90], "M10 10V90H90"],
@@ -19,14 +18,26 @@
   const square = Object.fromEntries(Object.entries(origins).map(([j, [box, path]]) => [j, { box, shapes:[path] }]));
   const rounded = { ...square, "ㅁ": { box: [10,10,90,90],
     shapes: ["M10 29Q10 10 29 10H71Q90 10 90 29V71Q90 90 71 90H29Q10 90 10 71Z"] } };
+  const minimal = {
+    "ㅡ": {box: [6,44,94,56], shapes:["M6 56Q37 45 94 44"]},
+    "ㅇ": {box: [9,7,92,92], shapes:["M61 9C13 0 -15 91 45 91C96 91 109 22 59 9"]}
+  };
+  const tilted = {...minimal, "ㅁ":{box:[8,10,90,86], shapes:["M29 14L90 10L72 86L8 80Z"]}};
+  const originals = new Map([["world-square", square], ["world-round", rounded], ["product-two", minimal], ["product-three", tilted]]);
   const boxOptions = { frame:"box", cap:"butt", join:"miter" };
 
+  function register(id, cells, options, width) {
+    if (sets.has(id)) return;
+    FK.registerJamo(id, cells, options);
+    sets.set(id, { cells, options, width });
+  }
   function setOf(id) {
     if (!sets.has(id)) {
-      if (id === "world-square" || id === "world-round") {
-        const cells = id === "world-square" ? square : rounded;
-        FK.registerJamo(id, cells, boxOptions);
-        sets.set(id, { cells, options:boxOptions, width:"0.116em" });
+      if (originals.has(id)) {
+        const cells = originals.get(id);
+        const hand = id.startsWith("product-");
+        const options = hand ? {frame:"box", cap:"round", join:"round"} : boxOptions;
+        register(id, cells, options, hand ? "0.091em" : "0.116em");
       } else {
         sets.set(id, FontKkuLandingSets.register(id));
       }
@@ -34,7 +45,7 @@
     return sets.get(id);
   }
 
-  function mount(root, world, settings, drawing) {
+  function mount(root, world, settings, drawing, onInk) {
     const find = selector => root.querySelector(selector);
     const frame = find(".wh-frame"), slot = find(".wh-letters"), act = find(".wh-action");
     const note = find(".wh-note"), extra = find(".wh-extra");
@@ -45,7 +56,7 @@
       const index = state[key];
       return Number.isInteger(index) && index >= 0 && index < items.length ? index : initial;
     }
-    let word, phrase, original, ink, usingSample, live = false;
+    let word, phrase, original, rawText, ink, usingSample, visible = false, entered = false;
     const animations = new Set();
 
     function listen(el, event, fn, options = {}) {
@@ -97,6 +108,7 @@
       FK.upgrade(letters);
       word = letters;
       ink = { set, width, color:options.color, seed:options.seed };
+      onInk({jamoSet:id, width, text:rawText, label:options.label});
       if (options.color) letters.style.color = options.color;
 
       return letters;
@@ -125,9 +137,26 @@
     ctx.setAction();
     const scene = scenes.get(world.id)(ctx);
     listen(act, "click", () => scene.action());
-    listen(document, "visibilitychange", () => {
-      if (document.hidden) cancel();
+    function syncStage() {
+      const active = visible && !document.hidden;
+      frame.toggleAttribute("data-stage-visible", active);
+      if (!active) return cancel();
+      if (!entered) {
+        entered = true;
+        scene.enter?.();
+      }
+    }
+    const view = "IntersectionObserver" in window && new IntersectionObserver(([entry]) => {
+      if (pending.signal.aborted) return;
+      visible = entry.isIntersecting;
+      syncStage();
     });
+    if (view) view.observe(frame);
+    else {
+      visible = true;
+      queueMicrotask(syncStage);
+    }
+    listen(document, "visibilitychange", syncStage);
     listen(reduce, "change", () => {
       cancel();
       // 운영체제 설정을 연 채로 바꿔도 동작 단추와 실제 효과가 일치해야 한다.
@@ -137,6 +166,7 @@
     function setText(text, raw) {
       usingSample = !text.trim();
       phrase = usingSample ? ctx.sample : text;
+      rawText = raw;
       original = raw || phrase;
       // 예문을 살펴보는 중에도 새 입력이 항상 우선한다.
       scene.render(true);
@@ -157,38 +187,20 @@
     listen(find(".wh-take"), "click", e => {
       if (!FontKkuSite.sendDrawing(ink.set.cells, ink.width, original)) {
         e.preventDefault();
-        find(".wh-problem").textContent = "브라우저에 그림을 임시 저장할 수 없어요. ‘더 해보기’에서 글꼴 코드를 복사해 주세요.";
+        find(".wh-problem").textContent = "브라우저에 그림을 임시 저장할 수 없어요. 글꼴 코드를 먼저 복사해 주세요.";
       }
     });
     return {
       setText,
-      enter(last) {
-        live = true;
-        if (!reduce.matches) {
-          const pieces = [...word.querySelectorAll('[part~="jamo"]')].slice(0, 30);
-          const rects = pieces.map(el => el.getBoundingClientRect());
-          pieces.forEach((el,i) => {
-            const a = last?.[i], b = rects[i];
-            const start = a ? (a.x - b.x) + "px " + (a.y - b.y) + "px" : "0 .25em";
-            animate(el, [{ translate:start, opacity:.05 }, { translate:"0 0", opacity:1 }],
-              {duration:360,delay:i*12,easing:"cubic-bezier(.22,1,.36,1)"});
-          });
-        }
-        scene.enter?.();
-      },
-      leave() {
-        if (reduce.matches || !live) return [];
-        return Array.from(word.querySelectorAll('[part~="jamo"]')).slice(0,30)
-          .map(el => el.getBoundingClientRect());
-      },
       snapshot: () => ({ ...state }),
       dispose() {
         if (pending.signal.aborted) return;
         pending.abort();
+        view?.disconnect();
         cancel();
         scene.dispose?.();
       }
     };
   }
-  window.WorldStage = { names, mount, setOf, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
+  window.WorldStage = { mount, setOf, register, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
 })();

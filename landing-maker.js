@@ -31,6 +31,7 @@
   var JONG = [""].concat("ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ".split(""));
   var BAR_VOWELS = "ㅗㅛㅜㅠㅡ";
   var DRAW_SET = "landing-draw";
+  var FLAT_SET = "landing-file-flat";
   var DRAFT_KEY = "font-kku:landing-draft";
   var DEFAULT_TEXT = "다람쥐 헌 쳇바퀴에 타고파";
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -313,7 +314,25 @@
   var drawTab = $('[data-maker-set="draw"]', maker);
   var pad = $("[data-maker-pad]", maker);
 
+  // AI의 원문 목록에는 상단 세 버튼 밖의 필체도 있다. 고른 답 하나만 탭에 더한다.
+  var extraTab;
   function selectTab(id) {
+    var extra = { "claude-marker-2": "마커 2", "claude-brush-1": "붓펜", "claude-balloon-1": "풍선 1" };
+    if (extraTab && extraTab.dataset.makerSet !== id) {
+      extraTab.remove();
+      tabs.splice(tabs.indexOf(extraTab), 1);
+      extraTab = null;
+    }
+    if (!tabs.some(function (tab) { return tab.dataset.makerSet === id; })) {
+      extraTab = document.createElement("button");
+      extraTab.type = "button";
+      extraTab.setAttribute("role", "tab");
+      extraTab.dataset.makerSet = id;
+      extraTab.dataset.makerExtra = "";
+      extraTab.textContent = extra[id] || ("AI " + (S.sets.indexOf(S.byId(id)) + 1));
+      drawTab.before(extraTab);
+      tabs.splice(tabs.indexOf(drawTab), 0, extraTab);
+    }
     tabs.forEach(function (tab) {
       var on = tab.getAttribute("data-maker-set") === id;
       tab.setAttribute("aria-selected", String(on));
@@ -440,8 +459,9 @@
     cancelStroke();
     state.selected = key;
     pad.hidden = false;
-    /* ㆍ는 본문 글꼴에서 가운뎃점(·)과 똑같아 보인다 — 이름으로 쓴다 */
-    padTitle.textContent = key === "ㆍ" ? "짧은 획 칸 — ㅏ와 ㅗ에 붙는 획" : key + " 칸";
+    var form = window.HandwritingPrinciples?.lookup(key);
+    padTitle.textContent = (form ? form.name + " " : "") + key + " 칸";
+    window.HandwritingPrinciples?.show($("#maker-lesson", maker), key);
     renderCells();
     renderPad();
     revealPad();
@@ -467,6 +487,12 @@
     var margin = 8;
     var by = 0;
     var cellsTop = cellsMount.getBoundingClientRect().top;
+    var padBottom = pad.getBoundingClientRect().bottom;
+    if (padBottom - cellsTop <= room - margin * 2 &&
+        (cellsTop < top || padBottom > window.innerHeight - margin)) {
+      jumpTo(window.scrollY + cellsTop - top - margin);
+      return;
+    }
     // 아래 장의 고정 탭에서 열면 그릴 칸도 선택할 수 있어야 한다.
     if (cellsTop < top && cv.bottom - cellsTop <= room - margin * 2) {
       jumpTo(window.scrollY + cellsTop - top - margin);
@@ -652,6 +678,12 @@
   });
 
   maker.addEventListener("click", function (event) {
+    var answer = event.target.closest("[data-answer-file]");
+    if (answer) {
+      var choice = answer.dataset.answerFile || $("[data-answer-host]").getAttribute("jamo-set");
+      if (S.byId(choice)) chooseSet(choice);
+      return;
+    }
     var tab = event.target.closest("[data-maker-set]");
     if (tab) {
       var id = tab.getAttribute("data-maker-set");
@@ -683,7 +715,7 @@
   }
 
   function runtimeUrl() {
-    return site && site.RUNTIME ? site.RUNTIME : "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js";
+    return site && site.RUNTIME ? site.RUNTIME : "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js";
   }
 
   /* 등록 코드 — 스크립트 두 줄(런타임 · registerJamo). 끝 모양은 히어로에서 고른 것 */
@@ -821,9 +853,14 @@
     FK.refresh(host, { text: previewText() });
     scheduleExamples();
     renderCount();
+    fileControls?.refresh();
   }
   form.addEventListener("submit", function (event) { event.preventDefault(); });
   window.FontKkuDemo.bindPhrase(input, applyText);
+  // 입력하지 않은 첫 예문도 '같은 문장으로 비교'를 누른 경우에만 건넨다.
+  $("[data-maker-compare]", maker).addEventListener("click", function () {
+    window.FontKkuDemo.savePhrase(heroText());
+  });
   if (input.value !== input.defaultValue) applyText();
   var examples = ["봄밤에 쓴 손편지", "반가워, 나의 한글!", "별빛 아래 걷는 우리", DEFAULT_TEXT];
   var example = 0;
@@ -1049,12 +1086,51 @@
     }
   }
 
+  // 파일에는 고른 그림의 윤곽만 담는다. 반듯한 획 끝은 화면의 CSS를 등록 옵션으로 옮긴다.
+  var fileNode = $("[data-font-files]", maker);
+  var fileControls;
+  if (fileNode) {
+    var fileLabel = $("[data-file-label]", maker);
+    var empty = $("[data-file-empty]", maker);
+    var signature;
+    function fileInput() {
+      return {
+        jamoSet: empty.hidden ? (state.cap === "butt" ? FLAT_SET : currentSet()) : null,
+        width: state.width,
+        text: input.value,
+        label: fileLabel.textContent,
+        revision: signature
+      };
+    }
+    if (window.FontKkuFiles) {
+      fileControls = window.FontKkuFiles.mount(fileNode, { read: fileInput });
+      $("[data-file-fallback]", maker).hidden = true;
+      $("[data-file-no-woff]", maker).hidden = typeof CompressionStream === "function";
+      window.addEventListener("pagehide", function (event) {
+        if (!event.persisted) fileControls.dispose();
+      });
+    }
+    window.FontKkuLanding.on(function (current) {
+      var hasCells = Object.keys(current.cells).length > 0;
+      empty.hidden = hasCells;
+      fileNode.hidden = !fileControls || !hasCells;
+      fileLabel.textContent = !hasCells ? "기본 획 예시" :
+        current.mode === "draw" ? "직접 그린 글씨" : tabLabel(current.source);
+      var revision = JSON.stringify([current.cells, current.cap]);
+      if (hasCells && current.cap === "butt" && revision !== signature) {
+        FK.registerJamo(FLAT_SET, current.cells, registerOptions());
+      }
+      signature = revision;
+      fileControls?.refresh();
+    });
+  }
+
   // 본문 견본은 조합이 끝나고 잠깐 쉰 뒤에만 바꿔, 첫 무대의 입력 반응을 늦추지 않는다.
   function scheduleExamples() {
     clearTimeout(exampleTimer);
     exampleTimer = setTimeout(function () {
       var text = previewText();
-      $$("[data-answer-host], [data-about-expression], [data-web-host]").forEach(function (node) {
+      $$("[data-answer-host], [data-about-expression], [data-web-host], [data-file-host]").forEach(function (node) {
         if (node.dataset.source !== text) FK.refresh(node, { text: text });
       });
       // ㅅ이 쓰이지 않는 문장이라면 ㅅ 변화가 보이는 원래 예문을 유지한다.
@@ -1064,6 +1140,8 @@
       if (fix && fix.dataset.source !== sample) FK.refresh(fix, { text: sample });
       $("[data-fix-example]").hidden = !!useText;
       $("[data-web-limit]").hidden = text === heroText();
+      $("[data-file-short]").hidden = text === heroText();
+      $("[data-file-blank]").hidden = !!input.value.trim();
       renderWeb(info());
     }, 140);
   }

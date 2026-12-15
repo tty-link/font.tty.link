@@ -17,8 +17,8 @@
  * (data-single)는 '더 보기' 뒤에 접는다. 카드는 모두 문서에 남아 옛 주소(#neon 등)가 닿으면 펼친다.
  * 조합기 상태는 주소 해시 #compose=…에 담겨 링크로 나눈다(꾸미기 창의 #kku=와 따로 논다).
  *
- * 글꼴 축의 첫 값은 글꼴을 비운 글(font "", 기본 세벌식)이다. 정본 fonts에는 없는 값이라 견본·코드에서는 font 속성을 빼고,
- * 한 줄 설치에는 sebul을 적는다 — 기본 세벌식도 sebul 글꼴 CSS 위에 짓는다(setup.md). 주소에는 font를 적지 않는다.
+ * 첫 값인 기본 세벌식은 선택기·견본·코드와 주소에 auto로 적는다. 예전 주소에서 글꼴을 비워도 같은 모양이다.
+ * 한 줄 설치에는 sebul을 적는다 — 기본 세벌식도 sebul 글꼴 CSS 위에 짓는다(setup.md).
  *
  * 쓰는 법: FontKkuThemesPage.init({ cdn, copyText, onFont }) — onFont(id)는 글꼴 견본 행으로. */
 (function () {
@@ -37,7 +37,7 @@
   /* 글꼴 = 글꼴 모양 × 재료(용어집). 글꼴을 비운 글이 세벌식(sebul-cases-v1), jikgyeol이 직결식(sebul-fixed-v1)이고, 이름을
    * 밝힌 나머지는 그 글꼴 CSS의 자기 모양인 네모꼴이다(FontKku.fontInfo(host).layout이 null). 그림 자소판 재료는 글꼴 모양을
    * 따로 받지 않고 자소판에 맞춘 자기 자리로 그린다. 정본 fonts의 structure·desc는 옛 말(짜임·배치)을 써서 화면에는 이 이름을 쓴다. */
-  var DEFAULT_NAME = "세벌식";
+  var DEFAULT_NAME = window.FontKkuFontNames.name("auto");
   var SHAPES = {
     cases: { name: "세벌식", layout: "sebul-cases-v1" },
     fixed: { name: "직결식", layout: "sebul-fixed-v1" },
@@ -91,13 +91,13 @@
   // ── 글꼴 모양과 재료 ───────────────────────────────────
 
   function shapeOf(id) {
-    if (!id) return SHAPES.cases;
+    if (!id || id === "auto") return SHAPES.cases;
     return id === "jikgyeol" ? SHAPES.fixed : SHAPES.square;
   }
 
   /* 재료 이름 — 정본에 없는 글꼴(옛 꾸러미 글꼴)은 부르는 쪽이 정한다. */
   function materialOf(id) {
-    if (!id) return "원소 획";
+    if (!id || id === "auto") return "원소 획";
     var font = T.fonts[id];
     if (!font) return "";
     return font.group === "system" ? "원소 획" : "그림 자소판";
@@ -123,7 +123,7 @@
 
   /* 글꼴이 권하는 바탕(정본 fonts[id].tone) — 꾸밈 없이 그 글꼴을 고르면 이 바탕이 기본이다. 기본 세벌식은 sebul의 바탕. */
   function fontTone(id) {
-    var font = T.fonts[id || "sebul"];
+    var font = T.fonts[id && id !== "auto" ? id : "sebul"];
     return (font && font.tone) || "light";
   }
 
@@ -153,7 +153,9 @@
   function sanitize(raw) {
     var s = defaultState();
     if (!raw) return s;
-    if (has(T.fonts, raw.font)) s.font = raw.font;
+    // 예전 해시의 빈 값과 새 선택기의 auto는 같은 기본 모양이다. 내부 상태는 예전과 같이 빈 값으로 둔다.
+    var id = typeof raw.font === "string" ? window.FontKkuFontNames.canonical(raw.font) : "auto";
+    if (has(T.fonts, id)) s.font = id;
     if (has(T.looks, raw.look)) s.look = raw.look;
     s.vary = (raw.vary || []).filter(function (id, i, list) {
       return has(T.variations, id) && list.indexOf(id) === i;
@@ -235,9 +237,9 @@
 
   // ── 코드 ───────────────────────────────────────────────
 
-  /* 바탕 요소 속성. 견본과 코드가 같은 문자열을 쓴다. 기본 세벌식이면 font를 적지 않는다. */
+  /* 바탕 요소 속성. 기본 세벌식은 auto로 보이고 설치 목록에는 sebul을 적는다. */
   function hostAttrs(recipe, size) {
-    var out = recipe.font ? ' font="' + esc(recipe.font) + '"' : "";
+    var out = ' font="' + esc(recipe.font || "auto") + '"';
     if (recipe.jamoSet) out += ' jamo-set="' + esc(recipe.jamoSet) + '"';
     if (recipe.classes.length) out += ' class="' + esc(recipe.classes.join(" ")) + '"';
     if (recipe.seed) out += ' seed="' + esc(recipe.seed) + '"';
@@ -275,7 +277,7 @@
   // ── 축 이름 ────────────────────────────────────────────
 
   function fontLabel(id) {
-    if (!id) return DEFAULT_NAME + " (기본)";
+    if (!id || id === "auto") return DEFAULT_NAME;
     var font = T.fonts[id];
     return font ? font.name : id;
   }
@@ -303,8 +305,10 @@
     return name;
   }
 
-  function badges(recipe, s) {
-    return axisValues(recipe, s).map(function (item) {
+  function badges(recipe, s, original) {
+    var values = axisValues(recipe, s);
+    if (original) values[0] = { axis: "font", value: "기기 글꼴" };
+    return values.map(function (item) {
       return '<div data-axis="' + item.axis + '"' + (item.title ? ' title="' + esc(item.title) + '"' : "") + ">" +
         "<dt>" + axisName(item.axis) + "</dt><dd>" + esc(item.value) + "</dd></div>";
     }).join("");
@@ -369,7 +373,7 @@
 
   /* 한 줄 소개 — 테마에 없으면 꾸밈의 소개, 꾸밈도 없으면 글꼴의 획 표현이나 글꼴 모양·재료로. */
   function themeSummary(theme) {
-    if (theme.summary) return theme.summary;
+    if (theme.summary && !theme.shortcut) return theme.summary;
     if (theme.look && T.looks[theme.look]) return T.looks[theme.look].summary;
     var font = T.fonts[theme.font];
     if (!font) return "";
@@ -400,11 +404,12 @@
       (themeSummary(theme) ? '<p class="ft-card-summary">' + esc(themeSummary(theme)) + "</p>" : "") +
       '<dl class="ft-badges">' + badges(recipe, s) + "</dl>" +
       (theme.use ? '<p class="ft-card-use">어울리는 곳 · ' + esc(theme.use) + "</p>" : "") +
-      (theme.shortcut ? '<p class="ft-card-short">꾸러미 글꼴 한 장으로도 같은 칠(획은 기기 한글 글꼴): <code>font="' + theme.shortcut + '"</code> ' +
-        '<button type="button" class="ft-link-btn" data-theme-copy-short="' + id + '">그 코드 복사</button></p>' : "") +
+      (theme.shortcut ? '<p class="ft-card-short">꾸러미 <code>font="' + theme.shortcut + '"</code>는 기기 한글 글꼴에 같은 칠을 입힙니다. ' +
+        '<button type="button" class="ft-link-btn" data-theme-original="' + id + '">꾸러미 보기</button></p>' : "") +
       '<div class="ft-card-actions">' +
       '<button type="button" class="k-btn k-btn--small k-btn--primary" data-theme-open="' + id + '">조합기에서 열기</button>' +
       '<button type="button" class="k-btn k-btn--small" data-theme-copy="' + id + '">코드 복사</button>' +
+      (theme.shortcut ? '<button type="button" class="k-btn k-btn--small" data-theme-copy-short="' + id + '" hidden>꾸러미 코드 복사</button>' : "") +
       "</div></div></article>";
   }
 
@@ -412,9 +417,25 @@
     var id = stage.getAttribute("data-theme-stage");
     var recipe = T.recipes[id] || recipeOf(themeState(id));
     if (window.FontKkuFx) window.FontKkuFx.unbind(stage);
-    stage.innerHTML = "<font-kku" + hostAttrs(recipe, "clamp(30px, 3.6vw, 42px)") + ">" +
+    // 꾸러미의 재료는 기기 글꼴이다. 원소 획 위에 꾸밈을 얹는 테마와 구분한다.
+    var preview = stage.hasAttribute("data-original") ? { font: T.themes[id].shortcut, classes: [] } : recipe;
+    stage.innerHTML = "<font-kku" + hostAttrs(preview, "clamp(30px, 3.6vw, 42px)") + ">" +
       esc(galleryText() || T.themes[id].name) + "</font-kku>";
     stage.setAttribute("data-rendered", "true");
+  }
+
+  function showOriginal(card, original) {
+    var toggle = $("[data-theme-original]", card);
+    if (!toggle) return;
+    var stage = $("[data-theme-stage]", card);
+    stage.toggleAttribute("data-original", original);
+    toggle.textContent = original ? "원소 획 테마 보기" : "꾸러미 보기";
+    var id = card.dataset.themeCard;
+    $(".ft-badges", card).innerHTML = badges(T.recipes[id], themeState(id), original);
+    $("[data-theme-open]", card).hidden = original;
+    $("[data-theme-copy]", card).hidden = original;
+    $("[data-theme-copy-short]", card).hidden = !original;
+    if (stage.hasAttribute("data-rendered")) renderCardSample(stage);
   }
 
   var cardObserver = null;
@@ -490,10 +511,13 @@
     if (!id || /=/.test(id)) return;
     var target = document.getElementById(id);
     var card = target && target.closest && target.closest("[data-theme-card]");
-    if (!card || !card.hidden) return;
-    galleryOpen = true;
-    applyFilter("all");
-    requestAnimationFrame(function () { target.scrollIntoView({ block: "start" }); });
+    if (!card) return;
+    showOriginal(card, id === T.themes[card.dataset.themeCard].shortcut);
+    if (card.hidden) {
+      galleryOpen = true;
+      applyFilter("all");
+    }
+    requestAnimationFrame(function () { card.scrollIntoView({ block: "start" }); });
   }
 
   function renderGallery() {
@@ -541,8 +565,8 @@
     FONT_GROUPS.forEach(function (group) {
       var ids = Object.keys(T.fonts).filter(function (id) { return T.fonts[id].group === group.id; });
       if (!ids.length) return;
-      // 원소 획 무리의 맨 앞은 글꼴을 비운 기본 세벌식(값 "")
-      if (group.id === "system") ids.unshift("");
+      // 원소 획 무리의 맨 앞은 기본 세벌식
+      if (group.id === "system") ids.unshift("auto");
       html += '<div class="ft-group"><p class="ft-group-name">' + group.name + " <small>" + group.note + "</small></p><div class=\"ft-opts\">" +
         ids.map(function (id) {
           return option("radio", "font", id, fontLabel(id), false, { sample: fontSample(id), title: describeFont(id) });
@@ -608,7 +632,7 @@
         input.checked = Array.isArray(value) ? value.indexOf(input.value) !== -1 : input.value === value;
       });
     }
-    check("font", compose.font);
+    check("font", compose.font || "auto");
     check("look", compose.look);
     check("vary", compose.vary);
     check("seed", compose.seed);
@@ -630,7 +654,7 @@
     }
     var fontInput = $('input[name="font"]:checked', form);
     var next = {
-      // 조합기 목록에 없는 글꼴(옛 링크의 출발용 자소판)이면 고른 칸이 없다 — 그 글꼴을 그대로 둔다. 기본 세벌식의 값은 ""
+      // 조합기 목록에 없는 글꼴(옛 링크의 출발용 자소판)이면 고른 칸이 없다 — 그 글꼴을 그대로 둔다.
       font: fontInput ? fontInput.value : compose.font,
       look: picked("look"),
       vary: $$('input[name="vary"]:checked', form).map(function (input) { return input.value; }),
@@ -694,7 +718,7 @@
     var recipe = recipeOf(s);
     var text = s.text.trim() || DEFAULT_TEXT;
     stopController();
-    setAttr(composeHost, "font", recipe.font || null);
+    setAttr(composeHost, "font", recipe.font || "auto");
     setAttr(composeHost, "jamo-set", recipe.jamoSet || null);
     composeHost.className = recipe.classes.join(" ");
     if (!composeHost.className) composeHost.removeAttribute("class");
@@ -735,8 +759,7 @@
 
   function encodeState(s) {
     var params = new URLSearchParams();
-    // 기본 세벌식은 적지 않는다 — font가 없는 링크는 기본으로 연다(전에는 늘 font를 적었다)
-    if (s.font) params.set("font", s.font);
+    params.set("font", s.font || "auto");
     if (s.look) params.set("look", s.look);
     if (s.vary.length) params.set("vary", s.vary.join(","));
     if (s.seed !== "off") params.set("seed", s.seed === "auto" ? "auto" : s.seedValue);
@@ -839,6 +862,15 @@
         var delta = target.getBoundingClientRect().top - before;
         if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
       }
+      return;
+    }
+    if (target.hasAttribute("data-theme-original")) {
+      var card = target.closest("[data-theme-card]");
+      var original = !card.querySelector("[data-original]");
+      showOriginal(card, original);
+      var anchor = original ? T.themes[card.dataset.themeCard].shortcut : card.id;
+      clearTimeout(hashTimer);
+      history.replaceState(history.state, "", "#" + anchor);
       return;
     }
     if (target.hasAttribute("data-theme-open")) {
@@ -968,6 +1000,7 @@
     if (!restoreFromHash()) renderCompose({ hash: false });
     revealHashTarget();
     window.addEventListener("hashchange", function () {
+      clearTimeout(hashTimer);
       restoreFromHash();
       revealHashTarget();
     });

@@ -191,3 +191,97 @@
     overflow-x: auto;
   }
 }
+
+/* 문장이나 이력을 손대지 않고 두 글자를 나란히 비교한다. */
+/* 접힌 details 안에서도 레이아웃을 읽으면 Chromium이 단추의 사각형을 만들 수 있다. */
+.studio-composition:not([open]) > .studio-composition-actions { display: none; }
+.studio-composition-actions,
+.studio-splits header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.studio-composition-actions p { flex: 1 1 220px; }
+.studio-composition-actions button,
+.studio-splits button,
+.studio-splits select {
+  border: 1px solid var(--studio-border-strong);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border-radius: var(--studio-radius-sm);
+  padding: 7px 12px;
+  font: 600 14px/1.45 var(--studio-sans);
+  min-height: 40px;
+  cursor: pointer;
+}
+.studio-composition-actions button:hover,
+.studio-splits button:hover { background: var(--studio-surface-muted); }
+.studio-composition-actions button:focus-visible,
+.studio-splits :focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 2px; }
+.studio-splits {
+  width: min(600px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  border-radius: var(--studio-radius-lg);
+  color: var(--studio-ink);
+  box-shadow: var(--studio-shadow-lg);
+  font: 14px/1.55 var(--studio-sans);
+  overscroll-behavior: contain;
+}
+.studio-splits::backdrop { background: rgba(28, 26, 22, .42); }
+.studio-splits h2,
+.studio-splits h3,
+.studio-splits p { margin: 0; }
+.studio-splits h2 { font-size: 20px; }
+.studio-splits h3 { font-size: 14px; }
+.studio-splits p { color: var(--studio-muted); overflow-wrap: anywhere; }
+.studio-splits [data-splits-alert] { color: var(--studio-accent); margin-top: 12px; }
+.studio-splits-controls,
+.studio-splits-pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 16px 0;
+}
+.studio-splits-controls label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.studio-splits-controls select { width: 100%; min-width: 0; }
+.studio-splits-pair section {
+  padding: 14px;
+  border: 1px solid var(--studio-border);
+  border-radius: 12px;
+  text-align: center;
+}
+.studio-splits-pair [data-splits-side="sample"] {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent-soft);
+}
+.studio-splits-stage {
+  display: grid;
+  min-height: 128px;
+  place-content: center;
+  overflow: hidden;
+}
+.studio-splits-pair strong { font-size: 17px; }
+.studio-splits-pair p { font-size: 13px; margin-top: 4px; }
+.studio-splits-pair [data-splits-why] { color: var(--studio-ink); white-space: pre-line; }
+.studio-splits summary { cursor: pointer; font-weight: 600; }
+.studio-splits details .studio-splits-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
+@media (max-width: 500px) {
+  .studio-splits { padding: 14px; }
+  .studio-splits-controls,
+  .studio-splits-pair { gap: 6px; }
+  .studio-splits-pair section { padding: 10px 6px; }
+  .studio-splits-pair strong { font-size: 15px; }
+  .studio-splits select,
+  .studio-splits button,
+  .studio-composition-actions button { min-height: 44px; padding-inline: 8px; }
+  .studio-splits details .studio-splits-controls { grid-template-columns: 1fr; }
+  .studio-splits details label { grid-template-columns: 5em 1fr; align-items: center; }
+}

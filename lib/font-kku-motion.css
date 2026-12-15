@@ -136,7 +136,8 @@
   /* 꾸밈(kku-look-*)이 걸린 바탕 요소는 런타임이 찍는 data-fy-look으로 고른다 — [class*="kku-look-"] 뒤에 자손 결합자가 오면
    * Chromium은 페이지 어디서든 class가 바뀔 때마다 그 아래 [part] 노드를 모두 다시 계산했다(홈 장 닫기 body class 하나에 자모
    * 9,105개, 77ms — 홈 세션 2026-10-22). */
-  :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-glow], [data-fy-face="element"], [data-fy-face="svg"], [data-fy-look]) :where([part~="jamo"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-glow], [data-fy-face="element"], [data-fy-face="svg"], [data-fy-face="mixed"], [data-fy-look]) :where([part~="jamo"]),
+  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-glow], [data-fy-look]) :where([part~="jamo"]:is([data-fy-node-face="device"], [data-fy-node-face="mixed"])) {
     background-image: var(--kku-shine-paint);
     -webkit-background-clip: text;
     background-clip: text;
@@ -145,7 +146,11 @@
      * 칠한다(세 엔진 모두 오리는 모양에 획이 든다). 그대로 두면 보정이 굵은 막대(기기 글꼴 재료의 ㅗ·ㅜ)는 띠가 보이지 않는다 */
     -webkit-text-stroke-color: transparent;
   }
-  :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material]):is([data-fy-look], [data-fy-glow]) :where([part~="jamo"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-face="mixed"]):is([data-fy-look], [data-fy-glow]) :where([part~="jamo"]) {
+    animation-name: kku-shine-glint;
+  }
+  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"][data-fy-look]:not([data-fy-material]) :where([part~="jamo"]),
+  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"][data-fy-glow]:not([data-fy-material]) :where([part~="jamo"][data-fy-node-face="device"]) {
     animation-name: kku-shine-glint;
   }
   /* 꾸밈이 고른 글자 단위 shine(--kku-look-shine-glyph — spec/themes.json 꾸밈 shine.glyph). 외곽선처럼 속이 거의 흰
@@ -167,6 +172,9 @@
     -webkit-text-stroke-color: revert-layer;
     animation-name: kku-shine-glint;
   }
+  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-look]):is([data-fy-font="blueprint"], [data-fy-font="geumbak"], [data-fy-font="glitch"], [data-fy-font="neon"], [data-fy-font="retro"], [data-fy-font="riso"], [data-fy-font="sticker"]) :where([part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"], [data-fy-node-face="sprite"])) {
+    animation-name: kku-shine;
+  }
   :where([data-fy-font="glitch"]) { --kku-shine-tone: rgb(0 236 255); }
   :where([data-fy-font="chalk"]) { --kku-shine-tone: #ffd84a; }
   /* END GENERATED: scripts/build_looks.js */
@@ -175,7 +183,8 @@
     /* 띠 자리를 자모 노드에서 길이로 바꿔 물려준다(축 길이 = 전진폭·sin115° + 1em·|cos115°|). --kku-shine-mix는
      * 띠가 자모 가운데에 가까운 정도(가운데 70% — 끝까지 섞으면 흰 바탕에서 글자가 사라져 보인다). 낱자(ㅋㅋ)는
      * 기기 글꼴처럼 움직이지 않고 같은 칠만 받는다. */
-    :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"], [data-fy-material="vector"]) :where([part~="jamo"], [part="content"][data-fy-standalone]) {
+    :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"], [data-fy-material="vector"]) :where([part~="jamo"], [part="content"][data-fy-standalone]),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material]) :where([part~="jamo"], [part="content"][data-fy-standalone]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) {
       --kku-shine-len: calc(var(--fy-face-width, 1em) * 0.9063 + 0.4226em);
       --kku-shine-pos: calc(var(--kku-shine-at) * var(--kku-shine-len));
       --kku-shine-half: calc(var(--kku-shine-len) * 0.26);
@@ -185,7 +194,8 @@
     /* 마디: (x, y)에서 θ만큼 돈 상자의 그라데이션(115° − θ) 줄 위 띠 자리는
      * S − (x, y)·u + (w·|sin| + t·|cos|)/2 − (w/2 − s·d)·sin. 칠 변수는 이 상자에서만 바꾼다 — 그림을 품은
      * 상자는 자식 SVG 획이 그라데이션을 받지 못한다. */
-    :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"]):not([data-fy-material], [data-fy-look]) :where([part="element"][data-element="line"]:not([data-element-drawing])) {
+    :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"]):not([data-fy-material], [data-fy-look]) :where([part="element"][data-element="line"]:not([data-element-drawing])),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-look]) :where([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) :where([part="element"][data-element="line"]:not([data-element-drawing])) {
       --kku-shine-a: calc(115deg - var(--fy-el-angle, 0deg));
       --kku-shine-w: calc(var(--fy-el-len) + (var(--fy-el-s) + var(--fy-el-e)) * var(--fy-el-d));
       --kku-shine-g: calc(var(--kku-shine-pos) - var(--fy-el-x) * 0.9063 - var(--fy-el-y) * 0.4226
@@ -198,7 +208,8 @@
         var(--kku-shine-base) calc(var(--kku-shine-g) + var(--kku-shine-half)));
     }
     /* 고리: 테두리를 비우고 테두리 상자에 띠를 칠한 뒤 안쪽(padding 상자)을 마스크로 덜어 낸다 */
-    :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"]):not([data-fy-material], [data-fy-look]) :where([part="element"][data-element="ring"]:not([data-element-drawing])) {
+    :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"]):not([data-fy-material], [data-fy-look]) :where([part="element"][data-element="ring"]:not([data-element-drawing])),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-look]) :where([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) :where([part="element"][data-element="ring"]:not([data-element-drawing])) {
       --kku-shine-g: calc(var(--kku-shine-pos)
         - (var(--fy-el-cx) - var(--fy-el-rx) - var(--fy-el-tx) / 2) * 0.9063
         - (var(--fy-el-cy) - var(--fy-el-ry) - var(--fy-el-ty) / 2) * 0.4226);
@@ -210,7 +221,9 @@
       mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box;
     }
     /* 그림 획: SVG 재료는 칠 변수로, 벡터 자소는 글자 색으로 번쩍인다 */
-    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="svg"]:not([data-fy-material], [data-fy-look]) :where([part="element"] > [part="vector"]) {
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="svg"]:not([data-fy-material], [data-fy-look]) :where([part="element"] > [part="vector"]),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="element"]:not([data-fy-material], [data-fy-look]) :where([part="element"] > [part="vector"]),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-look]) :where([data-fy-node-face="svg"], [data-fy-node-face="mixed"]) :where([part="element"] > [part="vector"]) {
       --fy-element-fill: color-mix(in srgb, var(--kku-shine-base), var(--kku-shine-color, var(--kku-shine-tone, #fff8de)) var(--kku-shine-mix));
     }
     :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-material="vector"] :where([data-fy-vector-cell] > [part="vector"]) {

@@ -1,7 +1,7 @@
 {
   "id": "museum",
   "name": "한글 박물관",
-  "description": "점과 선을 따라 한글이 만들어지는 원리를 읽습니다.",
+  "description": "내가 그린 ㅁ 하나가 ‘엄마 고마워’ 세 곳에 남습니다.",
   "order": 70,
   "category": [
     "아트",
@@ -12,15 +12,16 @@
     "make",
     "edit",
     "use",
-    "express"
+    "express",
+    "export"
   ],
   "lead": "build",
   "appearance": "light",
   "releasedOn": "2026-12-12",
   "status": "published",
   "aliases": [],
-  "title": "작은 점에서\n한글 한 벌까지",
-  "intro": "폰꾸는 점과 선을 담은 여덟 칸으로 한글 글꼴을 만들어요. ㆍ가 어떻게 ㅏ와 ㅗ가 될까요?",
+  "title": "한 장의 편지에서",
+  "intro": "내가 그린 ㅁ 하나가 ‘엄마 고마워’ 세 곳에 남습니다.",
   "action": "여덟 칸 펼치기",
   "colors": [
     "#f1ebdc",
@@ -28,5 +29,6 @@
     "#a02b19",
     "#637854",
     "#d3cdb6"
-  ]
+  ],
+  "teaser": "엄마"
 }

@@ -1,14 +1,229 @@
 # 붙이기 — 스크립트 한 줄과 속성
 
-목차: [SKILL.md](https://font.tty.link/lib/skill/SKILL.md)
+[목차](https://font.tty.link/lib/skill/SKILL.md) · [입력으로 제목 바꾸기](#입력으로-제목-바꾸기) · [npm 프로젝트](#npm--번들러) · [작업실 삽입](#내-앱에-작업실-붙이기)
 
 ## 스크립트 한 줄
 
 `<head>`나 `<body>` 끝에 넣는다. `data-fonts`에 첫 화면에 보이는 글꼴 이름을 공백으로 나열하면 런타임이 기본 CSS와 그 글꼴 CSS를 처음부터 불러온다. 나열하지 않은 글꼴은 그 글꼴을 쓰는 요소가 화면 가까이 올 때 런타임이 CSS 한 장씩 받는다(필요할 때 받기).
 
+<!-- example: title-minimal -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/font-kku.min.js" data-fonts="neon sticker"></script>
+<meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul"></script>
+<h1 class="font-kku" data-size="56">봄날</h1>
 ```
+
+## 입력으로 제목 바꾸기
+
+아래를 `index.html`로 저장해 인터넷이 연결된 브라우저에서 연다. ‘마음과 값’을 입력하면 화면과 탭 제목이 같이 바뀐다. 입력을 지우면 ‘봄날’로 돌아온다.
+
+<!-- example: title-cdn -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봄날</title>
+<style>
+  body { display: grid; justify-items: center; margin: 12vh 1rem; color: #245343; background: #fffbf2; }
+  h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  input { font: inherit; padding: .5em; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul"></script>
+<h1 class="font-kku" data-size="56" data-wrap-unit="glyph">봄날</h1>
+<label>제목 입력 <input placeholder="예) 마음과 값"></label>
+<script>
+  const title = document.querySelector("h1");
+  const input = document.querySelector("input");
+  const initial = document.title;
+  title.addEventListener("font-kku:loaderror", event => console.warn(event.detail.url));
+  window.addEventListener("load", () => {
+    const ready = window.FontKku?.fontInfo(title)?.loaded;
+    const plain = ready ? null : document.createElement("h1");
+    if (plain) title.replaceWith(plain);
+    function update() {
+      const text = input.value.trim() || initial;
+      document.title = text;
+      if (plain) plain.textContent = text;
+      else FontKku.refresh(title, { text });
+    }
+    if (!ready || input.value) update();
+    input.addEventListener("input", update);
+  });
+</script>
+</html>
+```
+
+`data-fonts="sebul"`은 CSS를 미리 받는다. 제목의 글꼴은 따로 고른다. 위처럼 생략하거나 `data-font="auto"`를 쓰면 기본 세벌식이고, `data-font="sebul"`을 쓰면 네모꼴이다. 전용 태그에서는 `font="auto"`와 `font="sebul"`이다.
+
+## npm / 번들러
+
+Node.js 18 이상과 npm을 쓴다. 빈 폴더에서 사용할 판을 고정해 설치한다. 예제에서는 esbuild로 브라우저용 JS와 CSS를 만든다.
+
+<!-- example: title-install -->
+```sh
+npm init -y
+npm install --save-exact @tty.link/font-kku@0.1.6
+npm install --save-dev --save-exact esbuild@0.25.12
+mkdir public
+```
+
+**`public/index.html`**에 제목과 입력창을 놓는다. JS에서 가져온 CSS는 별도 파일로 나오므로 `<link>`를 꼭 넣는다.
+
+<!-- example: title-html -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봄날</title>
+<style>
+  body { display: grid; justify-items: center; margin: 12vh 1rem; color: #245343; background: #fffbf2; }
+  h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  input { font: inherit; padding: .5em; }
+</style>
+<link rel="stylesheet" href="./main.css">
+<script type="module" src="./main.js"></script>
+<h1 class="font-kku" data-size="56" data-wrap-unit="glyph">봄날</h1>
+<label>제목 입력 <input placeholder="예) 마음과 값"></label>
+</html>
+```
+
+**`main.js`**는 `package.json` 옆에 둔다. 모듈이 문서 준비 후 실행되면 폰꾸가 제목을 찾아 그린다.
+
+<!-- example: title-js -->
+```js
+import FontKku from "@tty.link/font-kku";
+import "@tty.link/font-kku/font-kku.css";
+import "@tty.link/font-kku/profiles/sebul.css";
+
+const title = document.querySelector("h1");
+const input = document.querySelector("input");
+const initial = document.title;
+input.addEventListener("input", () => {
+  const text = input.value.trim() || initial;
+  document.title = text;
+  FontKku.refresh(title, { text });
+});
+```
+
+아래 명령을 실행하고 [제목 페이지](http://127.0.0.1:8000/)를 연다. 코드를 바꾸면 Ctrl+C로 서버를 끄고 두 명령을 다시 실행한다.
+
+<!-- example: title-run -->
+```sh
+npx esbuild main.js --bundle --format=esm --loader:.svg=file --outdir=public
+npx esbuild --servedir=public --serve=127.0.0.1:8000
+```
+
+**나중에 문구를 추가하려면** 위 `main.js` 끝에 아래를 붙인다. `<font-kku>`는 연결될 때 자동으로 그려진다. 나중에 만든 `.font-kku`에는 `upgrade`를 호출한다. 그림 자소 글꼴은 CSS가 참조하는 그림까지 필요하다. 위 `--loader:.svg=file`이 자소판을 복사하고 CSS의 상대 주소를 맞춘다. 배포할 때는 `public/` 안의 그림도 함께 옮긴다.
+
+<!-- example: title-late -->
+```js
+import "@tty.link/font-kku/profiles/pixel.css";
+
+const note = document.createElement("p");
+note.className = "font-kku";
+note.dataset.font = "pixel";
+note.textContent = "오늘의 문장";
+document.body.append(note);
+FontKku.upgrade(note);
+```
+
+**문제가 생기면** 먼저 개발자 도구에서 JS와 두 CSS의 경로를 확인한다. npm 예제에서는 두 CSS가 `main.css`로 합쳐진다. 원문은 `title.dataset.source`, 실제 글꼴과 재료는 `FontKku.fontInfo(title)`로 본다. `loaded`가 `false`이면 글꼴 CSS를 확인한다. 그린 뒤 `textContent`에는 자모까지 섞인다. 일반 스크립트 예제는 런타임이나 CSS를 받지 못하면 일반 제목으로 원문을 표시한다. 자동으로 받는 글꼴의 오류는 해당 요소의 `font-kku:loaderror` 이벤트에서 `event.detail.url`로 확인할 수 있다.
+
+## 내 앱에 작업실 붙이기
+
+작업실은 별도 문서를 여는 선택 기능이다. **JS만 묶으면 작업실의 `index.html`과 CSS가 빠진다.** 아래는 빈 폴더에서 시작해 `/editor/`에 붙이는 예이다. 서버에는 `public/`만 올린다.
+
+<!-- example: studio-install -->
+```sh
+npm init -y
+npm install --save-exact @tty.link/font-kku@0.1.6
+npm install --save-dev --save-exact esbuild@0.25.12
+mkdir -p public/editor
+```
+
+**`copy-studio.mjs`**를 `package.json` 옆에 둔다. 작업실이 나중에 여는 자소판, 검수와 내보내기 도구도 같은 상대 경로를 쓴다.
+
+<!-- example: studio-copy -->
+```js
+import { cpSync } from "node:fs";
+import { basename } from "node:path";
+
+const skip = new Set(["README.md", "index.js", "mount.js", "font-kku-publish-check.js"]);
+const src = "node_modules/@tty.link/font-kku";
+for (const file of [
+  "studio", "authoring", "profiles", "spec/fonts.json",
+  "font-kku.js", "font-kku.css", "font-kku-looks.css", "font-kku-export.js", "font-kku-device.js",
+  "LICENSE", "THIRD_PARTY_NOTICES.md"
+]) {
+  cpSync(src + "/" + file, "public/editor/kku/" + file, {
+    recursive: true,
+    filter: path => !skip.has(basename(path)) && !/\.(mjs|ts|mts)$/.test(path)
+  });
+}
+```
+
+**`public/editor/index.html`**에 작업실을 넣을 자리와 두 버튼을 둔다.
+
+<!-- example: studio-html -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 글꼴 작업실</title>
+<button id="save" disabled>편집 원본 저장</button>
+<button id="close" disabled>작업실 닫기</button>
+<div id="editor"></div>
+<script type="module" src="./editor.js"></script>
+</html>
+```
+
+**`editor.js`**를 `package.json` 옆에 둔다. `studioUrl`은 사용자가 열 HTML 기준이다. 서로 다른 작업에는 서로 다른 `draftKey`를 주어 브라우저 초안을 분리한다. 이 예제는 새 작업용이다. 원본을 다시 열 때는 `setText` 대신 `await studio.loadProject(pkg)`로 읽어 온 묶음을 넘긴다.
+
+<!-- example: studio-js -->
+```js
+import { mount } from "@tty.link/font-kku/studio";
+
+export const studio = mount(document.querySelector("#editor"), {
+  studioUrl: "./kku/studio/index.html",
+  draftKey: "my-app:spring"
+});
+await studio.ready;
+await studio.setText("마음과 값");
+
+const save = document.querySelector("#save");
+const close = document.querySelector("#close");
+save.disabled = close.disabled = false;
+save.onclick = async () => {
+  const pkg = await studio.exportPackage();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(pkg)], { type: "application/json" }));
+  link.download = pkg.manifest.id + ".font-kku.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+close.onclick = () => {
+  studio.destroy();
+  save.disabled = close.disabled = true;
+};
+```
+
+아래 명령을 실행하고 [삽입한 작업실](http://127.0.0.1:8000/editor/)을 연다. ‘마음과 값’이 보이면 **편집 원본 저장**을 누른다. 파일을 확인한 뒤 **작업실 닫기**를 누르면 프레임과 연결이 해제된다.
+
+<!-- example: studio-run -->
+```sh
+node copy-studio.mjs
+npx esbuild editor.js --bundle --format=esm --outdir=public/editor
+npx esbuild --servedir=public --serve=127.0.0.1:8000
+```
+
+`--format=esm`은 삽입 모듈이 쓰는 `import.meta.url`과 최상위 `await`를 유지한다. 문서가 열리지 않으면 먼저 `/editor/kku/studio/index.html`과 `/editor/kku/spec/fonts.json`을 확인한다. `exportPackage()`는 편집용 묶음을 돌려준다. TTF는 작업실에서 별도로 받는다.
+
+작업실에서 그림을 넣고 파일을 받는 법은 [draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)를 본다.
+
+## 스크립트 옵션
 
 | 스크립트 속성 | 하는 일 |
 |---|---|
@@ -67,7 +282,7 @@
 ## 동적으로 바꾸거나 다시 받을 때
 
 - `<font-kku>`는 `host.setAttribute("size", "48")`, 클래스 방식은 `host.dataset.size = "48"`로 크기를 바꾼다. 자동으로 반영되므로 바로 뒤에 `refresh()`를 추가하지 않는다. 원문·글꼴·깊이·해석된 씨앗값이 같으면 기존 자모 요소를 재사용한다.
-- 글을 바꿀 때는 바탕 요소의 `textContent`에 새 글을 넣으면 다시 그린다. 그린 뒤의 `textContent`에는 자모가 섞여 있으므로, 지금 글을 읽을 때는 런타임이 적어 둔 `data-source` 속성을 읽는다.
+- 글을 바꿀 때는 `FontKku.refresh(host, { text: "새 글" })`로 바로 그리거나, 바탕 요소의 `textContent`에 새 글을 넣어 자동으로 갱신한다. 그린 뒤의 `textContent`에는 자모가 섞여 있으므로, 지금 글을 읽을 때는 런타임이 적어 둔 `data-source` 속성을 읽는다.
 - 사용자가 고른 부분의 원문은 `FontKku.sourceRange(요소, 범위)?.text`로 읽는다(복사 단축키는 런타임이 알아서 원문을 넣는다 — styling.md "고르기와 복사").
 - `FontKku.render()`·`refresh()`를 직접 호출하면 관리 DOM 전체를 새로 만든다. 처음 표시와 본문·구조 변경에도 요소 생성이 필요하다. 요소 재사용은 브라우저의 스타일 계산·배치·그리기 비용까지 없애는 뜻은 아니다.
 - 계속 유지할 값은 속성으로 적는다. `render`/`refresh`에 넘긴 옵션은 그 호출 한 번에만 적용된다.
@@ -76,18 +291,11 @@
 - `font-kku:render`는 기존 DOM을 유지한 갱신에서도 발생한다. 이벤트에서 하는 후처리는 같은 노드에 반복해도 안전하게 작성한다.
 - 바탕 요소가 지금 어떻게 그려졌는지는 `FontKku.fontInfo(host)`로 본다 — 주요 값은 `{ font, face, layout, design, designStatus, loaded }`. `face`는 재료(`"element"` 원소 획 · `"device"` 기기 글꼴 · `"svg"` 그림 세트, 그림 자소 글꼴은 `null`), `layout`은 세벌식이면 `{ profile: "sebul-cases-v1", … }`, 직결식이면 `{ profile: "sebul-fixed-v1", … }`이고 네모꼴이면 `null`이다.
 
-## 번들러·ESM에서
+## 번들러·ESM에서 확장 추가하기
 
-npm 프로젝트에서는 패키지를 설치하고 바탕 CSS와 쓰는 글꼴 CSS를 직접 import한다. 스크립트 태그가 없으므로 `data-fonts`·`data-addons`는 쓰지 않는다.
-
-```bash
-npm install @tty.link/font-kku
-```
+스크립트 태그가 없는 npm 경로에서는 `data-fonts`·`data-addons` 대신 필요한 CSS와 확장만 가져온다. 글꼴을 처음부터 묶을 때는 위 npm 예제대로 한다.
 
 ```js
-import FontKku from "@tty.link/font-kku";
-import "@tty.link/font-kku/font-kku.css";
-import "@tty.link/font-kku/profiles/neon.css";
 import "@tty.link/font-kku/font-kku-looks.css";   // 꾸밈·변주 클래스를 쓸 때
 import "@tty.link/font-kku/font-kku-motion.css";  // 자모 움직임을 쓸 때
 import FontKkuFx from "@tty.link/font-kku/fx";     // 상호작용을 쓸 때
@@ -98,11 +306,11 @@ import FontKkuFx from "@tty.link/font-kku/fx";     // 상호작용을 쓸 때
 import하지 않은 글꼴을 필요할 때 받게 하려면 런타임에 글꼴 파일의 자리를 알려 준다.
 
 ```js
-globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.5/" };
+globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/" };
 ```
 
 ## 인터넷이 막힌 곳
 
-런타임 주소 대신 파일(`font-kku.js`, `font-kku.css`, `profiles/`, 쓰는 확장 파일)을 같은 폴더 구조로 복사해 `src="./font-kku.js"`로 쓴다. 파일은 npm 패키지에 그대로 들어 있다 — `npm pack @tty.link/font-kku`로 받은 묶음의 `package/` 폴더나 `node_modules/@tty.link/font-kku/`에서 복사한다.
+런타임 주소 대신 파일(`font-kku.js`, `font-kku.css`, `profiles/`, 쓰는 확장 파일)을 같은 폴더 구조로 복사해 `src="./font-kku.js"`로 쓴다. 파일은 npm 패키지에 그대로 들어 있다 — `npm pack @tty.link/font-kku@0.1.6`로 받은 묶음의 `package/` 폴더나 `node_modules/@tty.link/font-kku/`에서 복사한다.
 
 파일을 페이지와 다른 주소(도메인·포트)에 올려 쓰면 그 서버가 `Access-Control-Allow-Origin` 헤더를 보내야 한다. `crayon`·`pilgi`·`dunggeun`·`butgeul`(그리고 페이지가 `--fy-sprite-paint: mask`를 건 `jasu`)은 자소판 그림을 CSS 마스크로 칠하는데, 브라우저는 다른 주소의 마스크 그림을 이 헤더 없이는 쓰지 않는다. 같은 까닭으로 내 컴퓨터에서 파일로 연 페이지(`file://`)에서는 Chrome·Safari가 이 글꼴들을 그리지 않는다 — 정적 서버로 연다.
