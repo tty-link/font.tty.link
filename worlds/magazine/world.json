@@ -1,5 +1,6 @@
 {
   "id": "magazine",
+  "scriptRevision": "20261215-2",
   "name": "한글 잡지",
   "description": "웹에서 만든 글꼴을 TTF로 받아 다른 문서에 새 제목을 씁니다.",
   "order": 40,

@@ -24,13 +24,19 @@
     designs.set(id, { set, template, miniature, cover });
   }
 
+  // 동적으로 여는 무대와 배경에도 같은 캐시 구분자를 붙인다.
+  function scriptPath(world, name) {
+    const query = world.scriptRevision ? "?v=" + encodeURIComponent(world.scriptRevision) : "";
+    return "./worlds/" + world.id + "/" + name + ".js" + query;
+  }
+
   function load(world) {
     const id = world.id;
     if (designs.has(id)) return Promise.resolve(designs.get(id));
     if (pending.has(id)) return pending.get(id);
     const promise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "./worlds/" + id + "/preview.js";
+      script.src = scriptPath(world, "preview");
       script.onload = () => designs.has(id) ? resolve(designs.get(id)) : reject(new Error(id));
       script.onerror = () => reject(new Error(id));
       document.head.append(script);
@@ -101,5 +107,5 @@
     if (observer) observer.unobserve(el);
     targets.delete(el);
   }
-  window.WorldPreview = { define, load, style, render, cancel };
+  window.WorldPreview = { define, load, style, render, cancel, scriptPath };
 })();

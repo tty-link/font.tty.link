@@ -1,8 +1,7 @@
 /* 무대와 작은 창에서 함께 쓰는 벡터 배경. */
-WorldPreview.define("magazine", "", function ({ line, dot, cells }) {
-  let a = "";
-  a+=dot(508,174,158,"#95261b")+line("M42 28H638M42 320H638",3,"#fff4cc")+line("M50 329L624 19",1,"#fff4cc")
-  return a;
+WorldPreview.define("magazine", "", function ({ dot }) {
+  // 긴 제목이 줄바꿈되어도 배경 선이 획 사이를 가르지 않게 한다.
+  return dot(508,174,158,"#95261b");
 }, {
   paper:"#d8462c", ink:"#fff9e9", size:22, room:66, turn:"-7deg",
   paint({dot,line}) {

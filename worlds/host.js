@@ -130,10 +130,11 @@
   }
 
   function updateText(value) {
-    if (value === phrase) return;
-    edited = true;
-    phrase = value;
-    unsaved = !FontKkuDemo.savePhrase(phrase);
+    if (value !== phrase) {
+      edited = true;
+      phrase = value;
+      unsaved = !FontKkuDemo.savePhrase(phrase);
+    }
     if (!active) return;
     if (active.input.value !== phrase) active.input.value = phrase;
     active.setText();
@@ -190,10 +191,18 @@
     };
     const input = find(".wh-input input");
     find(".wh-plain").onclick = e => FontKkuSite.copyText(input.value, e.currentTarget);
-    let composing = false;
-    input.oncompositionstart = () => { composing = true; };
-    input.oninput = e => { if (!e.isComposing && !composing) updateText(input.value); };
-    input.oncompositionend = () => { composing = false; updateText(input.value); };
+    let composing = false, displayed;
+    // 조합 중에는 입력 칸과 저장한 원문을 건드리지 않고 견본만 따라 그린다.
+    input.addEventListener("compositionstart", () => { composing = true; });
+    input.oninput = e => {
+      if (active?.input !== input) return;
+      if (e.isComposing || composing) active.setText(input.value);
+      else updateText(input.value);
+    };
+    input.addEventListener("compositionend", () => {
+      composing = false;
+      if (active?.input === input) updateText(input.value);
+    });
     const all = find(".wh-all");
     all.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -242,10 +251,13 @@
     return { world, main, scene, product, film, input, showPace,
       refreshPreviews() { if (more) recommend(); },
       setText(value = phrase) {
+        find(".wh-unsaved").hidden = !unsaved;
+        // 취소하면 이전 문장으로 돌아가고, 확정 뒤 같은 input이 와도 한 번만 그린다.
+        if (value === displayed) return;
+        displayed = value;
         // 긴 입력도 원문을 남긴다. 견본에 그리는 분량만 제한한다.
         const short = FontKkuDemo.previewText(value);
         find(".wh-limit").hidden = value === short;
-        find(".wh-unsaved").hidden = !unsaved;
         scene.setText(short, value);
       },
       dispose() {
@@ -290,7 +302,7 @@
     try {
       const folder = "./worlds/" + world.id + "/";
       const [design] = await Promise.all([
-        previews.load(world), asset(folder + "style.css"), asset(folder + "main.js"),
+        previews.load(world), asset(folder + "style.css"), asset(previews.scriptPath(world, "main")),
         world.handwriting && asset("./handwriting-pad.js"),
         world.handwriting && asset("./handwriting-principles.js")
       ]);
