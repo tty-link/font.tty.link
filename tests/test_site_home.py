@@ -1,8 +1,66 @@
 """홈의 임시 예문, 전환 타이머와 입력 보존을 검증한다."""
 
+from io import BytesIO
+
 import pytest
+from PIL import Image
 from playwright.sync_api import expect
 from playwright_smoke import start_experience
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_home_previews_ime_without_saving_unfinished_text(request, engine, server_url):
+    with request.getfixturevalue(engine).new_page(reduced_motion="reduce") as page:
+        page.goto(server_url + "#world=magazine")
+        field = page.locator(".wh-input input")
+        letters = page.locator(".wh-letters > .font-kku")
+        field.fill("무슨 말을 하는")
+        page.locator(".wh-action").click()
+        field.focus()
+        field.dispatch_event("compositionstart")
+        for draft in ("무슨 말을 하는ㄱ", "무슨 말을 하는거", "무슨 말을 하는건"):
+            # 한글 입력기는 한 글자가 끝나기 전에 같은 자리를 여러 번 바꾼다.
+            assert field.evaluate("""(el, value) => {
+                el.value = value;
+                el.dispatchEvent(new InputEvent("input", {bubbles:true, isComposing:true}));
+                return [document.activeElement === el, el.selectionStart, el.value,
+                        document.querySelector('.wh-letters > .font-kku').dataset.source,
+                        sessionStorage.getItem("font-kku:world-text")];
+            }""", draft) == [True, len(draft), draft, draft, "무슨 말을 하는"]
+        expect(page.locator(".wh-frame[data-example]")).to_have_count(0)
+        # 조합 취소로 저장값과 같은 원문이 돌아와도 마지막 견본을 지워야 한다.
+        field.evaluate("el => el.value = '무슨 말을 하는'")
+        field.dispatch_event("compositionend")
+        expect(letters).to_have_attribute("data-source", "무슨 말을 하는")
+        field.dispatch_event("compositionstart")
+        field.evaluate("""el => {
+            el.value = '무슨 말을 하는거지?';
+            el.dispatchEvent(new InputEvent('input', {bubbles:true}));
+        }""")
+        expect(letters).to_have_attribute("data-source", "무슨 말을 하는거지?")
+        last = letters.element_handle()
+        field.dispatch_event("compositionend")
+        field.dispatch_event("input")
+        assert last.evaluate("el => el.isConnected")
+        assert page.evaluate("sessionStorage.getItem('font-kku:world-text')") == "무슨 말을 하는거지?"
+        page.reload()
+        expect(letters).to_have_attribute("data-source", "무슨 말을 하는거지?")
+
+
+def test_magazine_short_vowel_strokes_remain_visible(page, server_url):
+    page.set_viewport_size({"width": 1348, "height": 850})
+    page.goto(server_url + "#world=magazine")
+    page.locator(".wh-input input").fill("ㅏㅓㅜ")
+    # ㅏ와 ㅓ는 기둥 옆으로, ㅜ는 아래로 짧은 획이 기둥 굵기 이상 나와야 한다.
+    for vowel in "ㅏㅓㅜ":
+        glyph = page.locator(f'.wh-letters [part~=glyph][data-source="{vowel}"]')
+        with Image.open(BytesIO(glyph.screenshot())) as image:
+            mask = image.convert("RGB").getchannel("G").point(lambda v: 255 if v > 150 else 0)
+            if vowel == "ㅜ":
+                mask = mask.transpose(Image.Transpose.ROTATE_90)
+            left, top, right, _ = mask.getbbox()
+            stem = mask.crop((left, top + 4, right, top + 5)).getbbox()
+            assert stem and right - left >= 2 * (stem[2] - stem[0]), vowel
 
 
 @pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])

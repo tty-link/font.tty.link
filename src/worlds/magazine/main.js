@@ -4,7 +4,8 @@ WorldStage.define("magazine", ctx => {
   let example = "";
   function render(edited) {
     if (edited) example = "";
-    ctx.show(example || ctx.text, {width:"0.165em"});
+    // ㅏ·ㅓ·ㅜ의 짧은 획과 받침 ㄹ의 틈이 남도록 한다. 파일과 코드에도 같은 굵기를 쓴다.
+    ctx.show(example || ctx.text, {width:"0.08em"});
     if (example) ctx.example();
     ctx.setAction(example ? "내 문장 보기" : null);
     copy.textContent = example ? "예시 제목 복사" : "제목 복사";
