@@ -122,7 +122,7 @@ def test_font_files_edit_before_export_completes(page, server_url):
     assert len(downloads) == 1
 
 
-def test_font_files_full_while_scrolling_to_typing_example(page, server_url):
+def test_font_files_full_while_scrolling_to_handwriting(page, server_url):
     page.goto(server_url + "#world=universe")
     page.locator(".wf-skip").click()
     sprite = page.locator('link[href*="sprite-system.css"]')
@@ -130,26 +130,23 @@ def test_font_files_full_while_scrolling_to_typing_example(page, server_url):
     with page.expect_download(timeout=180000) as file:
         page.locator("[data-ff-ttf]").click()
         page.wait_for_function("document.querySelector('[data-ff-progress]').value > 0")
-        # 처음 보는 예시가 새 스타일시트를 붙여 진행 중인 생성을 멈추면 안 된다.
-        page.locator(".pk-terminal").scroll_into_view_if_needed()
-        output = page.locator(".pk-screen font-kku")
-        expect(output).to_have_attribute("data-source", "한글")
+        # 도입에서 바로 내려받기를 시작한 뒤 손글씨 예시를 열어도 생성이 이어진다.
+        page.locator("[data-letter]").scroll_into_view_if_needed()
+        expect(page.locator('.pk-ink [data-cell="ㅁ"]')).to_have_count(3)
         expect(sprite).to_have_count(0)
         expect(page.locator("[data-ff-ttf]")).to_be_enabled(timeout=180000)
         expect(page.locator("[data-ff-status]")).to_contain_text("11,172자와 자모 51자")
-    expect(output).to_have_attribute("data-fy-material", "sprite")
+    expect(sprite).to_have_count(0)
     assert all(ink(page, file.value.path().read_bytes(), "가힣ㅁ한글"))
 
 
-def test_font_files_wait_for_pending_example_styles(page, server_url):
+def test_font_files_wait_for_pending_exporter(page, server_url):
     held = []
-    page.route("**/profiles/sprite-system.css", lambda route: held.append(route))
+    page.route("**/font-kku-export.js", lambda route: held.append(route))
     page.goto(server_url + "#world=universe")
-    with page.expect_request("**/profiles/sprite-system.css"):
-        page.locator(".pk-terminal").scroll_into_view_if_needed()
     page.locator("[data-ff-scope]").select_option("text")
-    page.locator("[data-ff-ttf]").click()
-    page.wait_for_function("!!window.FontKkuExport")
+    with page.expect_request("**/font-kku-export.js"):
+        page.locator("[data-ff-ttf]").click()
     expect(page.locator("[data-ff-ttf]")).to_be_disabled()
     assert len(held) == 1
     with page.expect_download() as file:

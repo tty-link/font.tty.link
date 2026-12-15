@@ -1,4 +1,4 @@
-/* 같은 설명은 모든 도입에서 공유한다. 입력기와 글꼴 생성기는 필요한 시점에만 연다. */
+/* 같은 설명은 모든 도입에서 공유한다. 글꼴 생성기는 파일을 받을 때만 연다. */
 (function () {
   "use strict";
 
@@ -19,62 +19,6 @@
     node.style.setProperty("--fy-element-width", width || WorldStage.setOf(id).width);
     node.classList.add("font-kku");
     FontKku.upgrade(node);
-  }
-
-  // 내보내기는 문서의 스타일 변경을 감지한다. 이미 시작한 로드는 기다리고,
-  // 생성 도중 처음 화면에 들어온 예시의 스타일은 생성이 끝난 뒤 붙인다.
-  let sprite;
-  function spriteFont() {
-    if (!sprite) sprite = FontKku.loadFont("./lib/profiles/sprite-system.css")
-      .then(() => "sprite-system", () => { sprite = null; return "sebul"; });
-    return sprite;
-  }
-
-  let ime;
-  function keyboard() {
-    if (window.FontKkuIme) return Promise.resolve();
-    if (!ime) ime = new Promise((resolve, reject) => {
-      const tag = document.createElement("script");
-      tag.src = "./lib/font-kku-ime.js";
-      tag.onload = resolve;
-      tag.onerror = () => { ime = null; tag.remove(); reject(); };
-      document.head.append(tag);
-    });
-    return ime;
-  }
-
-  // 문서 밖, 다른 탭, 조용히 보기를 구별한다. 숨었다 다시 나타나면 남은 단계만 재생한다.
-  function typeExample(root, active) {
-    const screen = root.querySelector(".pk-screen"), keys = root.dataset.keys;
-    const output = document.createElement("font-kku");
-    output.setAttribute("size", "1em");
-    const buttons = Array.from(keys, key => {
-      const cap = document.createElement("kbd");
-      cap.textContent = key;
-      return cap;
-    });
-    root.querySelector(".pk-keys").append(...buttons);
-    let index = 0, timer, ready = false;
-    function update() {
-      clearTimeout(timer);
-      if (!ready || !active() || index === keys.length) return;
-      index = quiet.matches || !window.FontKkuIme ? keys.length : index + 1;
-      const word = window.FontKkuIme?.convert(keys.slice(0, index), "dubeol") || "한글";
-      if (!output.isConnected) {
-        output.textContent = word;
-        screen.append(output);
-      } else {
-        FontKku.refresh(output, {text:word});
-      }
-      buttons.forEach((cap, i) => cap.classList.toggle("pressed", i === index-1 && index < keys.length));
-      if (index < keys.length) timer = setTimeout(update, 370);
-    }
-    Promise.allSettled([spriteFont(), quiet.matches ? null : keyboard()]).then(([font]) => {
-      output.setAttribute("font", font.value || "sebul");
-      ready = true;
-      update();
-    });
-    return update;
   }
 
   // 방문자가 고른 내용은 도입의 예문·세계별 체험과 따로 유지한다.
@@ -300,14 +244,8 @@
     }
     const files = window.FontKkuFiles?.mount(find("[data-font-files]"), {
       read:() => ink,
-      beforeLayout:() => sprite,
       busy(value) {
         busy = value;
-        if (!busy && !disposed) {
-          for (const node of visible) {
-            if (node.dataset.keys && !controllers.has(node)) show(node);
-          }
-        }
         onChange();
       }
     });
@@ -324,21 +262,7 @@
       if (controllers.has(node)) return controllers.get(node)?.();
       const active = () => isActive(node);
       if (node === output) { controllers.set(node, proof); proof(); }
-      else if (node.dataset.keys) {
-        const screen = node.querySelector(".pk-screen");
-        if (busy && !sprite) {
-          if (!screen.firstChild) {
-            const still = document.createElement("font-kku");
-            still.setAttribute("font", "sebul");
-            still.setAttribute("size", "1em");
-            still.textContent = "한글";
-            screen.append(still);
-          }
-          return;
-        }
-        screen.replaceChildren();
-        controllers.set(node, typeExample(node, active));
-      } else if (node.hasAttribute("data-issues")) {
+      else if (node.hasAttribute("data-issues")) {
         controllers.set(node, null);
         journal(main);
       } else if (node.hasAttribute("data-letter")) controllers.set(node, letter(node, active));

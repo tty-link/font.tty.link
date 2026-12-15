@@ -102,7 +102,27 @@ def test_product_rule_new_words_original_and_title(page, server_url):
     expect(page.locator("#title-host")).to_have_attribute("data-source", phrase)
 
 
-def test_product_letter_and_typing_do_not_load_the_exporter(page, server_url):
+@pytest.mark.parametrize("width", [390, 1440])
+def test_product_home_keeps_creation_and_routes_to_tools(page, server_url, width):
+    page.set_viewport_size({"width": width, "height": 844})
+    page.goto(server_url + "?hangul-font=device#world=factory")
+    home = page.locator(".wh-home")
+    expect(home.locator(".wh-try .wh-input")).to_be_visible()
+    expect(page.locator("[data-typing-help]")).to_be_hidden()
+    # 상단 메뉴와 글꼴 없는 기기용 안내는 본문과 분리돼 있다.
+    for name in ("type", "memo", "text", "sign"):
+        expect(home.locator(f'a[href*="{name}.html"]')).to_have_count(0)
+    expect(home.locator('.wh-next a[href="./font-file.html"]')).to_be_visible()
+    expect(home.locator('[data-ff-ttf]')).to_be_visible()
+    expect(home.locator('[data-ff-woff]')).to_be_visible()
+    expect(home.locator('.pk-end a[href="./showcase.html"]')).to_be_visible()
+    home.locator('.pk-end a[href="./apps.html"]').click()
+    expect(page.locator(".dir-item [data-app]")).to_have_count(len(TOOLS))
+    for name in ("type", "memo", "text", "sign"):
+        expect(page.locator(f'a[data-app="{name}"]')).to_have_attribute("href", f"./{name}.html")
+
+
+def test_product_letter_and_fontless_help_keep_typing_on_its_own_page(page, server_url):
     page.emulate_media(reduced_motion="no-preference")
     page.goto(server_url + "?hangul-font=none#world=museum")
     expect(page.locator("[data-typing-help] a")).to_be_visible()
@@ -112,14 +132,13 @@ def test_product_letter_and_typing_do_not_load_the_exporter(page, server_url):
     expect(page.locator('.pk-ink [data-cell="ㅁ"]')).to_have_count(0)
     page.locator('[data-letter-mode="three"]').click()
     expect(page.locator('.pk-ink [data-cell="ㅁ"]')).to_have_count(3)
-    page.locator(".pk-terminal").scroll_into_view_if_needed()
-    output = page.locator(".pk-screen font-kku")
-    expect(output).to_have_attribute("data-source", "한글")
-    expect(output).to_have_attribute("data-fy-material", "sprite")
-    assert page.evaluate("typeof FontKkuIme.convert") == "function"
+    page.locator(".pk-end").scroll_into_view_if_needed()
+    assert page.evaluate("typeof FontKkuIme") == "undefined"
+    expect(page.locator('link[href*="sprite-system.css"]')).to_have_count(0)
     assert page.evaluate("typeof FontKkuExport") == "undefined"
     page.locator("[data-typing-help] a").click()
     expect(page.locator("html")).to_have_attribute("data-hangul-font", "none")
+    assert page.evaluate("FontKkuIme.convert('gksrmf', 'dubeol')") == "한글"
 
 
 def test_product_seed_and_magazine_real_file_and_fallback(page, server_url):

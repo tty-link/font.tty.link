@@ -698,8 +698,8 @@ def test_worlds_first_screen_per_world(page, server_url):
             expect(page.locator(".wh-action")).to_be_in_viewport(ratio=1)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (key, viewport)
             if viewport["width"] == 390:
-                # 도입·공통 소개·직접 체험이 순서대로 있고 원리 설명에서 세부 소개로 연결된다.
-                assert page.evaluate("""() => [".wh-cover",".pk-opening",".pk-rule",".pk-hand",".pk-learn",".wh-try"]
+                # 도입과 짧은 소개 뒤에 체험이 나오고 제작과 파일 받기에서 도구 모음으로 이어진다.
+                assert page.evaluate("""() => [".wh-cover",".pk-opening",".wh-try",".pk-rule",".pk-hand",".pk-ways",".pk-learn",".wh-next",".pk-end"]
                   .map(s => document.querySelector(s).getBoundingClientRect().top)
                   .every((y,i,all) => i === 0 || y > all[i-1])"""), key
                 page.locator(".wh-feature[data-topic=build]").click()
