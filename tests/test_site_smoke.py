@@ -467,10 +467,10 @@ def test_worlds_stages_and_maker(page, smoke_target):
     url, _ = smoke_target
     errors, scripts = [], []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.on("request", lambda req: scripts.append(req.url) if req.url.endswith("/main.js") else None)
+    page.on("request", lambda req: scripts.append(req.url) if urlsplit(req.url).path.endswith("/main.js") else None)
     page.goto(url + "?world=universe")
     expect(page.locator(".wh-universe")).to_be_visible()
-    assert len(scripts) == 1 and scripts[0].endswith("/universe/main.js")
+    assert len(scripts) == 1 and urlsplit(scripts[0]).path.endswith("/universe/main.js")
     start_experience(page)
     page.locator(".wh-input input").fill("꿈이 피는 봄")
     page.locator(".wh-action").click()
@@ -508,6 +508,10 @@ def test_worlds_stages_and_maker(page, smoke_target):
         page.locator(".wc-step").last.click()
     expect(page.locator(".wh-universe")).to_be_visible()
     assert len(scripts) == len(ids)
+    # 각 무대는 한 번만 받아야 하고 캐시를 구분한 무대는 등록부와 같은 판이어야 한다.
+    versions = page.evaluate("Object.fromEntries(FontKkuWorlds.worlds.map(w => [w.id, w.scriptRevision || '']))")
+    requests = {urlsplit(src).path.split("/")[-2]: parse_qs(urlsplit(src).query) for src in scripts}
+    assert requests == {key: ({"v": [versions[key]]} if versions[key] else {}) for key in ids}
     assert page.evaluate("""() => performance.getEntriesByType('resource').every(r =>
         !/\\/(landing-maker|landing-sections|about)\\.js/.test(r.name))""")
     page.goto(url + "#world=factory")
