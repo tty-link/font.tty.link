@@ -1,7 +1,7 @@
 /* 모든 도입 다음에 같은 제품을 설명한다. 예문을 보는 동안만 해당 그림을 조립한다. */
 .pk-english { padding: 14px; background: #fff3d7; text-align: center; color: #242715; }
 .pk-english a { font-weight: 730; color: #993312; }
-.wh-overview, .wh-next, .pk-quick {
+.pk-intro, .wh-overview, .wh-next {
   --pk-red: #b23219;
   --pk-line: #dcded5;
   --pk-ink: #1d2220;
@@ -11,18 +11,13 @@
   background: #fbfaf6;
   font-family: var(--k-sans);
 }
-.pk-quick { background: #fffefa; border-bottom: 1px solid var(--pk-line); }
-.pk-quick .k-wrap { display: flex; justify-content: space-between; gap: 1.4rem; align-items: center; min-height: 84px; }
-.wh-home .pk-quick a { display: flex; gap: 9px; align-items: center; font-size: 1rem; min-height: 46px; white-space: nowrap; }
-.wh-home .pk-quick a:first-child { color: var(--pk-red); }
-.pk-quick svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wh-home h2 { font-size: clamp(34px, 3.8vw, 56px); line-height: 1.2; font-weight: 830; letter-spacing: -.061em; margin: 0; text-wrap: balance; }
 .wh-home h3 { font-size: clamp(21px, 2.1vw, 28px); margin: 0; line-height: 1.36; letter-spacing: -.035em; }
 .wh-home [tabindex="-1"] { scroll-margin-top: 6.3rem; }
 .pk-label { display: block; font-size: .94rem; color: var(--pk-red); font-weight: 750; margin-bottom: .9rem; }
-.pk-opening { padding-block: clamp(84px, 10vw, 154px) 22px; text-align: center; }
+.pk-opening { padding-block: clamp(38px, 5vw, 76px) clamp(32px, 4vw, 64px); text-align: center; }
 .pk-opening em { font-style: normal; color: var(--pk-red); }
-.wh-overview p, .wh-next .pk-copy p {
+.pk-opening p, .wh-overview p, .wh-next .pk-copy p {
   margin: 1.25rem 0 0; font-size: clamp(16px, 1.39vw, 19px); line-height: 1.78; color: var(--pk-muted);
   letter-spacing: -.022em; text-wrap: pretty;
 }
@@ -34,7 +29,7 @@
 }
 .wh-home .pk-btn:hover { text-decoration: none; background: #374640; }
 .wh-home .pk-link { display: inline-flex; color: var(--pk-ink); align-items: center; min-height: 44px; margin-top: 10px; }
-.pk-rule-stage, .pk-sheet, .pk-terminal, .pk-plain { border-radius: 22px; }
+.pk-rule-stage, .pk-sheet { border-radius: 22px; }
 .pk-rule-stage {
   background: #ebeaff; color: #221857; padding: clamp(26px,4vw,48px) 1rem 1.6rem;
   min-height: 320px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
@@ -98,32 +93,14 @@
 .pk-ink .font-kku { font-size: 19cqw; }
 .wh-home .pk-sheet button { border: 1px solid #e6d2bd; }
 .wh-home .pk-sheet button[aria-pressed=true] { background: #9f361d; }
-.pk-ways, .pk-use { padding-block: clamp(77px,9vw,132px); }
+.pk-ways { padding-block: clamp(77px,9vw,132px); }
 .pk-paths { border-top: 2px solid var(--pk-ink); margin-top: 2.4rem; }
 .wh-home .pk-paths a { display: grid; grid-template-columns: 31% 1fr 19%; gap: 1.3rem; padding-block: 2rem; border-bottom: 1px solid var(--pk-line); align-items: center; }
 .pk-paths strong { font-size: clamp(21px,2.2vw,29px); line-height: 1.38; letter-spacing: -.044em; }
 .pk-paths span { font-weight: 460; color: var(--pk-muted); font-size: 1.05rem; }
 .pk-paths b { justify-self: end; }
 .wh-home .pk-paths a:hover { text-decoration: none; color: var(--pk-red); }
-.pk-use { background: #192422; color: #f6f8f2; --pk-muted: #d1d9d2; }
-.pk-use .pk-label { color: #d7f38d; }
-.pk-use-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12%; margin-block: 3.3rem; }
-.pk-use-grid > div { display: flex; flex-direction: column; align-items: flex-start; border-top: 1px solid #6e7974; padding-top: 2rem; }
-.pk-use-grid p { flex: 1; }
-.wh-home .pk-use .pk-btn { background: none; border: 1px solid #a0aea5; }
-.wh-home .pk-use .pk-btn:hover { color: #16221e; background: #d7f38d; }
-.wh-home .pk-original { display: inline-block; font-size: 1rem; color: #d8f399; min-height: 36px; }
-.pk-terminal { background: #dbead6; min-height: clamp(260px,26vw,345px); display: grid; align-content: center; gap: 25px; container-type: inline-size; }
-.pk-keys { display: flex; justify-content: center; gap: 1.5cqw; }
-.pk-keys kbd {
-  width: 10cqw; height: 10cqw; display: grid; place-items: center; background: #fff; color: #233025;
-  border-radius: 2cqw; font: 600 4.8cqw var(--k-mono); box-shadow: 0 .72cqw #b2c5ad;
-}
-.pk-keys .pressed { background: #19281d; color: #fff; translate: 0 .72cqw; box-shadow: none; }
-.pk-screen { font-size: 22cqw; text-align: center; height: 30cqw; line-height: 1.4; }
-.pk-typing .pk-link, .pk-end .pk-link { margin-left: 1rem; }
-.pk-text { border-top: 1px solid var(--pk-line); }
-.pk-plain { color: #cff8d7; margin: 0; padding: clamp(22px,3.9vw,48px); font: clamp(15px,1.55vw,22px)/1.35 var(--k-mono); background: #143d33; overflow: auto; }
+.pk-end .pk-link { margin-left: 1rem; }
 .pk-learn { border-top: 1px solid var(--pk-line); padding-block: 40px 62px; display: grid; gap: 18px; grid-template-columns: 1fr auto; align-items: center; }
 .pk-learn h2 { font-size: 1.55rem; }
 .pk-learn p { margin-top: .45rem; font-size: 1rem; }
@@ -145,39 +122,30 @@
 .pk-proof-title button { color: var(--pk-blue); font-size: .88rem; min-height: 36px; }
 .pk-output { container-type: inline-size; display: grid; place-items: center; color: #171717; min-height: 136px; line-height: 1.35; margin: 16px 0 22px; border-block: 1px solid var(--pk-line); }
 .pk-output .font-kku { font-size: min(75px,calc(95cqw / var(--length))); }
-.wh-home .pk-file-guide { display: inline-flex; margin-top: 1rem; align-items: center; min-height: 40px; font-size: 14px; color: #21409b; }
+.wh-home .pk-file-guide { display: flex; width: fit-content; align-items: center; min-height: 40px; font-size: 14px; color: #21409b; }
+.pk-download [data-font-files] { margin-bottom: 1rem; }
 .pk-end { border-top: 1px solid var(--pk-line); padding-block: 57px 85px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
 .wh-home .pk-end .pk-btn { background: var(--pk-red); }
 @media (max-width: 960px) {
-  .pk-quick .k-wrap { gap: .45rem; }
-  .wh-home .pk-quick a { font-size: .92rem; }
   .pk-pair { gap: 2rem; }
   .wh-home .pk-modes button { font-size: .85rem; min-height: 40px; padding-inline: 10px; }
   .pk-learn { grid-template-columns: minmax(0,1fr); }
   .pk-paths span { font-size: 1rem; }
 }
 @media (max-width: 760px) {
-  .pk-quick .k-wrap { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .3rem; padding-block: 12px; }
-  .wh-home .pk-quick a { font-size: .83rem; gap: 5px; justify-content: center; }
-  .pk-quick svg { width: 17px; height: 17px; }
   .wh-home h2 { font-size: clamp(27px, 6.4vw,38px); letter-spacing: -.054em; }
-  .pk-opening { padding-block: 70px 0; }
   .pk-opening h2 { font-size: clamp(22px, 6.35vw, 33px); }
   .pk-opening p { font-size: .96rem; max-width: 30em; margin-inline: auto; }
   .pk-opening p br { display: none; }
-  .pk-pair, .pk-ways, .pk-use { padding-block: 64px; }
-  .pk-pair, .pk-use-grid { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .pk-pair, .pk-ways { padding-block: 64px; }
+  .pk-pair { grid-template-columns: minmax(0,1fr); gap: 30px; }
   .pk-copy { max-width: none; }
   .pk-rule-stage { padding: 1.5rem 10px; min-height: 0; }
-  .wh-overview p { margin-top: 1rem; }
+  .pk-opening p, .wh-overview p { margin-top: 1rem; }
   .pk-label { font-size: .88rem; }
   .wh-home .pk-paths a { grid-template-columns: minmax(0,1fr); gap: .5rem; padding-block: 1.4rem; }
   .pk-paths b { justify-self: start; font-size: .95rem; color: var(--pk-red); }
-  .pk-use-grid { margin-block: 1.8rem; }
   .pk-learn h2 { font-size: 1.55rem; }
-  .pk-use-grid > div { padding-top: 1.55rem; }
-  .pk-terminal { min-height: 0; padding-block: 42px; }
-  .pk-plain { font-size: clamp(14px,4vw,19px); }
   .pk-learn nav { font-size: .87rem; gap: 4px 12px; }
   .wh-home .wh-bar { display: grid; grid-template-columns: minmax(0,1fr) auto; }
   .wh-home .wh-input { grid-column: 1/-1; }
@@ -189,9 +157,8 @@
   .pk-end { align-items: flex-start; }
 }
 @media (max-width: 355px) {
-  .wh-home .pk-quick a { font-size: .78rem; gap: 4px; }
   .wh-home .pk-modes button { padding-inline: 8px; font-size: .82rem; }
-  .pk-typing .pk-link, .pk-end .pk-link { margin-left: .5rem; }
+  .pk-end .pk-link { margin-left: .5rem; }
   .wh-home .pk-btn { padding-inline: .74rem; }
 }
 
