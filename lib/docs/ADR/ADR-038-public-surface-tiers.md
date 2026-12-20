@@ -8,7 +8,7 @@ Accepted (2026-11-14) — 사용자가 결정 D32를 추천대로 받아들였�
 
 ## Context
 - 지금 바깥에서 보이는 것은 CSS 변수 938개(펼친 수), 바탕 요소·노드의 `data-*` 속성 70여 종, part 이름 20여 개, API 36개, 진단 코드 60개, 사건 둘, 꾸러미에 실린 명세 JSON 17개와 `authoring/`·`studio/`다(2026-11-14, 런타임 소스와 등록부에서 셈).
-- 이것들이 모두 같은 무게의 계약으로 다뤄진다. [AGENTS.md](../../AGENTS.md)는 "공개 API 의미 변경"을 사용자 결정 대상으로 두는데, 무엇이 공개 API인지의 경계가 없어 런타임과 코어 CSS 사이의 배관(`--fy-el-*` 같은 인라인 변수, 확정 상태 속성)을 고치는 일도 결정 대기에 올랐다. 2026-10-17 엔진 간결화 검토의 내부 정리 여럿이 그래서 남아 있다.
+- 이것들이 모두 같은 무게의 계약으로 다뤄진다. AGENTS.md(개발 기록)는 "공개 API 의미 변경"을 사용자 결정 대상으로 두는데, 무엇이 공개 API인지의 경계가 없어 런타임과 코어 CSS 사이의 배관(`--fy-el-*` 같은 인라인 변수, 확정 상태 속성)을 고치는 일도 결정 대기에 올랐다. 2026-10-17 엔진 간결화 검토의 내부 정리 여럿이 그래서 남아 있다.
 - 한편 층은 이미 반쯤 있다. 변수 등록부(`spec/css-variables.json`)는 변수마다 계층(`level`: page·font·slot·role·jamo·context·tune·runtime·dispatch)과 상태(`status`: stable·internal·reserved·deprecated)를 적고, 문서는 디자인 API를 "실험"이라고 부르며, 정적 렌더러는 npm 밖에 공개하지 않았다(결정 D26). 빠진 것은 이 표시들을 하나의 약속으로 묶는 것이다.
 
 ## Decision
@@ -81,7 +81,7 @@ Accepted (2026-11-14) — 사용자가 결정 D32를 추천대로 받아들였�
 - 남긴 것: 진단의 '덧붙는 세부 칸'(§2에서 내부로 적은 것)은 이름을 세지 않았다. 사이트 문서(용어 절, DOM·변수 표의 층 표시)는 사이트 저장소의 일이라 다음 공개 때 한다. 글꼴 린트의 선택자 어휘는 2026-11-14에 정본 표에서 생성하게 했다(`select`·`fontSelect` → 린트 생성 구간의 `DIGEST.selectors`) — 손으로 든 목록 아홉을 걷었고 어휘 집합은 전과 같다.
 
 ### 4. 하지 않는 것
-- 변수·속성·part를 줄이지 않는다. `--fy-*` 계층과 DOM 고리는 일부러 둔 확장점이다([MEMORY](../../MEMORY.md) 설계 원칙 2).
+- 변수·속성·part를 줄이지 않는다. `--fy-*` 계층과 DOM 고리는 일부러 둔 확장점이다(MEMORY(개발 기록) 설계 원칙 2).
 - 꾸러미에서 파일을 빼지 않는다.
 - 내부 층이라고 말없이 바꾸지 않는다. 저장소 안 소비자는 같은 변경에서 함께 고치고, CHANGELOG에 적는다.
 
@@ -115,8 +115,8 @@ Accepted (2026-11-14) — 사용자가 결정 D32를 추천대로 받아들였�
 - 층을 잘못 나누면 쓰는 사람이 기대던 것이 내부가 된다. 옮기는 이름 목록을 받아들일 때 한 번 더 본다. 사이트 저장소와 공개된 예제의 CSS에서 그 이름을 찾아 확인한다.
 
 ## Related Documents
-- 검토: [2026-11-13 설계 검토](../REVIEW/2026-11-13-design-review.md) 문제 5
-- Plan: [PLAN-SIMPLIFY-001](../PLAN/design-simplification-2026-11.md) R3
+- 검토: 2026-11-13 설계 검토 문제 5
+- Plan: PLAN-SIMPLIFY-001(저장소 전용 `docs/PLAN/design-simplification-2026-11.md`) R3
 - ADR: [ADR-007 변수 등록부](./ADR-007-css-variable-registry-and-editor-codegen.md), [ADR-008 글꼴 계약 v2](./ADR-008-font-contract-v2.md), [ADR-022 이름과 판](./ADR-022-npm-name-and-versioning.md)
 - 정본 표: `spec/css-variables.json`, `spec/host-options.json`, `spec/materials.json`
 

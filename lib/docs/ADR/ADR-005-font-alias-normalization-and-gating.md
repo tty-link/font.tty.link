@@ -41,7 +41,7 @@ deprecated alias(`default`/`classic`→`sebul`, `gothic2`→`gothic`)를 CSS 셀
 ## Related Documents
 - Architecture: [style-profile-system.md](../ARCHITECTURE/style-profile-system.md)
 - README: [README.md](../../README.md) §Font Authoring
-- Review: [docs/REVIEW/2026-07-09-deep-review.md](../REVIEW/2026-07-09-deep-review.md) (R-10, R-40)
+- Review: docs/REVIEW/2026-07-09-deep-review.md(개발 기록) (R-10, R-40)
 
 ## Change Log
 - 2026-11-14: '고르지 않음'의 이름 `auto`(결정 D34, `spec/fonts.json` `unchosenFont`). 별칭이 아니다 — 별칭은 그 글꼴을 밝힌 것이라 그 글꼴 CSS의 모양(네모꼴)으로 그리고, `auto`는 글꼴을 밝히지 않은 것이라 기본 글꼴을 기본 글꼴 모양(세벌식)으로 그린다. 이름은 다른 글꼴 이름처럼 trim + ASCII 대소문자 무시로 견주고, 쓴 속성은 그대로 두며, `data-fy-font`는 기본 글꼴이다. 글꼴 id로는 쓸 수 없다(린트 `font-id-reserved`, 정적 렌더러의 글꼴 정의 이름 검사). 런타임·내보내기·정적 렌더러 넷이 같은 규칙이고 html-cases 1.13이 사례를 싣는다

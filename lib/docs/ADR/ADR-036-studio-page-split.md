@@ -11,7 +11,7 @@ PLAN·MEMORY·작업실 문서에 흩어져 있던 기록을 모아 썼다. [ADR
 - 사용자 지적(2026-10-16): "지금 작업실이 너무 여러 기능이 한 페이지에 있어서 복잡한 것 같은데, 각각 페이지 나누는게 좋지 않을까?",
   "직접 마우스로 끌어서 크기나 위치 등 바꾸는 기능이 완전하지 않은 것 같아", "'의' 같은 글자에서 ㅇ 조작도 안되고".
 - 한 페이지에 다섯 갈래 일(디자인·CSS 고치기·자소판·검사·검수)이 쌓여 미리보기의 위끝이 첫 화면 밖(1,168px)으로 밀렸다
-  ([작업실 직접 조작·화면 구성 검토](../NOTES/studio-direct-manipulation-review-2026-10-16.md)).
+  (작업실 직접 조작·화면 구성 검토).
 - [ADR-009](ADR-009-font-editor-v2.md) §1은 CSS 편집과 재료 편집을 하나의 정적 페이지로 통합하기로 했다. 그 뒤 디자인 도구(ADR-025)·
   자소판·검수(ADR-031)가 더해지며 한 화면이 감당하지 못하게 되었다.
 - 고른 안: 페이지 나누기(사용자). 고르지 않은 안: 한 페이지 안 단계 탭(추천안이었음), 지금 구조 정리.
@@ -54,7 +54,7 @@ PLAN·MEMORY·작업실 문서에 흩어져 있던 기록을 모아 썼다. [ADR
 
 ## Related Documents
 - Architecture: [글꼴 작업실](../ARCHITECTURE/font-studio.md) '작업실 페이지'
-- Plan: [PLAN-STUDIO-001](../PLAN/composition-modes-and-human-review.md) Decision Points D7, [PLAN-STUDIO-002](../PLAN/studio-redesign.md)
+- Plan: PLAN-STUDIO-001(저장소 전용 `docs/PLAN/composition-modes-and-human-review.md`) Decision Points D7, PLAN-STUDIO-002(저장소 전용 `docs/PLAN/studio-redesign.md`)
 - ADR: [ADR-009](ADR-009-font-editor-v2.md), [ADR-031](ADR-031-explicit-options-and-review-evidence.md)(검수 페이지), [ADR-033](ADR-033-dev-review-site.md)(서버 저장)
 
 ## Change Log

@@ -1,7 +1,7 @@
 # 다른 언어 구현
 
 > 과거 계획 기록: 구현 순서와 완료 결정을 보존한다. 현재 계약과 검증 상태는
-> [`spec/`](../../spec/), [IMPL_STATUS.md](../../IMPL_STATUS.md), [TESTING.md](../../TESTING.md)를 따른다.
+> [`spec/`](../../spec/), 저장소 전용 `IMPL_STATUS.md`, [TESTING.md](../../TESTING.md)를 따른다.
 > Source: [평문 모드 설계](../ARCHITECTURE/text-mode-design.md), [텍스트 분절 모델](../ARCHITECTURE/text-segmentation-model.md)
 > 현재 확장 계약: [언어 공통 렌더 계약과 사용자 글꼴](../ARCHITECTURE/renderer-contracts.md) — capability, 고정 문자 분류, 공통 렌더 계획, 호출별 FontDefinition.
 > Status: 구현 완료 / 4개 언어 검증 통과 (2026-07-10, TRK-031) · 다른 언어용 표 사본 생성·grapheme 표 공유 (2026-09-27)
@@ -56,7 +56,7 @@ font-kku의 한글 자소 분해 + 그리기를 Python, Go, Rust, Ruby 같은 �
 
 다른 언어 구현용 spec 사본(자모·배치·덮어쓰기·그림 자소·깊이·글꼴 메타·Unicode 표)은 손으로 복사하지 않고 `node scripts/generate_sidecar_tables.js --write`로 생성한다. Python/Go/Rust는 같은 표 기반 UAX #29 grapheme 규칙을 공유하고, 표는 기준 엔진의 `Intl.Segmenter`에서 측정한다(`spec/tables.json` `unicode`).
 
-문서화된 잔여 한계 (후속 큐 [TODO_LIST.md](../../TODO_LIST.md) 참조, 각 언어 테스트가 알려진 한계로 고정):
+문서화된 잔여 한계 (후속 큐 저장소 전용 `TODO_LIST.md` 참조, 각 언어 테스트가 알려진 한계로 고정):
 
 - Go/Rust는 한글 NFC 합성만 한다. NFD 라틴 악센트 등 그 밖의 정준 합성은 적용하지 않는다 (NFC 입력이면 차이 없음)
 - Ruby는 Onigmo `\X`를 쓰므로 Unicode 15.1 미만 Ruby에서는 GB9c가 없어 Devanagari virama conjunct(`क्ष`)가 나뉜다

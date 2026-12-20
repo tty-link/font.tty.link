@@ -49,9 +49,9 @@ Sprite Authoring Studio는 bitmap sheet, CSS profile, preview 설정과 WYSIWYG 
 - Architecture: [Font Studio](../ARCHITECTURE/font-studio.md) (v1 프로젝트 이전), [Sprite Authoring Studio (superseded)](../ARCHITECTURE/sprite-authoring-studio.md)
 - ADR: [ADR-009 폰트 에디터 v2](./ADR-009-font-editor-v2.md)
 - Architecture: [Image Sprite Fonts](../ARCHITECTURE/image-sprite-fonts.md)
-- Plan: [TRK-032 historical track](../../archive/tasks/2026-07/trk-032-post-refactor-product-closure.md)
+- Plan: TRK-032 historical track(개발 기록)
 - Implementation: v1 편집기 serializer/parser `site/sprite-editor-project.js`는 제거됨(git 이력). 현재 v1 읽기는 [font-studio-sheet.js](../../authoring/font-studio-sheet.js)의 `migrateV1Project`
-- Tests: v1 전용 `tests/sprite_editor_project.test.js`는 제거됨. 현재 v1 이전 회귀는 [font_studio_model.test.js](../../tests/font_studio_model.test.js)
+- Tests: v1 전용 `tests/sprite_editor_project.test.js`는 제거됨. 현재 v1 이전 회귀는 font_studio_model.test.js(저장소 전용 `tests/font_studio_model.test.js`)
 
 ## Change Log
 - 2026-09-25: ADR-009로 Superseded — Sprite Editor PoC 제거와 함께 v1 편집기와 serializer/parser(`site/sprite-editor-project.js`, `localStorage` draft key 포함)를 없앴다. 기존 v1 프로젝트 파일은 Font Studio 재료 탭의 v1 가져오기(`site/font-studio-sheet.js` `migrateV1Project`)가 읽어 v2 프로젝트(`font-kku-font-project`)로 옮긴다(시트는 그대로, 변수 표는 font 레이어 host 선언으로, 페이지 전용 override는 버림). v1 파일을 새로 쓰는 경로는 없다

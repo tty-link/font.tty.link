@@ -21,6 +21,16 @@
 글꼴 데이터를 담지 않으며, 그리기는 방문자 기기에 설치된 글꼴로 합니다. 각 글꼴 이름과
 상표는 해당 권리자의 것이며, 이 프로젝트와의 제휴나 보증을 뜻하지 않습니다.
 
+## 자모 조합실의 한글 자모
+
+[자모 조합실](studio/font-mix.html)은 Noto Sans KR, 고운바탕(Gowun Batang), 개구체(Gaegu),
+검은고딕(Black Han Sans), 주아체(Jua), 나눔펜(Nanum Pen Script)의 한글 호환 자모를 씁니다.
+Google Fonts가 제공한 51자 분량의 WOFF2를 [전용 CSS](studio/font-mix-fonts.css)에 담았습니다.
+각 서체의 저작권 표시와 SIL Open Font License 1.1 전문, 원본 링크는
+[서체별 출처와 이용 조건](studio/font-mix-licenses.txt)에 있습니다.
+조합실의 웹페이지와 웹 코드에도 이 안내가 들어갑니다.
+기기에 설치된 서체를 고르면 브라우저가 그 이름으로 요청하며 파일을 복사하지 않습니다.
+
 ## Runtime asset boundary
 
 배포되는 `font-kku.css`와 `profiles/*.css`는 원격 폰트 URL을 포함하지 않습니다.

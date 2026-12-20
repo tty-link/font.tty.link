@@ -34,7 +34,7 @@ declare namespace FontKku {
     /**
      * 필요할 때 받기(ADR-019)의 기준 주소 — `profiles/<font>.css`·`profiles/<set>.jamo.js`가 그 아래에 있다.
      * 한 줄 설치(`<script src=".../font-kku.js" data-fonts=…>`)는 스크립트 주소에서 스스로 정한다.
-     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/").
+     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/").
      */
     fontBase?: string;
     /** false면 아직 받지 않은 글꼴·자소 세트를 스스로 받지 않는다(기본 true). */
@@ -99,10 +99,11 @@ declare namespace FontKku {
      * 재료(ADR-024). 글꼴이 표준 잉크 상자(`--fy-font-ink-boxes: standard`)를 밝혀 자모를 그 상자에 그리면
      * `"element"`(원소를 CSS 상자로 — sebul·gothic·malang·jikgyeol과 글꼴을 비운 글의 기본), `"device"`(기기 한글 글꼴을
      * 맞춰, ADR-023 — 꾸러미 글꼴 8종의 기본이고, 잉크 상자를 밝힌 글꼴이 `--fy-font-face`를 비웠거나 페이지가 `--fy-face: device`를
-     * 주면 이 값) 또는 `"svg"`(칸 계약 그림 세트 `jamo-set`). 아니면(그림 자소 재료,
+     * 주면 이 값), `"svg"`(칸 계약 그림 세트 `jamo-set`), `"mixed"`(혼합 디자인을 적용한 결과).
+     * `"mixed"`는 페이지의 `--fy-face` 입력값으로 쓰지 않는다. 그 밖에는(그림 자소 재료,
      * 페이지 `--fy-ink-boxes: none`) null.
      */
-    face: "element" | "device" | "svg" | null;
+    face: "element" | "device" | "svg" | "mixed" | null;
     /** `--fy-face: svg`에 frame="box" 세트가 없으면 element + SVG_REQUIRES_BOX_SET.
      * 그림 자소 재료 또는 잉크 상자를 쓰지 않는 글꼴에 페이지 재료를 명시하면 FACE_UNSUPPORTED_FONT.
      * 알 수 없는 재료 이름은 FACE_TOKEN_INVALID로 알리고 아래 수준의 유효한 선택을 쓴다. */
@@ -445,7 +446,7 @@ declare namespace FontKku {
     replace?: boolean;
   }
 
-  /** 디자인의 원소(primitive)·그림(svg, 등록한 칸 계약 세트)·글꼴 글자(font) 소스(ADR-025). 모드와 같은 종류만 둔다. */
+  /** 기기 글꼴의 자모별 문자 후보. 2.0과 draft-mixed에서 사용한다. */
   interface FontGlyphMapping {
     jamo: string;
     role?: "initial" | "medial" | "final" | "standalone";
@@ -462,16 +463,53 @@ declare namespace FontKku {
     selection: "default" | "selected" | "locked" | "seed" | "css";
   }
 
-  type DesignSource =
-    | { kind: "primitive"; builtin?: string }
+  /** 자소판에서 빌릴 칸. 칸 이름과 잘라 쓸 직사각형 중 하나 이상이 필요하다. */
+  type SpriteSlice = (
+    | {cellKey: string; rect?: [number, number, number, number]}
+    | {cellKey?: string; rect: [number, number, number, number]}
+  ) & {
+    inkBox: [number, number, number, number];
+    boundsConfirmed: boolean;
+    boundsSource?: "sprite-layout" | "auto-alpha" | "user-confirmed";
+    anchor?: [number, number];
+    margin?: [number, number, number, number];
+    bleedGuard?: number;
+    fit?: "preserve-aspect" | "allow-anisotropic";
+    rotate?: number;
+  };
+
+  /** 디자인 원천(ADR-025·040). 자소판, 생성기와 strokeScale은 혼합 디자인에서만 쓴다. */
+  type DesignSource = (
+    | { kind: "primitive"; builtin?: string; revision?: string; parameters?: Record<string, number> }
     | {
         kind: "svg";
         assetSet: string;
         revision?: string;
+        parameters?: Record<string, number>;
         /** 보이는 자모 칸(미리보기 — 원형 8·기본 24만 그린 셈 치기). 원소 그림(@…)은 늘 보인다. 없으면 모두 */
         cells?: string[];
       }
-    | { kind: "font"; family: string; weight?: number; style?: string; stretch?: string; sourceMode?: string; variationSettings?: Record<string, number>; glyphs?: FontGlyphMapping[] };
+    | {
+        kind: "font"; family: string; weight?: number; style?: string; stretch?: string; sourceMode?: string;
+        revision?: string; parameters?: Record<string, number>; variationSettings?: Record<string, number>;
+        glyphs?: FontGlyphMapping[];
+      }
+    | {
+        kind: "sprite"; sheet: string; revision?: string;
+        sheetType?: "profile" | "registered" | "package-material" | "vector-set";
+        paint?: "auto" | "image" | "mask" | "vector";
+        rendering?: "auto" | "crisp-edges" | "pixelated";
+        grid?: {cols: number; rows: number};
+        slices: Record<string, SpriteSlice>;
+      }
+    | {
+        kind: "generator"; generatorId: string; revision: string;
+        params?: Record<string, number | boolean | string>;
+        inputs?: ("role" | "rootJamo" | "layout" | "hasFinal" | "path" | "strokes" | "seed")[];
+        cap?: "butt" | "round" | "square";
+        join?: "miter" | "round" | "bevel";
+      }
+  ) & ({strokeScale?: never} | {strokeScale: number});
 
   /** 규칙·조각 binding의 적용값. method·recipe·bindings는 한 묶음(더 구체적인 쪽이 통째로 이긴다), source는 따로 고른다. */
   interface DesignApply {
@@ -535,13 +573,15 @@ declare namespace FontKku {
     source: "page" | "design" | "font" | null;
   }
 
-  /** 디자인(ADR-025 §2): 팔레트·규칙·조립식 선택. `registerDesign`으로 등록하고 CSS `--fy-design`으로 고른다. */
-  interface Design {
-    version?: string;
+  /** 단일 원천 모드에서는 모든 원천이 모드와 같은 종류여야 한다. */
+  type SingleDesignMode = "primitive" | "svg" | "font";
+  type DesignLayout = { profile: string; revision: string };
+
+  /** 디자인(ADR-025 §2·ADR-040). 혼합은 version과 mode를 함께 명시한다. */
+  type Design = {
     id?: string;
     title?: string;
-    mode: "primitive" | "svg" | "font";
-    sources: Record<string, DesignSource>;
+    layout?: DesignLayout;
     defaults: { source: string; method?: "auto" | "direct" };
     roleSources?: Partial<Record<"initial" | "medial" | "final" | "standalone", string>>;
     rules?: DesignRule[];
@@ -558,7 +598,12 @@ declare namespace FontKku {
     display?: { detail?: "jamo" | "parts" | "stroke"; seed?: string; variationScope?: "jamo" | "occurrence" };
     /** 짓는 방식(ADR-034) — 고르지 않아도 된다. 페이지 CSS가 이기고, 자모마다 고른 규칙(`rules`)이 늘 이긴다 */
     composition?: DesignComposition;
-  }
+  } & (
+    | { version: "draft-mixed"; mode: "mixed"; sources: Record<string, DesignSource> }
+    | ({ version: "2.0" } & SingleSources<FontGlyphMapping[]>)
+    | (({ version?: "1.0" | "1.1" } | { version: "1.2"; layout: DesignLayout }) &
+        SingleSources<never> & { editor?: { glyphPreview?: never } })
+  );
 
   interface JamoPlanOptions {
     /** 기존 자모 씨앗의 0..1 값. 잠기지 않은 후보 선택에만 쓴다. */
@@ -611,6 +656,10 @@ declare namespace FontKku {
     result: "direct" | "composed" | "strokes" | "primitive" | "none";
     status: "ok" | "pending" | "degraded" | "error";
     diagnostic: string | null;
+    /** 자소판·생성기 원천을 쓰지 못한 사유. */
+    reason?: string;
+    identity?: "unverified" | "fallback-suspected";
+    measurement?: "pixel" | "unavailable";
     effectiveSource?: string;
     /** 짓는 방식의 조각 깊이가 고른 조립식이면 그 깊이(ADR-034). 지을 재료가 없어 자모 그대로 두면 diagnostic이 COMPOSITION_UNSUPPORTED. 고른 나누기를 자리에 맞추지 못하면(그리기는 한다) COMPOSITION_SPLIT_UNSUPPORTED — 자소판·벡터 자소의 네모꼴에서 모음을 나눴을 때, 표준 잉크 상자를 밝히지 않은 글꼴에서 글꼴 기본이 아닌 나누기를 골랐을 때 */
     composition?: "pieces" | "origins";
@@ -624,7 +673,7 @@ declare namespace FontKku {
   }
 
   interface HostTrace {
-    face: "element" | "device" | "svg" | null;
+    face: FontInfo["face"];
     design: string | null;
     designStatus: DesignStatus | null;
     nodes: { jamo: string | null; role: string | null; pos: string | null; requests: JamoTraceEntry[] }[];
@@ -889,6 +938,15 @@ declare global {
     "font-kku:loaderror": FontKku.LoadErrorEvent;
   }
 }
+
+/** 단일 모드의 원천은 모두 같은 종류이고, 문자 매핑은 2.0에서만 쓴다. */
+type SingleSources<Glyphs> = {
+  [K in FontKku.SingleDesignMode]: {
+    mode: K;
+    sources: Record<string, Extract<FontKku.DesignSource, {kind: K}> &
+      {strokeScale?: never; glyphs?: K extends "font" ? Glyphs : never}>;
+  }
+}[FontKku.SingleDesignMode];
 
 export = FontKku;
 export as namespace FontKku;

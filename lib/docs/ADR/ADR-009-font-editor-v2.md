@@ -100,7 +100,7 @@ ADR-008이 모든 보정을 레벨별 `--fy-*` 변수와 고정된 cascade layer
 - `file://` 환경에서 일부 API(File System Access, 일부 폰트 로딩)가 제한될 수 있다. 다운로드 경로를 항상 유지한다.
 
 ## Related Documents
-- PRD: [Core Product Scope](../PRD/core-product-scope.md)
+- PRD: Core Product Scope(저장소 전용 `docs/PRD/core-product-scope.md`)
 - ADR: [ADR-006 Sprite project schema v1](./ADR-006-sprite-project-schema-v1.md), [ADR-007 CSS variable registry](./ADR-007-css-variable-registry-and-editor-codegen.md), [ADR-008 폰트 계약 v2](./ADR-008-font-contract-v2.md)
 - Architecture: [Font Studio](../ARCHITECTURE/font-studio.md), [Sprite Authoring Studio (superseded)](../ARCHITECTURE/sprite-authoring-studio.md), [Font Authoring and Calibration Guide](../ARCHITECTURE/font-authoring-and-calibration-guide.md)
 

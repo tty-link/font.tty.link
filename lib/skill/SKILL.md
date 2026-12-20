@@ -9,7 +9,7 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 
 ## 원하는 결과부터 고르기
 
-npm에서는 이 파일과 같은 폴더의 안내를 읽는다. 웹에서는 표의 링크를 연다.
+설치 폴더에서는 패키지의 `package.json`에서 판을 확인하고 [설치](setup.md), [글꼴](fonts.md), [그리기](draw-jamo.md) 등 이 파일 옆의 예제를 먼저 읽는다. 아래 웹 주소는 별도로 배포되는 사이트의 안내다. 사이트의 패키지 판은 [빌드 기록](https://font.tty.link/lib/build.json)의 `version`으로 확인한다. 설치 목록으로 검수 후보의 승인이나 다음 배포 여부를 추정하지 않는다.
 
 | 원하는 결과 | 시작할 곳 |
 |---|---|
@@ -24,7 +24,7 @@ npm에서는 이 파일과 같은 폴더의 안내를 읽는다. 웹에서는 �
 
 이 파일은 목차다. 전체 그림과 꼭 지킬 것은 여기 있고, 자세한 내용은 할 일에 맞는 파일을 하나둘 더 열어 읽는다. 모든 파일은 이 파일과 같은 폴더에 있다.
 
-설명서 폴더: `https://font.tty.link/lib/skill/` (늘 최신). 판에 고정된 사본은 npm 패키지 안 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/skills/font-kku-use/`
+설명서 폴더: `https://font.tty.link/lib/skill/` (늘 최신). 판에 고정된 사본은 npm 패키지 안 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/skills/font-kku-use/`
 
 | 파일 | 담은 것 | 이럴 때 읽는다 |
 |---|---|---|
@@ -46,7 +46,7 @@ npm에서는 이 파일과 같은 폴더의 안내를 읽는다. 웹에서는 �
 <!-- example: title-minimal -->
 ```html
 <meta charset="utf-8">
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js" data-fonts="sebul"></script>
 <h1 class="font-kku" data-size="56">봄날</h1>
 ```
 
@@ -72,11 +72,11 @@ npm에서는 이 파일과 같은 폴더의 안내를 읽는다. 웹에서는 �
 
 ## 주소
 
-- 런타임: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/font-kku.min.js` — jsDelivr가 즉석으로 만든 압축본이다. 기본 CSS와 글꼴 CSS(`profiles/<글꼴>.css`)·확장은 런타임이 이 주소를 기준으로 `.min` 압축본으로 받는다. 스크립트 주소를 바꾸지 않는다. 소스를 읽을 때만 `.min`을 뺀 `font-kku.js`를 연다.
-- npm 패키지: `@tty.link/font-kku` — 번들러를 쓰는 프로젝트(React·Vue 등)는 `npm install --save-exact @tty.link/font-kku@0.1.6` 뒤 setup.md의 'npm / 번들러'를 따른다. 위 주소는 같은 패키지의 파일이다.
+- 런타임: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js` — jsDelivr가 즉석으로 만든 압축본이다. 기본 CSS와 글꼴 CSS(`profiles/<글꼴>.css`)·확장은 런타임이 이 주소를 기준으로 `.min` 압축본으로 받는다. 스크립트 주소를 바꾸지 않는다. 소스를 읽을 때만 `.min`을 뺀 `font-kku.js`를 연다.
+- npm 패키지: `@tty.link/font-kku` — 번들러를 쓰는 프로젝트(React·Vue 등)는 `npm install --save-exact @tty.link/font-kku@0.1.7` 뒤 setup.md의 'npm / 번들러'를 따른다. 위 주소는 같은 패키지의 파일이다.
 - 확장: 꾸밈·자모 움직임·상호작용은 `data-addons="looks motion fx"`로 붙인다. 입력기 `font-kku-ime.js`, 글꼴 파일 내보내기 `font-kku-export.js`는 스크립트를 따로 넣는다.
 - 정본 데이터: 테마 목록 `spec/themes.json`, 그림 자소 칸 자리 `spec/sprite-layout.json`, 획순 `spec/strokes.json`, 글꼴 목록 `spec/fonts.json`, 조립식 `spec/jamo-recipes.json`, 디자인 JSON 형식 `spec/design.schema.json` (모두 런타임과 같은 폴더 아래).
-- 전체 설명서(README): `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.6/README.md`
+- 전체 설명서(README): `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/README.md`
 - 데모와 사례: `https://font.tty.link/` — 글꼴 보기 `fonts.html`, 사례 `showcase.html`, 효과 `effects.html`, 문서 `docs.html`, 글꼴 작업실 `font-studio.html`(첫 화면의 "디자인" 칸에서 선·원/직접 그린 그림/기존 글꼴로 디자인을 만들고 페이지용 코드를 복사한다 — draw-jamo.md).
 
 ## 결과를 낼 때

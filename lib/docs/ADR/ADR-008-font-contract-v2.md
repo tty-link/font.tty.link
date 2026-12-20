@@ -190,11 +190,11 @@ shipped 폰트 4종(sebul, gothic, sprite-example, sprite-system)을 v2로 옮�
 - depth 폰트 레벨 이름(`--fy-font-*-depth`)의 런타임 구현 시점(§4).
 
 ## Related Documents
-- PRD: [Core Product Scope](../PRD/core-product-scope.md)
+- PRD: Core Product Scope(저장소 전용 `docs/PRD/core-product-scope.md`)
 - Architecture: [Style Font System](../ARCHITECTURE/style-profile-system.md), [Browser Runtime Design](../ARCHITECTURE/browser-runtime-design.md)
 - ADR: [ADR-002 옵션 우선순위](./ADR-002-option-priority-contract.md), [ADR-005 font alias와 게이팅](./ADR-005-font-alias-normalization-and-gating.md), [ADR-007 CSS variable registry](./ADR-007-css-variable-registry-and-editor-codegen.md), [ADR-009 폰트 에디터 v2](./ADR-009-font-editor-v2.md)
 - Registry: [css-variables.json](../../spec/css-variables.json)
-- Equivalence: [font_equivalence.py](../../scripts/font_equivalence.py)
+- Equivalence: font_equivalence.py(저장소 전용 `scripts/font_equivalence.py`)
 
 ## Change Log
 - 2026-10-22: §9 문맥 조건에 글자 칸의 문맥 표면(`data-fy-at-<자리>`·`data-fy-jamos`, DOM 계약·html-cases 1.12)을 더하고 조상 자리 `:has()`를 경고(`has-context`)로 — 기본 글꼴의 조상 자리 `:has()` 규칙 2,826 개를 같은 특이도의 속성 선택자로 옮겼다(`scripts/migrate_has_context.js`, 자모 노드 계산 값이 모든 음절·나누기에서 같음). 사용자 글꼴의 `:has()`는 그대로 돈다

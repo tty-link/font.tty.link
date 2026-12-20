@@ -43,7 +43,7 @@ font-kku는 원문 음절을 자소 span 트리로 분해해 light DOM에 렌더
 ## Related Documents
 - Architecture: [browser-runtime-design.md](../ARCHITECTURE/browser-runtime-design.md)
 - README: [README.md](../../README.md) §DOM Contract
-- Review: [docs/REVIEW/2026-07-09-deep-review.md](../REVIEW/2026-07-09-deep-review.md) (R-11, R-12)
+- Review: docs/REVIEW/2026-07-09-deep-review.md(개발 기록) (R-11, R-12)
 
 ## Change Log
 - 2026-07-09: 최초 작성 (TRK-030)

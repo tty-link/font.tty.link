@@ -153,7 +153,7 @@ Accepted — 일부 대체: ADR-028, ADR-030. 원소 획을 표로 굽고 네 �
 
 ## Related Documents
 - Architecture: [언어 공통 렌더 계약 §기본 배치](../ARCHITECTURE/renderer-contracts.md#기본-배치세벌식)
-- Plan: [한글 조립 디자인 리팩토링 계획](../PLAN/hangul-composition-refactor.md) F
+- Plan: 한글 조립 디자인 리팩토링 계획(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`) F
 - ADR: [ADR-026](ADR-026-sebul-fixed-layout.md)(세벌 고정·도장), [ADR-025](ADR-025-hangul-composition-design.md) §11(정적 출력),
   [ADR-024](ADR-024-hangul-principle-rendering.md)(원소 재료), [ADR-023](ADR-023-device-face-fit.md)(표준 잉크 상자), [ADR-022](ADR-022-npm-name-and-versioning.md)(버전)
 - Spec: [element-layer.json](../../spec/element-layer.json), [capabilities.json](../../spec/capabilities.json)

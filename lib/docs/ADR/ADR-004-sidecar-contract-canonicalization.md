@@ -48,7 +48,7 @@ spec 정본이 레퍼런스 구현(font-kku.js)보다 낡아 있었다. 2026-03-
 ## Related Documents
 - Plan: [multi-language-renderers.md](../PLAN/multi-language-renderers.md)
 - Testing: [TESTING.md](../../TESTING.md)
-- Review: [docs/REVIEW/2026-07-09-deep-review.md](../REVIEW/2026-07-09-deep-review.md) (R-02, R-03, R-14, R-18, R-20, R-26)
+- Review: docs/REVIEW/2026-07-09-deep-review.md(개발 기록) (R-02, R-03, R-14, R-18, R-20, R-26)
 
 ## Change Log
 - 2026-09-27: 한글 음절 + 뒤 코드포인트 grapheme(`가`+U+0301, `한`+U+302E, `각`+U+11A8)을 5개 구현 모두 cluster 전체의 비한글(`symbol`) glyph로, 폰트명 trim + ASCII 대소문자 무시(canonical 소문자, 사이드카 미지 폰트는 계속 에러), text mode 비한글 칸의 East_Asian_Width 기반 폭 맞춤(`spec/tables.json` v1.3 `unicode.displayWidth`, 런타임 표지 블록까지 생성 미러). spec text v1.4(좁은 비ASCII·방점·emoji 폭 케이스), html v1.7(`fontInput` 필드, 방점/대소문자 케이스). Decision/Risks의 분절 서술을 공유 UAX #29 표 + Go/Rust 한글 전용 NFC로 정정

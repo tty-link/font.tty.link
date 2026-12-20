@@ -12,12 +12,12 @@
 - PoC에만 있던 그림 자소 다중 배율 PNG 내보내기, 사각형 도구, 광학 크기 프리셋 화면은 제거 당시 옮기지 않았다가 2026-10-09에 재료 탭으로 복원했다(자소판 비우기·전체 다시 채우기, 다시, 잉크 비율, 칸 크기, 래스터 품질, CSS 복사 포함). 2026-10-17 작업실을 페이지로 나눈 뒤로는 자소판 페이지다([ADR-036](../ADR/ADR-036-studio-page-split.md)).
 
 ## 이력
-이전 본문(40칸 자소판 편집, schema v1 저장, WYSIWYG CSS 교정, 검증 계약)은 git 이력과 [TRK-032 지난 작업 기록](../../archive/tasks/2026-07/trk-032-post-refactor-product-closure.md)에 남아 있다.
+이전 본문(40칸 자소판 편집, schema v1 저장, WYSIWYG CSS 교정, 검증 계약)은 git 이력과 TRK-032 지난 작업 기록에 남아 있다.
 
 ## Related Documents
 - Architecture: [글꼴 작업실](./font-studio.md), [그림 자소 글꼴](./image-sprite-fonts.md)
 - ADR: [ADR-009 폰트 에디터 v2](../ADR/ADR-009-font-editor-v2.md), [ADR-006 Sprite project schema v1](../ADR/ADR-006-sprite-project-schema-v1.md)
-- Plan: [Sprite Authoring Studio (대체됨)](../PLAN/sprite-authoring-studio.md)
+- Plan: Sprite Authoring Studio (대체됨)(저장소 전용 `docs/PLAN/sprite-authoring-studio.md`)
 
 ## Change Log
 - 2026-10-31: 머리말을 문서 표준으로, 재료 탭을 지금의 자소판 페이지(`?page=sheet`, ADR-036)로 안내

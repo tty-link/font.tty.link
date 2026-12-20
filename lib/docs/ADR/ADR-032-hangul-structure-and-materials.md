@@ -11,15 +11,15 @@ Proposed (2026-10-18) — 일부 수용. 옛한글 확장과 영문·숫자·기
 - 결정 D16 (2026-10-26): CSS 시각잎의 명시 갱신 `FontKku.refreshAll(host, { materialCSS })`(§12.1).
 - 결정 D17·D18 (2026-10-26): 고정 통짜 모음의 semantic CSS 문자열과 후보 ID(§12.3·§12.4).
 
-D14–D18·D7·D13은 [PLAN-STABILITY-001](../PLAN/stability-followup-2026-10.md)의 결정 번호다.
+D14–D18·D7·D13은 PLAN-STABILITY-001(저장소 전용 `docs/PLAN/stability-followup-2026-10.md`)의 결정 번호다.
 
 수용하지 않은 것: §12.2 H6 첫 공개 범위(미채택 — 내부 비교 도구만 반영), H1a 내부 분석·개발 보기 prototype(2026-10-25 반영, 공개 분석 API·기본 TextModel/DOM이 아니다), H1 공개·H2·H4–H7, §2–§8의 나머지 설계.
 
-수용 기준: 단계 하나를 더 수용하려면 [PLAN-HANGUL-001](../PLAN/hangul-composition-refactor.md) 확장 단계 H 표의 완료 조건을 넘기고 §11 기능 보존 원장을 채운 뒤 사용자가 master 반영을 승인해야 한다. 이 ADR 전체를 Accepted로 바꾸려면 §9 수용표를 모두 통과하고(남는 미지원은 승인된 범위 축소로 적는다) H6 첫 공개 범위를 사용자가 정해야 한다.
+수용 기준: 단계 하나를 더 수용하려면 PLAN-HANGUL-001(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`) 확장 단계 H 표의 완료 조건을 넘기고 §11 기능 보존 원장을 채운 뒤 사용자가 master 반영을 승인해야 한다. 이 ADR 전체를 Accepted로 바꾸려면 §9 수용표를 모두 통과하고(남는 미지원은 승인된 범위 축소로 적는다) H6 첫 공개 범위를 사용자가 정해야 한다.
 
-단계별 커밋·검증 수치·개발 사이트 반영은 [ADR-032 진행 기록](../NOTES/hangul-structure-adr032-log.md)에 둔다.
+단계별 커밋·검증 수치·개발 사이트 반영은 ADR-032 진행 기록에 둔다.
 
-이 설계는 [ADR-025](ADR-025-hangul-composition-design.md)의 조립 해석기, [ADR-030](ADR-030-one-engine-glyph-shapes.md)의 공통 모양·편집 체계, [ADR-031](ADR-031-explicit-options-and-review-evidence.md)의 설정·검수 근거를 확장한다. 구현 순서는 [PLAN-HANGUL-001](../PLAN/hangul-composition-refactor.md)의 확장 단계 H에 둔다.
+이 설계는 [ADR-025](ADR-025-hangul-composition-design.md)의 조립 해석기, [ADR-030](ADR-030-one-engine-glyph-shapes.md)의 공통 모양·편집 체계, [ADR-031](ADR-031-explicit-options-and-review-evidence.md)의 설정·검수 근거를 확장한다. 구현 순서는 PLAN-HANGUL-001(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`)의 확장 단계 H에 둔다.
 
 2026-10-18: 나누기 × 조각 깊이를 하나로 고르는 짓는 방식 프리셋은 [ADR-034](ADR-034-composition-modes.md)다. 조각 깊이 자료(`levels`)는 옛자모 조립식을 받게 두고(§2.2·§2.3), 옛한글 묶음에는 H6 전까지 적용하지 않는다.
 
@@ -359,7 +359,7 @@ H0와 H3a·H3b·H3c·H3d 각각의 변경에 §9의 항목별로 **유지 / 개�
 
 ### 첫 구현 묶음의 보존 원장 요약 (2026-10-18)
 
-단계별 원장 표(유지·개선·의도적 변경·미지원 추가 기능과 근거 시험·시트)와 그때의 검증 기록은 [ADR-032 진행 기록](../NOTES/hangul-structure-adr032-log.md)에 옮겼다. 페이지와 디자인을 쓰는 사람에게 보이는 차이는 다음과 같다.
+단계별 원장 표(유지·개선·의도적 변경·미지원 추가 기능과 근거 시험·시트)와 그때의 검증 기록은 ADR-032 진행 기록에 옮겼다. 페이지와 디자인을 쓰는 사람에게 보이는 차이는 다음과 같다.
 - 의도적 변경: H0 — 무시되던 명시적 pair/add·base binding 지정이 적용되어 그런 지정을 담은 저장 디자인의 출력이 바뀐다. 디자인 `family`의 CSS 일반 글꼴 낱말(`sans-serif` 등)은 따옴표 없이 쓴다(전에는 그 이름의 글꼴을 찾다 기본 한글 글꼴로 떨어졌다).
 - 개선: CSS 직접 문자열과 구조화 매핑(원형 8 → 24 → 40 조립식 재사용), 문자를 자모 획 모양으로 고쳐 놓는 문자 맞춤, 디자인 2.0의 후보·잠금·미리보기 씨앗 저장, 작업실 문자 매핑 칸과 실제 잉크 선택.
 - 유지: 원문·의미 노드·복사·씨앗 키와 순번, CSS 직접 저작 계층, 1.x 디자인 읽기, 세 모양 × 여섯 깊이의 기존 재료 경로, 꾸밈·움직임·직접 조작, 옛한글 symbol 출력·분절·복사, 기존 정적 렌더러.
@@ -459,7 +459,7 @@ true는 연결된 managed host에 호출한다. connected 숨김 head에서는 C
 
 복사 지원을 입증하는 범위는 **완전한 원문 단위·여러 완전 단위·문장 전체**로 한정한다. 부분 EGC(한 grapheme 내부의 코드포인트 일부)·바깥 선택은 브라우저 기본에 맡기며 새 handler가 보장하지 않는다. 이번 Chromium 대조에서 `ᄒᆡᆫ〯` 내부 일부 Range의 문자열이 있어도 Selection 문자열/실제 clipboard는 native 동일 원문에서도 같은 제약을 보였다. 이는 H6만의 새 결함이나 모든 브라우저의 같은 동작으로 일반화하지 않고 원본 대조와 함께 기록한다. 이 경계를 우회하려고 기존 복사/원문을 강제로 바꾸지 않는다.
 
-문장 비교에서 새로 드러난 공개 전 과제: 현대 글자·기기 글꼴 옆에서 옛한글 재료가 작고 가늘게 보이는 비율 문제가 남았다(측정값은 [ADR-032 진행 기록](../NOTES/hangul-structure-adr032-log.md)). 초성 폭·LVT 받침 영역·줄 흐름·방점과 혼합 재료 비율을 실제 시트로 수용하기 전에는 공개 표현으로 채택하지 않는다. 이번에는 형상을 고치지 않았으며 계산 1064 PASS로 읽힘을 승격하지 않는다.
+문장 비교에서 새로 드러난 공개 전 과제: 현대 글자·기기 글꼴 옆에서 옛한글 재료가 작고 가늘게 보이는 비율 문제가 남았다(측정값은 ADR-032 진행 기록). 초성 폭·LVT 받침 영역·줄 흐름·방점과 혼합 재료 비율을 실제 시트로 수용하기 전에는 공개 표현으로 채택하지 않는다. 이번에는 형상을 고치지 않았으며 계산 1064 PASS로 읽힘을 승격하지 않는다.
 
 2026-10-28 후속 수용안: 공개 범위 선택은 위 세 안으로 유지하고 기존 U+119E/U+11A1 표본 밖으로 지원을 늘리지 않는다. 새 `balanced-weight-v1`은 context-v2의 **내부 명시 시안** 한 개다. 초성·받침·I를 .055em으로 맞추고 X .24–.94/advance1em/baseline.88을 유지하며 LVT의 초성Y .04–.43·아래아 .47–.61·I .46–.62·받침 .66–.96으로 공간을 재분배한다. 방점은 원문/중심을 유지한 r.05 가설이다. 16px 명목 .88px 획/1.6px 방점 지름·쌍점 .64px 틈과 ㄹ의1.08px 산술 틈을 실제 raster/읽힘 보장으로 승격하지 않는다. 실제 간격·내부 counter·쌍점 합쳐짐·하단 여유/혼합문장/복사 비용을 드러내고, 기존 v1/v2/wide/flag없는 출력은 바이트로 보존한다. 첫 공개의 단일 아래아 또는 아래아-이 포함 선택·글꼴/혼합비율 수용은 시안을 본 뒤 별도로 결정한다. 이 단계는 기본 renderer나 공개 schema/exports 지원 채택이 아니다.
 
@@ -508,11 +508,11 @@ FontKku.registerDesign("whole-candidates", {
 
 없는 디자인·whole 항목·source/role 일치·후보 ID, 빈/잘못된 ID, glyphs 없는 옛 font source는 `GLYPH_CANDIDATE_MISSING`과 소유 의미 자소 전체 원문 fallback이다. `glyphs[].candidates:[]` 같은 잘못된 디자인은 기존 `DESIGN_GLYPHS_INVALID` 등록 거부이며 렌더 fallback과 다르다. 잉크 없음은 `GLYPH_MEASUREMENT_UNAVAILABLE`, 영역 없음은 `GLYPH_LAYOUT_UNSUPPORTED`, CSS head는 `GLYPH_HEAD_UNSUPPORTED`다. pending/실패/교체·D16 복원과 현재 회차 보호는 기존 경로를 쓴다. 임의축/feature·실제 획 draw·정적 CSS/폰트 파일 출력은 여전히 미지원이다.
 
-시험은 기존 whole JSON direct의 전체 fit/clip·source·seed·원문을 정답으로 쓴다. 결정 D7의 별도 시안·H6 공개 지원·D13 기본 채택과는 다른 결정이다. 임의축은 [필요 측정 계약](../NOTES/glyph-material-fit-2026-10-18.md#2026-10-26-임의축을-runtime에-연결하기-전-필요한-측정-계약)을 갖춘 backend가 후속 선행이며 이 지원으로 진단을 제거하지 않는다.
+시험은 기존 whole JSON direct의 전체 fit/clip·source·seed·원문을 정답으로 쓴다. 결정 D7의 별도 시안·H6 공개 지원·D13 기본 채택과는 다른 결정이다. 임의축은 필요 측정 계약(개발 기록)을 갖춘 backend가 후속 선행이며 이 지원으로 진단을 제거하지 않는다.
 
 ## Change Log
-- 2026-11-06: 결정 D19·D21을 기본값으로 받음(H6 공개 범위 C 내부만, 공개 계약 시점 ①–④ 뒤로) — Proposed 그대로. 경위는 [진행 기록](../NOTES/hangul-structure-adr032-log.md)
-- 2026-10-31: Status를 '일부 수용' 목록·수용 기준으로 다시 쓰고, §11 원장 표와 §12의 커밋·검증·개발 사이트 반영 기록을 [ADR-032 진행 기록](../NOTES/hangul-structure-adr032-log.md)으로 옮겼다. 띄어쓰기가 빠진 문장을 되살렸다(PLAN-DOCS-001 문서 정비)
+- 2026-11-06: 결정 D19·D21을 기본값으로 받음(H6 공개 범위 C 내부만, 공개 계약 시점 ①–④ 뒤로) — Proposed 그대로. 경위는 진행 기록
+- 2026-10-31: Status를 '일부 수용' 목록·수용 기준으로 다시 쓰고, §11 원장 표와 §12의 커밋·검증·개발 사이트 반영 기록을 ADR-032 진행 기록으로 옮겼다. 띄어쓰기가 빠진 문장을 되살렸다(PLAN-DOCS-001 문서 정비)
 - 2026-10-29: H6 balanced 내부 비교 도구 반영 경계(§12.2)
 - 2026-10-28: H6 `balanced-weight-v1` 내부 시안 수용안(§12.2)
 - 2026-10-26: 결정 D14·D15(구조화 디자인의 머리·통짜 모음 매핑), D16(§12.1 `materialCSS`), D17(§12.3), D18(§12.4) 채택. §12.2 H6 첫 공개 범위는 미채택

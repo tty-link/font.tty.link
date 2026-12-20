@@ -78,7 +78,7 @@ PRD의 열린 결정은 이것으로 닫는다.
 ## Related Documents
 - ADR: [ADR-008 글꼴 계약 v2](./ADR-008-font-contract-v2.md), [ADR-010 파생 글꼴](./ADR-010-derived-fonts-and-script-loader.md), [ADR-002 옵션 우선순위](./ADR-002-option-priority-contract.md)
 - Architecture: [움직임과 변주](../ARCHITECTURE/animation-and-variation.md)
-- PRD: [해결하는 문제와 쓰임](../PRD/problems-and-use-cases.md)
+- PRD: 해결하는 문제와 쓰임(저장소 전용 `docs/PRD/problems-and-use-cases.md`)
 
 ## Change Log
 - 2026-10-10: 씨앗 반응 글꼴 6종, 겹침 감사 씨앗 표본, 글꼴 페이지 변주·글꼴 뽑기와 함께 Accepted로 기록

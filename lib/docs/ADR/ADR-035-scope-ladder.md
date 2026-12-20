@@ -8,7 +8,7 @@ Accepted (2026-10-19, 사용자 "병합"). 브랜치 `feat/studio-s4a`에서 구
 
 ## Context
 - 작업실의 편집 범위는 일곱(자리 가족 · 이 자리 모두 · 이 자리의 이 자모 · 이 자모 어디서나 · 같은 짜임 모두 · 문맥 · 이 글자만)과 고정 모양의 원칙 범위다. [ADR-030 §7](ADR-030-one-engine-glyph-shapes.md) 4단계는 같은 짜임·이 글자만을 문맥 보정 `--fy-ctx-*`에 썼다('새 공개 변수는 없다').
-- 그래서 좁은 범위가 먼저 만든 넓은 규칙에 졌다. 문맥 규칙(`:has()`, 특이도 0,5,0) 뒤에 같은 짜임·이 글자만(0,4,0)을 고르면 'specificity'로 거절했다. gothic·sebul·retro 모두 그랬다([작업실 검토](../NOTES/studio-review-2026-10-18.md) D3).
+- 그래서 좁은 범위가 먼저 만든 넓은 규칙에 졌다. 문맥 규칙(`:has()`, 특이도 0,5,0) 뒤에 같은 짜임·이 글자만(0,4,0)을 고르면 'specificity'로 거절했다. gothic·sebul·retro 모두 그랬다(작업실 검토 D3).
 - 엔진 간결화 검토 B2: 좁은 범위를 고치는 길이 둘이다. 하나는 자리 변수를 노드에서 다시 적는 것(절대)이고, 다른 하나는 `--fy-jamo-*`·`--fy-ctx-*` 보정(누적)이다.
 - [ADR-008](ADR-008-font-contract-v2.md) §1의 규칙이 이미 답을 준다. "같은 변수는 대체되고, 누적이 필요한 보정은 레벨 전용 변수로 분리한다."
 
@@ -68,8 +68,8 @@ Accepted (2026-10-19, 사용자 "병합"). 브랜치 `feat/studio-s4a`에서 구
 
 ## Related Documents
 - [ADR-008](ADR-008-font-contract-v2.md) §1 레벨과 합성 규칙, [ADR-030](ADR-030-one-engine-glyph-shapes.md) §7, [ADR-034](ADR-034-composition-modes.md) §5
-- [PLAN-STUDIO-002](../PLAN/studio-redesign.md) S4, [작업실 문서](../ARCHITECTURE/font-studio.md) 범위 표
-- [작업실 검토](../NOTES/studio-review-2026-10-18.md) D3, [엔진 간결화 검토](../NOTES/engine-simplification-review-2026-10-17.md) B2
+- PLAN-STUDIO-002(저장소 전용 `docs/PLAN/studio-redesign.md`) S4, [작업실 문서](../ARCHITECTURE/font-studio.md) 범위 표
+- 작업실 검토 D3, 엔진 간결화 검토 B2
 
 ## Change Log
 - 2026-10-18: Proposed — 구현과 함께(브랜치 `feat/studio-s4a`)

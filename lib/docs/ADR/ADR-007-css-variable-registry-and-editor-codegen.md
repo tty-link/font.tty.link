@@ -48,8 +48,8 @@ Accepted
 - Architecture: [Style Font System](../ARCHITECTURE/style-profile-system.md)
 - Authoring: [Font Authoring and Calibration Guide](../ARCHITECTURE/font-authoring-and-calibration-guide.md)
 - Registry: [css-variables.json](../../spec/css-variables.json)
-- Checker: [check_css_contract.js](../../scripts/check_css_contract.js)
-- Plan: [TRK-032 historical track](../../archive/tasks/2026-07/trk-032-post-refactor-product-closure.md)
+- Checker: check_css_contract.js(저장소 전용 `scripts/check_css_contract.js`)
+- Plan: TRK-032 historical track(개발 기록)
 
 ## Change Log
 - 2026-10-31: 2026-09-25 항목의 생성 대상 경로에 지금 정본(`generatedTargets`) 표시(PLAN-DOCS-001 문서 정비)

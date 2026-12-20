@@ -131,7 +131,7 @@
   inline-size: min(476px, calc(100vw - 32px));
   max-inline-size: none;
   max-block-size: max(200px, min(calc(100dvh - 152px), 660px));
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   padding: 10px;
@@ -191,6 +191,25 @@
   border-bottom: 1px solid var(--studio-border);
 }
 
+.studio-font-links {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--studio-border);
+}
+
+.studio-mix-link {
+  display: flex;
+  flex: 1 1 128px;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 36px;
+  color: var(--studio-accent);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
 .studio-font-summary label {
   color: var(--studio-ink);
   cursor: pointer;
@@ -219,9 +238,19 @@
 }
 
 .studio-font-name .studio-font-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
   margin-top: 1px;
   font-family: var(--studio-mono);
   font-weight: normal;
+}
+
+.studio-font-origin {
+  font-family: var(--studio-sans);
+  color: var(--studio-ink-soft);
+  white-space: nowrap;
 }
 
 .studio-font-use {
@@ -238,6 +267,14 @@
   white-space: nowrap;
   border-radius: var(--studio-radius-xs);
   pointer-events: none;
+}
+
+/* 글꼴을 표시하는 그림자 트리 안에서 견본 칸의 실제 폭을 기준으로 크기를 정한다. */
+@supports (width: 1cqi) {
+  .studio-font-sample {
+    container-type: inline-size;
+    --studio-sample-size: min(34px, calc(92cqi / var(--studio-sample-length, 6)));
+  }
 }
 
 .studio-font-sample[data-mono] {
@@ -431,6 +468,7 @@
 
   .studio-toolbar .studio-font-tools > *,
   .studio-toolbar .studio-font-groups button,
+  .studio-mix-link,
   .studio-font-summary label {
     min-block-size: 44px;
   }
@@ -464,6 +502,6 @@
     inline-size: auto;
     max-block-size: calc(100dvh - 16px);
     overflow: auto;
-    grid-template-rows: auto auto auto minmax(64px, 1fr);
+    grid-template-rows: auto auto auto minmax(64px, 1fr) auto;
   }
 }

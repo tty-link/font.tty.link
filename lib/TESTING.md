@@ -1,5 +1,7 @@
 # Testing
 
+명령과 저장소 전용 자료는 개발 환경 기준이다. npm 설치 폴더에서는 [사용법과 예제](README.md#설치판과-저장소)를 따른다. 공개 사본에는 내부 검수 도구와 작업 기록이 없다.
+
 이 문서는 `font-kku` 검증 절차의 정본이다. 테스트 개수, HTML 케이스/노드 수, CSS
 변수/자리 수처럼 구현과 함께 변하는 값은 문서에 현재값으로 복제하지 않는다. 다음
 기계용 원본과 실행 결과가 권위다.
@@ -26,7 +28,7 @@
 
 데모 사이트에서 홈과 ‘폰꾸란?’을 함께 점검할 때는 사이트 저장소에서 `python3 -m pytest tests/test_site_*.py -n 1 -k 'worlds or about or landing or catalog or detail or test_site_links'`를 실행한다. 홈과 세계 목록에서 주소와 화면이 함께 복원되는지, 임시 예문과 내 문장이 분리되는지, 저장소를 쓰지 못할 때 그린 칸을 유지하는지 살핀다. 입력 직후 복사와 예전 `#maker-draw` 주소도 대상이다. 전체 사이트는 `npm run test:browser`로 확인한다. 서버와 로컬 파일 양쪽을 지원하는 시험을 모두 실행할 때는 `FONT_KKU_SMOKE_MODES=both`를 사용한다.
 
-사이트 작업 브랜치의 [제품 소개와 독립 도구](docs/PLAN/product-reform.md)는 그 저장소에서 `npm run build` 후 `npm test`와 `npm run check`로 확인한다. 바꾼 부분은 `python3 -B -m pytest tests/test_site_*.py -q -n 1 -k 'product or films or handwriting or writing or creative or text'`로 좁힌다. 통합할 때는 `FONT_KKU_SMOKE_MODES=both python3 -B -m pytest tests/test_site_*.py -q -n 1`로 실행한다. 추가 엔진이 설치돼 있는지도 확인한다.
+사이트 작업 브랜치의 제품 소개와 독립 도구(저장소 전용 `docs/PLAN/product-reform.md`)는 그 저장소에서 `npm run build` 후 `npm test`와 `npm run check`로 확인한다. 바꾼 부분은 `python3 -B -m pytest tests/test_site_*.py -q -n 1 -k 'product or films or handwriting or writing or creative or text'`로 좁힌다. 통합할 때는 `FONT_KKU_SMOKE_MODES=both python3 -B -m pytest tests/test_site_*.py -q -n 1`로 실행한다. 추가 엔진이 설치돼 있는지도 확인한다.
 
 - 홈은 일곱 테마의 무조작 시연, 동작 줄이기, 구간 이동, 목록·뒤로 가기·해시 복원, 내 문장 보존과 글꼴 파일의 실제 출력을 본다. `python3 -B scripts/measure_home.py`는 같은 기기에서 기본 상태와 받침을 움직이는 상태의 입력 처리 시간을 잰다. 브라우저가 프레임을 요청하는 시점과 디스플레이에 표시되는 시점을 구분한다.
 - 두 칸 뒤의 손글씨에는 자리별 모양, 직접 쓴 글자와 받침 예외를 넣고 저장·복원, 메모장, 파일을 비교한다. 전체 글꼴은 문자표와 실제 예문을 다시 확인한다. 한글 글꼴을 쓰지 못할 때는 영문 안내에서 입력한 결과를 메모장과 전광판으로 보낸다.
@@ -45,7 +47,7 @@ python -m pip install -r requirements-dev.txt
 python -m playwright install chromium
 ```
 
-Homebrew 업그레이드가 `.venv`의 Python을 지우면 `.venv/bin/python`이 끊겨 일상·공개 층과 대상 스모크가 돌지 않는다(2026-11-02 python@3.14). `requirements-dev.txt`는 판의 범위만 적으므로 새로 깔면 Playwright와 브라우저 빌드가 바뀔 수 있다. 끊긴 `.venv`의 `lib/python*/site-packages/*.dist-info`에 남은 판 그대로 다시 만든다([노트](docs/NOTES/verify-tiers-cache.md) 2026-11-02).
+Homebrew 업그레이드가 `.venv`의 Python을 지우면 `.venv/bin/python`이 끊겨 일상·공개 층과 대상 스모크가 돌지 않는다(2026-11-02 python@3.14). `requirements-dev.txt`는 판의 범위만 적으므로 새로 깔면 Playwright와 브라우저 빌드가 바뀔 수 있다. 끊긴 `.venv`의 `lib/python*/site-packages/*.dist-info`에 남은 판 그대로 다시 만든다(노트 2026-11-02).
 
 판을 그대로 재현하려면 `requirements-dev.lock`으로 깐다. 2026-11-06 `.venv`의 `pip freeze`(Python 3.13, Playwright 1.61.0 등 23개)이고, 범위는 `requirements-dev.txt`, 재현은 이 파일이다(첫 줄 주석).
 
@@ -55,9 +57,11 @@ python3.13 -m venv .venv && .venv/bin/pip install -r requirements-dev.lock
 
 Node는 `.nvmrc`의 주 판(24)을 쓴다(`nvm use` 등). 명세 Unicode 17.0과 같은 판이고, Playwright에 딸린 Node도 같은 24.x다. Homebrew Node 26.13은 Unicode 18이라 아래 `Spec Unicode tables` 단계가 Playwright에 딸린 Node로 돈다.
 
-PATH의 Node가 쓰는 Unicode 판이 `spec/tables.json`과 다르면 `npm test`(`tests/spec_parity.test.js`)의 코드 포인트별 표 비교 두 개는 건너뛰고 진단만 남긴다. 일상·공개 층의 `Spec Unicode tables` 단계가 판이 같은 Node(PATH 먼저, 없으면 Playwright에 딸린 Node)로 이 비교를 모든 코드 포인트에 돈다(약 15초). 판이 같은 Node가 없으면 SKIPPED로 남고 공개 판정을 막는다. 그때는 판이 같은 Node를 PATH 앞에 두거나, 표를 올릴지(`--refresh-unicode`, 사이드카 출력이 바뀌는 사용자 결정) 정한다. 손으로 돌리려면 `FONT_KKU_SPEC_FULL_SCAN=1 .venv/lib/python*/site-packages/playwright/driver/node --test tests/spec_parity.test.js`(지금 판은 [노트](docs/NOTES/verify-tiers-cache.md) 2026-11-02).
+PATH의 Node가 쓰는 Unicode 판이 `spec/tables.json`과 다르면 `npm test`(`tests/spec_parity.test.js`)의 코드 포인트별 표 비교 두 개는 건너뛰고 진단만 남긴다. 일상·공개 층의 `Spec Unicode tables` 단계가 판이 같은 Node(PATH 먼저, 없으면 Playwright에 딸린 Node)로 이 비교를 모든 코드 포인트에 돈다(약 15초). 판이 같은 Node가 없으면 SKIPPED로 남고 공개 판정을 막는다. 그때는 판이 같은 Node를 PATH 앞에 두거나, 표를 올릴지(`--refresh-unicode`, 사이드카 출력이 바뀌는 사용자 결정) 정한다. 손으로 돌리려면 `FONT_KKU_SPEC_FULL_SCAN=1 .venv/lib/python*/site-packages/playwright/driver/node --test tests/spec_parity.test.js`(지금 판은 노트 2026-11-02).
 
 전체 패키지 스모크 검사에는 PATH의 Ruby 2.7 이상과 Node/npm, Go, Rust/Cargo가 필요하다.
+
+2026-12-19부터 `python scripts/verify.py --package-smoke npm`은 임시 소비자 폴더에 로컬 tarball과 TypeScript 5.9.3을 설치한다. 처음에는 npm 레지스트리나 해당 판의 캐시가 필요하다. 라이브러리의 실행 의존성은 그대로다. `tests/fixtures/package-usage.mts`와 `.cts`를 엄격 모드로 컴파일한 뒤 두 결과를 실행한다. 구판과 혼합 디자인의 정상 예제는 검사·등록까지 성공해야 하며, 잘못된 판이나 원천을 받아도 `@ts-expect-error`가 실패한다.
 macOS 시스템 Ruby가 2.6이면 지원 Ruby를 먼저 활성화한다 — 저장소 루트 `.ruby-version`을
 rbenv/asdf가 읽는다(예: `PATH="$HOME/.rbenv/versions/$(cat .ruby-version)/bin:$PATH"`).
 `verify.py`는 `.ruby-version`의 Ruby가 rbenv·asdf에 깔려 있으면 셸 설정 없이도 그 Ruby로 Ruby·gem 단계를 돈다(사전 점검이 쓰는 Ruby를 찍는다).
@@ -83,6 +87,41 @@ npm run verify:release    # 공개 전 — 전체 표본·씨앗·변주, 캐시
 | `npm run verify:release` | 공개 | 모든 단계. 정책 표본(`full`)·씨앗·변주 전부, 측정 캐시를 읽지 않고 새로 쓴다. 스모크는 두 모드·세 엔진. 직전 공개판 대비 검수 시트, 헷갈리는 짝 감사·매트릭스 탐침(보고만) | npm 공개·사이트 배포 전 |
 
 `--changed`의 단계별 입력 무늬는 `scripts/verify.py`의 `CHANGED_STAGE_PATHS`(단계 이름 정규식 → 경로 무늬, 생성물 검사 단계는 `scripts/generated-outputs.json`의 경로를 더한다)이고, 표에 없는 단계는 늘 돈다. 무늬가 빠져 건너뛰면 안 되는 단계를 건너뛰었으면 그 표를 고친다 — `--changed`는 보조이고 큰 변경을 마칠 때의 일상 `verify`와 공개 전 `verify:release`는 그대로 전체를 돈다(2026-11-07).
+
+자모 조합실을 고칠 때는 `.venv/bin/python -m pytest -n 1 -q tests/test_font_mix*.py -k mix`로 서체 원본과 공지, 편집·다시 열기, 실제 내려받은 페이지를 확인한다. 글꼴 고르기 메뉴도 고쳤다면 `tests/test_studio_s2_header.py`를 더하고 `-k 'mix or test_studio_s2_header'`로 검색·분류·한 색 비교와 키보드 이동도 확인한다.
+
+- 쌍자음 다섯 개는 양쪽을 다른 색으로 칠해 겹침을 잡는다. 기기 기본 서체의 ‘매’는 두 기둥을, ‘광·원·꽉·훤’은 모음의 짧은 세로획을 화소로 확인한다. 긴 원문 중간의 첫머리·높낮이도 비교한다. 1판 원본을 열고 저장하기, 2판으로 전환하고 되돌리기, 이전 웹 코드와 나란히 붙이기를 함께 시험한다.
+- `.venv/bin/python scripts/audit_font_mix.py --size 40 --out tmp/mix-40.json`은 같은 음절의 실제 화면을 비교한다. `--size 20`과 `--size 80`으로 크기를 바꾸고 `--engine webkit`이나 `--engine firefox`로 다른 브라우저에서도 볼 수 있다. `--family pen`을 주면 개구체 한 벌을 쓰는 조합만 비교한다. `--text '광원 국극 눈는 값읽흙'`처럼 표본을 바꾸거나 `--seed 17`로 번호를 바꿀 수 있다.
+- 결과에서 `pairs`는 각 음절의 잉크를 조금 흐려 코사인 유사도를 구한 뒤 평균이 높은 순서로 정렬한 쌍이다. `contacts`는 첫소리·모음·받침을 따로 그렸을 때 같은 위치를 덮은 경우다. 두 값은 글자 사이 간격을 고정해서 잰다.
+- `--spacing --size 20 --text '꽉광괜꽥메뿔왜웨외궤꿰괘꽤과'`를 더하면 원래 자간으로 붙여 쓴 결과도 검사한다. `spacing`에 겹모음의 두 부분이 닿은 글자(`compound`)와 앞뒤 글자가 닿은 쌍(`adjacent`)이 남는다. `index`는 공백을 뺀 첫 글자를 0으로 센 위치다. 수치는 검수 순서를 정하는 자료다. 실제 문장에서 읽기와 줄바꿈을 다시 확인한다. [이름 가리기와 문구 선택](studio/README.md#자모-조합실) 및 사람이 볼 항목(저장소 전용 `docs/PLAN/font-lineup.md#6-자모-조합실`)을 참고한다.
+
+**작은 글씨 검수판(저장소 전용 `docs/PLAN/reading-size.md`)**을 고쳤다면 아래에서 대상만 고른다. 처음 두 명령은 파일 호환, 미선택·복원, 지연 로딩, 실제 입력·복사, 구간별 배정과 읽기 기록을 확인한다. 표시기 측정의 `--before`에는 바꾸기 전 작업 트리의 경로를 넣는다. 비교본이 없을 때는 그 옵션을 뺀다.
+
+```bash
+.venv/bin/python -m pytest -n 1 -q tests/test_reading*.py tests/test_font_mix*.py -k 'reading or mix'
+FONT_KKU_READING_ENGINES=chromium,firefox,webkit .venv/bin/python -m pytest -n 1 -q tests/test_reading_core.py -k reading_core
+FONT_KKU_READING_ENGINES=chromium,firefox,webkit .venv/bin/python -m pytest -n 1 -q tests/test_reading_mix_audit.py -k 'reading_mix_closed or reading_mix_split'
+.venv/bin/python scripts/audit_reading_core.py --suite grid --sizes 12,14,16,20,24,48 --dprs 1,2 --engines chromium,firefox,webkit --out tmp/reading/core
+.venv/bin/python scripts/audit_reading_core.py --suite phase --sizes 16,24,32 --dprs 1,2 --engines chromium,firefox,webkit --out tmp/reading/core
+.venv/bin/python scripts/audit_reading_core.py --suite inventory --roles --sizes 12,13 --dprs 1 --engines webkit --out tmp/reading/core
+.venv/bin/python scripts/audit_font_mix.py --reading auto --size 14 --spacing --dsf 1 --out tmp/reading/mix.json --sheets tmp/reading/mix
+.venv/bin/python scripts/audit_font_mix.py --reading auto --size 16 --spacing --sample-set words --out tmp/reading/words.json --sheets tmp/reading/words
+.venv/bin/python scripts/audit_font_mix.py --reading auto --size 16 --spacing --sample-set finals --presets plinth,shadow,tower,lottery --out tmp/reading/finals.json --sheets tmp/reading/finals
+.venv/bin/python scripts/audit_font_mix.py --reading auto --size 16 --spacing --split-finals --presets plinth --family block --text 굵굶굷 --out tmp/reading/block.json
+.venv/bin/python scripts/audit_font_mix.py --reading text --presets whisper,horizon --engine firefox --size 16 --spacing --dsf 2 --out tmp/reading/focus.json
+.venv/bin/python scripts/measure_reading_mix.py --before /path/to/previous-tree --repeat 9 --out tmp/reading/cost.json
+node scripts/build_font_mix_studio.js --pair tmp/reading/studio
+.venv/bin/python scripts/measure_reading_input.py --entry tmp/reading/studio/index.html --repeat 9 --out tmp/reading/input.json
+```
+
+- 코어의 `grid`는 같은 문장과 혼동 짝, `phase`는 가로·세로 시작점 4단계씩을 비교한다. `inventory`는 현대 한글 11,172자를 실제로 그린다. `--roles`를 더하면 빈 음절과 별도로 첫소리·모음·받침 전체가 사라진 자리도 조사한다. 범위와 배율을 명시하고, 짧은 획 하나가 살아 있거나 글자가 읽힌다는 뜻으로 해석하지 않는다.
+- 조합실의 `--reading auto|text|display`는 12~120px에서 같은 2판 배정인 원형과 후보를 대조한다. 이 옵션이 없으면 종전처럼 20~120px의 1판과 2판을 비교한다. `--presets`와 화소 배율 `--dsf 1|2|3`은 검수용이다. `--seed`와 `--family`로 번호와 한 서체 조합을 바꾼다. `--sheets`는 원형·후보의 고정 칸과 역할별 그림을 남기고, `--spacing`을 함께 쓰면 실제 자간 그림을 더한다.
+- `--sample-set`은 `--reading`과 함께 쓰고 `--text`와는 따로 쓴다. 생략하면 기존 65칸을 유지한다. `words`에서 ‘원·웠·쥡’의 ㅜ, ‘낮·맞’의 ㅈ, ‘몫·훑’의 겹받침을 확인한다. `crossing`·`return`·`garden`·`notice`는 문장에서 공백을 뺀 순서다. `struct-1`부터 `struct-6`까지 합치면 기존 표본과 겹치지 않는 음절 399개가 된다. 초성 19개와 중성 21개의 조합마다 받침 없는 경우를 포함해 한 가지 끝소리만 쓴다. 이 표본은 사람 판독용 새 글에서 제외한다.
+- `--sample-set finals`는 일상 낱말 25칸과 모음 5가지에 겹받침 11가지를 붙인 55칸을 그린다. 자동으로 켜지는 `--split-finals`는 `--text` 등 다른 표본에도 따로 붙일 수 있다. 네모틀에서 두 낱자를 따로 그리는 겹받침 수가 `splitFinals`다. 한 덩어리로 그린 겹받침과 쌍받침은 제외한다. `finalContacts`는 양쪽 잉크가 겹친 자리, `finalMissing`은 한쪽의 가장 진한 화소도 기준을 넘지 못한 경우다. 작은 획 하나가 사라져도 남은 획이 진하면 놓칠 수 있어 `jong-left`·`jong-right` 그림도 직접 본다.
+- `changes`는 같은 위치·역할·종류별 새 문제, 해소, 잔존을 분리한다. 흰 바탕에서 잉크가 255 중 75를 넘는 화소로 재고, `missing`은 그 기준에 못 미친 역할과 최대 농도, `edges`는 검사 칸 경계, `detached`는 세로 모음과 받침 사이 빈 줄이 2물리 화소와 0.15em을 모두 넘은 자리다. 모두 재확인할 곳이다. 빈 역할과 잘린 캡처, 다른 배정은 구분한다. 배정이나 칸 크기가 다르면 측정을 중단한다.
+- 실행 비용은 이전·미선택·본문을 순서를 돌려 잰다. `--calibrate`와 `--before`를 같이 쓰면 같은 이전 표시기끼리의 편차를 먼저 본다. `--cases label sentence limit long`은 표지, 안내문, 편집기 한도와 그보다 긴 표시기 전용 문단이다. 실제 입력 시간은 별도로 잰다. `summary`의 중앙값과 95백분위, `raw`의 등록 해제·서체 요청과 계측한 회차를 함께 확인한다.
+- 입력 측정은 네트워크를 끈 Chromium의 폭 390px에서 편집기와 견본을 모두 불러온 뒤, 입력기 이벤트로 ㄱ·구·국을 연달아 조합하고 확정한다. `maxSync`는 한 번의 조합 중 가장 오래 걸린 동기 이벤트 처리 시간이다. `afterCommit`은 확정부터 마지막 글이 미리보기에 반영돼 배치를 읽은 때, `twoFrames`는 그 뒤 두 프레임까지다. `whole`은 첫 입력부터 두 프레임까지로 조작을 보낸 시간도 포함한다. 실기기 자판에서 사람이 누르는 속도와 구분한다.
+- [검수실](studio/reading.html)에서 먼저 이름을 가려 읽고 원래 크기와 확대 그림을 확인한다. 읽기 시험 절차(저장소 전용 `docs/PLAN/reading-size.md#읽기-시험의-순서`)에 따라 순서를 돌리고 중단·가림과 같은 이유로 제외한 기록을 구분한다. 시트와 자동 검사는 사람 판정이나 기준선 갱신에 쓰지 않는다.
 
 대상 스모크는 세 층 밖의 보조 단계다(AGENTS.md: 수정마다 `verify:fast`와 대상 스모크 `-k`). 고친 곳을 보는 검사만 `-k`로 좁혀 일꾼 하나(`-n 1`)로 돈다.
 검사 이름은 `tests/playwright_smoke.py`의 `SMOKE_SURFACES` 한 목록에 있고, pytest id는 `test_page_surface[<모드>-<이름>]`(예: `server-look-paint`, `server-basic-text` — file 모드는 `FILE_DIFFERS` 검사와 `FONT_KKU_SMOKE_MODES=both`에서만 생긴다)다. `pytest="custom"` 검사는 `tests/test_playwright_smoke.py`에 따로 된 시험(예: `test_runtime_lifecycle_contract`)이라 그 이름으로 고른다. worktree에는 `.venv`가 없으니 메인 트리의 `.venv/bin/python`을 쓴다.
@@ -153,7 +192,7 @@ PASS"다. 릴리스 판정은 필요한 환경(macOS)에서 생략 없이 통과
 | 23 | Package smoke (ruby) | everyday·release | `.venv/bin/python scripts/verify.py --package-smoke ruby` | gem payload와 격리 `GEM_HOME` 설치 — 호환 점검·설치·실행이 같은 cwd·env의 같은 Ruby(`.ruby-version`). 기본 출력 계약은 wheel과 같음 |
 | 24 | Package smoke (rust) | everyday·release | `.venv/bin/python scripts/verify.py --package-smoke rust` | crate에 실린 자산·생성 표와 외부 오프라인 소비자. 기본 출력 계약은 wheel과 같음 |
 | 25 | Browser-derived HTML spec regeneration | everyday·release | `.venv/bin/python scripts/regen.py --check --only html-cases` | 생성물 목록의 `html-cases`: 브라우저로 다시 만든 `spec/html-cases.json`이 커밋된 것과 hash 동일 — 검사는 파일을 되돌리고, 다른 결과는 `tmp/regen-check/spec/html-cases.json`에 남긴다 |
-| 26 | Browser smoke | everyday·release | `[공개 층: FONT_KKU_SMOKE_MODES=both FONT_KKU_REQUIRE_ENGINES=1] .venv/bin/python -m pytest tests/test_playwright_smoke.py tests/test_studio_mount.py tests/test_package_examples.py tests/test_runtime_options_review.py tests/test_fx_lifecycle.py tests/test_material_caps.py tests/test_public_surface.py tests/test_device_fit.py tests/test_device_fonts_lab.py tests/test_studio_device.py tests/test_studio_review.py tests/test_glyph_mapping.py tests/test_glyph_measurement_adapter.py tests/test_glyph_runtime.py tests/test_composition.py tests/test_jamo_sources_s2.py tests/test_studio_jamo_sources_s3.py tests/test_jamo_sources_s456.py tests/test_square_splits.py tests/test_studio_glyphs.py tests/test_studio_s0_core.py tests/test_studio_s0_design.py tests/test_studio_s0_sheet_review.py tests/test_studio_api_v1.py tests/test_studio_s1_lifecycle.py tests/test_studio_s2_history.py tests/test_studio_s2_package.py tests/test_studio_package_export.py tests/test_engine_export.py tests/test_studio_s2_header.py tests/test_engine_composition.py tests/test_engine_runtime.py tests/test_engine_traits.py tests/test_engine_usage.py tests/test_studio_practical_use.py tests/test_studio_s3_modes.py tests/test_studio_s3_pages.py tests/test_studio_composition.py tests/test_studio_s4_ui.py tests/test_studio_s4_ladder.py tests/test_studio_s5_draw.py tests/test_studio_s5_design.py tests/test_studio_s5_review.py tests/test_studio_s6_screen.py tests/test_studio_s6_perf.py tests/test_hangul_analysis.py tests/test_review_record_view.py tests/test_material_support_prototype.py tests/test_old_hangul_prototype.py -q --durations=15 -n <jobs> --dist load` | server 런타임·혼합 제작·작업실·데모 화면 통과 — file:// 갈림이 있는 검사(`FILE_DIFFERS`)만 file 모드도 (`pytest-xdist`가 있으면 일꾼 여럿 — 일꾼마다 세션 브라우저·정적 서버). 공개 층은 모든 검사를 두 모드로, 다른 엔진이 꼭 있어야 한다(`FONT_KKU_SMOKE_MODES=both`, `FONT_KKU_REQUIRE_ENGINES=1`). 느린 검사 15개를 함께 보인다(`--durations=15`) |
+| 26 | Browser smoke | everyday·release | `[공개 층: FONT_KKU_SMOKE_MODES=both FONT_KKU_REQUIRE_ENGINES=1] .venv/bin/python -m pytest tests/test_playwright_smoke.py tests/test_studio_mount.py tests/test_package_examples.py tests/test_runtime_options_review.py tests/test_fx_lifecycle.py tests/test_material_caps.py tests/test_public_surface.py tests/test_device_fit.py tests/test_device_fonts_lab.py tests/test_studio_device.py tests/test_font_mix.py tests/test_font_mix_faces.py tests/test_font_mix_files.py tests/test_reading_core.py tests/test_reading_mix.py tests/test_reading_mix_audit.py tests/test_reading_editor.py tests/test_reading_lab.py tests/test_studio_review.py tests/test_glyph_mapping.py tests/test_glyph_measurement_adapter.py tests/test_glyph_runtime.py tests/test_composition.py tests/test_jamo_sources_s2.py tests/test_studio_jamo_sources_s3.py tests/test_jamo_sources_s456.py tests/test_square_splits.py tests/test_studio_glyphs.py tests/test_studio_s0_core.py tests/test_studio_s0_design.py tests/test_studio_s0_sheet_review.py tests/test_studio_api_v1.py tests/test_studio_s1_lifecycle.py tests/test_studio_s2_history.py tests/test_studio_s2_package.py tests/test_studio_package_export.py tests/test_engine_export.py tests/test_studio_s2_header.py tests/test_engine_composition.py tests/test_engine_runtime.py tests/test_engine_traits.py tests/test_engine_usage.py tests/test_studio_practical_use.py tests/test_studio_s3_modes.py tests/test_studio_s3_pages.py tests/test_studio_composition.py tests/test_studio_s4_ui.py tests/test_studio_s4_ladder.py tests/test_studio_s5_draw.py tests/test_studio_s5_design.py tests/test_studio_s5_review.py tests/test_studio_s6_screen.py tests/test_studio_s6_perf.py tests/test_hangul_analysis.py tests/test_review_record_view.py tests/test_material_support_prototype.py tests/test_old_hangul_prototype.py -q --durations=15 -n <jobs> --dist load` | server 런타임·혼합 제작·작업실·데모 화면 통과 — file:// 갈림이 있는 검사(`FILE_DIFFERS`)만 file 모드도 (`pytest-xdist`가 있으면 일꾼 여럿 — 일꾼마다 세션 브라우저·정적 서버). 공개 층은 모든 검사를 두 모드로, 다른 엔진이 꼭 있어야 한다(`FONT_KKU_SMOKE_MODES=both`, `FONT_KKU_REQUIRE_ENGINES=1`). 느린 검사 15개를 함께 보인다(`--durations=15`) |
 | 27 | Static HTML parity | everyday·release | `.venv/bin/python tests/static_html_parity.py` | 커밋된 HTML 케이스 전체의 DOM/style/geometry 정합 — 글꼴을 밝히지 않은 사례는 원소 획(`[part=hoek]`·`[part=element]`, 정체·마디 변수와 노드의 `--fy-face-width`·`--fy-el-density` 1e-4)까지 (ADR-027) |
 | 28 | Element layer oracle | everyday·release | `.venv/bin/python scripts/regen.py --check --only element-layer` | 생성물 목록의 `element-layer`(`record_element_layer.py --check`): 글꼴을 밝히지 않은 바탕 요소(세벌식, 원소 재료)를 런타임이 64px로 그린 획과 노드 밀도 굵기 계수(`--fy-el-density`)가 `spec/element-layer.json`과 같음 — 같은 열쇠(짜임까지)는 어느 음절에서든 같은 값(고정 배치 불변식), 숫자는 tolerance 안. 승인된 변경만 다시 쓴다(`regen.py --write --only element-layer`) |
 | 29 | Sprite cell coverage | everyday·release | `.venv/bin/python tests/sprite_cell_coverage.py` | sprite-system과 파생 그림 자소 글꼴마다 11,172자가 고르는 자소판 칸(`r<행>-<자모>`)이 SVG에 모두 있음 — 빈칸은 겹침·획 굵기 감사가 잡지 못한다 |
@@ -258,7 +297,7 @@ python3 scripts/regen.py --list          # 목록
   프로파일의 밀도 규칙이 런타임 상수와 같은지, 지어 둔 밀도가 런타임 값인지, 겹받침 낱자 잉크와 합친 노드의 조각 자리, 한 줄에 하나씩
   묻고 답하는 약속. 도장 값 전체가 그대로인지는 빠른 층 `Generated outputs`의 `measure_layout_stamps.py --check`가 본다
 
-- 0.1.3 준비 런타임 감사 고침(2026-10-13, [노트](docs/NOTES/runtime-fixes-0.1.3.md)): `tests/font_kku.test.js` — `data-jamo-sets`만 있는 한 줄 설치(기본 CSS·세트 모듈·필요할 때 받기), 둘째 한 줄 설치 태그 넘겨받기(중복 없음, 판이 다르면 먼저 실린 판 자리), `registerJamo` 경로 문법(깨진 꼴 10 × 그림·칸 계약, 맞는 꼴 11), 디자인 고리·BigInt(`DESIGN_NOT_OBJECT`와 path, `registerDesign`도 같은 오류), CLI EPIPE(읽는 쪽이 먼저 닫으면 종료 0·빈 stderr). `tests/font_kku_export.test.js` — 가짜 런타임으로 거절 코드 다섯과 `report.skipped`, 필요할 때 받기 기다림·loaderror에서 멈춤, 표본 바탕 요소 지우기. `tests/font_kku_ime.test.js` — 선택 없는 칸 거절과 붙인 뒤 `type` 바뀜, 초점 있는 칸의 `execCommand` 경로(명령 차례·선택 범위·키 하나에 표시된 `input` 한 번·`state()`), 초점 없음·명령 거절·페이지가 막은 `beforeinput`의 `setRangeText` 대체. `tests/asset_sync.test.js` — 꾸밈의 빛 리셋·머리 모음·그림 자소 테·테 하한, 꾸러미 글꼴의 그린 칠 구간, 질감 자소판은 칸마다 필터(영역 = 칸 하나), 도트는 `@media (min-width)` 안에서만 `crispEdges`, 움직임 확장의 재료별 shine·움직임 줄이기 `!important`·스크롤 조립 타임라인, 레지스트리 772/704. `tests/layout_cases.test.js` — revision 3, `accepts ["1","2"]`. `tests/element_table.test.js` — 초성 ㄲ 둘째 ㄱ이 첫 기둥과 떨어짐. 가독성 감사 단위 시험 `test_legibility_gate_flags_short_stems_of_o_and_u`(`tests/test_glyph_tools.py`). `generate_sidecar_tables.js`는 67 도장의 런타임 `strokeDensity`와 파이썬 사본(낱자 틈 0.4t·최소 틈 0.3t)이 어긋나면 실패한다
+- 0.1.3 준비 런타임 감사 고침(2026-10-13, 노트): `tests/font_kku.test.js` — `data-jamo-sets`만 있는 한 줄 설치(기본 CSS·세트 모듈·필요할 때 받기), 둘째 한 줄 설치 태그 넘겨받기(중복 없음, 판이 다르면 먼저 실린 판 자리), `registerJamo` 경로 문법(깨진 꼴 10 × 그림·칸 계약, 맞는 꼴 11), 디자인 고리·BigInt(`DESIGN_NOT_OBJECT`와 path, `registerDesign`도 같은 오류), CLI EPIPE(읽는 쪽이 먼저 닫으면 종료 0·빈 stderr). `tests/font_kku_export.test.js` — 가짜 런타임으로 거절 코드 다섯과 `report.skipped`, 필요할 때 받기 기다림·loaderror에서 멈춤, 표본 바탕 요소 지우기. `tests/font_kku_ime.test.js` — 선택 없는 칸 거절과 붙인 뒤 `type` 바뀜, 초점 있는 칸의 `execCommand` 경로(명령 차례·선택 범위·키 하나에 표시된 `input` 한 번·`state()`), 초점 없음·명령 거절·페이지가 막은 `beforeinput`의 `setRangeText` 대체. `tests/asset_sync.test.js` — 꾸밈의 빛 리셋·머리 모음·그림 자소 테·테 하한, 꾸러미 글꼴의 그린 칠 구간, 질감 자소판은 칸마다 필터(영역 = 칸 하나), 도트는 `@media (min-width)` 안에서만 `crispEdges`, 움직임 확장의 재료별 shine·움직임 줄이기 `!important`·스크롤 조립 타임라인, 레지스트리 772/704. `tests/layout_cases.test.js` — revision 3, `accepts ["1","2"]`. `tests/element_table.test.js` — 초성 ㄲ 둘째 ㄱ이 첫 기둥과 떨어짐. 가독성 감사 단위 시험 `test_legibility_gate_flags_short_stems_of_o_and_u`(`tests/test_glyph_tools.py`). `generate_sidecar_tables.js`는 67 도장의 런타임 `strokeDensity`와 파이썬 사본(낱자 틈 0.4t·최소 틈 0.3t)이 어긋나면 실패한다
 
 정확한 케이스 목록과 현재 개수는 `npm test` 출력과 테스트 소스를 본다.
 
@@ -285,6 +324,18 @@ python3 scripts/regen.py --list          # 목록
 다른 한글 글꼴이 없으면 건너뜀)가 본다. 네 언어 원소 출력은 각 언어 시험이 `spec/element-layer.json`(1.2, 열쇠 477개)과 대조한다.
 
 ### 브라우저 스모크
+
+자소판과 내보내기는 편집 중인 문서와 옮긴 파일 양쪽에서 확인한다. 다음 명령은 [ADR-042](docs/ADR/ADR-042-resolved-materials.md)와 입력 전환에 관련된 검사만 고른다. 패키지 선언은 위의 npm 설치 검사에서 확인한다.
+
+```sh
+python -m pytest -q -n 1 tests/test_engine_runtime.py tests/test_engine_usage.py \
+  tests/test_engine_export.py tests/test_jamo_sources_s456.py tests/test_studio_jamo_sources_s3.py \
+  tests/test_studio_practical_use.py tests/test_studio_review.py tests/test_studio_package_export.py \
+  tests/test_playwright_smoke.py tests/test_studio_s2_header.py tests/test_jamo_sources_s2.py \
+  -k 'borrowed or s6_registered_revision or s6_live_sprite or use_mixed or use_reports_jamo or review_mixed_environment or names_the_applied_jamo_set or export_refusal_reachable_sources or cli_design_preserves or ime_attach_engines or font-export-refusals or export_refusals or (test_studio_s2_header and test_export)'
+```
+
+`tests/test_studio_practical_use.py`는 내려받은 HTML만 새 폴더에 두고 다른 파일과 네트워크를 차단한다. ㅁ을 숨기기 전후의 실제 그림과 대체 사유를 비교한다. `tests/test_engine_export.py`는 결과 TTF와 생성 가능한 WOFF를 다시 열어 PostScript 이름, 글자 좌표와 가로 폭을 확인한다. `tests/test_studio_package_export.py`는 CLI에 디자인과 그림 세트를 함께 줬을 때의 파일 이름과 안내를 확인한다. `tests/test_engine_usage.py`는 지연·404·손상·재시도와 대체 집계, `tests/test_engine_runtime.py`는 순서가 바뀐 응답과 해제·재연결을 확인한다.
 
 `tests/test_playwright_smoke.py`가 런타임과 데모 화면을 실브라우저로 확인한다. 기본은 server 모드이고, file:// 길이 따로 있는 검사만
 file 모드도 돈다(아래 '모드').
@@ -430,12 +481,12 @@ FONT_KKU_JOBS=1 FONT_KKU_SMOKE_CPU_THROTTLE=4 .venv/bin/python -m pytest tests/t
 | `tests/font_kku.test.js` 'CLI exits quietly when the reader closes the pipe early (EPIPE)' | `Error: write ENOTCONN` 스택이 stderr에 나오고 종료 코드 1 | 2026-11-14 일상 verify의 Node tests에서 1번(앞뒤 실행은 통과). 터미널 명령을 Node로 띄워 첫 조각만 읽고 닫기를 되풀이하면 유휴 0/60, 병렬 10에서 8/200, 병렬 24에서 7/300 — `bin/font-kku-text.js`는 그때 master와 같은 파일이었다 | 고침 2026-11-14. 시험이 아니라 명령의 결함이었다 — Node가 띄운 자식의 표준 출력은 소켓이라 읽는 쪽이 먼저 닫으면 `EPIPE` 대신 `ENOTCONN`(·`ECONNRESET`)이 올 수 있다. 셋 모두 조용히 끝낸다. 고친 뒤 병렬 10에서 0/300, 병렬 24에서 0/400 |
 | `test_font_studio_f_surface[server-assert_studio_f_draw_detach]` | IoU 0.069 | 병렬 부하에서 기준 3번 중 1번. CPU 늦춤 4·8로 재현 못 함 | 고침(추정) 2026-10-13. 무대 코어 CSS가 4초 안에 안 와도 찍었다. 이제 안 오면 '코어 CSS 없음'으로 실패한다. 그 뒤 통합 일상 verify(`-n 4`, load 약 4)에서 IoU 0.000이 한 번 났다(뗀 뒤 사진에 잉크 없음, 혼자·CPU 늦춤 4·6으로 8/8 통과) — 뗀 뒤 사진은 IoU가 설 때까지 8초 동안 다시 찍는다 |
 | `test_font_studio_f_surface[server-assert_studio_f_draw_detach]` 또는 사이트 저장소로 옮긴 fonts-themes·effects 중 하나 | `Page.wait_for_function: Timeout 30000ms exceeded` | 고친 뒤 CPU 늦춤 4 묶음 16번 중 1번(다른 에이전트 부하가 있던 때). 시험 id를 남기지 못했다 | 열림. 다시 나면 `--tb=short` 출력으로 id를 적는다 |
-| 여러 시험(작업실·런타임, 일꾼마다 무작위) | 쪽 오류 `net::ERR_CONNECTION_RESET`, `FontKku is not defined`, `Page.wait_for_function: Timeout` | 2026-11-14 일상 verify(`-n 4`)에서 13개. macOS 27.2.1(2026-11-10) 뒤 파이썬 정적 서버의 연결 대기열(기본 5)을 넘친 연결이 끊긴다 — 기준 트리로도 재현 | 고침 2026-11-14. 시험·도구의 서버는 `tests/local_server.py`의 `LocalHTTPServer`(대기열 128)를 쓴다. 고친 뒤 같은 명령 680 통과. [노트](docs/NOTES/smoke-flaky-2026-10-13.md) |
+| 여러 시험(작업실·런타임, 일꾼마다 무작위) | 쪽 오류 `net::ERR_CONNECTION_RESET`, `FontKku is not defined`, `Page.wait_for_function: Timeout` | 2026-11-14 일상 verify(`-n 4`)에서 13개. macOS 27.2.1(2026-11-10) 뒤 파이썬 정적 서버의 연결 대기열(기본 5)을 넘친 연결이 끊긴다 — 기준 트리로도 재현 | 고침 2026-11-14. 시험·도구의 서버는 `tests/local_server.py`의 `LocalHTTPServer`(대기열 128)를 쓴다. 고친 뒤 같은 명령 680 통과. 노트 |
 | `test_selection_copy_engines[server-firefox]` | `server: a host refreshed while selected should be highlighted again [True, None, 'all']` — 고른 채 다시 그린 바탕 요소의 강조가 늦게 돌아옴 | 2026-10-18 일상 verify(S3 통합 `e728d01`, `-n 10`)에서 1번. 혼자 4/4, 병렬 스모크 부하(load 약 6) 아래 8/8 통과(재현 못 함). 그 변경은 런타임 고르기·복사를 건드리지 않았다. 2026-10-20 일상 verify(`-n 10`)에서 또 1번 — 다시 그리기 전 값이 None이었다(다시 그린 뒤는 all) | 고침 2026-10-20. 다시 그리기 전 강조가 아직 서지 않았다 — Firefox의 selectionchange가 부하에서 세 프레임보다 늦게 와 거울이 돌지 않았다. 고정 세 프레임 대신 강조가 설 때까지(2초) 기다린다. 고친 뒤 브라우저 단계 `-n 10` 332/332 |
 | `test_ime_attach_engines[webkit]` | `webkit: Cmd/Ctrl+Z should undo IME-typed Hangul ['ㅇ', '']` — 첫 되돌리기가 첫 키만 따로 남겼다 | 2026-10-18 일상 verify(`e936348`, `-n 10`)에서 1번. 혼자 4/4, 병렬 스모크 부하(load 약 8) 아래 8/8 통과. 같은 날 짓는 방식 통합(`c1a0735`)의 브라우저 단계 `-n 10`에서 2/2(첫 되돌리기 뒤 `['안', '']`), **기준 master `b2252d6`에서도 같은 단계 `-n 10` 2번 중 1번 재현** — 원래 있던 간헐 실패. 혼자는 늘 통과 | 고침(시험, 2026-10-20 — 병합 때 묻는 관문 완화). WebKit은 이어 친 글을 키 사이 시간으로 묶어 되돌리니 묶음 크기를 보지 않고, 되돌릴 때마다 친 차례의 앞 상태로 돌아가 끝에 빈 칸인지 본다. Chromium·Firefox는 그대로 키 하나씩 |
 | `test_runtime_lifecycle_contract[file]` | `shadow root font resolution mismatch … 'loadFont': False` | 병렬 부하(load 약 20)의 묶음 실행에서 1번. 혼자·CPU 늦춤 4로 6/6 통과. 2026-10-14 `verify:release`(5fa07c7)에서 1번 — 기준 78fa3d6과 5fa07c7을 트리마다 4개씩 함께 CPU 늦춤 8(load 약 10)로 돌려 각 2/20 실패(같은 증상), 혼자 CPU 늦춤 4로 둘 다 8/8 통과 | 고침(2026-10-18). 시트 적용 뒤 load 사건 앞에 예약된 자동 다시 맞춤이 먼저 돌면 `refreshAll`이 빈 목록이었다. `loadFont`가 부른 뒤 바뀐 요소를 모두 돌려준다 — 두 모드 12번씩 통과 |
 
-사이트 페이지 검사(`server-showcase`·`server-fonts-themes`·`server-effects`·`server-public-pages`)는 2026-10-16 사이트 원본 분리(ADR-029) 뒤 사이트 저장소로 옮겨 이 저장소 스모크에 없다. 2026-10-13에 고친 기록은 [스모크 간헐 실패 노트](docs/NOTES/smoke-flaky-2026-10-13.md)에 있다.
+사이트 페이지 검사(`server-showcase`·`server-fonts-themes`·`server-effects`·`server-public-pages`)는 2026-10-16 사이트 원본 분리(ADR-029) 뒤 사이트 저장소로 옮겨 이 저장소 스모크에 없다. 2026-10-13에 고친 기록은 스모크 간헐 실패 노트에 있다.
 
 ### 글자 측정 도구와 겹침 릴리스 관문
 
@@ -498,7 +549,7 @@ FONT_KKU_JOBS=1 FONT_KKU_SMOKE_CPU_THROTTLE=4 .venv/bin/python -m pytest tests/t
   `--font sebul`처럼 글꼴을 밝히면 보고만 한다. 지표의 셈은 `tests/test_glyph_tools.py`가 브라우저 없이 본다(가짜 상자로 통과·실패).
   `--depth atomic|composite|syllable`은 고정 모양의 새 음절 나누기(ADR-030 §4)를 잰다 — 머리 노드는 두 획 묶음을 초성·중성 색으로 칠한다.
   겹침 감사(`--layout fixed` 또는 `--font jikgyeol`)와 획 굵기 감사(`--policy … --layout fixed`)도 같은 `--depth`를 받는다. 일상 단계에는 넣지 않았다 —
-  새 나누기 값을 바꾸면 손으로 돈다(2026-10-17 측정은 [노트](docs/NOTES/one-engine-step2-adr030.md)).
+  새 나누기 값을 바꾸면 손으로 돈다(2026-10-17 측정은 노트).
 - 검수 시트(게이트 아님): `scripts/review_sheets.py`가 첫 화면 제목(128px, 원소·글자 칸·기기·SVG·네온·스티커), 낱말(112·48px),
   문단(24·48px), 1,000자 격자, 확대 자모 칸(원소·기기), 낱자, 재료 셋, 작은 글씨(16·24px, 1x·2x), 꾸밈 여덟 가지와 음절 나누기(`splits` —
   합자 모음·겹받침 글자를 나누기 다섯 × 재료 셋, ADR-030 §4)를 그린다.
@@ -507,7 +558,7 @@ FONT_KKU_JOBS=1 FONT_KKU_SMOKE_CPU_THROTTLE=4 .venv/bin/python -m pytest tests/t
 
 ### 기기 서체와 배치, 보정과 복원
 
-[기기 글꼴 비교실](scripts/device_fonts/README.md) 하나로 같은 문장의 서체·배치를 바꿔 본 뒤, 공통 맞춤과 실험용 차이를 구분한다. [작업실](studio/README.md)의 미리보기·적용·직접 편집·저장·판을 찾지 못한 상태·이전 판에서 편집한 사본·웹용 HTML을 확인한다. 빠른 검증에는 자료 검사와 등록부, 실험 기록을 대조하는 Node 시험이 포함된다.
+기기 글꼴 비교실(저장소 전용 `scripts/device_fonts/README.md`) 하나로 같은 문장의 서체·배치를 바꿔 본 뒤, 공통 맞춤과 실험용 차이를 구분한다. [작업실](studio/README.md)의 미리보기·적용·직접 편집·저장·판을 찾지 못한 상태·이전 판에서 편집한 사본·웹용 HTML을 확인한다. 빠른 검증에는 자료 검사와 등록부, 실험 기록을 대조하는 Node 시험이 포함된다.
 
 ```sh
 npm run verify:fast
@@ -518,7 +569,7 @@ FONT_KKU_DEVICE_ENGINES=chromium,firefox,webkit .venv/bin/python -B -m pytest te
 .venv/bin/python -B scripts/audit_device_fit.py --fixture --engine chromium --engine firefox --engine webkit --out tmp/device-study/range.json
 ```
 
-`--fixture`는 해당 기기에서 시험용으로만 구성한 입력으로 현대 한글을 검사한다. Apple SD Gothic Neo를 실제로 확인할 수 있는 환경에서 양성 시험을 한다. 로컬 요청을 거절한 환경에서 적용 수가 없으면 양성 사례로 세지 않는다. 사람이 채택한 판은 `--fixture` 대신 `--table 파일명 --size 검수크기`로 확인한다. 범위 밖 적용, 의도하지 않은 자모 변화, 미확인·대기, 원문 손실과 해제 후 남는 값을 따로 본다. 사람이 읽고 내리는 판정은 [DEVICE P3](docs/PLAN/device-fonts/plan.md)에 따른다.
+`--fixture`는 해당 기기에서 시험용으로만 구성한 입력으로 현대 한글을 검사한다. Apple SD Gothic Neo를 실제로 확인할 수 있는 환경에서 양성 시험을 한다. 로컬 요청을 거절한 환경에서 적용 수가 없으면 양성 사례로 세지 않는다. 사람이 채택한 판은 `--fixture` 대신 `--table 파일명 --size 검수크기`로 확인한다. 범위 밖 적용, 의도하지 않은 자모 변화, 미확인·대기, 원문 손실과 해제 후 남는 값을 따로 본다. 사람이 읽고 내리는 판정은 DEVICE P3(저장소 전용 `docs/PLAN/device-fonts/plan.md`)에 따른다.
 
 ```sh
 .venv/bin/python -B scripts/benchmark_device_fit.py --before 이전작업트리 --engine chromium --engine firefox --engine webkit --samples 10 --rounds 2 --out tmp/device-study/timing.json
@@ -528,7 +579,7 @@ FONT_KKU_DEVICE_ENGINES=chromium,firefox,webkit .venv/bin/python -B -m pytest te
 
 ### 글꼴 메뉴와 기존 출력의 검수
 
-[PLAN-FONTS-001](docs/PLAN/font-lineup.md)에서 선을 고치거나 목록을 바꾼 뒤에는 먼저 영향을 받는 항목만 고른다.
+PLAN-FONTS-001(저장소 전용 `docs/PLAN/font-lineup.md`)에서 선을 고치거나 목록을 바꾼 뒤에는 먼저 영향을 받는 항목만 고른다.
 
 ```sh
 node --test tests/asset_sync.test.js tests/element_table.test.js
@@ -547,7 +598,7 @@ node --test tests/asset_sync.test.js tests/element_table.test.js
   (1 장치 화소 어긋남은 용서) ÷ 기기 글꼴의 같은 짝. 일부만: `--fonts fixed,sebul --sizes 24 --dsf 1`.
 - 판정하지 않는다. `--report`는 언제나 0이다. 결과는 `tmp/confusable/<시각>/report.json`과 `sheet.png`다.
 - `sheet.png`를 열어 걸린 짝(제안: `rel` < 0.2, 직전 공개판보다 30% 넘게 떨어짐)을 실제 크기로 본다. 공개 승인을 청할 때 함께 보인다.
-- 1px보다 좁은 낱자 틈(ㄲ·ㄸ·ㅃ)은 못 본다. 확대 시트로 본다. 교정 경위는 [confusable-audit.md](docs/NOTES/confusable-audit.md).
+- 1px보다 좁은 낱자 틈(ㄲ·ㄸ·ㅃ)은 못 본다. 확대 시트로 본다. 교정 경위는 confusable-audit.md(개발 기록).
 - 순수 도우미 시험 `tests/test_confusable_audit.py`(브라우저 없음)는 `Tooling unit tests` 단계에 있다.
 
 ### 쌍자음 낱자 틈 감사(보고만, 공개 층)
@@ -573,7 +624,7 @@ Chromium·WebKit). 기본 배치·sebul·gothic·jikgyeol·malang × 14·16·24�
 - 보기: `tmp/matrix-probe/<시각>/contact-sheet.png`(걸린 칸 | 견줄 칸)와 `pages/*.png`를 눈으로 본다. 수치가 깨끗해도 페이지 그림을
   본다 — 잉크를 더하는 결함(칸 테두리)은 판정으로 안 잡힌다.
 - 하한은 `tests/matrix-probe-floors.json`(fb971d8에서 잰 최솟값의 절반). 다시 재기: `--calibrate` → `<out>/floors.calibrated.json`.
-  경위는 [matrix-probe.md](docs/NOTES/matrix-probe.md). 순수 도우미 시험 `tests/test_matrix_probe.py`는 `Tooling unit tests` 단계에 있다.
+  경위는 matrix-probe.md(개발 기록). 순수 도우미 시험 `tests/test_matrix_probe.py`는 `Tooling unit tests` 단계에 있다.
 
 ### 공개 전 탐침과 탐색(보고만)
 
@@ -585,12 +636,12 @@ Chromium·WebKit). 기본 배치·sebul·gothic·jikgyeol·malang × 14·16·24�
   `scriptPath: ".claude/workflows/runtime-defect-sweep.js"`를 준다. args는 `base`·`since`·`out`, 넘겨받을 증거 `probeReport`·`verifyLog`·`siteCheck`·`evidence`,
   사이트(ADR-029 뒤 따로 된 저장소) `siteRepo`·`siteRef`·`siteBase`·`packageTarball`, 끝 조건 `round`·`maxMinutes`·`userApproved`다.
   `python3 tests/probes/merge_sweep.py <out>`로 모은다. 이번 판에서 새로 생긴 high가 0건일 때 승인을 청한다.
-  절차는 [runtime-sweep.md](docs/NOTES/runtime-sweep.md), 새 탐침 쓰는 법은 [tests/probes/README.md](tests/probes/README.md)
+  절차는 runtime-sweep.md(개발 기록), 새 탐침 쓰는 법은 저장소 전용 `tests/probes/README.md`
   (결함이 있는 판에서 실패하고 고친 판에서 통과해야 한다).
 
 ### 패키지와 그림 자소 스모크
 
-[USE](docs/PLAN/practical-use.md) 회귀 시험은 `Browser smoke`에 포함한다. 다음 명령으로 세 경로만 확인할 수 있다.
+USE(저장소 전용 `docs/PLAN/practical-use.md`) 회귀 시험은 `Browser smoke`에 포함한다. 다음 명령으로 세 경로만 확인할 수 있다.
 
 ```sh
 .venv/bin/python -m pytest -q -n 1 tests/test_package_examples.py tests/test_studio_practical_use.py tests/test_studio_package_export.py -k 'package or test_use_ or test_cli_'
@@ -628,7 +679,7 @@ Go 모듈은 source manifest version 대신 git tag가 배포 버전이다. 배�
 
 ## 한글 엔진 개편 검증
 
-[PLAN-ENGINE-001](docs/PLAN/hangul-engine.md) 기준은 혼합 제작을 포함하는 개편 직전 판이다. 일상 검증의 Node·브라우저 목록에 새 시험과 기존 혼합 시험이 들어 있다. 전체 목록은 위 검증 표에서 확인한다. 범위를 줄여 실패를 재현할 때는 다음과 같이 한다.
+PLAN-ENGINE-001(저장소 전용 `docs/PLAN/hangul-engine.md`) 기준은 혼합 제작을 포함하는 개편 직전 판이다. 일상 검증의 Node·브라우저 목록에 새 시험과 기존 혼합 시험이 들어 있다. 전체 목록은 위 검증 표에서 확인한다. 범위를 줄여 실패를 재현할 때는 다음과 같이 한다.
 
 ```sh
 npm run verify:fast
@@ -641,7 +692,7 @@ npm run verify:fast
 
 ### 분리해서 비교하는 실험
 
-아래 명령은 새 합격 기준을 만들지 않는다. 저장소 루트에서 쓴다. `BASE`에는 [ENGINE E0의 비교 기준](docs/PLAN/hangul-engine.md#10-실행할-순서와-완료-조건)에 해당하는 로컬 Git 판을 지정한다. 작업 브랜치를 시작한 뒤 기본 브랜치가 움직였다면 고정한 기준판을 쓴다. 동시에 돌리는 작업 수는 [AGENTS.md](AGENTS.md)의 자원 예산을 따른다.
+아래 명령은 새 합격 기준을 만들지 않는다. 저장소 루트에서 쓴다. `BASE`에는 ENGINE E0의 비교 기준(저장소 전용 `docs/PLAN/hangul-engine.md#10-실행할-순서와-완료-조건`)에 해당하는 로컬 Git 판을 지정한다. 작업 브랜치를 시작한 뒤 기본 브랜치가 움직였다면 고정한 기준판을 쓴다. 동시에 돌리는 작업 수는 AGENTS.md(개발 기록)의 자원 예산을 따른다.
 
 ```sh
 mkdir -p tmp/engine
@@ -660,9 +711,9 @@ node scripts/probe_engine_geometry.js --out tmp/engine/geometry
 - 정적 출력은 저장소의 Python·Go·Rust·Ruby 실행 환경을 사용한다. 원본의 분해형, 미완성 입력, 옛한글 채움 문자와 방점까지 유지하는지 본다.
 - 기하 비교는 `sebul-cases-v1`·`sebul-fixed-v1`·`square-context-v1`과 16·64px를 번갈아 쓴다. 선분이 없는 재료까지 통과한 것으로 보지 않는다. 사람이 읽는 검수와 기존의 획·틈 관문을 유지한다.
 - 파일은 `sebul`, `pixel`, `--font sprite-system --jamo-set sprite-system`을 세 엔진에서 비교한다. `--root`에 다른 판의 디렉터리를 주면 같은 절차로 비교할 수 있다. 파일 내부의 글리프 번호나 시간 대신 문자별 실제 점·윤곽 끝·플래그·폭·이름을 대조한다. `--full`이 없으면 짧은 표본만 본다.
-- [ENGINE E7 위치 시험](tests/test_engine_export.py)은 `sprite-example`의 자소판·벡터 두 경로에서 ‘값’과 ‘곽’을 단독으로 내보내고 문장 앞뒤에 두어 비교한다. 이 예제는 겹받침을 낱자로 조립할 수 있지만 겹받침 낱글자 11자는 시트에 없다. 전체 파일에서는 개편 전후 미수록 목록도 대조한다. 누락을 거절하는 `probe_engine_export.py --full`의 조건은 그대로 둔다.
-- [지연 로드 시험](tests/test_studio_s1_lifecycle.py)은 두 편집 창에서 요청을 차단하고 다시 열어 본다. 페이지를 바꾼 뒤 늦게 온 실패 안내는 요청한 쪽에만 남아야 한다. [특징 편집 시험](tests/test_engine_traits.py)은 이전 창의 `close` 사건이 오기 전 다시 열고, 닫은 뒤 미리보기 감시가 남지 않는지 검사한다.
-- [독립 사본](tests/fixtures/studio-f-bundle/right-mieum.fkk-bundle.json)을 작업실에서 열고 ‘맘삶밤품 젊음’을 입력한다. ㅁ 그림을 고쳐 ‘삶·젊’만 달라지는지 확인한다. 되돌리기, 다시 하기, 편집 원본 다운로드, 새 탭에서 재개봉 순으로 확인한다. [사본 시험](tests/test_engine_composition.py)은 통짜·조립, 명시적 오른쪽, 역할 지정도 비교한다.
+- ENGINE E7 위치 시험(저장소 전용 `tests/test_engine_export.py`)은 `sprite-example`의 자소판·벡터 두 경로에서 ‘값’과 ‘곽’을 단독으로 내보내고 문장 앞뒤에 두어 비교한다. 이 예제는 겹받침을 낱자로 조립할 수 있지만 겹받침 낱글자 11자는 시트에 없다. 전체 파일에서는 개편 전후 미수록 목록도 대조한다. 누락을 거절하는 `probe_engine_export.py --full`의 조건은 그대로 둔다.
+- 지연 로드 시험(저장소 전용 `tests/test_studio_s1_lifecycle.py`)은 두 편집 창에서 요청을 차단하고 다시 열어 본다. 페이지를 바꾼 뒤 늦게 온 실패 안내는 요청한 쪽에만 남아야 한다. 특징 편집 시험(저장소 전용 `tests/test_engine_traits.py`)은 이전 창의 `close` 사건이 오기 전 다시 열고, 닫은 뒤 미리보기 감시가 남지 않는지 검사한다.
+- 독립 사본(저장소 전용 `tests/fixtures/studio-f-bundle/right-mieum.fkk-bundle.json`)을 작업실에서 열고 ‘맘삶밤품 젊음’을 입력한다. ㅁ 그림을 고쳐 ‘삶·젊’만 달라지는지 확인한다. 되돌리기, 다시 하기, 편집 원본 다운로드, 새 탭에서 재개봉 순으로 확인한다. 사본 시험(저장소 전용 `tests/test_engine_composition.py`)은 통짜·조립, 명시적 오른쪽, 역할 지정도 비교한다.
 
 ## Font authoring checks
 
@@ -751,19 +802,20 @@ family를 stderr에 기록한다. 대체 글꼴로 떨어지면 측정하지 않
 
 ## 문서 정책
 
-`npm run test:docs`는 다음 두 검사를 실행한다.
+`npm run test:docs`에서 파일 링크와 현행 문서 계약을 검사한다. 새 진단도 출력하며, 새 항목을 포함해 오류가 없는지 확인하려면 `npm run test:docs:strict`를 쓴다.
 
-- `check_markdown_links.js`: 루트, `docs/`, `skills/`, `tasks/`, `archive/` 링크. archive
-  본문은 당시 기록이지만 이동 후에도 탐색 링크는 유효해야 한다.
-- `check_document_contracts.js`: 현행 안내 문서가 과거 HTML/CSS/테스트 수치를 현재 계약처럼
-  복제하지 않는지, 기본 제공 글꼴과 `sprite-system` 행 계약이 빠지지 않았는지 검사한다.
+- `check_markdown_links.js`는 루트와 분야별 문서, 도구·렌더러 안내와 보관 문서를 읽는다. 전달받은 설계 원안은 지정한 해시와 옛 상대 경로만 원래 위치에서 확인한다.
+- `check_document_contracts.js`는 가변 수치, 기본 제공 글꼴, 자소판 행, 결정 목차·상태, 할 일의 공개 승인 절, 검증 표를 대조한다.
+- `check_document_routes.js`는 절 주소와 계획 첫 제목의 중복 번호를 확인한다. 제품 계획 001은 두 경로와 상호 인용을 확인해 따로 보고한다. 개발 저장소에서는 내보내기 제외 속성과 `npm pack --dry-run --json --ignore-scripts`의 실제 목록을 대조한다. 설치판에 없는 공개 원문은 ‘저장소 전용’ 뒤에 루트 기준 경로를 인라인 코드로 적는다. 검수 화면과 공개용 사본에서 이 경로가 링크가 된다.
+- 실제 산출물은 `node scripts/check_markdown_links.js --strict --root <공개용 사본>`과 `node scripts/check_markdown_links.js --strict --npm --root <압축을 푼 package 폴더>`로 검사한다. 공개 사본의 의도한 제외와 원래 없던 대상을 구분한다. 사이트는 패키지의 제작 안내를 `lib/skill/`에서 제공하므로 빌드 결과에서 상대 링크를 따라간다.
+- 개발 화면은 `python -m pytest devsite/tests/test_docs_viewer.py -q -n 1 -k docs`로 검사한다. 같은 권한에서 목표·엔진 결정·신규 글꼴·도입부·제품 계획 번호·결정 대기를 찾고 화면과 API의 경로, 절과 파일 지문을 비교한다. 공개 범위와 내부 범위의 분리는 개발 사이트의 Go 시험에서 확인한다.
 
 `brainstorming/`은 사람 전용이므로 자동 문서 검사와 에이전트 수정 대상에서 제외한다.
 `docs/REVIEW/`와 `archive/`의 날짜가 붙은 수치는 당시 증거이며 현재 사실이 아니다.
 
 - 검증 층과 명령의 정본은 이 문서다. 다른 문서(노트·상태·설명서)는 다시 적지 않고 이 문서를 가리킨다.
 - 공개 순서와 승인 요청 틀의 정본은 [ADR-022 §6](docs/ADR/ADR-022-npm-name-and-versioning.md)이다.
-- 사용자 결정을 기다리는 것과 공개판 알려진 문제는 [TODO_LIST.md](TODO_LIST.md)의 '결정 대기'·'공개판 알려진 문제'에
+- 사용자 결정을 기다리는 것과 공개판 알려진 문제는 저장소 전용 `TODO_LIST.md`의 '결정 대기'·'공개판 알려진 문제'에
   모은다. 노트에만 두지 않는다.
 - '끝냈다'·'확인했다' 기록에는 확인한 범위(페이지·글꼴·엔진·크기)를 함께 적는다. 범위를 넘어 믿게 하지 않는다.
 

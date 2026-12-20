@@ -8,8 +8,8 @@ Proposed (2026-11-06) — 2026-11-06 전체 검토에서 제안. 1단계(구획 
 
 ## Context
 - `font-kku.js`는 12,696줄, 최상위 함수 532개가 IIFE 하나 안에 있다. 가장 긴 함수는 `planRequest` 303줄, `fitSquareSplits` 238줄이다. 2026-11-06까지 구획을 나누는 주석이나 파일 지도가 없어, 사람과 에이전트가 어느 함수가 어느 결정(ADR)에 속하는지 파일 전체를 훑어 찾았다.
-- 제품 원칙은 "브라우저 그리기는 빌드 없이 `font-kku.js`와 CSS 파일만 직접 불러서 쓸 수 있다"([ARCHITECTURE](../../ARCHITECTURE.md) Global Constraints)이다. 이 원칙은 **소비자**의 경험이다. 개발 저장소는 이미 코어 CSS의 생성 구간, 사이드카 미러, 꾸밈 CSS 등을 생성기(`scripts/regen.py`)로 만든다.
-- [SSOT](../../SSOT.md) Truth Boundaries는 "runtime 동작의 1차 구현 정본은 `font-kku.js`와 `font-kku.css`"라고 적는다. 소스를 나누면 정본이 `src/`가 되고 `font-kku.js`는 생성물이 된다. SSOT는 사용자 요청 없이 고치지 않는다.
+- 제품 원칙은 "브라우저 그리기는 빌드 없이 `font-kku.js`와 CSS 파일만 직접 불러서 쓸 수 있다"(ARCHITECTURE(저장소 전용 `ARCHITECTURE.md`) Global Constraints)이다. 이 원칙은 **소비자**의 경험이다. 개발 저장소는 이미 코어 CSS의 생성 구간, 사이드카 미러, 꾸밈 CSS 등을 생성기(`scripts/regen.py`)로 만든다.
+- SSOT(개발 기록) Truth Boundaries는 "runtime 동작의 1차 구현 정본은 `font-kku.js`와 `font-kku.css`"라고 적는다. 소스를 나누면 정본이 `src/`가 되고 `font-kku.js`는 생성물이 된다. SSOT는 사용자 요청 없이 고치지 않는다.
 - 2026-10-17 엔진 간결화 검토와 2026-10-25 안정화 계획 S7(원소 좌표·잉크 분석의 순수 계산 경계)은 DOM 없는 계산을 떼어 Node 시험을 붙이는 방향을 이미 택했다. 파일이 하나라 순수 함수를 따로 시험하려면 런타임 전체를 `require`해야 한다.
 
 ## Decision
@@ -25,7 +25,7 @@ Proposed (2026-11-06) — 2026-11-06 전체 검토에서 제안. 1단계(구획 
 - 생성기 `scripts/build_runtime.js`가 머리(IIFE 시작·VERSION·런타임 하나 보장)·조각들·꼬리(공개 객체·export)를 이어 `font-kku.js`를 쓴다. 첫 생성 결과는 지금 파일과 **바이트가 같아야 한다**(등가 확인). `scripts/generated-outputs.json`에 `runtime` 항목을 더해 `regen.py --check`가 낡음을 잡는다(빠른 층 `Generated outputs`).
 - `scripts/bump_version.py`는 `src/runtime/00-head.js`의 `VERSION`을 고치고 생성기를 돌린다. `scripts/element_edition.js`(원소 전용 판 지킴이)와 `check_cdn_min.py`는 생성된 `font-kku.js`를 읽으므로 그대로다.
 - `font-kku.mjs`·`.d.ts`·npm `files`·CDN 주소·사이트는 바뀌지 않는다. 소비자가 받는 파일은 지금과 같다.
-- 에이전트 작업 경로: 런타임을 고칠 때 `src/runtime/`을 고치고 `node scripts/build_runtime.js`로 다시 만든다. `font-kku.js`를 직접 고친 변경은 `regen.py --check`가 막는다. AGENTS.md와 [리팩터 절차](../NOTES/refactor-workflow.md)에 한 줄 적는다.
+- 에이전트 작업 경로: 런타임을 고칠 때 `src/runtime/`을 고치고 `node scripts/build_runtime.js`로 다시 만든다. `font-kku.js`를 직접 고친 변경은 `regen.py --check`가 막는다. AGENTS.md와 리팩터 절차(개발 기록)에 한 줄 적는다.
 - SSOT Truth Boundaries 문장을 "runtime 동작의 1차 구현 정본은 `src/runtime/`(생성물 `font-kku.js`)과 `font-kku.css`"로 고친다 — 사용자 승인 뒤.
 - 순수 계산(해석기, 원소 좌표, 잉크 분석, 밀도 굵기 계수)은 나눈 뒤에도 같은 클로저 안이다. Node 시험이 조각 하나만 읽고 싶으면 생성기가 `module.exports`를 붙인 시험용 묶음(`tmp/` 아래, 커밋 안 함)을 내는 선택지를 둔다. 이것은 2단계에 넣지 않고 필요할 때 따로 정한다.
 
@@ -59,10 +59,10 @@ Proposed (2026-11-06) — 2026-11-06 전체 검토에서 제안. 1단계(구획 
 - 1단계 주석 삽입이 `BEGIN/END GENERATED` 구간 안에 들어가면 생성기 검사가 실패한다 — 구간 밖에만 둔다.
 
 ## Related Documents
-- Architecture: [ARCHITECTURE.md](../../ARCHITECTURE.md) Global Constraints, [브라우저 런타임 설계](../ARCHITECTURE/browser-runtime-design.md)
-- SSOT: [SSOT.md](../../SSOT.md) Truth Boundaries
-- Notes: [엔진 간결화 검토(2026-10-17)](../NOTES/engine-simplification-review-2026-10-17.md), [리팩터 절차](../NOTES/refactor-workflow.md), [검증 세 층·측정 캐시](../NOTES/verify-tiers-cache.md)
-- Plan: [PLAN-STABILITY-001 S7](../PLAN/stability-followup-2026-10.md)
+- Architecture: 저장소 전용 `ARCHITECTURE.md` Global Constraints, [브라우저 런타임 설계](../ARCHITECTURE/browser-runtime-design.md)
+- SSOT: SSOT.md(개발 기록) Truth Boundaries
+- Notes: 엔진 간결화 검토(2026-10-17), 리팩터 절차(개발 기록), 검증 세 층·측정 캐시(개발 기록)
+- Plan: PLAN-STABILITY-001 S7(저장소 전용 `docs/PLAN/stability-followup-2026-10.md`)
 
 ## Change Log
 - 2026-11-06: Proposed. 1단계(구획 주석 §1–§30과 파일 지도)를 같은 날 브랜치에 넣음. 2단계는 결정 대기 D27

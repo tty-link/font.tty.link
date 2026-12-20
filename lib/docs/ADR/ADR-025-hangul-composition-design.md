@@ -1,7 +1,7 @@
 # ADR-025: 한글 조립 디자인 — 세 재료의 공통 해석기, 직접·조합 정책, 글꼴 팔레트
 
 ## Status
-Accepted (부분, 2026-10-31) — 2026-10-12 Proposed. 실행은 [리팩토링 계획](../PLAN/hangul-composition-refactor.md)(PLAN-HANGUL-001)이다.
+Accepted (부분, 2026-10-31) — 2026-10-12 Proposed. 실행은 리팩토링 계획(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`)(PLAN-HANGUL-001)이다.
 "단계마다 수용 기준을 넘긴 부분부터 Accepted로 바꾼다"는 처음 기준대로, 2026-10-12–18에 구현해 master에 들어간 절을 수용한다.
 - 수용: §1 재료 값 대응, §2 디자인 JSON 등록과 CSS 선택(`registerDesign`·`validateDesign`·`designs`, 0.1.1부터 공개), §3 순수 해석기와
   브라우저 어댑터, §4 정책, §5 조립식 정본(`spec/jamo-recipes.json`, 선 조립식 기본), §6 역할·문맥 토큰·낱자·머리 음절, §7 원형 8과 제작
@@ -21,12 +21,12 @@ Accepted (부분, 2026-10-31) — 2026-10-12 Proposed. 실행은 [리팩토링 �
 ADR-024(Accepted)까지 폰꾸는 기기 글꼴 배치(`sebul`·`gothic`과 파생)를 무엇으로 채울지 고르는 **재료 축**
 (`data-fy-face="element|device|svg"`), 그림이 없는 자모를 찾아 내려가는 **해석 차례**(그림 → 짝 → 가획 조상 → 천지인 → 원소),
 그리고 원소 재료 기본값을 갖췄다. 사용자는 그 위에 최종 설계를 따로 정리했다.
-- [최종 설계 패키지 v1.0](../PLAN/ponkku-final-design-v1.0/DESIGN.ko.md): 세 모드(Primitive 3·SVG Artwork·Font Glyph), SVG와
+- 최종 설계 패키지 v1.0(저장소 전용 `docs/PLAN/ponkku-final-design-v1.0/DESIGN.ko.md`): 세 모드(Primitive 3·SVG Artwork·Font Glyph), SVG와
   Font의 공통 조합 엔진, 8 → 24 → 40은 렌더러가 아니라 제작 안내, 직접 원본이 있어도 지정한 조합이 우선, 여러 글꼴을
   역할·자모·조각 단위로 섞는 팔레트, 어느 원본과 규칙에서 나왔는지 설명할 수 있는 출처 기록.
-- [v1.1](../PLAN/ponkku-final-design-v1.1/DESIGN.ko.md) §25: 저장소와 대조한 의견을 받아 현행 재료 값·해석 차례·표준 잉크
+- v1.1(저장소 전용 `docs/PLAN/ponkku-final-design-v1.1/DESIGN.ko.md`) §25: 저장소와 대조한 의견을 받아 현행 재료 값·해석 차례·표준 잉크
   상자·뼈대를 유지하고 그 위에 정책·조립식·팔레트·기록을 더하는 것으로 고쳤다. 구현 순서는
-  [v1.1 구현 계획](../PLAN/ponkku-final-design-v1.1/IMPLEMENTATION-PLAN.ko.md)의 A → F.
+  v1.1 구현 계획(저장소 전용 `docs/PLAN/ponkku-final-design-v1.1/IMPLEMENTATION-PLAN.ko.md`)의 A → F.
 
 두 패키지는 저장소를 보지 않고 썼다(`spec/package-origin.json`의 `repositoryChecked: false`). v1.1은 대조 보고를 근거로 삼았는데,
 그 보고에 부정확한 곳이 있었다. 2026-10-12 코드와 다시 대조해 고친 점을 이 ADR의 "v1.1과 다른 점"에 모았다. 패키지는 해시로
@@ -292,15 +292,15 @@ v1.1 §25.16 절차(어댑터·진단·전환 기간 뒤 제거)를 따른다.
 - 섞은 글꼴의 굵기·폭이 달라 가독성이 떨어질 수 있다 — 자동 보장하지 않고 미리보기·경고로 다룬다.
 
 ## Related Documents
-- Design: [최종 설계 v1.1](../PLAN/ponkku-final-design-v1.1/DESIGN.ko.md)(§25 구현 정합), [v1.0](../PLAN/ponkku-final-design-v1.0/DESIGN.ko.md),
-  [한글 원리 렌더링 설계안](../PLAN/hangul-principle-rendering.md)
-- Plan: [한글 조립 디자인 리팩토링 계획](../PLAN/hangul-composition-refactor.md)
+- Design: 최종 설계 v1.1(저장소 전용 `docs/PLAN/ponkku-final-design-v1.1/DESIGN.ko.md`)(§25 구현 정합), v1.0(저장소 전용 `docs/PLAN/ponkku-final-design-v1.0/DESIGN.ko.md`),
+  한글 원리 렌더링 설계안(저장소 전용 `docs/PLAN/hangul-principle-rendering.md`)
+- Plan: 한글 조립 디자인 리팩토링 계획(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`)
 - ADR: [ADR-024](ADR-024-hangul-principle-rendering.md), [ADR-023](ADR-023-device-face-fit.md), [ADR-020](ADR-020-rendering-boundaries-and-recovery.md),
   [ADR-018](ADR-018-stroke-depth.md), [ADR-013](ADR-013-vector-jamo.md), [ADR-008](ADR-008-font-contract-v2.md), [ADR-003](ADR-003-accessibility-contract.md)
 
 ## Change Log
 - 2026-10-31: Accepted (부분) — 구현·병합한 §1–§13의 결정을 수용하고 남은 제안을 Status에 나열했다(PLAN-DOCS-001 문서 정비). §11에 기본 배치(ADR-028)와 도장 경로(ADR-030)가 바뀐 표시
-- 2026-10-18: §5의 "규칙·binding이 고른 조립식은 재료 없이도 따른다"가 원소 재료 출력과 다름을 확인(ㅎ `hieut-circle-o`를 골라도 원소는 세 획 그대로, [노트](../NOTES/composition-options-2026-10-18.md)). 고침과 나누기·조립식을 묶어 고르는 프리셋은 [ADR-034](ADR-034-composition-modes.md)
+- 2026-10-18: §5의 "규칙·binding이 고른 조립식은 재료 없이도 따른다"가 원소 재료 출력과 다름을 확인(ㅎ `hieut-circle-o`를 골라도 원소는 세 획 그대로, 노트). 고침과 나누기·조립식을 묶어 고르는 프리셋은 [ADR-034](ADR-034-composition-modes.md)
 - 2026-10-13: §2 디자인은 JSON 데이터 — 자기를 가리키는 고리·BigInt는 `DESIGN_NOT_OBJECT`(path는 그 자리) 하나로, `validateDesign`과 `registerDesign`이
   같은 오류를 낸다(전에는 검증은 ok, 등록은 revision 직렬화에서 code 없는 스택 넘침). §12 줄 끝을 지나 끌어 놓기·묶음당 선택 한 번 읽기
   ([ADR-003](ADR-003-accessibility-contract.md) 2026-10-13 보강)

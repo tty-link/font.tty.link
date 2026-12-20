@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가독성 검수실 · 폰꾸</title>
+  <link rel="stylesheet" href="../font-kku.css" />
+  <link rel="stylesheet" href="../profiles/sebul.css" />
+  <link rel="stylesheet" href="../profiles/gothic.css" />
+  <link rel="stylesheet" href="../profiles/jikgyeol.css" />
+  <link rel="stylesheet" href="./font-mix-fonts.css" />
+  <link rel="stylesheet" href="./font-mix-faces.css" />
+  <link rel="stylesheet" href="./reading-mix.css" />
+  <link rel="stylesheet" href="./reading-core.css" />
+  <link rel="stylesheet" href="./reading.css" />
+  <script src="../font-kku.js" data-autoload="false"></script>
+  <script src="../authoring/font-mix.js"></script>
+  <script src="../authoring/reading-size.js"></script>
+  <script src="../authoring/reading-handoff.js"></script>
+  <script src="../authoring/font-mix-renderer.js"></script>
+  <script src="./font-mix-files.js"></script>
+  <script src="../authoring/reading-core.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="mast">
+      <h1><span class="stamp" aria-hidden="true">꾸</span><span class="brand">폰꾸</span>가독성 검수실</h1>
+      <nav id="links" aria-label="관련 도구">
+        <a href="./font-mix.html" id="mix-link" target="_blank" rel="noopener">조합실 예문 열기 (새 탭)</a>
+        <button id="open-test" class="primary">읽기 시험 <span aria-hidden="true">→</span></button>
+      </nav>
+    </header>
+    <noscript>세 가지 모양을 비교하려면 자바스크립트를 켜 주세요.</noscript>
+    <p id="failure" role="alert" hidden></p>
+    <p id="restricted-note" class="note" hidden>이 미리보기에서는 새 탭과 파일 내려받기가 제한됩니다. 조합실은 현재 탭에 예문으로 열립니다. 읽기 기록은 화면에서 복사할 수 있습니다.</p>
+    <main>
+      <div id="lab" hidden>
+        <p id="handoff-note" class="note unmasked" role="status"></p>
+        <section id="settings" class="unmasked" aria-label="글꼴과 크기">
+          <div class="controls">
+            <label class="preset">글꼴<select id="preset"></select></label>
+            <div class="size-field">
+              <label for="size">표시 크기 <span class="fine">px</span></label>
+              <div class="row">
+                <input type="number" id="size" min="12" max="120" step="any" value="16" inputmode="decimal" />
+                <div class="pills" role="group" aria-label="크기 바로 선택">
+                  <button data-size="14">14</button>
+                  <button data-size="16">16</button>
+                  <button data-size="20">20</button>
+                  <button data-size="24">24</button>
+                  <button data-size="48">48</button>
+                </div>
+              </div>
+            </div>
+            <div class="mode-field">
+              <span id="mode-label">쓰임</span>
+              <div class="pills" role="group" aria-labelledby="mode-label">
+                <button data-mode="auto">자동</button>
+                <button data-mode="text">본문</button>
+                <button data-mode="display">제목</button>
+              </div>
+            </div>
+          </div>
+          <p id="invalid-setting" class="note" role="status"></p>
+          <div class="adjust-bar">
+            <p class="note" id="scope" role="status"></p>
+            <details id="adjust">
+              <summary>세부 조정</summary>
+              <div class="settings-body">
+                <div class="tuning">
+                  <label>보정 강도 <output for="strength" id="strength-value">100%</output>
+                    <input id="strength" type="range" min="0" max="100" value="100" />
+                  </label>
+                  <label>개성 유지 <output for="identity" id="identity-value">0%</output>
+                    <input id="identity" type="range" min="0" max="100" value="0" />
+                  </label>
+                  <div class="row checks">
+                    <label><input type="checkbox" id="variants" checked />전용 자모</label>
+                    <label><input type="checkbox" id="gaps" checked />자모 틈</label>
+                    <label><input type="checkbox" id="snap" />화소 정렬</label>
+                  </div>
+                </div>
+                <p class="note">본문은 각도와 높낮이의 차이를 줄이고, 제목은 원래 리듬을 살립니다. 자동은 크기에 맞춥니다. 개성 유지를 높이면 리듬의 변화가 줄어듭니다. 강도 0은 원래 모양입니다.</p>
+                <div class="row fine-controls">
+                  <label id="family-field" hidden>바탕 서체<select id="family"></select></label>
+                  <label id="seed-field" hidden>조합 번호<input id="seed" type="number" min="1" max="9999" value="27" /></label>
+                  <label>줄 높이<select id="leading">
+                    <option value="1.5">1.5배</option><option value="1.8" selected>1.8배</option><option value="2">2배</option><option value="2.4">2.4배</option>
+                  </select></label>
+                  <label>가로 시작<select id="shift-x"></select></label>
+                  <label>세로 시작<select id="shift-y"></select></label>
+                  <button id="reset">조정 초기화</button>
+                </div>
+                <p class="note" id="material"></p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="compare" aria-label="같은 글 읽기">
+          <div class="toolbar">
+            <label class="unmasked">예문
+              <select id="examples"></select>
+            </label>
+            <span id="blind-info" hidden></span>
+            <div class="row">
+              <button id="paper" aria-pressed="false">어두운 바탕</button>
+              <button id="blind" aria-pressed="false">이름 가리기</button>
+            </div>
+          </div>
+          <div id="tabs" class="pills" role="group" aria-label="같은 자리에 표시할 보기"></div>
+          <div id="views" aria-busy="true"></div>
+          <p id="empty" class="note" hidden>원문 칸에 글을 입력하거나 예문을 골라 보세요.</p>
+          <div class="ledger unmasked">
+            <span id="metrics"></span>
+            <span>판독을 마친 뒤 한글을 누르면 자모를 확인할 수 있습니다.</span>
+          </div>
+        </section>
+
+        <details id="inspection" class="panel unmasked">
+          <summary>글자별 확인 <span id="chosen"></span></summary>
+          <div id="inspector">
+            <div class="row">
+              <label>한글 위치<select id="position"></select></label>
+              <button id="previous" aria-label="이전 한글">←</button>
+              <button id="next" aria-label="다음 한글">→</button>
+              <label><input type="checkbox" id="cells" />한글 칸 맞추기</label>
+              <label><input type="checkbox" id="colors" />자모별 색</label>
+            </div>
+            <div id="roles" aria-live="polite"></div>
+            <p class="note" id="clue"></p>
+            <div id="breaks"></div>
+            <details id="geometry">
+              <summary>선택한 글자의 위치와 크기</summary>
+              <p class="note" id="bounds-note"></p>
+              <table aria-label="글자 칸과 자모 상자" aria-describedby="bounds-note">
+                <thead><tr><th scope="col">대상</th><th scope="col">원래 모양</th><th scope="col">보정 후보</th></tr></thead>
+                <tbody id="bounds"></tbody>
+              </table>
+              <p class="note">원소는 획 상자 전체, 서체는 자모 상자를 잽니다. 실제 잉크와 다를 수 있고 같은 수치에서도 획의 굵기와 자르는 위치는 달라질 수 있습니다.</p>
+            </details>
+            <div class="row">
+              <button id="check-rules">문장 전체의 보정 규칙 검사</button>
+              <p class="note" id="rule-result" role="status"></p>
+            </div>
+          </div>
+        </details>
+
+        <div class="source unmasked">
+          <div class="row">
+            <label for="source">원문 직접 입력</label>
+            <span class="fine" id="count"></span>
+            <button id="copy">원문 복사</button>
+          </div>
+          <textarea id="source" rows="3" autocomplete="off" spellcheck="false" aria-describedby="source-note"></textarea>
+          <p class="note" id="source-note">직접 입력한 글은 주소나 시험 기록에 담지 않습니다.</p>
+          <p class="note" id="copy-status" role="status"></p>
+        </div>
+        <details id="transfer" class="unmasked">
+          <summary>조합 파일로 이어서 작업하기</summary>
+          <p class="note">새 탭에 글이 전달되지 않을 때 사용하세요. 조합실 2·3판 원본을 열면 현재 문장과 설정이 바뀝니다. 파일은 이 탭에서만 읽습니다.</p>
+          <div class="row">
+            <label for="mix-file">편집 원본 (JSON)</label>
+            <input id="mix-file" type="file" accept=".json,application/json" />
+          </div>
+          <div class="row">
+            <button id="save-mix" aria-describedby="mix-limit">3판 편집 사본 받기</button>
+            <span id="mix-limit" class="note"></span>
+          </div>
+          <p id="file-status" class="note" role="status"></p>
+          <textarea id="mix-code" aria-label="조합실에 붙여넣을 편집 사본" rows="4" spellcheck="false" readonly hidden></textarea>
+        </details>
+        <details id="records" class="unmasked">
+          <summary>읽기 기록 모아 보기</summary>
+          <p class="note" id="records-help">같은 조건의 시험 기록을 골라 오독, 내용 이해, 시간과 눈의 부담을 비교합니다. 파일은 이 탭에서만 읽습니다. 의견과 이름은 표시하지 않습니다.</p>
+          <div class="row">
+            <label for="records-files">시험 기록 (JSON)</label>
+            <input id="records-files" type="file" multiple accept=".json,application/json" aria-describedby="records-help" />
+            <button id="records-clear" disabled>비우기</button>
+          </div>
+          <p id="records-status" class="note" role="status"></p>
+          <div id="records-output"></div>
+        </details>
+      </div>
+
+      <section id="trial" aria-label="읽기 시험" hidden>
+        <div class="trial-mast">
+          <h2 id="trial-heading" tabindex="-1">읽기 시험</h2>
+          <button id="leave-test">비교로 돌아가기</button>
+        </div>
+        <div id="trial-body"></div>
+      </section>
+    </main>
+    <footer>
+      <span>검수용 시안입니다. 기본 글꼴과 저장한 조합은 그대로 유지됩니다.</span>
+      <a id="license-link" href="./font-mix-licenses.txt" target="_blank" rel="noopener">내장 서체 이용 조건</a>
+    </footer>
+  </div>
+  <script src="./reading-test.js"></script>
+  <script src="./reading-results.js"></script>
+  <script src="./reading-rules.js"></script>
+  <script src="./reading.js"></script>
+</body>
+</html>

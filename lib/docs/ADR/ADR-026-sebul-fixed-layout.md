@@ -233,8 +233,8 @@ revision 2(2026-10-13)부터 도장은 sebul의 네모 문맥에서 재지 않�
   - L22(strict-stable 인증): `FontKku.layoutStability(host)`. 문맥 CSS를 몰래 넣으면 `stable: false`로 잡는다(스모크).
 
 ## Related Documents
-- Design: [최종 설계 v1.2](../PLAN/ponkku-final-design-v1.2/DESIGN.ko.md) §10·§12.3·§13·§20.4·§21.3, [구현 인계](../PLAN/ponkku-final-design-v1.2/IMPLEMENTATION-PLAN.ko.md)
-- Plan: [한글 조립 디자인 리팩토링 계획](../PLAN/hangul-composition-refactor.md) §L
+- Design: 최종 설계 v1.2(저장소 전용 `docs/PLAN/ponkku-final-design-v1.2/DESIGN.ko.md`) §10·§12.3·§13·§20.4·§21.3, 구현 인계(저장소 전용 `docs/PLAN/ponkku-final-design-v1.2/IMPLEMENTATION-PLAN.ko.md`)
+- Plan: 한글 조립 디자인 리팩토링 계획(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`) §L
 - ADR: [ADR-027](ADR-027-static-element-face.md)(정적 렌더러의 원소 재료), [ADR-025](ADR-025-hangul-composition-design.md),
   [ADR-024](ADR-024-hangul-principle-rendering.md), [ADR-023](ADR-023-device-face-fit.md), [ADR-008](ADR-008-font-contract-v2.md)
 

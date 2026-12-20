@@ -10,7 +10,7 @@
 - [render-plan.json](../../spec/render-plan.json): 음절 나누기와 topology를 최종 표시 자리로 합성하는 정책.
 - [tables.json](../../spec/tables.json): 한글·배치·Unicode 범위 표.
 - [html-cases.json](../../spec/html-cases.json): 브라우저 DOM 구조와 정적 HTML의 검증 표본.
-- [layout-profiles.json](../../spec/layout-profiles.json): 글꼴 모양(배치 프로파일) 표. 글꼴을 밝히지 않은 호출의 기본 모양과 짜임별 모양 값(`stamps` — 이름은 예전 '역할 도장'에서 왔다, [아래](#기본-배치세벌식)).
+- layout-profiles.json(저장소 전용 `spec/layout-profiles.json`): 글꼴 모양(배치 프로파일) 표. 글꼴을 밝히지 않은 호출의 기본 모양과 짜임별 모양 값(`stamps` — 이름은 예전 '역할 도장'에서 왔다, [아래](#기본-배치세벌식)).
 - [element-layer.json](../../spec/element-layer.json): 기본 배치의 원소 획 층 런타임 정답(ADR-027). 생성기 원소 획 표와 네 언어 원소 출력이 대조한다.
 
 렌더 파이프라인은 텍스트 정규화/분절 → TextModel → 깊이·topology별 표시 계획 → DOM/HTML 출력이다.
@@ -67,7 +67,7 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
 | Ruby | 엔진 NFC | 엔진 grapheme 분절, 구형 Unicode의 GB9c 제한 |
 
 지원 Unicode 판과 정규화·분절이 일치하는 입력 범위에서 언어 간 출력 동등성을 검증한다. 예를 들어 Go/Rust의 `e` + U+0301은 일반 NFC를 적용하지 않아 평문에서 `ｅ́`가 되고, 전체 NFC를 적용한 JS/Python은 `é`로 출력한다. 구형 Ruby의 Indic conjunct 분절 차이도 테스트에서 known gap으로 고정한다. glyph 분류가 고정됐다는 사실만으로 임의 Unicode 문자열의 전체 출력이 같다고 가정하면 안 된다. 남은 정규화/분절 차이는
-[후속 큐](../../TODO_LIST.md)와 capability 명세에 명시한다.
+후속 큐(저장소 전용 `TODO_LIST.md`)와 capability 명세에 명시한다.
 
 ## 기본 배치(세벌식)
 

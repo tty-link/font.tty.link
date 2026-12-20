@@ -134,7 +134,7 @@ row 1: 모음  ㅏ ㅐ ㅑ ㅒ ... ㅣ      (21 cells)
 - `--fail-on-missing` — 빠진 PNG가 하나라도 있으면 0이 아닌 코드로 종료한다.
 - `--scale 1 --scale 2 --scale 3` — 다중 배율 PNG 세트를 만들고 CSS에는 배율별 `--fy-sprite-url`/`--fy-sprite-url-2x`/`--fy-sprite-url-3x`와 그것을 묶는 `--fy-sprite-image: image-set(...)`을 기록한다(1x 필수, 2x·3x까지).
 
-저장소 안에서 재현할 수 있는 검증 입력은 [`tests/fixtures/sprite-partial`](../../tests/fixtures/sprite-partial/)이다.
+저장소 안에서 재현할 수 있는 검증 입력은 저장소 전용 `tests/fixtures/sprite-partial`이다.
 
 ```bash
 python3 scripts/build_sprite.py \
@@ -234,7 +234,17 @@ python3 scripts/build_sprite.py \
 
 ## 글꼴 파일로 내보내기
 
-그림 자소 글꼴과 벡터 자소는 보통 글꼴 파일(TTF·WOFF)로 내보낼 수 있다([ADR-015](../ADR/ADR-015-font-file-export.md)). 런타임 없이 워드·디자인 도구·다른 사이트에서 쓴다. 2026-11-06부터(0.1.4) 원소 획 글꼴(sebul·gothic·jikgyeol·malang)과 칸 계약 그림 세트(`jamoSet`, `frame: "box"`)를 건 글꼴도 된다([ADR-015 §7](../ADR/ADR-015-font-file-export.md)). 안 되는 것은 기기 글꼴 재료와 디자인으로 그린 바탕 요소다.
+그림 자소 글꼴과 벡터 자소는 보통 글꼴 파일(TTF·WOFF)로 내보낼 수 있다([ADR-015](../ADR/ADR-015-font-file-export.md)). 런타임 없이 워드·디자인 도구·다른 사이트에서 쓴다. 원소 획 글꼴(sebul·gothic·jikgyeol·malang), 칸 계약 그림 세트(`jamoSet`, `frame: "box"`)를 건 글꼴과 이 재료를 쓰는 단일 디자인도 지원한다. 기기 글꼴 재료와 혼합·동적 디자인은 아래와 같이 거절한다.
+
+`jamoSet`을 요청했다면 [ADR-042 D56](../ADR/ADR-042-resolved-materials.md)에 따라 `report.jamoSet`의 `requested`에는 입력한 이름을 그대로 둔다. 파일에 해당 세트의 윤곽이 하나라도 들어가면 `applied`는 정규화한 이름이고 `status`는 `null`이다. 디자인이 같은 세트를 골랐을 때도 같다. 기본 PostScript 이름에 실제로 쓴 세트만 넣고 `postscriptName`을 직접 지정하면 그 이름을 따른다. 세트를 요청하지 않으면 보고서에 이 항목이 없다.
+
+요청한 세트가 적용되지 않으면 `applied`는 `null`이다. 아래 경우에도 완성할 수 있는 글자는 내보낸다. 등록하지 않은 세트는 종전대로 오류다.
+
+| `status` | 예 |
+| --- | --- |
+| `JAMO_SET_FRAME_MISMATCH` | 원소 획 글꼴 `sebul`에 자소판용 `sprite-system`을 요청했다. |
+| `JAMO_SET_OVERRIDDEN_BY_DESIGN` | 적용한 디자인의 다른 재료로 이번 파일의 모든 글자를 그렸다. |
+| `JAMO_SET_UNUSED` | ㅁ만 들어 있는 세트를 요청하고 ‘가’만 받았거나, ‘마’를 받았어도 문맥에 맞춰 자른 결과 ㅁ의 윤곽이 하나도 남지 않았다. |
 
 ```html
 <script src=".../font-kku.js" data-fonts="sprite-system"></script>
@@ -257,11 +267,13 @@ python3 scripts/build_sprite.py \
   | `EXPORT_UNSUPPORTED_FACE` | 재료가 글꼴 파일이 되지 않는다 — 기기 글꼴(`device`·`system`). 0.1.4-rc.4까지는 원소 획(`element`)과 세벌·고딕에 건 8칸 그림 세트(`svg`, `frame: "box"`)도 이 코드였다 | `error.face` |
   | `EXPORT_FONT_NOT_LOADED` | 그 글꼴 CSS가 문서(`root`)에 없다 — 필요할 때 받기가 실패했거나 꺼졌거나 글꼴 id 오타 | |
   | `EXPORT_JAMO_SET_NOT_LOADED` | `jamoSet`이 등록되지 않았다(`profiles/<세트>.jamo.js`·`FontKku.registerJamo`) | |
+  | `EXPORT_DYNAMIC_UNSUPPORTED` | 기본·역할·규칙·조각 지정이나 대체 목록에서 생성기를 가리킨다. 현재 문장에 없는 받침에만 있어도 해당한다. | |
+  | `EXPORT_MIXED_UNSUPPORTED` | 혼합 디자인이고 위에서 가리키는 생성기가 없다. 원천 목록에만 생성기를 둔 경우도 포함한다. | |
   | `EXPORT_NO_HANGUL` | `text`에 한글 음절(U+AC00–D7A3)·호환 자모가 없다(NFC로 맞춘 뒤, 빈 문자열 포함) | `error.skipped` |
   | `EXPORT_SOURCE_CHANGED` | 묶음 사이에 측정 트리의 시트나 글꼴 변수, 표본의 디자인·그림 세트가 바뀌었다. 측정 트리와 등록 내용을 그대로 두고 다시 시도한다 | |
   | `EXPORT_NO_GLYPHS` | 쓰는 칸 그림에 잉크가 없다(빈 자소판, 읽지 못한 자소판) | `error.missing` |
   | `EXPORT_DESIGN_UNSUPPORTED` | `design`에 디자인 JSON(객체)을 넘겼거나, `design` 이름을 줬는데 표본 바탕 요소에 그 디자인이 걸리지 않았다(등록되지 않음·이름 문법·그림 자소 글꼴·페이지가 덮음). 0.1.4까지는 디자인으로 그린 원소·그림 세트 바탕 요소도 이 코드였다 — 0.1.5부터 `design: "<이름>"`으로 내보낸다 | `error.design`(넘긴 이름)·`error.designStatus`(`DESIGN_NOT_REGISTERED` 등) |
-  | `EXPORT_GLYPH_MAPPING_UNSUPPORTED` | 문자 매핑(구조화 후보·잠금)이 있는 디자인이거나, 그린 바탕 요소에 문자 매핑이 보인다 | |
+  | `EXPORT_GLYPH_MAPPING_UNSUPPORTED` | 단일 디자인에 문자 매핑(구조화 후보·잠금)이 있거나 그린 바탕 요소에 매핑이 보인다. 혼합 디자인은 동적·혼합 거절 사유를 우선한다. | |
 
   성공해도 `report.skipped`(`text`에서 한글이 아니라 넣지 않은 글자, 공백 빼고)와 `report.missing`(칸이 없거나 비어 넣지 못한 글자 — 다른 글꼴로 대체된다)을 본다. 원소·그림 세트 재료는 `report.unclipped`(inset이 아니라 적용하지 못한 문맥 잘림 수)도 본다. 타입은 `font-kku-export.d.ts`의 `ExportErrorCode`·`ExportReport`.
 
@@ -299,8 +311,8 @@ python3 scripts/build_sprite.py \
 - **코어 그림 자소 재료 규칙** — `font-kku.css`의 "Sprite material (ADR-008 §5)" 규칙과 런타임이 바탕 요소에 찍는 `data-fy-material`/`data-fy-sprite-kinds`(`system`이 아닌 글꼴만). 글꼴은 `--fy-sprite-*` 변수만 선언한다.
 - **시작용 그림 자소 템플릿** — [`profiles/sprite-example.css`](../../profiles/sprite-example.css) + [`profiles/sprite-example.svg`](../../profiles/sprite-example.svg) (가는 둥근 획의 낱자, 2행).
 - **실사용 수준 그림 자소 예제** — [`profiles/sprite-system.css`](../../profiles/sprite-system.css) + [`profiles/sprite-system.svg`](../../profiles/sprite-system.svg). 종성·겹받침·두 문맥 행을 포함하는 6행 자소판에 실측 적합한 배치를 얹었다.
-- **SVG 자소판 생성기** — [`scripts/build_jamo_svg.js`](../../scripts/build_jamo_svg.js) + 자리 상자 [`spec/sprite-layout.json`](../../spec/sprite-layout.json). 기본 제공 자소판(획 뼈대 × 획 표현)을 그리고 `--guide`로 안내 SVG를 낸다.
-- **PNG 빌드 도우미** — [`scripts/build_sprite.py`](../../scripts/build_sprite.py). 칸별 PNG 그림이나 글꼴 파일에서 래스터 자소판을 만든다. 두 가지 입력 모드 + 검증/보고서/다중 배율(글꼴 파일은 재배포가 허용된 것만 쓴다):
+- **SVG 자소판 생성기** — 저장소 전용 `scripts/build_jamo_svg.js` + 자리 상자 [`spec/sprite-layout.json`](../../spec/sprite-layout.json). 기본 제공 자소판(획 뼈대 × 획 표현)을 그리고 `--guide`로 안내 SVG를 낸다.
+- **PNG 빌드 도우미** — 저장소 전용 `scripts/build_sprite.py`. 칸별 PNG 그림이나 글꼴 파일에서 래스터 자소판을 만든다. 두 가지 입력 모드 + 검증/보고서/다중 배율(글꼴 파일은 재배포가 허용된 것만 쓴다):
   ```bash
   # 자모 이미지 디렉토리(consonants/vowels)에서 생성 + report + multi-scale
   python3 scripts/build_sprite.py --from-dir ./glyphs --out my-sprite.png --css-out my-sprite.css --report-out my-sprite.json --font-name my-sprite --scale 1 --scale 2

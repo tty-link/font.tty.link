@@ -40,6 +40,9 @@ Accepted (2026-12-15) — 결정 D47–D53을 채택해 혼합 디자인(`draft-
 - 경계를 확인한 칸만 단일 칸 단위로 분리해 이웃 칸 번짐 없이 표준 잉크 상자에 맞추고, 언제든 원본으로 되돌릴 수 있게 한다.
 
 ### 5. 선택형 동적 생성기 모듈 `font-kku-dynamic.js` (D51)
+
+개발 소스에서 시험하는 모듈이다. npm 설치판에 이 파일은 없으며 혼합 디자인만 열어서는 생성기 코드를 실행할 수 없다.
+
 - 선택 모듈 `font-kku-dynamic.js`를 실험 모듈로 채택한다. 문서를 여는 것만으로 외부 코드를 실행하지 않으며, 페이지가 명시적으로 연결한 바탕 요소에서만 Path A(`attach`)와 혼합 원천 Path B(`attachSource`)로 작동한다.
 - 코어 런타임과는 공개 이름을 늘리지 않고 내부 심볼(`Symbol.for("font-kku.dynamic-svg.v2")`)로만 연결한다. 생성기 콜백 중 14개 코어 변경 API로의 재진입은 `DYNAMIC_REENTRANT`로 차단하며, 예외·미담당 칸·판 불일치 시 정한 대체 경로로 안전하게 복구한다.
 - 이 모듈을 쓰지 않는 페이지와 원소 전용 페이지에는 추가 요청이나 실행 비용이 생기지 않는다. npm 패키지 `exports` 승격은 별도 판정으로 둔다.
@@ -47,11 +50,11 @@ Accepted (2026-12-15) — 결정 D47–D53을 채택해 혼합 디자인(`draft-
 ### 6. 첫 채택 보류 범위 확정 (D52)
 - **ADR-039 혼합 보정 보류:** 혼합 디자인을 편집·표시하는 동안에는 단일 서체 전용 보정([ADR-039](ADR-039-device-font-fit.md))을 적용하지 않는다. 단일 서체 디자인으로 돌아올 때 요청한 보정판의 판과 조건을 다시 평가한다.
 - **혼합·동적 글꼴 파일 내보내기 보류:** 혼합 디자인과 동적 생성기가 걸린 디자인은 TTF·WOFF로 내보내지 않는다. 작업실과 `FontKkuExport.exportFont` 모두 같은 코드(`EXPORT_MIXED_UNSUPPORTED`·`EXPORT_DYNAMIC_UNSUPPORTED`)로 거절한다. 기존 지원 글꼴·단일 디자인의 내보내기는 유지한다.
-- **정적 렌더러·옛한글 보류:** Python·Go·Rust·Ruby 4개 언어 정적 렌더러의 혼합 이식과 옛한글 조립 확장은 보류한다. Windows 실서체 `맑은 고딕` 측정과 읽기 비교는 [PLAN-DEVICE-001](../PLAN/device-fonts/plan.md)에서 별도로 이어 간다.
+- **정적 렌더러·옛한글 보류:** Python·Go·Rust·Ruby 4개 언어 정적 렌더러의 혼합 이식과 옛한글 조립 확장은 보류한다. Windows 실서체 `맑은 고딕` 측정과 읽기 비교는 PLAN-DEVICE-001(저장소 전용 `docs/PLAN/device-fonts/plan.md`)에서 별도로 이어 간다.
 
 ### 7. 로컬 `master` 반영과 공개 경계 (D53)
-- [PLAN-SOURCE-001](../PLAN/jamo-sources/plan.md)의 SOURCE S0–S6 전체 구현(해석기·런타임·4페이지 작업실 연동·글꼴 묶음 v1 왕복·독립 웹 예제·동적 생성기·자소판 칸 빌리기)과 채택 문서를 로컬 `master`에 반영한다.
-- 기존 기본 출력, 구판 디자인 호환, 시험 기준선(`tests/baselines/`), 패키지 버전(`0.1.5`)은 변경하지 않는다. npm 공개, 원격 push, 사이트 배포는 이 결정에 포함하지 않는다.
+- PLAN-SOURCE-001(저장소 전용 `docs/PLAN/jamo-sources/plan.md`)의 SOURCE S0–S6 전체 구현(해석기·런타임·4페이지 작업실 연동·글꼴 묶음 v1 왕복·독립 웹 예제·동적 생성기·자소판 칸 빌리기)과 채택 문서를 로컬 `master`에 반영한다.
+- 2026-12-15 D53을 결정할 당시의 기본 출력, 구판 디자인 호환, 시험 기준선(`tests/baselines/`), 패키지 버전(`0.1.5`)은 변경하지 않는다. npm 공개, 원격 push, 사이트 배포는 이 결정에 포함하지 않는다.
 
 ## Alternatives Considered
 
@@ -84,7 +87,7 @@ Accepted (2026-12-15) — 결정 D47–D53을 채택해 혼합 디자인(`draft-
 
 ## Related Documents
 
-- [PLAN-SOURCE-001 개요](../PLAN/jamo-sources/README.md) · [실행 계획](../PLAN/jamo-sources/plan.md)
+- PLAN-SOURCE-001 개요(저장소 전용 `docs/PLAN/jamo-sources/README.md`) · 실행 계획(저장소 전용 `docs/PLAN/jamo-sources/plan.md`)
 - [글꼴 모양·재료·디자인](../ARCHITECTURE/shape-material-design.md) · [공개 표면 지도](../ARCHITECTURE/public-surface.md) · [용어집](../GLOSSARY.md)
 - [ADR-015 글꼴 파일 내보내기](ADR-015-font-file-export.md) · [ADR-025 한글 조립 디자인](ADR-025-hangul-composition-design.md) · [ADR-032 한글 구조·조립 설계](ADR-032-hangul-structure-and-materials.md) · [ADR-038 공개 표면의 세 층](ADR-038-public-surface-tiers.md) · [ADR-039 기기 글꼴의 배치와 선택형 맞춤](ADR-039-device-font-fit.md)
 - [검증 방법](../../TESTING.md)

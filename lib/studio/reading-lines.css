@@ -1,0 +1,10 @@
+/* 조합실의 3판 미리보기와 내보낸 문단에만 쓴다. 줄에 섞이는 여러 font-kku가 모두 같은
+ * 기준을 쓰도록 바깥 문서의 글자 크기와 줄 높이는 이 문단에서만 끊는다. */
+.fkk-mix[data-mix-reading="1"]:is(#preview, #mobile-sample, .mini, [data-mix-text]) {
+  font-size: var(--mix-read-size);
+  line-height: 1;
+}
+/* 12~24px에서는 1.82줄을 확보하고, 48px에는 원래 글자 상자의 높이로 이어진다. */
+.fkk-mix[data-mix-reading="1"]:is(#preview, #mobile-sample, .mini, [data-mix-text]) > font-kku {
+  line-height: calc(1.22 + .6 * var(--mix-read-compact));
+}

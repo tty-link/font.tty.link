@@ -1,0 +1,883 @@
+/* 이 견본 안의 한글에만 적용한다. 단일 서체는 역할마다 요청 굵기를 달리한다.
+ * 가변 서체 외에는 해당 기기에 설치된 굵기와 서체 파일에 따라 차이가 줄 수 있다. */
+.fkk-mix font-kku {
+  font-synthesis: none;
+}
+
+/* 일부 내장 서체는 획마다 자른 ㅐ의 두 기둥이 붙거나, ㅂ의 굵기 차이가 사라진다.
+ * 같은 자모를 여러 번 칠하는 조각에서 첫 조각의 원본만 온전히 보인다.
+ * 아래 값은 여섯 파일 중 해당 서체의 잉크를 spec/jamo-ink-boxes.json에 맞춘 em 비례다.
+ * 기기 서체는 기존 맞춤을 유지한다. 짝꿍의 왼쪽과 오른쪽은 아래에서 별도로 맞춘다. */
+.fkk-mix [data-fy-glyph-slice]:not([data-fy-glyph-slice="0"]) { --mix-copy: none; }
+.fkk-mix :is([part~="choseong"], [part~="jongseong"]) > [part="leaf"][data-leaf-path=""][data-fy-glyph-slice]:is(
+  [data-leaf-source="base"], [data-leaf-source="block"], [data-leaf-source="soft"],
+  [data-leaf-source="book"], [data-leaf-source="pen"], [data-leaf-source="note"]
+),
+.fkk-mix [part~="jungseong"] > [part="leaf"][data-fy-glyph-slice]:is(
+  [data-leaf-source="base"], [data-leaf-source="block"], [data-leaf-source="soft"],
+  [data-leaf-source="book"], [data-leaf-source="pen"], [data-leaf-source="note"]
+) {
+  display: var(--mix-copy, block);
+  clip-path: none !important; /* 엔진의 인라인 조각 경계 */
+  font-size: 1em;
+  transform: var(--mix-fit);
+}
+.fkk-mix [data-leaf-source="base"] { --mix-fit: translate(-.01em, .02em) scale(.96, .94); }
+.fkk-mix [data-leaf-source="book"] { --mix-fit: translate(.01em, .05em) scale(.97, .99); }
+.fkk-mix [data-leaf-source="soft"] { --mix-fit: translate(.06em, .015em) scale(.9, .93); }
+.fkk-mix [data-leaf-source="block"] { --mix-fit: translate(.11em, .156em) scale(.8, .655); }
+.fkk-mix [data-leaf-source="note"] { --mix-fit: translate(-.15em, -.05em) scale(1.23, 1.03); }
+.fkk-mix [data-leaf-source="pen"] { --mix-fit: translate(-.31em, -.28em) scale(1.8, 1.34); }
+
+/* ㅏ·ㅑ는 오른쪽 곁줄기를, ㅗ·ㅛ와 ㅜ·ㅠ는 가로획의 높이를 맞춘다. */
+.fkk-mix [part~="jungseong"] [data-leaf-source="base"] {
+  --mix-fit: translate(.014em, .033em) scale(.89, .94);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅏ"], [data-fy-glyph-text="ㅑ"])[data-leaf-source="base"] {
+  --mix-fit: translate(.05em, .033em) scale(.89, .94);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅗ"], [data-fy-glyph-text="ㅛ"])[data-leaf-source="base"] {
+  --mix-fit: translate(0, .05em) scale(.96, .94);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅜ"], [data-fy-glyph-text="ㅠ"])[data-leaf-source="base"] {
+  --mix-fit: translate(0, .16em) scale(.96, .92);
+}
+.fkk-mix [part~="jungseong"] [data-leaf-source="soft"] {
+  --mix-fit: translate(-.015em, -.018em) scale(1, 1.05);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅏ"], [data-fy-glyph-text="ㅑ"])[data-leaf-source="soft"] {
+  --mix-fit: translate(.019em, -.018em) scale(1, 1.05);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅗ"], [data-fy-glyph-text="ㅛ"])[data-leaf-source="soft"] {
+  --mix-fit: translate(0, -.16em) scale(1, 1.08);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅜ"], [data-fy-glyph-text="ㅠ"])[data-leaf-source="soft"] {
+  --mix-fit: translate(-.02em, -.11em) scale(1.06, 1.18);
+}
+.fkk-mix [part~="jungseong"] [data-leaf-source="block"] {
+  --mix-fit: translate(.20em, -.028em) scale(.74, 1.1);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅏ"], [data-fy-glyph-text="ㅑ"])[data-leaf-source="block"] {
+  --mix-fit: translate(.33em, -.028em) scale(.83, 1.1);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅗ"], [data-fy-glyph-text="ㅛ"])[data-leaf-source="block"] {
+  --mix-fit: translate(-.02em, -.18em) scale(1.1, 1.09);
+}
+.fkk-mix :is([data-fy-glyph-text="ㅜ"], [data-fy-glyph-text="ㅠ"])[data-leaf-source="block"] {
+  --mix-fit: translate(-.02em, -.02em) scale(1.1, 1.09);
+}
+
+/* 손글씨와 바탕체의 잘린 잎. 같은 서체에서도 자모별로 잉크가 차지하는 범위가 달라
+ * 200px에서 잰 획의 외곽을 표준 상자의 98%에 맞추고 중심을 일치시켰다. */
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅏ"] { --mix-fit: translate(.112em, .088em) scale(.814, .945); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅑ"] { --mix-fit: translate(.072em, .088em) scale(.814, .945); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅓ"] { --mix-fit: translate(.063em, .088em) scale(.85, .945); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅕ"] { --mix-fit: translate(.063em, .088em) scale(.85, .945); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅐ"] { --mix-fit: translate(.079em, .092em) scale(.831, .94); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅔ"] { --mix-fit: translate(.067em, .092em) scale(.829, .94); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅒ"] { --mix-fit: translate(.079em, .092em) scale(.831, .94); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅖ"] { --mix-fit: translate(.064em, .092em) scale(.849, .94); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅗ"] { --mix-fit: translate(.021em, -.137em) scale(.921, 1.331); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅛ"] { --mix-fit: translate(.031em, -.155em) scale(.909, 1.396); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅜ"] { --mix-fit: translate(.031em, .17em) scale(.909, .954); }
+.fkk-mix [data-leaf-source="book"][data-fy-glyph-text="ㅠ"] { --mix-fit: translate(.021em, .155em) scale(.921, .976); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㄱ"] { --mix-fit: translate(-.369em, -.344em) scale(1.831, 1.413); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㄲ"] { --mix-fit: translate(-.236em, -.375em) scale(1.612, 1.455); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㄴ"] { --mix-fit: translate(-.328em, -.357em) scale(1.726, 1.521); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㄷ"] { --mix-fit: translate(-.335em, -.296em) scale(1.809, 1.347); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㄸ"] { --mix-fit: translate(-.1em, -.304em) scale(1.244, 1.335); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㄺ"] { --mix-fit: translate(-.005em, -.144em) scale(1.064, 1.071); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅋ"] { --mix-fit: translate(-.329em, -.305em) scale(1.852, 1.384); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅌ"] { --mix-fit: translate(-.369em, -.2em) scale(1.865, 1.206); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅍ"] { --mix-fit: translate(-.174em, -.317em) scale(1.466, 1.387); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅏ"] { --mix-fit: translate(.132em, -.507em) scale(.812, 1.82); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅑ"] { --mix-fit: translate(.081em, -.257em) scale(.817, 1.453); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅓ"] { --mix-fit: translate(.09em, -.413em) scale(.868, 1.727); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅕ"] { --mix-fit: translate(.052em, -.283em) scale(.858, 1.471); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅐ"] { --mix-fit: translate(.049em, -.471em) scale(.954, 1.82); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅔ"] { --mix-fit: translate(.032em, -.319em) scale(.968, 1.544); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅒ"] { --mix-fit: translate(.041em, -.307em) scale(.987, 1.479); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅖ"] { --mix-fit: translate(.014em, -.316em) scale(1.036, 1.541); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅗ"] { --mix-fit: translate(-.111em, -.63em) scale(1.241, 1.835); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅛ"] { --mix-fit: translate(-.027em, -.751em) scale(1.086, 1.952); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅜ"] { --mix-fit: translate(-.065em, -.362em) scale(1.229, 1.529); }
+.fkk-mix [data-leaf-source="pen"][data-fy-glyph-text="ㅠ"] { --mix-fit: translate(-.02em, -.434em) scale(1.103, 1.615); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄱ"] { --mix-fit: translate(-.21em, -.261em) scale(1.412, 1.427); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄲ"] { --mix-fit: translate(-.12em, -.182em) scale(1.178, 1.316); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄴ"] { --mix-fit: translate(-.316em, -.19em) scale(1.55, 1.289); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄷ"] { --mix-fit: translate(-.251em, -.17em) scale(1.481, 1.238); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄸ"] { --mix-fit: translate(-.016em, -.141em) scale(.97, 1.219); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄹ"] { --mix-fit: translate(-.263em, -.082em) scale(1.506, 1.065); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄺ"] { --mix-fit: translate(-.185em, -.076em) scale(1.34, 1.058); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㄿ"] { --mix-fit: translate(.013em, -.044em) scale(.941, 1.079); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅁ"] { --mix-fit: translate(-.189em, -.102em) scale(1.351, 1.134); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅋ"] { --mix-fit: translate(-.32em, -.12em) scale(1.623, 1.235); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅌ"] { --mix-fit: translate(-.197em, -.062em) scale(1.365, 1.061); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅍ"] { --mix-fit: translate(-.264em, -.114em) scale(1.5, 1.196); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅏ"] { --mix-fit: translate(.049em, -.23em) scale(1.001, 1.615); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅑ"] { --mix-fit: translate(.175em, -.263em) scale(.638, 1.689); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅓ"] { --mix-fit: translate(.047em, -.488em) scale(.773, 2.284); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅕ"] { --mix-fit: translate(.061em, -.46em) scale(.742, 1.907); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅐ"] { --mix-fit: translate(-.004em, -.379em) scale(.935, 1.951); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅔ"] { --mix-fit: translate(-.003em, -.556em) scale(.881, 2.195); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅒ"] { --mix-fit: translate(.083em, -.397em) scale(.748, 2.189); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅖ"] { --mix-fit: translate(.045em, -.49em) scale(.786, 2.036); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅗ"] { --mix-fit: translate(-.305em, -.123em) scale(1.577, 1.003); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅛ"] { --mix-fit: translate(-.435em, -.102em) scale(1.644, .984); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅜ"] { --mix-fit: translate(-.319em, -.014em) scale(1.616, 1.265); }
+.fkk-mix [data-leaf-source="note"][data-fy-glyph-text="ㅠ"] { --mix-fit: translate(-.2em, .099em) scale(1.353, .984); }
+
+/* 네모틀을 쓰는 세 가지. 윗공간을 열고 겹받침과 세로 모음 사이를 띄운다. */
+.fkk-mix:is([data-mix="plinth"], [data-mix="shadow"]) [part="glyph"][data-hangul="true"] {
+  --fy-body-y: .19em;
+  --fy-glyph-gap: -.08em;
+}
+.fkk-mix:is([data-mix="plinth"], [data-mix="tower"]) [part~="jungseong"][data-fy-axis="right"][data-fy-open="closed"] {
+  --fy-scale-y: .9;
+  translate: .014em -.02em;
+}
+.fkk-mix:is([data-mix="plinth"], [data-mix="tower"]) [data-fy-role="jung-tail"] {
+  translate: .06em -.03em;
+}
+.fkk-mix:is([data-mix="plinth"], [data-mix="tower"]) [data-fy-role="jung-tail"][data-fy-open="closed"] {
+  --fy-scale-y: .9;
+}
+.fkk-mix:is([data-mix="plinth"], [data-mix="shadow"], [data-mix="tower"]) [part~="jongseong"][data-fy-jong-count="double"] {
+  --fy-scale-y: .88;
+  translate: 0 .21em;
+}
+
+/* 함성. 두꺼운 첫 획을 넓게 펼치고 받침은 한데 모은다. */
+.fkk-mix[data-mix="shout"] [part~="choseong"] {
+  --fy-weight: 900;
+  --fy-scale-y: .98;
+  translate: 0 -.015em;
+}
+.fkk-mix[data-mix="shout"] [part~="jungseong"] { --fy-weight: 350; }
+.fkk-mix[data-mix="shout"] [part~="jongseong"] {
+  --fy-weight: 450;
+  --fy-scale-x: .75;
+  --fy-scale-y: .82;
+  translate: .072em .045em;
+}
+.fkk-mix[data-mix="shout"] [part~="jongseong"][data-fy-jong-count="double"] {
+  --fy-scale-x: .9;
+  --fy-scale-y: .95;
+  translate: .025em .02em;
+}
+
+/* 주춧돌. 네모틀의 바닥을 폭넓은 받침에 맡긴다. */
+.fkk-mix[data-mix="plinth"] [part~="choseong"] {
+  --fy-weight: 340;
+  --fy-scale-x: .88;
+  --fy-scale-y: .89;
+}
+.fkk-mix[data-mix="plinth"] [part~="jungseong"] { --fy-weight: 470; }
+.fkk-mix[data-mix="plinth"] [part~="jongseong"] {
+  --fy-weight: 900;
+  --fy-scale-x: 1.04;
+  --fy-scale-y: .86;
+  translate: 0 .123em;
+}
+
+/* 바람개비. 곧게 선 굵은 모음을 축 삼아 두 자음을 반대로 돌린다. */
+.fkk-mix[data-mix="pinwheel"] [part~="choseong"] {
+  --fy-weight: 480;
+  --fy-rotate: -13deg;
+  --fy-scale-x: .82;
+  --fy-scale-y: .85;
+}
+.fkk-mix[data-mix="pinwheel"] [part~="jungseong"] {
+  --fy-weight: 880;
+  --fy-scale-x: .96;
+  --fy-scale-y: .98;
+}
+.fkk-mix[data-mix="pinwheel"] [part~="jongseong"] {
+  --fy-weight: 460;
+  --fy-rotate: 8deg;
+  --fy-scale-x: .83;
+  --fy-scale-y: .8;
+  translate: .018em .055em;
+}
+
+/* 긴그림자. 세로 기둥이 닿을 자리를 먼저 비운다. 가로 모음의 막대는 늘리지 않는다. */
+.fkk-mix[data-mix="shadow"] [part~="choseong"] {
+  --fy-weight: 430;
+  --fy-scale-x: .88;
+  --fy-scale-y: .83;
+  translate: -.015em -.025em;
+}
+.fkk-mix[data-mix="shadow"] [part~="jungseong"] { --fy-weight: 680; }
+.fkk-mix[data-mix="shadow"] :is([data-fy-role="jung-tail"], [data-fy-role="jung-main"][data-fy-axis="right"]) {
+  --fy-scale-x: .78;
+  translate: .086em -.031em;
+}
+.fkk-mix[data-mix="shadow"] [part~="jungseong"][data-fy-open="open"]:not([data-fy-axis="bottom"], [data-fy-role="jung-base"]) {
+  --fy-scale-y: 1.26;
+  translate: .09em -.045em;
+}
+.fkk-mix[data-mix="shadow"] [part~="jongseong"] {
+  --fy-weight: 360;
+  --fy-scale-y: .83;
+  translate: 0 .136em;
+}
+
+/* 둥지. 첫소리의 왼쪽과 위에 숨 쉴 틈을 둔다. */
+.fkk-mix[data-mix="nest"] [part~="choseong"] {
+  --fy-weight: 640;
+  --fy-scale-x: .68;
+  --fy-scale-y: .68;
+  translate: .14em .14em;
+}
+.fkk-mix[data-mix="nest"] [part~="jungseong"] { --fy-weight: 480; }
+.fkk-mix[data-mix="nest"] [part~="jongseong"] {
+  --fy-weight: 620;
+  --fy-scale-x: 1.08;
+  --fy-scale-y: .95;
+  translate: -.04em .035em;
+}
+
+/* 콩나물. 똑같은 도장 위에서 머리는 통통하게, 줄기는 가늘고 길게. */
+.fkk-mix[data-mix="sprout"] [part="glyph"][data-hangul="true"] {
+  --fy-glyph-gap: .085em;
+}
+.fkk-mix[data-mix="sprout"] [part~="choseong"] {
+  --fy-weight: 695;
+  --fy-scale-x: 1.16;
+  --fy-scale-y: 1.16;
+  translate: -.075em -.127em;
+}
+.fkk-mix[data-mix="sprout"] [part~="choseong"][data-fy-axis="split"] { --fy-scale-x: 1.07; }
+.fkk-mix[data-mix="sprout"] [part~="jungseong"] { --fy-weight: 270; }
+.fkk-mix[data-mix="sprout"] :is([data-fy-role="jung-tail"], [data-fy-role="jung-main"][data-fy-axis="right"]) {
+  --fy-scale-y: 1.145;
+  --fy-rotate: -8deg;
+  translate: .028em -.076em;
+}
+.fkk-mix[data-mix="sprout"] [part~="jongseong"] {
+  --fy-weight: 395;
+  --fy-scale-y: .68;
+  translate: 0 .094em;
+}
+
+/* 산등성이. 짜임을 따라 세로 모음에서는 낮게, 가로 모음 앞에서는 높게 오른다. */
+.fkk-mix[data-mix="ridge"] [part~="choseong"] {
+  --fy-weight: 720;
+  --fy-scale-y: .72;
+  translate: 0 .202em;
+}
+.fkk-mix[data-mix="ridge"] [part~="choseong"][data-fy-axis="split"] {
+  --fy-scale-y: .93;
+  translate: 0 .03em;
+}
+.fkk-mix[data-mix="ridge"] [part~="choseong"][data-fy-axis="bottom"] {
+  --fy-scale-y: 1.04;
+  translate: 0 -.126em;
+}
+.fkk-mix[data-mix="ridge"] [part~="jungseong"] { --fy-weight: 550; }
+.fkk-mix[data-mix="ridge"] [part~="jongseong"] { --fy-weight: 720; }
+
+/* 활자탑. 자모 사이의 틈을 보존한 채 음절 몸통과 다음 음절까지의 거리를 함께 줄인다. */
+.fkk-mix[data-mix="tower"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .68;
+  --fy-body-scale-y: 1.15;
+  --fy-body-y: .15em;
+  --fy-glyph-gap: -.29em;
+}
+.fkk-mix[data-mix="tower"] [part~="choseong"] {
+  --fy-weight: 820;
+  --fy-scale-x: .82;
+  --fy-scale-y: .92;
+  translate: -.055em -.055em;
+}
+.fkk-mix[data-mix="tower"] [part~="choseong"][data-fy-axis="bottom"] {
+  --fy-scale-x: .9;
+  translate: -.01em -.01em;
+}
+.fkk-mix[data-mix="tower"] [part~="choseong"][data-fy-axis="split"] {
+  --fy-scale-y: .87;
+  translate: -.046em -.068em;
+}
+.fkk-mix[data-mix="tower"] [part~="jungseong"] { --fy-weight: 760; }
+.fkk-mix[data-mix="tower"] [part~="jungseong"][data-fy-axis="right"][data-fy-open] {
+  translate: .064em -.03em;
+}
+.fkk-mix[data-mix="tower"] [part~="jongseong"] {
+  --fy-weight: 800;
+  --fy-scale-y: .86;
+  translate: 0 .1em;
+}
+
+/* 연날리기. 위쪽으로 쏠린 첫소리에서 기운 모음을 거쳐 꼬리로 이어진다. */
+.fkk-mix[data-mix="kite"] [part="glyph"][data-hangul="true"] {
+  --fy-body-origin-x: 50%;
+  --fy-body-origin-y: 50%;
+  --fy-body-rotate: -5deg;
+  --fy-body-scale-x: .91;
+}
+.fkk-mix[data-mix="kite"] [part~="choseong"] {
+  --fy-weight: 660;
+  --fy-scale-x: .83;
+  --fy-scale-y: .84;
+  --fy-rotate: 23deg;
+  translate: .224em -.18em;
+}
+.fkk-mix[data-mix="kite"] [part~="choseong"][data-fy-axis="split"] {
+  translate: .187em -.17em;
+}
+.fkk-mix[data-mix="kite"] [part~="jungseong"] {
+  --fy-weight: 445;
+  --fy-scale-x: .92;
+  --fy-scale-y: .88;
+}
+.fkk-mix[data-mix="kite"] [part~="jongseong"] {
+  --fy-weight: 640;
+  --fy-scale-x: .74;
+  --fy-scale-y: .8;
+  --fy-rotate: -6deg;
+  translate: .09em .064em;
+}
+
+/* 잔물결. 낱자 사이의 틈보다 느린 주기로 글자 전체가 살짝 뜨고 잠긴다. */
+.fkk-mix[data-mix="ripple"] font-kku:nth-of-type(4n+2) { --mix-wave-start: 1; }
+.fkk-mix[data-mix="ripple"] font-kku:nth-of-type(4n+3) { --mix-wave-start: 2; }
+.fkk-mix[data-mix="ripple"] font-kku:nth-of-type(4n+4) { --mix-wave-start: 3; }
+.fkk-mix[data-mix="ripple"] [part="glyph"][data-hangul="true"] {
+  --mix-phase: calc((var(--fy-glyph-index, 0) + var(--mix-wave-start, 0)) * 90deg);
+  --fy-body-origin-x: 50%;
+  --fy-body-origin-y: 50%;
+  --fy-body-y: calc(sin(var(--mix-phase)) * .095em);
+  --fy-body-rotate: calc(cos(var(--mix-phase)) * 5deg);
+  --fy-body-scale-x: .93;
+  --fy-body-scale-y: .89;
+}
+.fkk-mix[data-mix="ripple"] [part~="choseong"] { --fy-weight: 420; }
+.fkk-mix[data-mix="ripple"] [part~="jungseong"] { --fy-weight: 400; }
+.fkk-mix[data-mix="ripple"] [part~="jongseong"] { --fy-weight: 500; }
+
+/* 서체를 섞는 후보는 각 원천의 굵기를 유지하고 비례만 가볍게 다듬는다. */
+.fkk-mix[data-mix="ink"] [part~="jongseong"] { --fy-scale-x: .9; }
+.fkk-mix[data-mix="round"] [part~="choseong"] { --fy-scale-x: .94; --fy-scale-y: .94; }
+.fkk-mix[data-mix="twins"] [part~="jongseong"] { --fy-scale-y: .88; }
+.fkk-mix[data-mix="ruler"] [part~="jungseong"] { --fy-scale-y: .97; }
+.fkk-mix[data-mix="era"] [part~="jongseong"] { --fy-scale-x: .95; }
+.fkk-mix[data-mix="whisper"] [part~="choseong"] { --fy-scale-x: .92; --fy-scale-y: .92; }
+.fkk-mix[data-mix="curves"] [part~="jongseong"] { --fy-scale-y: .96; }
+.fkk-mix[data-mix="lottery"] [part~="choseong"] { --fy-scale-x: .97; }
+.fkk-mix[data-mix="candy"] [part~="jongseong"] { --fy-scale-y: .94; }
+.fkk-mix[data-mix="collage"] [part~="choseong"] { --fy-scale-y: .95; --fy-rotate: -2deg; }
+.fkk-mix[data-mix="fickle"] [part~="jungseong"] { --fy-scale-x: .96; }
+.fkk-mix[data-mix="genes"] [part~="jongseong"] { --fy-scale-x: .96; }
+.fkk-mix[data-mix="weather"] [part~="choseong"] { --fy-scale-y: .97; }
+
+/* 짝꿍은 한 자모 안의 양쪽을 따로 놓는다. 기준은 ㄲ의 왼쪽 0.12~0.40em, 오른쪽 0.46~0.74em이다.
+ * 왼쪽 검은고딕은 다섯 자모의 잉크 상자가 비슷하다. 개구체는 자모에 따라 기둥과 바닥의 위치가 다르다. */
+.fkk-mix[data-mix="twins"] [part~="choseong"] > [part="leaf"]:is([data-leaf-path="left"], [data-leaf-path="right"]) {
+  display: var(--mix-copy, block);
+  clip-path: none !important;
+  font-size: 1em;
+  transform: var(--mix-half);
+}
+.fkk-mix [data-leaf-path="left"] { --mix-half: translate(.104em, .182em) scale(.39, .61); }
+.fkk-mix [data-leaf-path="right"][data-fy-glyph-text="ㄱ"] { --mix-half: translate(.17em, -.36em) scale(1, 1.44); }
+.fkk-mix [data-leaf-path="right"][data-fy-glyph-text="ㄷ"] { --mix-half: translate(.184em, -.29em) scale(.97, 1.34); }
+.fkk-mix [data-leaf-path="right"][data-fy-glyph-text="ㅂ"] { --mix-half: translate(.202em, -.163em) scale(.96, 1.19); }
+.fkk-mix [data-leaf-path="right"][data-fy-glyph-text="ㅅ"] { --mix-half: translate(.18em, -.442em) scale(1.07, 1.56); }
+.fkk-mix [data-leaf-path="right"][data-fy-glyph-text="ㅈ"] { --mix-half: translate(.211em, -.32em) scale(.96, 1.38); }
+
+/* 작은 글씨에서는 가는 기둥과 포개진 받침의 속공간을 지킨다. */
+.fkk-mix[data-mix="sprout"][data-mix-small] [part~="jungseong"],
+.fkk-mix[data-mix="shout"][data-mix-small] [part~="jungseong"],
+.fkk-mix[data-mix="plinth"][data-mix-small] [part~="choseong"],
+.fkk-mix[data-mix="shadow"][data-mix-small] [part~="jongseong"] { --fy-weight: 450; }
+.fkk-mix[data-mix="shout"][data-mix-small] [part~="choseong"],
+.fkk-mix[data-mix="plinth"][data-mix-small] [part~="jongseong"],
+.fkk-mix[data-mix="pinwheel"][data-mix-small] [part~="jungseong"],
+.fkk-mix[data-mix="tower"][data-mix-small] [part~="jamo"] { --fy-weight: 700; }
+
+/* 2판. 첫 판의 편집 파일은 위의 비례를 그대로 쓴다.
+ * 세로 모음은 받침과, 겹모음의 두 번째 기둥은 첫소리와 거리를 둔다. */
+.fkk-mix[data-mix-edition="2"] :is([part~="jungseong"][data-fy-axis="right"], [data-fy-role="jung-tail"])[data-fy-open="closed"] {
+  --fy-scale-y: .91;
+}
+.fkk-mix[data-mix-edition="2"]:not([data-mix="nest"], [data-mix="candy"], [data-mix="genes"])
+  font-kku:not([font]) [part~="choseong"][data-fy-axis="split"] {
+  --fy-scale-x: .91;
+}
+.fkk-mix[data-mix-edition="2"] font-kku:not([font]) [data-fy-role="jung-base"] {
+  --fy-scale-y: .89;
+  translate: 0 .085em;
+}
+.fkk-mix[data-mix-edition="2"] font-kku:not([font="gothic"]) [part~="jungseong"]:is(
+  [data-sprite-jamo="ㅐ"], [data-sprite-jamo="ㅔ"], [data-sprite-jamo="ㅒ"], [data-sprite-jamo="ㅖ"]
+) {
+  translate: .052em 0;
+}
+.fkk-mix[data-mix-edition="2"] [part~="jungseong"][data-fy-axis="bottom"] { translate: 0 .066em; }
+.fkk-mix[data-mix-edition="2"] [part~="jungseong"][data-fy-axis="bottom"][data-fy-open="closed"] {
+  --fy-scale-y: .89;
+  translate: 0 .035em;
+}
+.fkk-mix[data-mix-edition="2"]:not([data-mix="nest"], [data-mix="candy"], [data-mix="round"], [data-mix="genes"])
+  font-kku:not([font]) [part~="choseong"][data-fy-axis="bottom"] { --fy-scale-y: .9; }
+.fkk-mix[data-mix-edition="2"]:is([data-mix="shout"], [data-mix="ridge"], [data-mix="ripple"], [data-mix="ink"],
+  [data-mix="ruler"], [data-mix="horizon"], [data-mix="rush"], [data-mix="lead"], [data-mix="stepping"])
+  [part~="choseong"][data-fy-axis="right"] { --fy-scale-x: .92; }
+.fkk-mix[data-mix-edition="2"]:is([data-mix="ripple"], [data-mix="twins"], [data-mix="ruler"],
+  [data-mix="horizon"], [data-mix="rush"], [data-mix="ridge"]) [part~="jongseong"] { translate: 0 .078em; }
+
+/* 네모 고딕이 기기 글꼴에 맞춰 자르던 ㅗ·ㅜ를 여기서는 칸의 높이에 맞춘다.
+ * 특히 ‘광’과 ‘원’에서 모음의 짧은 세로획을 보존하면서 위아래 자음을 피한다. */
+.fkk-mix[data-mix-edition="2"] [font="gothic"] :is([data-fy-role="jung-base"], [data-fy-axis="bottom"][part~="jungseong"]) {
+  clip-path: none;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="jungseong"][data-fy-axis="bottom"][data-fy-open="open"] {
+  --fy-scale-y: .8;
+  translate: 0 .19em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="jungseong"][data-fy-axis="bottom"][data-fy-open="open"]:is(
+  [data-sprite-jamo="ㅜ"], [data-sprite-jamo="ㅠ"]
+) {
+  --fy-scale-y: .77;
+  translate: 0 .103em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="jungseong"][data-fy-axis="bottom"][data-fy-open="closed"] {
+  --fy-scale-y: .57;
+  translate: 0 .267em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="jungseong"][data-fy-axis="bottom"][data-fy-open="closed"]:is(
+  [data-sprite-jamo="ㅜ"], [data-sprite-jamo="ㅠ"]
+) {
+  --fy-scale-y: .61;
+  translate: 0 .062em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-role="jung-base"] {
+  --fy-scale-x: .89;
+  --fy-scale-y: .8;
+  translate: .023em .236em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-role="jung-base"][data-sprite-jamo="ㅜ"] {
+  --fy-scale-y: .7;
+  translate: .023em .21em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-role="jung-base"][data-fy-open="closed"] {
+  --fy-scale-y: .52;
+  translate: .023em .464em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-role="jung-base"][data-fy-open="closed"][data-sprite-jamo="ㅜ"] {
+  --fy-scale-y: .545;
+  translate: .023em .01em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="jungseong"][data-sprite-jamo="ㅡ"][data-fy-open="closed"] {
+  --fy-scale-y: 1;
+  translate: 0 .035em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-role="jung-base"][data-sprite-jamo="ㅡ"][data-fy-open="open"] {
+  --fy-scale-y: 1;
+  translate: .023em .067em;
+}
+
+/* ㄹ 받침 위와 ㅎ 아래에서 모음을 두 번 옮기지 않도록 네모틀의 빈칸을 통일한다. */
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-role="jung-base"][data-fy-open="closed"][data-sprite-jamo="ㅗ"] {
+  inset-block-start: -20.54%;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-fy-open="closed"][data-fy-axis="bottom"]:is(
+  [data-sprite-jamo="ㅗ"], [data-sprite-jamo="ㅛ"]
+) {
+  inset-block-start: -17.62%;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="choseong"][data-fy-open="closed"]:not([data-fy-axis="right"]):is(
+  [data-sprite-jamo="ㅎ"], [data-sprite-jamo="ㅊ"]
+) {
+  --fy-scale-y: .715;
+  translate: 0 -.036em;
+}
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [part~="choseong"][data-fy-open="open"][data-fy-axis="bottom"] {
+  --fy-scale-y: .79;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="shadow"] [data-fy-role="jung-base"] { --fy-scale-x: .73; }
+.fkk-mix[data-mix-edition="2"][data-mix="tower"] [data-fy-role="jung-base"] { --fy-scale-x: .82; }
+.fkk-mix[data-mix-edition="2"]:is([data-mix="ruler"], [data-mix="curves"]) [data-fy-role="jung-base"] { --fy-scale-x: .92; }
+.fkk-mix[data-mix-edition="2"][data-mix="plinth"] [part="glyph"][data-hangul="true"] { --fy-glyph-gap: .018em; }
+.fkk-mix[data-mix-edition="2"] font-kku:not([font]) [data-fy-role="jung-base"][data-fy-open="open"] {
+  translate: 0 .155em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="ruler"] [part~="choseong"][data-fy-axis="split"][data-fy-open="open"] {
+  --fy-scale-y: .93;
+}
+
+.fkk-mix[data-mix-edition="2"]:is([data-mix="plinth"], [data-mix="tower"]) [part~="choseong"][data-fy-axis="bottom"] {
+  --fy-scale-y: .84;
+}
+.fkk-mix[data-mix-edition="2"]:is([data-mix="plinth"], [data-mix="tower"]) [part~="choseong"][data-fy-axis="right"] {
+  --fy-scale-x: .82;
+  translate: -.046em -.048em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="plinth"] [part~="choseong"][data-fy-axis="split"] {
+  --fy-scale-x: .82;
+  --fy-scale-y: .84;
+  translate: -.026em -.023em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="plinth"] [part~="jongseong"] {
+  --fy-scale-x: 1.09;
+  --fy-scale-y: .94;
+  translate: -.032em .129em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="tower"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-y: 1.115;
+  --fy-body-y: .219em;
+  --fy-glyph-gap: -.265em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="sprout"] [part~="choseong"][data-fy-axis="bottom"] { --fy-scale-y: 1.06; }
+.fkk-mix[data-mix-edition="2"][data-mix="sprout"] [part~="choseong"][data-fy-axis="split"] { --fy-scale-x: 1.025; --fy-scale-y: 1.04; }
+.fkk-mix[data-mix-edition="2"][data-mix="kite"] [part~="choseong"][data-fy-axis="right"] { translate: .173em -.167em; }
+
+/* 한 가지 굵기만 있는 서체에서도 ‘함성’과 구분되는 낮고 넓은 받침. */
+.fkk-mix[data-mix-edition="2"][data-mix="nest"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .91;
+  --fy-body-scale-y: .875;
+  --fy-body-origin-y: 88%;
+  --fy-glyph-gap: -.033em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="nest"] [part~="choseong"] { translate: .213em .18em; }
+.fkk-mix[data-mix-edition="2"][data-mix="nest"] [part~="jongseong"] {
+  --fy-scale-x: 1.13;
+  translate: -.065em .067em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="shout"] [part~="jongseong"][data-fy-jong-count="single"][data-fy-axis="split"] {
+  translate: .072em .105em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="shout"] [part~="jongseong"][data-fy-jong-count="single"][data-fy-axis="bottom"] {
+  translate: .072em .133em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="pinwheel"] [part="glyph"][data-hangul="true"] { --fy-glyph-gap: .042em; }
+.fkk-mix[data-mix-edition="2"][data-mix="kite"] [part~="jongseong"][data-fy-axis="bottom"] { translate: .09em .148em; }
+
+/* 기기 서체로 그린 ‘흙’의 ㅡ와 ㄺ, ‘윷’의 ㅠ와 ㅊ 사이를 비운다. */
+.fkk-mix[data-mix-edition="2"] [font="gothic"] [data-mix-device][data-sprite-jamo="ㅡ"][data-fy-axis="bottom"][data-fy-open="closed"] {
+  translate: 0 -.054em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="tower"] [data-mix-device][part~="jongseong"][data-fy-jong-count="single"] {
+  translate: 0 .19em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="plinth"] [data-mix-device][part~="jongseong"][data-fy-axis="bottom"] {
+  translate: -.032em .2em;
+}
+
+/* ‘긴그림자’의 얇은 세로 기둥과 한쪽으로 모이는 받침. */
+.fkk-mix[data-mix-edition="2"][data-mix="shadow"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .82;
+  --fy-glyph-gap: -.195em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="shadow"] [part~="choseong"] {
+  --fy-weight: 650;
+  --fy-scale-x: .83;
+  --fy-scale-y: .75;
+  translate: -.012em -.067em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="shadow"] [part~="jungseong"] { --fy-weight: 390; }
+.fkk-mix[data-mix-edition="2"][data-mix="shadow"] [part~="jongseong"][data-fy-jong-count="single"] {
+  --fy-scale-x: .68;
+  --fy-scale-y: .84;
+  translate: .188em .201em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="ridge"] [data-mix-beat] {
+  --fy-body-origin-y: 87%;
+  --fy-body-scale-y: .72;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="ridge"] :is([data-mix-beat="1"], [data-mix-beat="3"]) { --fy-body-scale-y: .88; }
+.fkk-mix[data-mix-edition="2"][data-mix="ridge"] [data-mix-beat="2"] { --fy-body-scale-y: 1.02; }
+
+/* 수평선과 질주. 가로획은 수평으로 두고 기둥만 기울일 때는 음절 내부에 전단 변환을 쓴다. */
+.fkk-mix[data-mix-edition="2"]:is([data-mix="rush"], [data-mix="fickle"]) [part~="glyph-body"] {
+  transform-origin: 50% 50%;
+  transform: translate(var(--fy-body-x, .036em), var(--fy-body-y, 0))
+    scaleX(var(--fy-body-scale-x, 1)) skewX(var(--mix-skew, 0deg));
+}
+.fkk-mix[data-mix="horizon"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: 1.26;
+  --fy-body-scale-y: .66;
+  --fy-body-origin-y: 55%;
+  --fy-glyph-gap: .274em;
+}
+.fkk-mix[data-mix="horizon"] [part="glyph"][data-fy-open="open"] { --fy-body-y: .096em; }
+.fkk-mix[data-mix="horizon"] [part~="choseong"] { --fy-weight: 710; --fy-scale-x: .94; }
+.fkk-mix[data-mix="horizon"] [part~="choseong"][data-fy-axis="split"] { translate: -.014em -.042em; }
+.fkk-mix[data-mix="horizon"] [part~="choseong"][data-fy-axis="right"]:is(
+  [data-sprite-jamo="ㄲ"], [data-sprite-jamo="ㄸ"], [data-sprite-jamo="ㅃ"], [data-sprite-jamo="ㅆ"], [data-sprite-jamo="ㅉ"]
+) { --fy-scale-x: .865; }
+.fkk-mix[data-mix="horizon"] [part~="jungseong"] { --fy-weight: 795; --fy-scale-x: .86; }
+.fkk-mix[data-mix="horizon"] [part~="jongseong"] { --fy-weight: 690; --fy-scale-y: .92; }
+.fkk-mix[data-mix="rush"] [part="glyph"][data-hangul="true"] {
+  --fy-glyph-gap: .064em;
+  --fy-body-scale-x: .915;
+  --fy-body-x: .018em;
+  --mix-skew: -14deg;
+}
+.fkk-mix[data-mix="rush"] [part="glyph"][data-fy-open="open"] { --fy-body-y: .073em; }
+.fkk-mix[data-mix="rush"] [part~="choseong"] { --fy-weight: 900; --fy-scale-x: .92; }
+.fkk-mix[data-mix="rush"] [part~="jungseong"] { --fy-weight: 850; }
+.fkk-mix[data-mix="rush"] [part~="jongseong"] { --fy-weight: 790; --fy-scale-y: .91; }
+
+/* 규칙마다 바탕, 몸통의 장단과 받침 너비도 구분한다. */
+.fkk-mix[data-mix-edition="2"][data-mix="ink"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .915;
+  --fy-glyph-gap: -.025em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="ink"] [part~="choseong"] { --fy-scale-x: .94; }
+.fkk-mix[data-mix-edition="2"][data-mix="ink"] [part~="jongseong"] {
+  --fy-weight: 405;
+  --fy-scale-x: .82;
+  --fy-scale-y: .87;
+  translate: .058em .097em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="round"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-y: .85;
+  --fy-body-origin-y: 55%;
+  --fy-glyph-gap: .045em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="round"] [part~="jamo"] { --fy-weight: 595; }
+.fkk-mix[data-mix-edition="2"][data-mix="round"] [part~="choseong"] {
+  --fy-scale-x: .94;
+  --fy-scale-y: .94;
+  --fy-rotate: -6deg;
+  translate: -.004em -.075em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="round"] [part~="jongseong"] {
+  --fy-scale-x: .93;
+  --fy-scale-y: .92;
+  --fy-rotate: 4deg;
+  translate: .052em .076em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="twins"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-y: .92;
+  --fy-body-origin-y: 78%;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="ruler"] [part="glyph"][data-hangul="true"] { --fy-glyph-gap: .078em; }
+.fkk-mix[data-mix-edition="2"][data-mix="era"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .82;
+  --fy-glyph-gap: -.115em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="era"] [part~="jungseong"] { --fy-weight: 525; }
+.fkk-mix[data-mix-edition="2"][data-mix="era"] [part~="jongseong"] {
+  --fy-weight: 810;
+  --fy-scale-x: 1.04;
+  --fy-scale-y: .86;
+  translate: -.02em .094em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="whisper"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .94;
+  --fy-body-scale-y: .91;
+  --fy-body-origin-y: 55%;
+  --fy-glyph-gap: .065em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="whisper"] [part~="jamo"] { --fy-weight: 285; }
+.fkk-mix[data-mix-edition="2"][data-mix="whisper"] [part~="jongseong"] {
+  --fy-scale-x: .8;
+  --fy-scale-y: .8;
+  translate: .087em .073em;
+  --fy-rotate: -7deg;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="curves"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: 1.08;
+  --fy-body-scale-y: .93;
+  --fy-body-origin-y: 50%;
+  --fy-glyph-gap: .12em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="curves"] [part~="choseong"] { --fy-scale-x: .95; }
+.fkk-mix[data-mix-edition="2"][data-mix="curves"] [part~="jongseong"] { --fy-scale-y: .89; translate: 0 .063em; }
+.fkk-mix[data-mix="lead"] [part="glyph"][data-hangul="true"]:not([data-mix-head]) {
+  --fy-body-origin-y: 85%;
+  --fy-body-scale-x: .75;
+  --fy-body-scale-y: .72;
+  --fy-glyph-gap: -.195em;
+}
+.fkk-mix[data-mix="lead"] [part~="jamo"] { --fy-weight: 490; }
+.fkk-mix[data-mix="lead"] [part~="jongseong"] { --fy-scale-y: .9; translate: 0 .064em; }
+.fkk-mix[data-mix="lead"] [data-mix-head] { --fy-glyph-gap: .02em; }
+
+/* 제비뽑기는 같은 글자를 같은 높이에, 오려붙이기는 종이 조각처럼 각도를 바꿔서 놓는다. */
+.fkk-mix[data-mix-edition="2"][data-mix="lottery"] [part="glyph"][data-hangul="true"] {
+  --fy-body-y: .223em;
+  --fy-glyph-gap: -.026em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="lottery"] [part~="choseong"] { --fy-scale-x: .82; --fy-scale-y: .85; translate: -.006em -.021em; }
+.fkk-mix[data-mix-edition="2"][data-mix="lottery"] [data-fy-role="jung-tail"] { translate: .061em -.024em; }
+.fkk-mix[data-mix-edition="2"][data-mix="lottery"] [part~="jongseong"] { --fy-scale-x: .91; --fy-scale-y: .81; translate: .046em .142em; }
+.fkk-mix[data-mix-edition="2"][data-mix="lottery"] [part~="jongseong"][data-fy-jong-count="double"] { translate: .027em .202em; }
+.fkk-mix[data-mix-edition="2"][data-mix="candy"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: .89;
+  --fy-body-scale-y: .91;
+  --fy-body-origin-y: 46%;
+  --fy-glyph-gap: -.048em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="candy"] [part~="choseong"] {
+  --fy-scale-x: .84;
+  --fy-scale-y: .82;
+  translate: .047em .013em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="candy"] [part~="jongseong"] { --fy-scale-y: .87; translate: 0 .109em; }
+.fkk-mix[data-mix-edition="2"][data-mix="collage"] [part="glyph"][data-hangul="true"] {
+  --fy-body-origin-x: 46%;
+  --fy-body-origin-y: 46%;
+  --fy-body-scale-x: .89;
+  --fy-body-scale-y: .94;
+  --fy-body-rotate: var(--mix-tilt);
+  --fy-glyph-gap: .02em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="collage"] [part~="choseong"] { --fy-scale-x: .91; }
+.fkk-mix[data-mix-edition="2"][data-mix="collage"] [part~="jongseong"] { --fy-scale-y: .91; translate: 0 .062em; }
+.fkk-mix[data-mix-edition="2"][data-mix="fickle"] [data-mix-beat="0"] { --mix-skew: -8deg; --fy-glyph-gap: .091em; }
+.fkk-mix[data-mix-edition="2"][data-mix="fickle"] [data-mix-beat="1"] { --mix-skew: 8deg; --fy-glyph-gap: .091em; }
+.fkk-mix[data-mix-edition="2"][data-mix="fickle"] [part~="jongseong"] { --fy-scale-y: .94; translate: 0 .04em; }
+.fkk-mix[data-mix-edition="2"][data-mix="genes"] [part="glyph"][data-hangul="true"] {
+  --fy-body-scale-x: 1.04;
+  --fy-body-scale-y: .77;
+  --fy-body-origin-y: 78%;
+  --fy-glyph-gap: .072em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix="genes"] [part~="choseong"] { --fy-scale-x: .87; --fy-scale-y: .91; }
+.fkk-mix[data-mix-edition="2"][data-mix="genes"] [part~="jungseong"] { --fy-weight: 415; }
+.fkk-mix[data-mix-edition="2"][data-mix="genes"] [part~="jongseong"] { --fy-scale-y: .89; translate: 0 .09em; }
+.fkk-mix[data-mix-edition="2"][data-mix="weather"] [part="glyph"][data-hangul="true"] {
+  --fy-body-origin-y: 88%;
+  --fy-body-scale-x: calc(.8 + var(--mix-progress) * .2);
+  --fy-body-scale-y: calc(.75 + var(--mix-progress) * .26);
+  --fy-glyph-gap: calc(-.14em + var(--mix-progress) * .17em);
+}
+.fkk-mix[data-mix-edition="2"][data-mix="weather"] [part~="jongseong"] { --fy-scale-y: .88; translate: 0 .086em; }
+.fkk-mix[data-mix="stepping"] [data-mix-beat="0"] {
+  --fy-body-scale-x: .86;
+  --fy-body-scale-y: .93;
+  --fy-glyph-gap: -.08em;
+}
+.fkk-mix[data-mix="stepping"] [data-mix-beat="1"] {
+  --fy-body-origin-y: 90%;
+  --fy-body-scale-y: .72;
+  --fy-glyph-gap: .05em;
+}
+.fkk-mix[data-mix="stepping"] [part~="jongseong"] { --fy-scale-y: .9; translate: 0 .067em; }
+
+.fkk-mix[data-mix-edition="2"][data-mix="rush"] [part~="choseong"][data-fy-axis="right"] { --fy-scale-x: .883; }
+.fkk-mix[data-mix-edition="2"][data-mix="era"] [part~="choseong"][data-fy-axis="right"] { --fy-scale-x: .858; }
+
+.fkk-mix[data-mix-edition="2"][data-mix="fickle"] [part~="choseong"][data-fy-axis="right"] { --fy-scale-x: .9; }
+.fkk-mix[data-mix-edition="2"][data-mix="ruler"] [data-fy-role="jung-base"],
+.fkk-mix[data-mix-edition="2"][data-mix="rush"] [data-fy-role="jung-base"] { translate: 0 .112em; }
+
+/* ‘빵’의 두 ㅂ과 겹받침 안쪽이 메워지지 않게 한다. */
+.fkk-mix[data-mix-edition="2"]:is([data-mix="shout"], [data-mix="tower"], [data-mix="rush"])
+  [part~="choseong"][data-sprite-jamo="ㅃ"],
+.fkk-mix[data-mix-edition="2"]:is([data-mix="plinth"], [data-mix="tower"], [data-mix="rush"])
+  [part~="jongseong"][data-fy-jong-count="double"] { --fy-weight: 625; }
+.fkk-mix[data-mix-edition="2"]:is([data-mix="tower"], [data-mix="rush"], [data-mix="shout"])[data-mix-small]
+  [part~="choseong"][data-sprite-jamo="ㅃ"] { --fy-weight: 510; }
+.fkk-mix[data-mix-edition="2"][data-mix="twins"] [part~="choseong"][data-fy-axis="right"] { --fy-scale-x: .96; }
+.fkk-mix[data-mix-edition="2"]:is([data-mix="ruler"], [data-mix="twins"], [data-mix="weather"], [data-mix="stepping"])
+  [part~="choseong"][data-fy-axis="right"]:is([data-sprite-jamo="ㅆ"], [data-sprite-jamo="ㅉ"]) { --fy-scale-x: .89; }
+
+/* 작은 크기에서는 짧은 세로획과 얇은 획을 보강한다. */
+.fkk-mix[data-mix="horizon"][data-mix-small] [part="glyph"][data-hangul="true"] { --fy-body-scale-y: .73; }
+.fkk-mix[data-mix="horizon"][data-mix-small] [part~="jamo"],
+.fkk-mix[data-mix="rush"][data-mix-small] [part~="jamo"] { --fy-weight: 655; }
+.fkk-mix[data-mix-edition="2"][data-mix="whisper"][data-mix-small] [part~="jamo"] { --fy-weight: 435; }
+
+.fkk-mix[data-mix-edition="2"][data-mix="shadow"][data-mix-small] [part~="jungseong"] {
+  --fy-weight: 550;
+  --fy-scale-x: .89;
+}
+
+/* 작은 ‘왜·궤’는 ㅐ·ㅔ의 왼쪽으로 뻗은 획만큼 가로 모음의 폭을 비운다.
+ * 넓거나 양쪽으로 기운 글자에는 이웃 글자와의 간격도 남긴다. */
+.fkk-mix[data-mix-edition="2"][data-mix-small] [font="gothic"]
+  [data-fy-role="jung-base"][data-fy-open="open"]:is([data-sprite-jamo="ㅜ"], [data-sprite-jamo="ㅗ"]) {
+  --fy-scale-x: .68;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small]:is([data-mix="curves"], [data-mix="fickle"])
+  [part="glyph"][data-hangul="true"] { --fy-glyph-gap: .18em; }
+.fkk-mix[data-mix-edition="2"][data-mix-small]:is([data-mix="plinth"], [data-mix="ridge"])
+  [part="glyph"][data-hangul="true"] { --fy-glyph-gap: .054em; }
+
+/* 작은 ‘광·훤·권’은 겹모음 위의 자음과 아래의 받침 사이를 나눠 쓴다. */
+.fkk-mix[data-mix-edition="2"][data-mix-small] font-kku:not([font]) [part~="choseong"][data-fy-axis="split"] {
+  translate: -.014em -.061em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="nest"] [part~="choseong"][data-fy-axis="split"] {
+  translate: .15em .11em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="plinth"] [part~="choseong"][data-fy-axis="split"] {
+  --fy-scale-y: .79;
+  translate: -.044em -.055em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small] font-kku:not([font]) [data-fy-role="jung-base"][data-sprite-jamo="ㅜ"][data-fy-open="closed"] {
+  --fy-scale-y: .83;
+  translate: 0 .055em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small] font-kku:not([font]) [part~="choseong"][data-fy-axis="split"][data-sprite-jamo="ㅎ"] {
+  --fy-scale-y: .82;
+  translate: -.008em -.112em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="horizon"] font-kku:not([font]) [part~="choseong"][data-fy-axis="split"] {
+  translate: -.014em -.114em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="sprout"] [part~="jongseong"][data-fy-axis="split"] {
+  translate: 0 .177em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small]:is(
+  [data-mix="ripple"], [data-mix="weather"], [data-mix="genes"], [data-mix="rush"],
+  [data-mix="twins"], [data-mix="stepping"], [data-mix="shout"]
+) [part~="choseong"][data-fy-axis="bottom"] { translate: 0 -.08em; }
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="nest"] [part~="choseong"][data-fy-axis="bottom"] {
+  translate: .213em .09em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="sprout"] [part~="choseong"][data-fy-axis="bottom"] {
+  --fy-scale-y: 1.01;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small]:is([data-mix="horizon"], [data-mix="stepping"])
+  [part~="jongseong"][data-fy-axis="bottom"] { translate: 0 .13em; }
+
+/* 작은 네모틀에서 ‘활’의 ㅎ과 ‘권·훤’의 ㅜ가 이웃한 획에 붙지 않게 한다. */
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="shadow"]
+  [part~="choseong"][data-fy-axis="split"][data-fy-open="closed"][data-sprite-jamo="ㅎ"] {
+  translate: 0 -.098em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small] [font="gothic"]
+  [data-fy-role="jung-base"][data-fy-open="closed"][data-sprite-jamo="ㅜ"] {
+  --fy-scale-y: .512;
+  translate: .023em .031em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small]:is([data-mix="plinth"], [data-mix="tower"])
+  [part~="choseong"][data-fy-axis="bottom"][data-fy-open="closed"]:not([data-sprite-jamo="ㅎ"], [data-sprite-jamo="ㅊ"]) {
+  --fy-scale-y: .79;
+  translate: 0 -.053em;
+}
+
+/* ‘훑·굵’에서 내장 서체는 모음의 세로획을 줄이고 기기 서체는 겹받침 쪽에 자리를 더 낸다. */
+.fkk-mix[data-mix-edition="2"][data-mix-small] [font="gothic"]
+  [data-fy-axis="bottom"][data-fy-open="closed"][data-fy-jong-count="double"][data-sprite-jamo="ㅜ"]:not([data-mix-device]) {
+  --fy-scale-y: .56;
+  translate: 0 .031em;
+}
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="plinth"]
+  [part~="jongseong"][data-fy-axis="bottom"][data-fy-jong-count="double"] { translate: -.032em .212em; }
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="tower"]
+  [part~="jongseong"][data-fy-axis="bottom"][data-fy-jong-count="single"] { translate: 0 .205em; }
+.fkk-mix[data-mix-edition="2"][data-mix-small][data-mix="shadow"]
+  [part~="jongseong"][data-fy-axis="bottom"][data-mix-device][data-fy-jong-count="single"] { translate: .188em .251em; }
+.fkk-mix[data-mix-edition="2"][data-mix-small] [font="gothic"]
+  [data-mix-device][data-sprite-jamo="ㅡ"][data-fy-axis="bottom"][data-fy-open="closed"] { translate: 0 -.023em; }
+.fkk-mix[data-mix-edition="2"][data-mix-small] [font="gothic"]
+  [part~="jongseong"][data-fy-axis="bottom"][data-mix-device][data-fy-jong-count="double"] {
+  --fy-scale-y: .82;
+  translate: 0 .31em;
+}
+
+/* 문장 안에서 서로 다른 배정이 이어지는 구간도 줄을 함께 쓴다. */
+.fkk-mix > font-kku[data-fy-upgraded="true"],
+.fkk-mix > font-kku [part="line"] {
+  display: inline;
+  vertical-align: baseline;
+}
+.fkk-mix > font-kku [part="line"] + [part="line"]::before { content: "\a"; white-space: pre; }
+.fkk-mix > font-kku [part="word"] { display: contents; }
+.fkk-mix > font-kku [part="line"][data-empty="true"]::after { content: "\200b"; display: inline; }

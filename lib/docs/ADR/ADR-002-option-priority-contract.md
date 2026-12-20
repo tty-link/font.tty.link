@@ -47,7 +47,7 @@ Accepted
 ## Related Documents
 - Architecture: [browser-runtime-design.md](../ARCHITECTURE/browser-runtime-design.md)
 - README: [README.md](../../README.md) §Public API — 옵션 우선순위 계약
-- Review: [docs/REVIEW/2026-07-09-deep-review.md](../REVIEW/2026-07-09-deep-review.md) (R-01, R-04, R-13, R-42)
+- Review: docs/REVIEW/2026-07-09-deep-review.md(개발 기록) (R-01, R-04, R-13, R-42)
 
 ## Change Log
 - 2026-10-23: 그림 자소 칠(`--fy-sprite-paint`)만 바뀐 재해석(움직임 줄이기 설정 바꿈 — 움직임 확장의 cycle·shine 마스크 칠, 꾸밈 `kku-look-*` 클래스, 페이지 값)은 다시 그리지 않는다 — 칠은 관리 DOM을 바꾸지 않아 `data-fy-sprite-paint`와 칸만 그 자리에서 고치고 `restyle`을 낸다. 그래서 직전 호출의 JS 옵션이 그대로다. 'font CSS 재해석도 attribute를 재독한다'는 구조가 바뀐 재해석에만 적용된다(속성 animate를 지우거나 더해 칠만 바뀌는 속성 갱신도 비구조로 노드를 유지한다). 사용자 결정 2026-10-23 '기본값으로 진행'(다섯째 라운드 병합 목록 5)

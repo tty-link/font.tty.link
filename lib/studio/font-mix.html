@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자모 조합실 · 폰꾸</title>
+  <link rel="stylesheet" href="../font-kku.css" />
+  <link rel="stylesheet" href="../profiles/sebul.css" />
+  <link rel="stylesheet" href="../profiles/gothic.css" />
+  <link rel="stylesheet" href="../profiles/jikgyeol.css" />
+  <link rel="stylesheet" href="./font-mix-fonts.css" />
+  <link rel="stylesheet" href="./font-mix-faces.css" />
+  <script src="../font-kku.js" data-autoload="false"></script>
+  <script src="../authoring/font-mix.js"></script>
+  <template id="reading-assets">
+    <link rel="stylesheet" href="./reading-mix.css" />
+    <link rel="stylesheet" href="./reading-lines.css" />
+    <script src="../authoring/reading-size.js"></script>
+    <script src="../authoring/reading-handoff.js"></script>
+  </template>
+  <link rel="stylesheet" href="./font-mix.css" />
+  <script src="../authoring/font-mix-renderer.js"></script>
+  <script src="./font-mix-files.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="mast">
+      <h1><span class="stamp" aria-hidden="true">꾸</span><span class="brand">폰꾸</span> 자모 조합실</h1>
+      <div class="actions">
+        <button id="undo" disabled>되돌리기</button>
+        <button id="redo" disabled>다시</button>
+        <button id="open-library" aria-haspopup="dialog">내 조합</button>
+        <button id="open-export" class="primary" aria-haspopup="dialog">저장 · 내보내기</button>
+      </div>
+    </header>
+    <p id="preview-limits" class="note" hidden>검수용 미리보기에서는 저장과 새 탭 열기가 제한됩니다. 내려받은 묶음의 <code>index.html</code>을 열어 사용하세요.</p>
+    <noscript>글자를 조합하려면 자바스크립트를 켜 주세요.</noscript>
+    <p id="failure" role="alert" hidden></p>
+    <main>
+      <nav class="groups" aria-label="만드는 방법">
+        <button data-group="solo" aria-pressed="true">한 서체로 <small></small></button>
+        <button data-group="rule" aria-pressed="false">규칙으로 <small></small></button>
+        <button data-group="draw" aria-pressed="false">무작위로 <small></small></button>
+        <div class="compare-links">
+          <a href="#compare" id="featured">대표 조합 비교 <span aria-hidden="true">↓</span></a>
+          <a href="#compare" id="all"><span id="total"></span>종 한눈에 보기 <span aria-hidden="true">↓</span></a>
+        </div>
+      </nav>
+      <div class="workspace">
+        <section class="desk" aria-label="글꼴 미리보기">
+          <div class="paper">
+            <div class="between">
+              <div class="look">
+                <select id="preset" aria-label="글꼴 조합 고르기"></select>
+                <span id="use"></span>
+              </div>
+              <div class="pager">
+                <button id="prev" aria-label="이전 글꼴">←</button>
+                <span id="position"></span>
+                <button id="next" aria-label="다음 글꼴">→</button>
+              </div>
+            </div>
+            <p id="description"></p>
+            <div id="previous" class="between" hidden>
+              <p class="note">이전 모양입니다. 다른 조합을 고르면 새 모양이 적용됩니다.</p>
+              <button id="upgrade">새 모양으로 보기</button>
+            </div>
+            <div class="proof">
+              <div id="preview">봄밤의 빵집</div>
+              <p id="empty" hidden>아래에 문장을 입력해 보세요.</p>
+            </div>
+            <div class="between proof-tools">
+              <div id="colors" role="radiogroup" aria-label="미리보기 색">
+                <label><input type="radio" name="ink" id="plain" checked />한 색</label>
+                <label><input type="radio" name="ink" id="color" />자리별</label>
+                <label><input type="radio" name="ink" id="sources" />서체별</label>
+              </div>
+              <label class="zoom">크기 <input type="range" id="size" min="20" max="120" value="82" />
+                <output id="pixels" for="size">82px</output></label>
+            </div>
+            <div id="source-key" aria-label="미리보기에 쓰인 서체" role="list" hidden></div>
+            <section class="reading" aria-label="크기별 보정">
+              <div class="between reading-head">
+                <div id="reading-modes" role="radiogroup" aria-label="쓰임" aria-describedby="reading-note">
+                  <b aria-hidden="true">쓰임</b>
+                  <label><input type="radio" name="reading" value="original" checked /><span>원래 모양</span></label>
+                  <label><input type="radio" name="reading" value="auto" /><span>자동</span></label>
+                  <label><input type="radio" name="reading" value="text" /><span>본문</span></label>
+                  <label><input type="radio" name="reading" value="display" /><span>제목</span></label>
+                </div>
+                <button id="reading-small" title="지금 문장을 본문용 16px 크기로 보기">16px 본문</button>
+                <a id="reading-lab" href="./reading.html" target="_blank" rel="noopener">작은 글씨 검수실 ↗</a>
+              </div>
+              <p id="reading-note" class="note" role="status"></p>
+              <div id="reading-actions" class="between" hidden>
+                <button id="reading-before" aria-pressed="false" aria-controls="preview">원래 모양과 비교</button>
+                <button id="copy-words" title="분해형 한글도 입력한 그대로 복사합니다">원문 복사</button>
+                <button id="reading-replace" hidden>현재 보정표로 사본 만들기</button>
+                <button id="reading-more" aria-expanded="false" aria-controls="reading-details">세부 조정</button>
+              </div>
+              <fieldset id="reading-details" aria-label="세부 조정" hidden>
+                <div class="reading-sliders">
+                  <label class="zoom">보정 강도 <input type="range" id="reading-strength" min="0" max="100" value="100" />
+                    <output for="reading-strength">100%</output></label>
+                  <label class="zoom">개성 유지 <input type="range" id="reading-identity" min="0" max="100" value="0" />
+                    <output for="reading-identity">0%</output></label>
+                </div>
+                <div class="actions">
+                  <label class="check"><input type="checkbox" id="reading-variants" checked />전용 자모</label>
+                  <label class="check"><input type="checkbox" id="reading-gaps" checked />틈 보정</label>
+                  <label class="check"><input type="checkbox" id="reading-snap" />화소 정렬</label>
+                </div>
+                <p class="note">보정 강도 0%는 원래 모양입니다. 개성 유지를 높이면 기울기와 높낮이가 원래 표현에 가까워집니다.</p>
+              </fieldset>
+            </section>
+          </div>
+          <section class="writing" aria-label="문장 고치기">
+            <div class="input-box">
+              <textarea id="words" rows="1" maxlength="240" placeholder="한글을 입력해 보세요" spellcheck="false"
+                aria-label="미리보기 문장" aria-describedby="length">봄밤의 빵집</textarea>
+              <span id="length"></span>
+            </div>
+            <div class="examples" aria-label="예문 고르기">
+              <button id="suggested"></button>
+              <button>봄밤의 빵집</button><button>꼭꼭 숨은 짝꿍</button><button>가가가 나나나</button>
+              <button>값을 읽는 흙손</button><button>괜찮아, 잘될 거야!</button>
+              <button id="reading-example" title="예문으로 바꾸고 16px 본문으로 보기">16px 안내문</button>
+            </div>
+          </section>
+          <section class="inspect" aria-labelledby="trace-title">
+            <div class="between trace-title">
+              <h2 id="trace-title">한 글자 들여다보기</h2>
+              <select id="syllable" aria-label="살펴볼 글자"></select>
+            </div>
+            <div id="parts"></div>
+            <p id="trace-hint" class="note"></p>
+          </section>
+        </section>
+        <aside aria-label="조합 설정">
+          <div class="mobile-proof">
+            <div id="mobile-sample" aria-hidden="true"></div>
+            <button id="back-to-proof">크게 보기 ↑</button>
+          </div>
+          <section id="draw-controls" hidden>
+            <div class="between">
+              <label for="seed" class="label">조합 번호</label>
+              <input type="number" id="seed" min="1" max="9999" value="27" inputmode="numeric" />
+              <button class="primary" id="reroll">전체 다시 뽑기</button>
+            </div>
+            <div class="between intensity">
+              <label class="label" for="intensity">섞는 정도</label>
+              <select id="intensity">
+                <option value="soft">부드럽게</option><option value="normal">보통</option><option value="bold">과감하게</option>
+              </select>
+            </div>
+            <label class="check"><input type="checkbox" id="protect" checked />복잡한 자모 보호</label>
+            <p id="draw-note" class="note"></p>
+          </section>
+          <section id="families">
+            <div class="between">
+              <h2 id="family-heading">바탕 서체</h2><span id="family-count"></span>
+            </div>
+            <p class="note" id="family-hint"></p>
+            <div id="presets" class="examples" aria-label="추천 서체 짝" hidden></div>
+            <div id="family-grid"></div>
+            <div id="parents" hidden>
+              <label>첫째 서체<select id="parent-a"></select></label>
+              <label>둘째 서체<select id="parent-b"></select></label>
+            </div>
+            <p id="compatibility" class="note" hidden></p>
+            <p id="device-note" class="note" hidden>기기 서체는 설치 환경에 따라 다른 글꼴로 보일 수 있습니다.</p>
+          </section>
+          <section id="pinning" hidden>
+            <div class="between"><h2>서체 고정</h2><button id="reset-pins" class="quiet">모두 풀기</button></div>
+            <p class="note">자모 하나를 고정하면 첫소리·모음·받침 전체에 정한 서체보다 우선합니다.</p>
+            <label class="field">대상<select id="target"></select></label>
+            <label class="field">서체<select id="fixed"></select></label>
+            <div class="pin-actions">
+              <button id="pin">고정하기</button>
+              <button id="roll-part">이 부분만 다시 뽑기</button>
+            </div>
+            <div id="pins" aria-label="고정한 서체"></div>
+            <p id="rolls" class="note"></p>
+          </section>
+          <button class="reset" id="reset">이 조합의 처음 설정으로</button>
+        </aside>
+      </div>
+      <p id="notice" role="status"></p>
+      <section id="compare" aria-labelledby="compare-title" tabindex="-1">
+        <div class="between">
+          <h2 id="compare-title">같은 문장으로 비교하기</h2>
+          <label class="check"><input id="blind" type="checkbox" />이름 가리기</label>
+        </div>
+        <div class="between compare-tools">
+          <div id="ranges" role="radiogroup" aria-label="비교할 조합">
+            <label><input type="radio" name="range" id="show-featured" value="featured" /><span>대표 <small></small></span></label>
+            <label><input type="radio" name="range" id="show-all" value="all" /><span>전체 <small></small></span></label>
+            <label><input type="radio" name="range" id="show-solo" value="solo" /><span>한 서체 <small></small></span></label>
+            <label><input type="radio" name="range" id="show-rule" value="rule" /><span>규칙 <small></small></span></label>
+            <label><input type="radio" name="range" id="show-draw" value="draw" /><span>무작위 <small></small></span></label>
+          </div>
+          <label class="compare-sample">비교할 글
+            <select id="compare-text" aria-describedby="compare-note">
+              <optgroup label="내 문장" id="passages"></optgroup>
+              <optgroup label="비교용 예문">
+                <option value="빵집 짝꿍">쌍자음 · 빵집 짝꿍</option>
+                <option value="가가가나나나">반복 · 가가가나나나</option>
+                <option value="엄마의 마음">둥근 획 · 엄마의 마음</option>
+                <option value="흙을 밟다">겹받침 · 흙을 밟다</option>
+              </optgroup>
+            </select>
+          </label>
+        </div>
+        <p class="note" id="compare-note"></p>
+        <div id="cards"></div>
+      </section>
+    </main>
+    <footer>
+      <span>폰꾸 · 자모 조합실</span>
+      <span>이 화면에서 만든 조합은 웹에서 씁니다.</span>
+      <a id="license-link" href="./font-mix-licenses.txt" target="_blank" rel="noopener">서체 출처와 이용 조건</a>
+    </footer>
+    <dialog id="library" aria-labelledby="library-title">
+      <form method="dialog" class="between"><h2 id="library-title">내 조합</h2><button>닫기</button></form>
+      <label class="file-button">편집 원본 열기<input type="file" id="file" accept=".json,application/json" /></label>
+      <details id="paste">
+        <summary>편집 원본을 붙여 넣어 열기</summary>
+        <textarea id="pasted" aria-label="조합 JSON" rows="4" spellcheck="false"></textarea>
+        <button id="import">이 조합 열기</button>
+      </details>
+      <p class="note storage"></p>
+      <p class="note" id="reading-library" role="status"></p>
+      <p id="file-error" role="alert"></p>
+      <div id="saved"></div>
+    </dialog>
+    <dialog id="export" aria-labelledby="export-title">
+      <form method="dialog" class="between"><h2 id="export-title">저장 · 내보내기</h2><button>닫기</button></form>
+      <label class="label" for="name">조합 이름</label>
+      <div class="save-as">
+        <input id="name" type="text" placeholder="이름을 붙여 보세요" />
+        <button id="save" class="primary">내 조합에 저장</button>
+      </div>
+      <p class="note storage"></p>
+      <p class="note" id="edition-note"></p>
+      <section>
+        <h3>다시 고치려면</h3>
+        <p class="note">문장과 서체, 크기, 조합 번호, 고정과 부분 뽑기를 한 파일에 담습니다. ‘내 조합’에서 다시 열 수 있습니다.</p>
+        <div class="actions"><button id="json">편집 원본 받기</button><button id="copy-json">JSON 복사</button></div>
+      </section>
+      <section>
+        <h3>웹에서 쓰려면</h3>
+        <p class="note">문장과 내장 서체, 표시 코드, 이용 조건을 함께 담습니다. 기기 서체는 이름만 포함해 환경에 따라 모양이 달라집니다. 자리별·서체별 색은 미리보기에서만 보입니다.</p>
+        <div class="actions"><button id="html">웹페이지 받기</button><button id="code">웹 코드 복사</button></div>
+      </section>
+      <p id="outcome" role="status"></p>
+      <textarea id="manual-copy" aria-label="직접 복사할 내용" readonly rows="5" spellcheck="false" hidden></textarea>
+    </dialog>
+  </div>
+  <script src="./font-mix-library.js"></script>
+  <script src="./font-mix.js"></script>
+</body>
+</html>

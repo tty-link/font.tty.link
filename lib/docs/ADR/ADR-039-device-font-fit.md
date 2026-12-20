@@ -43,7 +43,7 @@ Accepted (2026-12-13) — 선택 모듈과 편집 원본의 보정판 참조를 
 
 ## Related Documents
 
-[설계와 적용 범위](../PLAN/device-fonts/README.md) · [검증 방법](../../TESTING.md) · [내보내기](ADR-015-font-file-export.md) · [편집의 적용 범위](ADR-035-scope-ladder.md)
+설계와 적용 범위(저장소 전용 `docs/PLAN/device-fonts/README.md`) · [검증 방법](../../TESTING.md) · [내보내기](ADR-015-font-file-export.md) · [편집의 적용 범위](ADR-035-scope-ladder.md)
 
 ## Change Log
 - 2026-12-13 RELEASE R4에서 실험 범위를 채택했다. Windows에서 실제 맑은 고딕으로 측정하고 새 문장을 읽은 결과가 나올 때까지 전용 보정과 이에 관한 홍보는 보류한다.

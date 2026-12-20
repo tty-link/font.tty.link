@@ -1,7 +1,9 @@
 # ADR-041 한글을 짓는 선택을 보존하면서 그림의 사용처와 필체를 연결하는 설계
 
 ## Status
-Accepted (2026-12-15) — 작업 브랜치에서 아래의 범위를 구현하고 검증했다. 사용자가 [파일 좌표 D54](../PLAN/hangul-engine.md#파일-좌표-d54)를 승인해 기본 브랜치에 반영했다. 기존 공개 계약·저장 형식과 다른 ADR의 보류 사항은 유지한다.
+Accepted (2026-12-15) — 작업 브랜치에서 아래의 범위를 구현하고 검증했다. 사용자가 파일 좌표 D54(저장소 전용 `docs/PLAN/hangul-engine.md#파일-좌표-d54`)를 승인해 기본 브랜치에 반영했다. 기존 공개 계약·저장 형식과 다른 ADR의 보류 사항은 유지한다.
+
+D54는 파일을 만들 때 윤곽을 재는 기준점을 통일한 결정이다. 사용처 추적과 특징 편집은 채택했다. 표시의 부분 갱신은 보류해 전체를 다시 계산한다. 아래 실험의 채택 여부는 항목별로 읽는다.
 
 ## Date
 2026-12-15
@@ -44,7 +46,7 @@ Accepted (2026-12-15) — 작업 브랜치에서 아래의 범위를 구현하�
 
 **제작 목표와 그리기 설정도 구분한다.** [제작 단계](../../spec/authoring-stages.json)의 원형 여덟 칸(ㄱ·ㄴ·ㅁ·ㅅ·ㅇ과 ㆍ·ㅡ·ㅣ), 기본 24칸, 확장 40칸은 진행률을 보여 주는 기준이다. 원형을 다 그렸다고 `origins`를 강제하지 않는다. 직접 그린 ㅎ이 있더라도 조립을 명시하면 원본을 남긴 채 조립 결과를 비교한다.
 
-**재료를 고르는 층**도 유지한다. 글꼴의 재료 계열(`system`·`sprite`·`bundled`), 바탕 요소의 `--fy-face`(`element`·`device`·`svg`), 디자인에서 고른 원천(`primitive`·`font`·`svg`·`generator`·`sprite`)을 합치지 않는다. 혼합 디자인에서 표시하는 `data-fy-face="mixed"`를 새 CSS 입력값으로 쓰지 않는다. 원천에서 할 수 있는 일과 실제로 적용할 수 있는 보정은 [재료 지원표](../../spec/materials.json)와 선택 결과에서 확인한다.
+**재료를 고르는 층**도 유지한다. 글꼴의 재료 계열(`system`·`sprite`·`bundled`), 바탕 요소의 `--fy-face`(`element`·`device`·`svg`), 디자인에서 고른 원천(`primitive`·`font`·`svg`·`generator`·`sprite`)을 합치지 않는다. 혼합 디자인에서 표시하는 `data-fy-face="mixed"`를 새 CSS 입력값으로 쓰지 않는다. 원천에서 할 수 있는 일과 실제로 적용할 수 있는 보정은 재료 지원표(저장소 전용 `spec/materials.json`)와 선택 결과에서 확인한다.
 
 ### 2. 서로 다른 네 가지 관계를 구분한다
 
@@ -139,7 +141,7 @@ Accepted (2026-12-15) — 작업 브랜치에서 아래의 범위를 구현하�
 - **계산을 공유하는 범위** — 설명과 의존성 분석 한 번 안에서 정규화한 디자인·조립식 목록·문장 계획을 공유한다. 다음 호출 때에는 입력을 다시 읽는다. 사용처가 같은데도 네모꼴의 숨은 기준 음절 때문에 결과가 달라지는 반례를 확인했다. 완전한 갱신을 유지한다.
 - **파일의 경계** — 작업실의 취소는 현재 작업을 포기하고 완성 전 결과를 버린다. 원본은 보존하며 다음 시도는 처음부터 한다. D54는 자소판·벡터 파일에서 한 글자의 측정 위치를 고정한다. 이에 맞춰 묶음 크기를 줄였다. 모양 판과 화소 기준선은 바꾸지 않는다.
 
-[단계별 근거와 복구](../PLAN/hangul-engine.md#10-실행할-순서와-완료-조건) · [작업실 경로](../ARCHITECTURE/font-studio.md#한글-원리와-조각-편집) · [재현 방법](../../TESTING.md#한글-엔진-개편-검증)
+단계별 근거와 복구(저장소 전용 `docs/PLAN/hangul-engine.md#10-실행할-순서와-완료-조건`) · [작업실 경로](../ARCHITECTURE/font-studio.md#한글-원리와-조각-편집) · [재현 방법](../../TESTING.md#한글-엔진-개편-검증)
 
 ## Consequences
 
@@ -149,9 +151,9 @@ Accepted (2026-12-15) — 작업 브랜치에서 아래의 범위를 구현하�
 
 ## Related Documents
 
-- [PLAN-ENGINE-001의 편집 실험과 개편 순서](../PLAN/hangul-engine.md)
+- PLAN-ENGINE-001의 편집 실험과 개편 순서(저장소 전용 `docs/PLAN/hangul-engine.md`)
 - [기능 보존 원장 원칙](ADR-032-hangul-structure-and-materials.md) · [한 엔진과 글꼴 모양](ADR-030-one-engine-glyph-shapes.md) · [획 깊이](ADR-018-stroke-depth.md)
-- [자모 원천과 혼합 조립 설계](../PLAN/jamo-sources/README.md) · [편집 범위](ADR-035-scope-ladder.md)
+- 자모 원천과 혼합 조립 설계(저장소 전용 `docs/PLAN/jamo-sources/README.md`) · [편집 범위](ADR-035-scope-ladder.md)
 
 ## Change Log
 

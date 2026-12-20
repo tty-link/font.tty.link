@@ -18,18 +18,19 @@ declare namespace FontKkuExport {
     /** 등록된 디자인 이름(`FontKku.registerDesign`, ADR-025) — 측정 바탕 요소마다 페이지 수준 `--fy-design`으로 걸어 그 디자인이 조립한
      * 대로 내보낸다(작업실 미리보기와 같은 글꼴, 0.1.4 다음 판부터). 표본에 그 디자인이 걸리지 않으면(등록되지 않음·이름 문법·그림 자소
      * 재료·페이지가 덮음) `EXPORT_DESIGN_UNSUPPORTED`(error.design·error.designStatus). 글꼴 디자인(mode "font")은 기기 글꼴 재료라
-     * `EXPORT_UNSUPPORTED_FACE`다. 디자인 JSON(객체)을 넘기면 `EXPORT_DESIGN_UNSUPPORTED`(문자 매핑이 들었으면
+     * `EXPORT_UNSUPPORTED_FACE`다. 혼합 디자인은 `EXPORT_MIXED_UNSUPPORTED`, 생성기를 참조하면
+     * `EXPORT_DYNAMIC_UNSUPPORTED`다. 그 밖의 디자인 JSON(객체)을 넘기면 `EXPORT_DESIGN_UNSUPPORTED`(문자 매핑이 들었으면
      * `EXPORT_GLYPH_MAPPING_UNSUPPORTED`)로 거절한다 — 먼저 등록하고 이름을 넘긴다. 비우면(주지 않음·null·빈 문자열) 글꼴 CSS·root가
      * 정하는 디자인 그대로다. PostScript 이름 기본값에 `-<design>`이 붙는다. */
     design?: string | null | object;
     /** 자모 세트 이름(jamo-set). 자소판 계약 세트면 자모별 SVG 칸을, 칸 계약 세트(frame "box")면 원소 재료 자리의 그림을 그린다.
-     * 등록되지 않았으면 `EXPORT_JAMO_SET_NOT_LOADED`. */
+     * 등록되지 않았으면 `EXPORT_JAMO_SET_NOT_LOADED`. 등록한 세트의 적용 여부는 report.jamoSet에 담는다. */
     jamoSet?: string;
     /** 이 글자만 내보낸다(NFC로 맞춘 뒤 한글 음절·호환 자모만 — 나머지는 report.skipped). 주지 않으면
      * (undefined·null) 한글 음절 11,172자와 호환 자모 51자. 빈 문자열처럼 한글이 없으면 `EXPORT_NO_HANGUL`. */
     text?: string | null;
     familyName?: string;
-    /** ASCII PostScript 이름(기본 FontKku-<font>[-<jamoSet>], font를 비우면 FontKku-Default[-<jamoSet>]) — 여러 글꼴을 함께 설치해도 겹치지 않게 */
+    /** ASCII PostScript 이름. 기본 이름 FontKku-<font>에는 실제로 적용한 그림 세트와 요청한 디자인 이름만 붙인다. */
     postscriptName?: string;
     styleName?: string;
     version?: string;
@@ -53,6 +54,12 @@ declare namespace FontKkuExport {
   }
 
   interface ExportReport {
+    /** jamoSet을 요청한 경우만 반환한다. applied는 파일에 실제로 윤곽이 들어간 세트의 정규화된 이름이다.
+     * 칸 계약이 다르거나 디자인이 다른 재료를 썼거나 선택한 글자에 쓴 그림이 없으면 null이고 사유를 status에 담는다. */
+    jamoSet?: { requested: string } & (
+      | { applied: string; status: null }
+      | { applied: null; status: "JAMO_SET_FRAME_MISMATCH" | "JAMO_SET_OVERRIDDEN_BY_DESIGN" | "JAMO_SET_UNUSED" }
+    );
     /** 글꼴에 든(그려진) 글자 수 — 공백 셋은 세지 않는다. 0이면 exportFont가 `EXPORT_NO_GLYPHS`로 거절한다. */
     glyphs: number;
     cells: number;
@@ -77,6 +84,10 @@ declare namespace FontKkuExport {
     | "EXPORT_SOURCE_CHANGED"
     /** 구조화 문자 후보·잠금을 글꼴 파일로 출력할 수 없다. */
     | "EXPORT_GLYPH_MAPPING_UNSUPPORTED"
+    /** 정적 글꼴 파일로 보낼 수 없는 혼합 디자인. */
+    | "EXPORT_MIXED_UNSUPPORTED"
+    /** 문장에 나타나지 않는 역할이나 대체 경로를 포함해 동적 생성기를 참조하는 디자인. */
+    | "EXPORT_DYNAMIC_UNSUPPORTED"
     /** options.design이 디자인 JSON(객체)이거나, design 이름을 줬는데 표본 바탕 요소에 그 디자인이 걸리지 않았다(error.design·
      * error.designStatus). 0.1.4까지는 디자인으로 그린 원소·그림 세트 바탕 요소도 이 코드였다 — 0.1.4 다음 판부터 내보낸다 */
     | "EXPORT_DESIGN_UNSUPPORTED"

@@ -76,7 +76,7 @@ Accepted
 - 실기기 확인이 남았다. One UI Sans KR(삼성)은 사유 글꼴이라 재현하지 못했다. Roboto+Noto Sans CJK(Chromium·WebKit)와
   macOS의 다른 한글 글꼴(AppleMyungjo)로 확인했고, 뒤의 것은 Playwright 스모크가 지킨다(음절 잉크 0.05em 이내).
 - 이 표준 상자가 자모와 음절 사이의 약속이 되어, 기기 글꼴 말고 다른 재료(CSS 원소, SVG 그림)도 같은 상자에 맞춰 그릴 수 있다 —
-  [한글 원리 렌더링 설계안](../PLAN/hangul-principle-rendering.md).
+  한글 원리 렌더링 설계안(저장소 전용 `docs/PLAN/hangul-principle-rendering.md`).
 
 ## Alternatives Considered
 

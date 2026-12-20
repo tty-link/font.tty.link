@@ -41,9 +41,9 @@ Accepted
   갱신해야 한다. 값 자체는 JSON 한 곳에만 존재하므로 대상 목록의 이중 기록은 없다.
 
 ## Related Documents
-- Architecture: [ARCHITECTURE.md](../../ARCHITECTURE.md)
+- Architecture: 저장소 전용 `ARCHITECTURE.md`
 - Testing: [TESTING.md](../../TESTING.md)
-- Review: [docs/REVIEW/2026-07-09-deep-review.md](../REVIEW/2026-07-09-deep-review.md) (R-07, R-19, R-24, R-30, R-33)
+- Review: docs/REVIEW/2026-07-09-deep-review.md(개발 기록) (R-07, R-19, R-24, R-30, R-33)
 
 ## Change Log
 - 2026-09-27: `spec/css/*.css` 사본 3종 제거(Rust 테스트 fixture로만 쓰였다 — 이제 `renderers/rust/assets`를 읽는다). static HTML template 정본 `spec/css/template.html`은 유지. 사본은 사이드카 assets 4벌

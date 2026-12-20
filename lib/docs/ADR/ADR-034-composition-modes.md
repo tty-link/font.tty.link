@@ -2,14 +2,14 @@
 
 ## Status
 
-Accepted (2026-10-18, 사용자 "병합"). C0–C5를 같은 날 브랜치 `feat/compose`에서 구현하고 master에 로컬 병합했다(`47e8ab0`, [PLAN-COMPOSE-001](../PLAN/composition-options.md)).
+Accepted (2026-10-18, 사용자 "병합"). C0–C5를 같은 날 브랜치 `feat/compose`에서 구현하고 master에 로컬 병합했다(`47e8ab0`, PLAN-COMPOSE-001(저장소 전용 `docs/PLAN/composition-options.md`)).
 
 사용자 요청:
 - "화 -> 호+ㅏ, ㅎ+ㅗ+ㅏ, ㅗ+ㅇ+ㅗ+ㅏ 이런식으로 여러가지 방식으로 조합할 수 있는 것도 선택할 수 있는 옵션 있어야 하는데.. 이런것들도 논의 되었었는데 현재 구현 된건지도 모르겠어"
 - 상태 보고와 제안 뒤: "응 그렇게 진행해줘. 스튜디오나 내부 사이트에도 잘 반영해야해. 설계 문서 및 공개 문서들에도 반영해줘야하고"
 - 옛한글: "옛한글은 지원할 수 있도록 설계에 고려만 하면 되고 TODO 리스트에 추가만 해줘"
 
-구현 순서는 [PLAN-COMPOSE-001](../PLAN/composition-options.md)이다. 상태 조사와 시트는 [글자를 짓는 방식 노트](../NOTES/composition-options-2026-10-18.md)에 있다.
+구현 순서는 PLAN-COMPOSE-001(저장소 전용 `docs/PLAN/composition-options.md`)이다. 상태 조사와 시트는 글자를 짓는 방식 노트에 있다.
 
 ## Date
 2026-10-18
@@ -124,8 +124,8 @@ Accepted (2026-10-18, 사용자 "병합"). C0–C5를 같은 날 브랜치 `feat
 
 ## Related Documents
 - [ADR-024](ADR-024-hangul-principle-rendering.md) §2 머리 음절, [ADR-025](ADR-025-hangul-composition-design.md) §4·§5 정책·조립식, [ADR-030](ADR-030-one-engine-glyph-shapes.md) §4 모든 모양에서 나누기, [ADR-031](ADR-031-explicit-options-and-review-evidence.md) 설정 차례, [ADR-032](ADR-032-hangul-structure-and-materials.md) §2·§3·§6.1 문자 구조·옛한글·모양 × 나누기
-- [PLAN-COMPOSE-001](../PLAN/composition-options.md), [PLAN-STUDIO-002](../PLAN/studio-redesign.md), [PLAN-DEVSITE-001](../PLAN/dev-review-site.md)
-- [글자를 짓는 방식 노트](../NOTES/composition-options-2026-10-18.md)
+- PLAN-COMPOSE-001(저장소 전용 `docs/PLAN/composition-options.md`), PLAN-STUDIO-002(저장소 전용 `docs/PLAN/studio-redesign.md`), PLAN-DEVSITE-001(저장소 전용 `docs/PLAN/dev-review-site.md`)
+- 글자를 짓는 방식 노트
 
 ## Change Log
 - 2026-10-18: Accepted — C0–C5 master 로컬 병합 `47e8ab0`, 병합 전 결정 17건은 사용자 "병합"으로 모두 기본값(TODO Done)
