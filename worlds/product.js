@@ -8,11 +8,13 @@
   }
 
   const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+  const compactCode = matchMedia("(max-width: 960px)");
   const names = {
     "world-square":"도형", "world-round":"둥근 ㅁ", "claude-marker-1":"마커",
     "claude-marker-2":"마커 두 번째", "claude-brush-1":"붓펜", "claude-pen-1":"가는 펜",
     "claude-balloon-2":"풍선"
   };
+
   function print(node, id, width) {
     node.dataset.jamoSet = id;
     node.dataset.size = "1em";
@@ -21,23 +23,59 @@
     FontKku.upgrade(node);
   }
 
-  // 방문자가 고른 내용은 도입의 예문·세계별 체험과 따로 유지한다.
-  const rule = {phrase:"마음", target:"all"};
+  function escapeHtml(text) {
+    return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  }
+
+  // 2B 규칙 체험: 기본 세벌식(sebul)과 실시간 HTML/CSS 코드를 1:1로 맞춘다.
+  const rule = { mode:"preset", preset:"마음", custom:"마음", target:"all" };
   function applyRule(main) {
-    const input = main.querySelector(".pk-edit input");
     const host = main.querySelector(".pk-heart");
     const reason = main.querySelector(".pk-reason");
     const modes = main.querySelectorAll("[data-role]");
-    const words = main.querySelectorAll(".pk-words button");
-    const letters = document.createElement("span");
+    const wordButtons = main.querySelectorAll("[data-word]");
+    const customButton = main.querySelector("[data-word-custom]");
     const label = main.querySelector(".pk-roles");
-    input.value = rule.phrase;
+    const codeNode = main.querySelector("[data-live-code]");
+    const codePanel = main.querySelector("[data-live-code-panel]");
+    const copyCodeButton = main.querySelector("[data-copy-live-code]");
+    const letters = document.createElement("span");
+    let currentCode = "";
     host.append(letters);
-    letters.textContent = rule.phrase || " ";
-    print(letters, "product-three");
+    letters.className = "font-kku";
+    letters.dataset.font = "sebul";
+    letters.dataset.size = "1em";
+    letters.textContent = "마음";
+    FontKku.upgrade(letters);
+
+    function currentPhrase() {
+      return rule.mode === "custom" ? rule.custom : rule.preset;
+    }
+
+    function snippetFor(phrase) {
+      const text = phrase.trim() ? phrase : "마음";
+      const escaped = escapeHtml(text);
+      const runtime = window.FontKkuSite?.RUNTIME || "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js";
+      const head = '<script src="' + runtime + '" data-fonts="sebul"></script>\n' +
+        '<font-kku class="demo" size="64">' + escaped + "</font-kku>\n";
+      if (rule.target === "all") {
+        return head + '<style>.demo :is([data-jamo="ᄆ"], [data-jamo="ᆷ"]) { color: #bd311d; }</style>';
+      }
+      if (rule.target === "tail") {
+        return head + '<style>.demo [part~="jongseong"][data-jamo="ᆷ"] { color: #bd311d; }</style>';
+      }
+      return head +
+        "<style>\n" +
+        '  .demo [part~="jongseong"] { color: #bd311d; }\n' +
+        "  @media (prefers-reduced-motion: no-preference) {\n" +
+        '    .demo [part~="jongseong"] { animation: beat .68s ease-in-out infinite; }\n' +
+        "  }\n" +
+        "  @keyframes beat { 50% { translate: 0 .09em; } }\n" +
+        "</style>";
+    }
+
     function draw() {
-      const phrase = input.value;
-      rule.phrase = phrase;
+      const phrase = currentPhrase();
       const short = FontKkuDemo.previewText(phrase, 10);
       const n = Math.max(2, Array.from(short).length);
       host.style.setProperty("--sample", Math.min(34, 84/n) + "cqw");
@@ -45,38 +83,92 @@
       if (letters.dataset.source !== (short || " ")) FontKku.refresh(letters, {text:short || " "});
       label.hidden = phrase !== "마음";
       for (const node of modes) node.setAttribute("aria-pressed", String(node.dataset.role === rule.target));
-      for (const node of words) node.setAttribute("aria-pressed", String(node.textContent === phrase));
-      const count = host.querySelectorAll(rule.target === "all" ? '[data-cell="ㅁ"]' : rule.target === "tail"
-        ? '[part~="jongseong"] [data-cell="ㅁ"]' : '[part~="jongseong"]').length;
-      const which = {all:"ㅁ",tail:"받침 ㅁ",move:"받침"}[rule.target];
+      for (const node of wordButtons) {
+        node.setAttribute("aria-pressed", String(rule.mode === "preset" && node.dataset.word === rule.preset));
+      }
+      customButton.setAttribute("aria-pressed", String(rule.mode === "custom"));
+      const selector = rule.target === "all"
+        ? ':is([data-jamo="ᄆ"], [data-jamo="ᆷ"])'
+        : rule.target === "tail"
+          ? '[part~="jongseong"][data-jamo="ᆷ"]'
+          : '[part~="jongseong"]';
+      const count = host.querySelectorAll(selector).length;
+      const which = {all:"ㅁ", tail:"받침 ㅁ", move:"받침"}[rule.target];
       const detail = rule.target === "move" && !quiet.matches ? "곳이 움직여요" : "곳에 색을 입혀요";
-      reason.textContent = (short === phrase ? "" : "앞 10자 미리보기 · ") + (!short.trim() ? "문장을 입력해 보세요."
+      reason.textContent = (short === phrase ? "" : "앞 10자 미리보기 · ") + (!short.trim()
+        ? "위 입력 칸에 내 문장을 써 보세요."
         : count ? which + " " + count + detail + ". 복사하면 원문이 남아요."
         : which + "이 없어서 그대로예요.");
+      currentCode = snippetFor(phrase);
+      if (codeNode) codeNode.textContent = currentCode;
     }
-    input.addEventListener("input", e => { if (!e.isComposing) draw(); });
-    input.addEventListener("compositionend", draw);
+
+    if (codePanel) codePanel.open = !compactCode.matches;
     for (const button of modes) button.onclick = () => { rule.target = button.dataset.role; draw(); };
-    for (const button of words) button.onclick = () => { input.value = button.textContent; draw(); };
-    main.querySelector("[data-copy-rule]").onclick = async () => {
-      if (!input.value) return input.focus();
-      if (await KkuTools.copy(input.value)) reason.textContent = "꾸미기 전 원문을 복사했어요.";
-      else { input.select(); reason.textContent = "선택한 원문을 복사하세요."; }
+    for (const button of wordButtons) {
+      button.onclick = () => {
+        rule.mode = "preset";
+        rule.preset = button.dataset.word;
+        draw();
+      };
+    }
+    customButton.onclick = () => {
+      rule.mode = "custom";
+      draw();
     };
+    const editInput = main.querySelector("[data-go-input]");
+    if (editInput) {
+      editInput.onclick = () => {
+        const input = main.querySelector(".wh-input input");
+        if (!input) return;
+        input.scrollIntoView({block:"center", behavior:"instant"});
+        input.focus({preventScroll:true});
+      };
+    }
+    main.querySelector("[data-copy-rule]").onclick = async () => {
+      const value = currentPhrase();
+      if (!value) {
+        const input = main.querySelector(".wh-input input");
+        if (input) input.focus();
+        return;
+      }
+      if (await KkuTools.copy(value)) reason.textContent = "꾸미기 전 원문을 복사했어요.";
+      else reason.textContent = "원문을 복사하지 못했어요. 위 입력 칸에서 직접 복사해 주세요.";
+    };
+    if (copyCodeButton) {
+      copyCodeButton.onclick = e => FontKkuSite.copyText(currentCode, e.currentTarget);
+    }
     main.querySelector("[data-move-to-title]").onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !input.value.trim()) return;
+      const value = currentPhrase();
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !value.trim()) return;
       event.preventDefault();
-      try { KkuTools.send("title.html", {text:input.value}); }
+      try { KkuTools.send("title.html", {text:value}); }
       catch (_) { reason.textContent = "현재 탭에 저장할 공간이 없어요. 원문을 복사해서 사용하세요."; }
     };
+
     draw();
     let wasQuiet = quiet.matches;
-    return () => {
-      if (wasQuiet !== quiet.matches) { wasQuiet = quiet.matches; draw(); }
+    return {
+      update() {
+        if (wasQuiet !== quiet.matches) { wasQuiet = quiet.matches; draw(); }
+      },
+      setPhrase(value, userEdit) {
+        rule.custom = value;
+        if (userEdit) rule.mode = "custom";
+        draw();
+      },
+      openCode() {
+        if (codePanel) codePanel.open = true;
+        const box = main.querySelector("#live-code");
+        if (box) {
+          box.focus({preventScroll:true});
+          box.scrollIntoView({block:"start", behavior:"instant"});
+        }
+      }
     };
   }
 
-  function letter(root, active) {
+  function letter(root, active, onSelectMode) {
     const tiles = root.querySelector(".pk-tiles");
     const host = root.querySelector(".pk-ink");
     const modes = root.querySelectorAll("[data-letter-mode]");
@@ -87,27 +179,34 @@
       tiles.append(item);
     }
     let timer;
-    function set(mode) {
+    let currentMode = quiet.matches ? "three" : "two";
+    function set(mode, byUser = false) {
       clearTimeout(timer);
-      if (root.dataset.show === mode) return;
-      root.dataset.show = mode;
-      const word = document.createElement("span");
-      word.textContent = "엄마 고마워";
-      host.replaceChildren(word);
-      print(word, "product-" + mode);
-      for (const button of modes) button.setAttribute("aria-pressed", String(button.dataset.letterMode === mode));
+      currentMode = mode;
+      if (root.dataset.show !== mode) {
+        root.dataset.show = mode;
+        const word = document.createElement("span");
+        word.textContent = "엄마 고마워";
+        host.replaceChildren(word);
+        print(word, "product-" + mode);
+        for (const button of modes) button.setAttribute("aria-pressed", String(button.dataset.letterMode === mode));
+      }
+      if (byUser) onSelectMode(mode);
     }
     let selected = false;
-    for (const button of modes) button.onclick = () => { selected = true; set(button.dataset.letterMode); };
-    set(quiet.matches ? "three" : "two");
+    for (const button of modes) button.onclick = () => { selected = true; set(button.dataset.letterMode, true); };
+    set(currentMode, false);
     function update() {
       clearTimeout(timer);
       if (selected || !active() || root.dataset.show === "three") return;
-      if (quiet.matches) set("three");
-      else timer = setTimeout(() => set("three"), 1800);
+      if (quiet.matches) set("three", false);
+      else timer = setTimeout(() => set("three", false), 1800);
     }
     update();
-    return update;
+    return {
+      update,
+      mode: () => currentMode
+    };
   }
 
   // 두 표본은 같은 세트, 같은 문장과 같은 크기다. 입력값이나 측정값은 저장하지 않는다.
@@ -230,31 +329,124 @@
     const find = selector => main.querySelector(selector);
     const output = find(".pk-output");
     const stopSpeed = speed(find("[data-compare-speed]"));
-    let ink, busy = false, disposed = false;
+    const sourceButtons = main.querySelectorAll("[data-export-source]");
+    const editStageBtn = find("[data-edit-stage-text]");
+    let stageInk = null, exportSource = "stage", handwritingMode = "three";
+    let busy = false, disposed = false;
     const visible = new Set();
     const controllers = new Map();
+    let ruleController = null;
+    let letterController = null;
+    let latestPhrase = "마음", latestUserEdit = false;
+
+    function handwritingInk() {
+      const id = "product-" + handwritingMode;
+      const set = WorldStage.setOf(id);
+      return {
+        jamoSet: id,
+        width: set.width,
+        text: "엄마 고마워",
+        original: "엄마 고마워",
+        set,
+        label: handwritingMode === "two" ? "손글씨 견본 · 두 칸" : "손글씨 견본 · 세 칸"
+      };
+    }
+
+    function activeInk() {
+      if (exportSource === "handwriting") return handwritingInk();
+      return stageInk;
+    }
+
+    function syncExportUI(refreshFiles = true) {
+      const current = activeInk();
+      for (const button of sourceButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.exportSource === exportSource));
+      }
+      if (editStageBtn) editStageBtn.hidden = exportSource !== "stage";
+      if (!current) return;
+      find("[data-face-name]").textContent = current.label + " · 한글 윤곽";
+      if (refreshFiles) files?.refresh();
+      proof();
+    }
+
     function proof() {
-      if (!ink || !visible.has(output)) return;
-      const text = ink.text.normalize("NFC").replace(/[^가-힣ㄱ-ㅣ]/gu, "").slice(0, 8);
+      const current = activeInk();
+      if (!current || !visible.has(output)) return;
+      const text = (current.text || current.original || "").normalize("NFC").replace(/[^가-힣ㄱ-ㅣ]/gu, "").slice(0, 8);
       const sample = document.createElement("span");
       sample.textContent = text || "가나다";
       output.replaceChildren(sample);
       output.style.setProperty("--length", Math.max(4, sample.textContent.length));
-      print(sample, ink.jamoSet, ink.width);
+      print(sample, current.jamoSet, current.width);
     }
+
     const files = window.FontKkuFiles?.mount(find("[data-font-files]"), {
-      read:() => ink,
+      read:() => activeInk(),
       busy(value) {
         busy = value;
         onChange();
       }
     });
     if (!files) find("[data-font-files]").textContent = "작업실에서 이어 그린 뒤 글꼴 파일로 내보내세요.";
+
+    for (const button of sourceButtons) {
+      button.onclick = () => {
+        const next = button.dataset.exportSource;
+        if (next === exportSource) return;
+        exportSource = next;
+        if (exportSource === "handwriting" && letterController) {
+          handwritingMode = letterController.mode();
+        }
+        syncExportUI(true);
+      };
+    }
+
+    const copyBtn = find(".wh-code");
+    if (copyBtn) {
+      copyBtn.onclick = e => {
+        const current = activeInk();
+        if (!current) return;
+        FontKkuSite.copyText(WorldStage.codeFor(current), e.currentTarget);
+      };
+    }
+    const studioBtn = find(".wh-take");
+    if (studioBtn) {
+      studioBtn.onclick = e => {
+        const current = activeInk();
+        if (!current) return;
+        if (!FontKkuSite.sendDrawing(current.set.cells, current.width, current.original)) {
+          e.preventDefault();
+          find(".wh-problem").textContent = "브라우저에 그림을 임시 저장할 수 없어요. 글꼴 코드를 먼저 복사해 주세요.";
+        }
+      };
+    }
+
     function onInk(next) {
-      ink = {...next, label:next.label || names[next.jamoSet] || "내 글씨"};
-      find("[data-face-name]").textContent = ink.label + " · 한글 윤곽";
-      files?.refresh();
-      proof();
+      stageInk = {...next, label:next.label || names[next.jamoSet] || "내 글씨"};
+      if (exportSource === "stage") syncExportUI(true);
+    }
+
+    function ensureRule() {
+      if (!ruleController) {
+        ruleController = applyRule(main);
+        controllers.set(find(".pk-rule-stage"), ruleController.update);
+        ruleController.setPhrase(latestPhrase, latestUserEdit);
+      }
+      return ruleController;
+    }
+
+    function onPhrase(value, userEdit) {
+      latestPhrase = value;
+      rule.custom = value;
+      if (userEdit) {
+        latestUserEdit = true;
+        rule.mode = "custom";
+      }
+      if (ruleController) ruleController.setPhrase(latestPhrase, Boolean(userEdit));
+    }
+
+    function openCode() {
+      ensureRule().openCode();
     }
 
     function isActive(node) { return !disposed && !document.hidden && visible.has(node); }
@@ -265,8 +457,16 @@
       else if (node.hasAttribute("data-issues")) {
         controllers.set(node, null);
         journal(main);
-      } else if (node.hasAttribute("data-letter")) controllers.set(node, letter(node, active));
-      else controllers.set(node, applyRule(main));
+      } else if (node.hasAttribute("data-letter")) {
+        letterController = letter(node, active, mode => {
+          handwritingMode = mode;
+          // 자동 시연이 아니라 사용자가 직접 칸 수를 바꿨을 때, 손글씨 출처가 선택돼 있으면 함께 갱신한다.
+          if (exportSource === "handwriting") syncExportUI(true);
+        });
+        controllers.set(node, letterController.update);
+      } else {
+        ensureRule();
+      }
     }
     const magazine = find("[data-journal]");
     for (const event of ["focusin", "input", "click"]) {
@@ -285,12 +485,8 @@
         event.currentTarget.onclick = null;
       }
     };
-    // 작은 화면에서 그림을 건너뛰고 키보드나 링크로 조작부에 직접 들어오는 경우.
-    const ruleSection = find(".pk-rule");
-    const activate = () => show(find(".pk-rule-stage"));
-    for (const event of ["focusin", "input", "click"]) {
-      ruleSection.addEventListener(event, activate, {capture:true, once:true});
-    }
+    // 규칙 작업대는 이미 로드된 기본 세벌식을 쓰므로 처음부터 코드와 함께 준비해 둔다.
+    ensureRule();
     const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
       if (disposed) return;
       for (const {target, isIntersecting} of entries) {
@@ -310,6 +506,8 @@
     quiet.addEventListener("change", resume);
     return {
       onInk,
+      onPhrase,
+      openCode,
       get busy() { return busy; },
       dispose() {
         disposed = true;

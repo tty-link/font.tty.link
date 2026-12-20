@@ -10,6 +10,8 @@
 
 .wh-universe .wh-cover {
   --mark: #edff8f;
+  --cta-bg: #edff8f;
+  --cta-ink: #0c1430;
   background: radial-gradient(ellipse 46% 110% at 73% 64%, #3947b5 0%, #1c2a69 38%, transparent 77%), linear-gradient(124deg,#090f27,#15214a);
   color: #fffdf6;
 }

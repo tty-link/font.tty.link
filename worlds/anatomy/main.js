@@ -39,10 +39,10 @@ window.WorldFilm?.define("anatomy", {
   example: "봄밤",
   editLabel: "ㅁ 편집하기 ↓",
   cues: [
-    [0, "이번 호 제목 ‘봄밤’. 지금 쓰는 글꼴로 시작해요."],
+    [0, "쓰던 글꼴의 ㅂ을 다시 배치해 새 제목을 만들어요."],
     [2, "모음이 ㅗ면 ㅂ을 위에 넓게, ㅏ면 옆에 길게 놓아요."],
     [5, "다음 호 ‘봉선화 밭’에서도 두 ㅂ이 제자리를 찾아요."],
-    [8, "같은 규칙으로 다음 제목도 써 보세요."]
+    [8, "다음 제목에서도 모음에 맞춰 ㅂ의 자리가 달라져요."]
   ],
   setup({root, motion}) {
     root.innerHTML = `
@@ -84,22 +84,22 @@ window.WorldFilm?.define("anatomy", {
       {opacity:1,translate:"0 0", offset:.89}, {opacity:0,translate:"0 -4%"}
     ], 1.85, 3.16);
 
-    // 시연의 두 제목은 다시 보기에도 그대로 둔다. 입력칸은 aria-hidden 그림 밖에 놓는다.
-    const form = document.createElement("form");
-    form.className = "draft-new";
-    form.innerHTML = '<input type="text" maxlength="80" required aria-label="새 표지 제목" ' +
-      'placeholder="내 제목 쓰기" autocomplete="off"><button type="submit">표지 보기 ↓</button>';
-    form.onsubmit = event => {
-      event.preventDefault();
-      const title = form.querySelector("input");
-      if (!title.value.trim()) return title.focus();
-      const journal = root.closest(".wh-home").querySelector(".pk-journal");
+    // 시연의 두 제목은 다시 보기에도 그대로 둔다. 마지막 장면에서 표지 편집 구역으로 연결한다.
+    const action = document.createElement("div");
+    action.className = "draft-new";
+    action.innerHTML = '<button type="button">내 제목으로 표지 보기 ↓</button>';
+    action.querySelector("button").onclick = () => {
+      const home = root.closest(".wh-home");
+      const journal = home.querySelector(".pk-journal");
       const input = journal.querySelector("input");
+      const typed = home.querySelector(".wh-input input")?.value.trim();
       input.focus({preventScroll:true});
-      input.value = title.value;
-      input.dispatchEvent(new Event("input", {bubbles:true}));
+      if (typed && typed !== "봄밤") {
+        input.value = typed;
+        input.dispatchEvent(new Event("input", {bubbles:true}));
+      }
       journal.scrollIntoView({block:"center", behavior:"instant"});
     };
-    root.after(form);
+    root.after(action);
   }
 });

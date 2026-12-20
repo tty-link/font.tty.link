@@ -82,10 +82,10 @@ WorldStage.define("playground", ctx => {
 window.WorldFilm?.define("playground", {
   example: "쿵짝쿵",
   cues: [
-    [0, "받침만 뛰게 하면 어떤 박자가 나올까요?"],
+    [0, "어떤 말을 써도 받침만 통통 뛰게 해 볼까요?"],
     [2, "‘두비둥’에서 뛸 수 있는 받침은 ‘둥’의 ㅇ 하나."],
     [4.8, "말을 ‘쿵짝쿵’으로 바꿔 볼게요. 이번엔 ㅇ, ㄱ, ㅇ."],
-    [7.5, "말이 달라져도 같은 규칙으로 받침만 통통 뜁니다."]
+    [7.5, "‘두비둥’이 ‘쿵짝쿵’으로 바뀌어도 받침만 뛰어요."]
   ],
   setup({root, text, motion, flower}) {
     root.innerHTML = `

@@ -45,6 +45,18 @@
     return sets.get(id);
   }
 
+  function codeFor({ set, width, seed, color, original }) {
+    // 글자만 내보낸다. 사용자의 문장은 마크업으로 해석하지 않는다.
+    const escaped = String(original || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const style = "white-space:pre-wrap;--fy-element-width:" + width + (color ? ";color:" + color + ";background:#122b29" : "");
+    const flags = seed ? ' seed="' + seed + '" jamo-seeds class="kku-vary-tilt kku-vary-bob"' : "";
+    const addons = seed ? ' data-addons="looks"' : "";
+    return '<script src="' + FontKkuSite.RUNTIME + '" data-fonts="sebul"' + addons + '></script>\n' +
+      '<script>\nFontKku.registerJamo("my-font", ' + JSON.stringify(set.cells, null, 2) +
+      ', ' + JSON.stringify(set.options) + ');\n</script>\n' +
+      '<font-kku jamo-set="my-font" size="48" wrap-unit="glyph"' + flags + ' style="' + style + '">' + escaped + '</font-kku>';
+  }
+
   function mount(root, world, settings, drawing, onInk) {
     const find = selector => root.querySelector(selector);
     const frame = find(".wh-frame"), slot = find(".wh-letters"), act = find(".wh-action");
@@ -108,7 +120,7 @@
       FK.upgrade(letters);
       word = letters;
       ink = { set, width, color:options.color, seed:options.seed };
-      onInk({jamoSet:id, width, text:rawText, label:options.label});
+      onInk({jamoSet:id, width, text:rawText, original, set, color:options.color, seed:options.seed, label:options.label});
       if (options.color) letters.style.color = options.color;
 
       return letters;
@@ -171,25 +183,6 @@
       // 예문을 살펴보는 중에도 새 입력이 항상 우선한다.
       scene.render(true);
     }
-    function code() {
-      const { set, width, seed, color } = ink;
-      // 글자만 내보낸다. 사용자의 문장은 마크업으로 해석하지 않는다.
-      const escaped = original.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-      const style = "white-space:pre-wrap;--fy-element-width:" + width + (color ? ";color:" + color + ";background:#122b29" : "");
-      const flags = seed ? ' seed="' + seed + '" jamo-seeds class="kku-vary-tilt kku-vary-bob"' : "";
-      const addons = seed ? ' data-addons="looks"' : "";
-      return '<script src="' + FontKkuSite.RUNTIME + '" data-fonts="sebul"' + addons + '></script>\n' +
-        '<script>\nFontKku.registerJamo("my-font", ' + JSON.stringify(set.cells, null, 2) +
-        ', ' + JSON.stringify(set.options) + ');\n</script>\n' +
-        '<font-kku jamo-set="my-font" size="48" wrap-unit="glyph"' + flags + ' style="' + style + '">' + escaped + '</font-kku>';
-    }
-    listen(find(".wh-code"), "click", e => FontKkuSite.copyText(code(), e.currentTarget));
-    listen(find(".wh-take"), "click", e => {
-      if (!FontKkuSite.sendDrawing(ink.set.cells, ink.width, original)) {
-        e.preventDefault();
-        find(".wh-problem").textContent = "브라우저에 그림을 임시 저장할 수 없어요. 글꼴 코드를 먼저 복사해 주세요.";
-      }
-    });
     return {
       setText,
       snapshot: () => ({ ...state }),
@@ -202,5 +195,5 @@
       }
     };
   }
-  window.WorldStage = { mount, setOf, register, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
+  window.WorldStage = { mount, setOf, register, codeFor, define(id, setup) { scenes.set(id, setup); }, ready:id => scenes.has(id) };
 })();
