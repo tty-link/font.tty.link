@@ -6,6 +6,8 @@
 
 .wh-anatomy .wh-cover {
   --mark: #9bffe1;
+  --cta-bg: #9bffe1;
+  --cta-ink: #0f3078;
   background: linear-gradient(90deg,#acdbff12 1px,transparent 1px) 50% 0/28px 28px,
               linear-gradient(#acdbff12 1px, transparent 1px) 50% 0/28px 28px,#144cc0;
   color: #f0faff;
@@ -48,25 +50,20 @@
 }
 .draft-issues > strong { position:absolute; bottom:3%; font-size:clamp(10.5px,2.85cqw,16px); color:var(--mark); }
 
-/* 마지막 장면에만 표지 입력을 연다. 화면 비율과 재생 조작부의 위치를 유지한다. */
+/* 마지막 장면에만 표지 이동 단추를 연다. 화면 비율과 재생 조작부의 위치를 유지한다. */
 .draft-new { display:none; }
 .wh-anatomy [data-cue="3"] .draft-issues > strong { top:1%; bottom:auto; }
 .wh-anatomy [data-cue="3"] .draft-cover { min-height:64%; margin-bottom:7%; }
 .wh-anatomy [data-cue="3"] .draft-new {
-  display:flex; position:absolute; bottom:1%; left:50%; translate:-50% 0; width:min(100%,25rem);
-  padding:3px; border-radius:.75rem; background:white; color:#1748ae;
+  display:flex; justify-content:center; position:absolute; bottom:1%; left:50%; translate:-50% 0;
+  width:min(100%,22rem);
 }
-.draft-new input {
-  min-width:0; flex:1 1 0; border:none; background:transparent; font:600 1rem/1.35 var(--k-sans);
-  color:#123374; padding-inline:.7rem; border-radius:.6rem;
-}
-.draft-new input::placeholder { color:#697285; font-weight:500; }
 .wh-anatomy .draft-new button {
-  background:#bbffed; color:#133e97; font-size:.9rem; font-weight:720; border-radius:.6rem;
-  padding:.57rem 1.1rem; white-space:nowrap;
+  background:#bbffed; color:#133e97; font-size:.9rem; font-weight:740; border-radius:.65rem;
+  padding:.58rem 1.15rem; white-space:nowrap; box-shadow:0 6px 16px #07226438;
 }
-.wh-anatomy .draft-new button:hover { background:#90f8db; }
-.wh-anatomy .draft-new :focus-visible { outline:2px solid #173583; outline-offset:-2px; }
+.wh-anatomy .draft-new button:hover { background:#90f8db; text-decoration:none; }
+.wh-anatomy .draft-new :focus-visible { outline:2px solid #ffffff; outline-offset:2px; }
 @media (max-width:760px) and (max-height:730px), (max-width:350px) {
   .wh-anatomy .draft-new button { padding:.36rem .7rem; font-size:.8rem; }
   .wh-anatomy [data-cue="3"] .draft-cover { min-height:60%; margin-bottom:8%; }

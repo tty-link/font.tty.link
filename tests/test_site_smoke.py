@@ -419,7 +419,6 @@ def test_worlds_history_and_reading(request, server_url, engine):
         expect(page.locator(".wc-dialog")).to_be_visible()
         page.keyboard.press("Escape")
         expect(page.locator(".wh-all")).to_be_focused()
-        page.locator(".wh-swap").click()
         page.locator(".wh-portal").click()
         expect(home).not_to_have_attribute("data-world", first)
         other = home.get_attribute("data-world")
@@ -575,9 +574,9 @@ def test_worlds_idle_rotation(page, server_url):
     assert page.url.endswith("#world=" + key)
     assert page.evaluate("history.length") == entries
     expect(page.locator(".wh-input input")).to_have_value("달이 뜨면")
-    page.locator(".wh-copy-link").click()
-    assert page.evaluate("window.copiedLink") == server_url.removesuffix("index.html") + "#world=" + key
     menu.click()
+    page.locator(f"[data-world-id={key}] .wc-share").click()
+    assert page.evaluate("window.copiedLink") == server_url.removesuffix("index.html") + "#world=" + key
     idle()
     expect(home).to_have_attribute("data-world", key)
     pace.select_option("keep")
@@ -612,7 +611,7 @@ def test_worlds_catalog_and_recovery(page, server_url):
     expect(page.locator("[data-world-alert]")).to_be_visible()
     start_experience(page)
     page.locator(".wh-input input").fill("값이 있는 글")
-    page.route("**/museum/main.js", lambda route: route.abort())
+    page.route("**/museum/main.js*", lambda route: route.abort())
     page.locator(".wh-all").click()
     tile = page.locator("[data-world-id=museum]")
     tile.locator(".wc-pin").click()
@@ -620,7 +619,7 @@ def test_worlds_catalog_and_recovery(page, server_url):
     tile.locator("a").click()
     expect(page.locator("[data-world-alert] button")).to_be_visible()
     assert page.evaluate("WorldCatalog.snapshot().seen") == ["factory"]
-    page.unroute("**/museum/main.js")
+    page.unroute("**/museum/main.js*")
     page.locator("[data-world-alert] button").click()
     expect(page.locator(".wh-museum")).to_be_visible()
     expect(page.locator(".wh-input input")).to_have_value("값이 있는 글")
@@ -694,6 +693,7 @@ def test_worlds_first_screen_per_world(page, server_url):
                 }
             }""", key)
             expect(page.locator(".wh-home")).to_have_attribute("data-world", key)
+            expect(page.locator(".wh-kind")).to_be_in_viewport(ratio=1)
             expect(page.locator(".wh-all")).to_be_in_viewport(ratio=1)
             expect(page.locator(".wf-skip")).to_be_in_viewport(ratio=1)
             expect(page.locator(".wh-input")).not_to_be_in_viewport()
@@ -702,8 +702,8 @@ def test_worlds_first_screen_per_world(page, server_url):
             expect(page.locator(".wh-action")).to_be_in_viewport(ratio=1)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (key, viewport)
             if viewport["width"] == 390:
-                # 도입과 짧은 소개 뒤에 체험이 나오고 제작과 파일 받기에서 도구 모음으로 이어진다.
-                assert page.evaluate("""() => [".wh-cover",".pk-opening",".wh-try",".pk-rule",".pk-hand",".pk-ways",".pk-learn",".wh-next",".pk-end"]
+                # 도입 직후 세계별 체험, 규칙과 실시간 코드, 손글씨·파일 통합, 기존 글꼴, 성능·도구 모음으로 이어진다.
+                assert page.evaluate("""() => [".wh-cover",".wh-try",".pk-rule",".pk-dual",".pk-hand",".pk-ways",".pk-speed",".pk-learn",".pk-end"]
                   .map(s => document.querySelector(s).getBoundingClientRect().top)
                   .every((y,i,all) => i === 0 || y > all[i-1])"""), key
                 page.locator(".wh-feature[data-topic=build]").click()

@@ -10,7 +10,7 @@ from playwright.sync_api import expect
 
 from playwright_smoke import studio_content
 from test_site_creative import download
-from test_site_font_files import ink
+from test_site_font_files import download as ff_download, ink
 from test_site_handwriting import draw, open_letter, sample, start
 from test_site_writing import fake_clipboard, preserved, result_link, seed
 
@@ -77,29 +77,105 @@ def test_product_rule_new_words_original_and_title(page, server_url):
     page.goto(server_url + "#world=universe")
     expect(page.locator(".wf-canvas")).to_be_in_viewport()
     assert not any(path.endswith(("font-kku-ime.js", "font-kku-export.js", "sprite-system.svg")) for path in resources)
-    page.locator(".pk-edit input").focus()
+    page.locator(".pk-rule").scroll_into_view_if_needed()
     sample_text = page.locator(".pk-heart .font-kku")
     expect(sample_text).to_have_attribute("data-source", "마음")
     expect(page.locator(".pk-reason")).to_contain_text("2곳")
+    expect(page.locator("[data-live-code]")).to_contain_text(':is([data-jamo="ᄆ"], [data-jamo="ᆷ"])')
     page.locator('[data-role="tail"]').click()
     expect(page.locator(".pk-reason")).to_contain_text("1곳")
+    expect(page.locator("[data-live-code]")).to_contain_text('[part~="jongseong"][data-jamo="ᆷ"]')
     page.locator('[data-role="move"]').click()
-    page.locator(".pk-words button").get_by_text("봄날").click()
+    page.locator(".pk-words button[data-word='봄날']").click()
     expect(page.locator(".pk-reason")).to_contain_text("2곳이 움직여요")
+    expect(page.locator("[data-live-code]")).to_contain_text("@media (prefers-reduced-motion: no-preference)")
     assert page.locator(".pk-heart [part~=jongseong]").evaluate_all(
         "nodes => nodes.length === 2 && nodes.every(n => getComputedStyle(n).animationName === 'pk-beat')"
     )
-    page.locator(".pk-words button").get_by_text("바다").click()
+    page.locator(".pk-words button[data-word='바다']").click()
     expect(page.locator(".pk-reason")).to_contain_text("받침이 없어서")
     phrase = "달과 별과 여름 바다를 보러 가요"
-    page.locator(".pk-edit input").fill(phrase)
+    page.locator("[data-go-input]").click()
+    expect(page.locator(".wh-input input")).to_be_focused()
+    page.locator(".wh-input input").fill(phrase)
+    expect(page.locator("[data-word-custom]")).to_have_attribute("aria-pressed", "true")
     expect(page.locator(".pk-reason")).to_contain_text("앞 10자")
+    expect(page.locator("[data-live-code]")).to_contain_text(f">{phrase}</font-kku>")
     page.locator("[data-copy-rule]").click()
     assert page.evaluate("copiedText") == phrase
     page.locator("[data-move-to-title]").click()
     expect(page.locator("#cr-text")).to_have_value(phrase)
     assert re.fullmatch("from=[0-9a-f]{24}", urlsplit(page.url).fragment)
     expect(page.locator("#title-host")).to_have_attribute("data-source", phrase)
+
+
+def test_home_clarity_above_fold_live_code_and_export_sources(page, browser, server_url):
+    fake_clipboard(page)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(server_url + "#world=universe")
+    ids = page.evaluate("WorldCatalog.worlds.map(w => w.id)")
+    for viewport in ({"width": 320, "height": 640}, {"width": 390, "height": 844},
+                     {"width": 768, "height": 1024}, {"width": 1440, "height": 900}):
+        page.set_viewport_size(viewport)
+        for wid in ids:
+            page.evaluate("id => location.hash = 'world=' + id", wid)
+            expect(page.locator(".wh-home")).to_have_attribute("data-world", wid)
+            expect(page.locator(".wh-kind")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".wh-cta-primary")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".wh-cta-secondary")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".wh-meta")).to_contain_text("MIT")
+            expect(page.locator(".wh-portal")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".wh-all")).to_be_in_viewport(ratio=1)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (wid, viewport)
+
+    # 모바일에서 코드 패널은 접혀 시작하고, 히어로 '웹 코드 보기'를 누르면 펼쳐지며 이동한다.
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(server_url + "#world=factory")
+    panel = page.locator("[data-live-code-panel]")
+    assert not panel.evaluate("el => el.open")
+    page.locator("[data-open-code]").click()
+    assert panel.evaluate("el => el.open")
+    expect(page.locator("[data-live-code]")).to_be_in_viewport()
+
+    # 생성된 실시간 HTML/CSS 코드가 빈 페이지에서 독립 실행돼 같은 자모에 적용되는지 확인한다.
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(server_url + "#world=universe")
+    page.locator(".wh-input input").fill("마음 <봄> & 날")
+    local_runtime = urljoin(server_url, "lib/font-kku.js")
+    for role, expected_selector, expected_count in (
+        ("all", ':is([data-jamo="ᄆ"], [data-jamo="ᆷ"])', 3),
+        ("tail", '[part~="jongseong"][data-jamo="ᆷ"]', 2),
+        ("move", '[part~="jongseong"]', 3),
+    ):
+        page.locator(f'[data-role="{role}"]').click()
+        snippet = page.locator("[data-live-code]").inner_text()
+        assert "마음 &lt;봄&gt; &amp; 날" in snippet
+        standalone = re.sub(r'https://cdn\.jsdelivr\.net/npm/@tty\.link/font-kku@[^/]+/font-kku\.min\.js', local_runtime, snippet)
+        with browser.new_page(reduced_motion="no-preference") as blank:
+            blank.set_content(f"<!doctype html><html lang='ko'><body>{standalone}</body></html>", wait_until="networkidle")
+            blank.wait_for_selector("font-kku.demo[data-fy-upgraded='true']")
+            matched = blank.locator(f"font-kku.demo {expected_selector}")
+            expect(matched).to_have_count(expected_count)
+            assert matched.evaluate_all("els => els.every(el => getComputedStyle(el).color === 'rgb(189, 49, 29)')")
+            if role == "move":
+                assert matched.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'beat')")
+
+    # 3구역: 손글씨 견본과 체험 글꼴 출처를 전환해 실제 TTF 윤곽 차이를 확인한다.
+    page.locator("[data-export-source='handwriting']").click()
+    expect(page.locator("[data-face-name]")).to_contain_text("손글씨 견본")
+    page.locator("[data-ff-scope]").select_option("text")
+    page.locator("[data-letter-mode='two']").click()
+    expect(page.locator("[data-face-name]")).to_contain_text("두 칸")
+    _, two_ttf = ff_download(page, "ttf")
+    page.locator("[data-letter-mode='three']").click()
+    expect(page.locator("[data-face-name]")).to_contain_text("세 칸")
+    _, three_ttf = ff_download(page, "ttf")
+    two_ink = ink(page, two_ttf, "엄마고")
+    three_ink = ink(page, three_ttf, "엄마고")
+    assert all(two_ink) and all(three_ink)
+    assert two_ink[0] != three_ink[0] and two_ink[1] != three_ink[1] and two_ink[2] == three_ink[2]
+    page.locator("[data-export-source='stage']").click()
+    expect(page.locator("[data-face-name]")).to_contain_text("마커")
 
 
 @pytest.mark.parametrize("width", [390, 1440])

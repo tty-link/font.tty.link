@@ -21,10 +21,11 @@
       </div>
       <div class="wf-controls">
         <button class="wf-play" type="button"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-          <path class="wf-pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path class="wf-play-icon" d="M4 1l10 7-10 7z"/></svg></button>
+          <path class="wf-pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+          <path class="wf-play-icon" d="M4 1l10 7-10 7z"/>
+          <path class="wf-replay-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12.5 8a4.5 4.5 0 1 1-1.3-3.2M12.5 2.5v2.8H9.7"/></svg></button>
         <input class="wf-timeline" type="range" min="0" step="0.1" aria-label="시연 재생 위치">
         <span class="wf-time" aria-hidden="true"></span>
-        <button class="wf-replay" type="button" aria-label="시연 처음부터 다시 보기" title="처음부터 다시 보기">↻</button>
       </div>`;
     const get = s => player.querySelector(s);
     const title = get(".wf-title"), line = get(".wf-line"), timeline = get(".wf-timeline");
@@ -43,16 +44,6 @@
       transcript.append(p);
     }
     story.append(transcript);
-    const jump = document.createElement("button");
-    jump.className = "wf-skip";
-    jump.type = "button";
-    jump.textContent = film.editLabel || "내 문장으로 ↓";
-    jump.onclick = () => {
-      const target = main.querySelector("#try-font");
-      target.focus({preventScroll:true});
-      target.scrollIntoView({block:"start", behavior:"instant"});
-    };
-    story.append(jump);
     let playing = false, current = 0, last = null, raf = 0, captionIndex, seek, scrub = false;
     const tracks = [];
     const duration = film.duration || 10;
@@ -176,11 +167,6 @@
         console.warn("시연을 열 수 없어 제품 소개와 체험만 표시해요.", err);
       }
     }
-    listen(get(".wf-replay"), "click", () => {
-      transcript.open = false;
-      paint(0);
-      run(true);
-    });
     listen(play, "click", () => {
       transcript.open = false;
       if (current >= duration) { paint(0); run(true); }
@@ -189,7 +175,8 @@
     listen(timeline, "pointerdown", () => { scrub = playing; run(false); });
     listen(timeline, "input", () => {
       paint(Number(timeline.value));
-      if (!playing) run(false, current >= duration);
+      if (current >= duration) run(false, true);
+      else if (!playing) run(false, false);
     });
     function release() {
       if (!scrub) return;

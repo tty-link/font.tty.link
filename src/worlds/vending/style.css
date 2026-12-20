@@ -7,7 +7,7 @@
 .wh-vending .wh-extra [aria-pressed=true] { background:#761338; color:white; }
 @media (max-width:720px){ .wh-vending .wh-frame {margin-top:14px; border-width:6px; border-radius:16px;box-shadow:0 5px #163b32;} }
 
-.wh-vending .wh-cover { --mark: #502dcd; color: #211456; background: #ced0ff; }
+.wh-vending .wh-cover { --mark: #502dcd; --cta-bg: #211456; --cta-ink: #ffffff; color: #211456; background: #ced0ff; }
 .wh-vending .wh-lead { order: 1; }
 [data-film="vending"] { aspect-ratio: 1.23; }
 .ticket {

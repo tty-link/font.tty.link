@@ -18,15 +18,20 @@
   font-display: swap;
   unicode-range: U+AC00,U+C744;
 }
-.wh-magazine .wh-cover { --mark: #ffe7a2; background: #194d39; color: #fff8e1; }
-.wh-magazine .wh-cover .wh-hero { grid-template-columns: 1fr 1fr; gap: 0; padding-block: 3.1vw; align-items: stretch; }
+.wh-magazine .wh-cover { --mark: #ffe7a2; --cta-bg: #143c2e; --cta-ink: #fff9e9; background: #194d39; color: #fff8e1; }
+.wh-magazine .wh-cover .wh-hero { grid-template-columns: 1fr 1fr; gap: 0; padding-block: 2.2vw; align-items: stretch; }
 .wh-magazine .wh-lead {
   order: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
-  background: linear-gradient(90deg,#e4dbc5,#fff9e9 6%); color: #143c2e; padding: 6%; --mark: #d24024;
+  background: linear-gradient(90deg,#e4dbc5,#fff9e9 6%); color: #143c2e; padding: 4.5% 5.5%; --mark: #d24024;
+  --cta-bg: #143c2e; --cta-ink: #fff9e9;
 }
-.wh-magazine .wh-lead small { font-size: clamp(12px,1.16vw,16px); color: #903517; font-weight: 700; }
-.wh-magazine .wh-lead h1 { font-size: clamp(36px,4.35vw,64px); margin: .45em 0 .25em; }
-.wh-magazine .wh-lead p { margin: 0 auto 1.4em 0; font-size: clamp(15px,1.3vw,20px); }
+.wh-magazine .wh-lead small { font-size: clamp(11.5px,1.08vw,14.5px); color: #903517; font-weight: 700; }
+.wh-magazine .wh-lead h1 { font-size: clamp(32px,3.85vw,56px); margin: .25em 0 .18em; }
+.wh-magazine .wh-lead .wh-slogan { margin: 0 0 .5rem; font-size: clamp(15px,1.22vw,19px); }
+.wh-magazine .wh-lead .wh-pitch { margin: 0; font-size: clamp(13.5px,1.02vw,15.5px); line-height: 1.5; }
+.wh-magazine .wh-lead .wh-cta { margin-top: .75rem; }
+.wh-magazine .wh-lead .wh-cta-primary, .wh-magazine .wh-lead .wh-cta-secondary { min-height: 40px; padding: 0 14px; font-size: .88rem; }
+.wh-magazine .wh-lead .wh-meta { margin-top: .5rem; margin-bottom: .75rem; font-size: .78rem; }
 [data-film="magazine"] { height: 100%; aspect-ratio: 1.44; background: linear-gradient(-90deg,#ad3327,#dc4b30 6%); color: #fff8e1; overflow: hidden; }
 .mag-issue, [data-film="magazine"] > span { position: absolute; left: 6%; top: 8%; font: 700 clamp(14px, 3.2cqw, 24px) var(--k-sans); }
 [data-film="magazine"] > span { top: auto; bottom: 7%; font-size: clamp(12px, 2.6cqw, 20px); }
@@ -38,16 +43,30 @@
 .mag-word[data-ttf] > span:first-child { display: block; }
 .mag-word[data-ttf] > .font-kku { display: none; }
 @media(max-width:760px) {
-  .wh-magazine .wh-cover .wh-hero { flex-direction: column; align-items: stretch; padding-block: 18px; }
-  .wh-magazine .wh-lead { order: 0; padding: 6%; background: #fff9e9; }
-  .wh-magazine .wh-lead h1 { margin: .4em 0; font-size: clamp(27px,7.4vw,44px); }
-  .wh-magazine .wh-lead h1 br, .wh-magazine .wh-lead p br { display: none; }
-  .wh-magazine .wh-lead p { margin-bottom: .9rem; }
-  .mag-note { padding-top: .55rem; }
-  .mag-word { font-size: 25px; }
-  [data-film="magazine"] { aspect-ratio: 2.6; height: auto; background: #dc4b30; }
-  .mag-title { top: 18%; left: 23%; font-size: .6em; }
-  .mag-title .font-kku { font-size: 23cqw !important; }
+  .wh-magazine .wh-cover .wh-hero { flex-direction: column; align-items: stretch; padding-block: 10px; }
+  .wh-magazine .wh-lead { order: 0; padding: 4% 4.5%; background: #fff9e9; }
+  .wh-magazine .wh-lead h1 { margin: .2em 0; font-size: clamp(25px,7vw,38px); }
+  .wh-magazine .wh-lead h1 br, .wh-magazine .wh-lead .wh-slogan br { display: none; }
+  .wh-magazine .wh-lead .wh-slogan { margin-bottom: .35rem; }
+  .wh-magazine .wh-lead .wh-meta { margin-bottom: .4rem; }
+  .mag-note { padding-top: .4rem; }
+  .mag-word { font-size: 22px; }
+  [data-film="magazine"] { aspect-ratio: 2.9; height: auto; background: #dc4b30; }
+  .mag-title { top: 15%; left: 23%; font-size: .56em; }
+  .mag-title .font-kku { font-size: 21cqw !important; }
   .mag-issue { top: 12%; left: 4%; font-size: 3.4cqw; }
-  .mag-petals { width: 32%; right: -5%; }
+  .mag-petals { width: 30%; right: -5%; }
+}
+@media(max-height:730px) and (max-width:760px) {
+  .wh-magazine .wh-lead { padding: 3% 4%; }
+  .wh-magazine .wh-lead small { font-size: 11px; }
+  .wh-magazine .wh-lead h1 { margin: .12em 0; }
+  .wh-magazine .wh-lead .wh-cta { margin-top: .35rem; }
+  .wh-magazine .wh-lead .wh-cta-primary, .wh-magazine .wh-lead .wh-cta-secondary { min-height: 34px; font-size: .78rem; padding: 0 10px; }
+  .wh-magazine .wh-lead .wh-meta { margin-top: .25rem; margin-bottom: .25rem; }
+  .mag-note { padding-top: .25rem; font-size: 12px; }
+  .mag-word { font-size: 18px; }
+  [data-film="magazine"] { aspect-ratio: 2.85; }
+  .mag-title { top: 14%; left: 26%; }
+  .mag-title .font-kku { font-size: 19cqw !important; }
 }

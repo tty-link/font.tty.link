@@ -7,9 +7,9 @@
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
     <link rel="help" type="text/plain" href="./llms.txt" title="AI 작업 안내" />
     <title>폰꾸 — 한글을 프로그래밍하다</title>
-    <meta name="description" content="기기의 한글 글꼴이나 직접 그린 자모로 새 글꼴을 만드세요. 글자 안의 자리와 움직임을 정해 웹에서 쓰고, 직접 그린 글꼴은 파일로 받아 보세요." />
+    <meta name="description" content="설치 없이 브라우저에서 한글 글꼴을 만들고 글자에 움직임을 더하는 오픈소스 도구이자 자바스크립트 라이브러리(MIT)입니다. 직접 그린 글꼴은 TTF·WOFF 파일로 받고, HTML과 CSS로 내 웹페이지에 바로 붙이세요." />
     <meta property="og:title" content="폰꾸 — 한글을 프로그래밍하다" />
-    <meta property="og:description" content="기기의 한글 글꼴이나 직접 그린 자모로 새 글꼴을 만드세요. 글자 안의 자리와 움직임을 정해 웹에서 쓰고, 직접 그린 글꼴은 파일로 받아 보세요." />
+    <meta property="og:description" content="설치 없이 브라우저에서 한글 글꼴을 만들고 글자에 움직임을 더하는 오픈소스 도구이자 자바스크립트 라이브러리(MIT)입니다. 직접 그린 글꼴은 TTF·WOFF 파일로 받고, HTML과 CSS로 내 웹페이지에 바로 붙이세요." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="product-cover.png" />
     <meta property="og:image:alt" content="한글을 프로그래밍하다. 별밤 두 글자의 받침 ㄹ과 ㅁ이 별처럼 빛납니다." />
@@ -22,13 +22,13 @@
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
     <script src="./landing-ai-sets.js" data-lazy-sets></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="preload" as="script" href="./worlds/registry.js?v=20261215-2" />
-    <link rel="preload" as="script" href="./worlds/host.js?v=20261215-2" />
+    <link rel="preload" as="script" href="./worlds/registry.js?v=20261220-1" />
+    <link rel="preload" as="script" href="./worlds/host.js?v=20261220-1" />
     <link rel="stylesheet" href="./worlds/preview.css" />
     <link rel="stylesheet" href="./worlds/catalog.css" />
-    <link rel="stylesheet" href="./worlds/host.css" />
-    <link rel="stylesheet" href="./worlds/film.css" />
-    <link rel="stylesheet" href="./worlds/product.css?v=20261215-2" />
+    <link rel="stylesheet" href="./worlds/host.css?v=20261220-1" />
+    <link rel="stylesheet" href="./worlds/film.css?v=20261220-1" />
+    <link rel="stylesheet" href="./worlds/product.css?v=20261220-1" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
 
@@ -52,37 +52,41 @@
       <div class="k-wrap wh-fallback">
         <strong>폰꾸 — 한글을 프로그래밍하다.</strong>
         <p>한글에 담긴 지혜로, 아름답게. 자유롭게. 가볍게.</p>
-        <p>한글의 모양과 움직임을 정하는 디자인 도구이자 자바스크립트 라이브러리입니다. 내 글씨를 닮은 글꼴을 만들어 웹에서 쓰고, 파일로 받아 문서에서도 써 보세요.</p>
+        <p>설치 없이 브라우저에서 한글 글꼴을 만들고 글자에 움직임을 더하는 오픈소스 한글 글꼴 도구이자 자바스크립트 라이브러리(MIT)입니다. 직접 그린 글꼴은 TTF·WOFF 파일로 받고, HTML과 CSS로 웹페이지에 바로 붙여 보세요.</p>
         <a href="./about.html">폰꾸 알아보기 →</a>　<a href="./apps.html">도구 모음</a>　<a href="./worlds.html">모든 세계</a>
-        <a href="./font-studio.html#draw">내 글꼴 만들기</a>　<a href="./llms.txt">AI 작업 안내</a>
+        <a href="./handwriting.html">손글씨로 글꼴 만들기</a>　<a href="./docs.html">개발 문서</a>　<a href="./llms.txt">AI 작업 안내</a>
       </div>
       <template id="home-template">
         <section class="wh-cover" aria-labelledby="world-heading">
           <div class="k-wrap">
             <div class="wh-header">
-              <div class="wh-current"><span class="wh-number"></span><b></b>
-                <button type="button" class="wh-copy-link" aria-label="현재 세계 주소 복사" title="현재 세계 주소 복사">
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <path d="M9 15l6-6M10 6l2-2a5.65 5.65 0 018 8l-2 2M14 18l-2 2a5.65 5.65 0 01-8-8l2-2"/>
-                  </svg>
-                </button>
-                <span class="wh-kind">한글 디자인 도구 · 자바스크립트 라이브러리</span>
-                <span class="wh-copy-status" role="status"></span>
-              </div>
-              <div class="wh-controls">
-                <button class="wh-rotation" type="button" hidden>
-                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
-                    <path class="wh-pause" d="M2 2h3v10H2zm7 0h3v10H9z"/>
-                    <path class="wh-play" d="M3 1l10 6-10 6z"/>
-                  </svg><span></span>
-                </button>
-                <a class="wh-all" href="./worlds.html" aria-haspopup="dialog"><span class="wh-rate"></span>다른 이야기<span class="wh-grid" aria-hidden="true"></span></a>
+              <span class="wh-kind">오픈소스 한글 글꼴 도구 · JS 라이브러리</span>
+              <div class="wh-world-bar">
+                <div class="wh-current"><b></b><span class="wh-number"></span></div>
+                <div class="wh-controls">
+                  <button class="wh-rotation" type="button" hidden>
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                      <path class="wh-pause" d="M2 2h3v10H2zm7 0h3v10H9z"/>
+                      <path class="wh-play" d="M3 1l10 6-10 6z"/>
+                    </svg><span></span>
+                  </button>
+                  <a class="wh-all" href="./worlds.html" aria-haspopup="dialog"><span class="wh-rate"></span>다른 이야기<span class="wh-grid" aria-hidden="true"></span></a>
+                </div>
               </div>
             </div>
             <div class="wh-hero">
               <div class="wh-lead">
                 <h1 id="world-heading" tabindex="-1">한글을 <br>프로그래밍하다<span>.</span></h1>
-                <p>한글에 담긴 지혜로, <br><strong>아름답게. 자유롭게. 가볍게.</strong></p>
+                <p class="wh-slogan">한글에 담긴 지혜로, <br><strong>아름답게. 자유롭게. 가볍게.</strong></p>
+                <p class="wh-pitch">한글 글꼴을 직접 만들고, 글자에 움직임을 더하세요. <br>한 번 정한 모양과 움직임이 새 문장에도 이어집니다.</p>
+                <div class="wh-cta">
+                  <button type="button" class="wh-cta-primary wf-skip" data-go="try-font">내 문장으로 체험하기 ↓</button>
+                  <a class="wh-cta-secondary" href="./handwriting.html">내 글꼴 만들기 →</a>
+                </div>
+                <p class="wh-meta">
+                  <span>설치 없이 브라우저에서 바로 사용 · MIT 라이브러리</span>
+                  <button type="button" class="wh-code-jump" data-open-code>웹 코드 보기 ↓</button>
+                </p>
               </div>
               <div class="wh-visual"></div>
             </div>
@@ -93,20 +97,11 @@
                   <span class="wh-window" aria-hidden="true"></span>
                   <span><small>다음 이야기</small><b></b></span><i aria-hidden="true">→</i>
                 </a>
-                <button type="button" class="wh-swap" aria-label="다른 추천 보기" title="다른 추천 보기">↻</button>
               </div>
             </div>
           </div>
         </section>
-        <div class="pk-intro">
-          <section class="pk-opening k-wrap">
-            <span class="pk-label">폰꾸의 원리</span>
-            <h2 id="overview-title" tabindex="-1">글자 안에 규칙을 담으면,<br><em>다음 문장</em>에도 이어집니다.</h2>
-            <p>폰꾸는 한글 디자인 도구이자 자바스크립트 라이브러리입니다.<br>
-              쓰던 글꼴의 자모를 다시 배치하거나, 직접 그린 모양으로 시작하세요.<br>
-              자모의 모양과 움직임을 한 번 정하면 새 문장에도 그대로 적용됩니다.</p>
-          </section>
-        </div>
+
         <section class="wh-try k-wrap" aria-labelledby="try-font">
           <div class="wh-try-top">
             <h2 id="try-font" tabindex="-1"><span class="pk-label" data-try-label></span>내 문장으로 써 보세요.</h2>
@@ -130,67 +125,135 @@
             </details>
           </div>
         </section>
+
         <div class="wh-overview">
-          <section class="pk-rule pk-pair k-wrap" aria-labelledby="rule-title">
-            <div class="pk-rule-stage pk-art">
-              <div class="pk-roles"><span>ㅁ　첫소리</span><span>ㅁ　받침</span></div>
-              <div class="pk-heart" data-target="all"></div>
-              <div class="pk-modes" role="group" aria-label="바꿀 부분">
-                <button type="button" data-role="all" aria-pressed="true">모든 ㅁ</button>
-                <button type="button" data-role="tail" aria-pressed="false">받침 ㅁ</button>
-                <button type="button" data-role="move" aria-pressed="false">받침만 통통</button>
+          <section class="pk-rule k-wrap" aria-labelledby="rule-title">
+            <div class="pk-rule-head">
+              <div>
+                <span class="pk-label">글자 안에 규칙을 정하세요</span>
+                <h2 id="rule-title">같은 ㅁ도 다르게 다뤄요.</h2>
+                <p>‘마’에서는 첫소리, ‘음’에서는 받침이에요. 원하는 자모만 골라 색과 움직임을 정하면 새로 쓰는 말에도 같은 규칙이 이어집니다.</p>
               </div>
             </div>
-            <div class="pk-copy">
-              <span class="pk-label">글자 속에서 원하는 부분만</span>
-              <h2 id="rule-title">같은 ㅁ도<br>다르게 다뤄요.</h2>
-              <p>‘마’에서는 첫소리, ‘음’에서는 받침이에요. 받침만 골라 움직이게 해 보세요. 새로 쓴 말에도 같은 규칙이 적용돼요.</p>
-              <div class="pk-edit">
-                <input aria-label="규칙을 적용할 문장" value="마음" maxlength="80" autocomplete="off" placeholder="내 문장으로 해 보기">
-                <button type="button" data-copy-rule>원문 복사</button>
-              </div>
-              <div class="pk-words" role="group" aria-label="문장 바꾸기">
-                <button type="button">마음</button><button type="button">봄날</button><button type="button">바다</button>
-              </div>
-              <p class="pk-reason" role="status"></p>
-              <a class="pk-link" data-move-to-title href="./title.html">이 문장으로 움직이는 제목 만들기 →</a>
-            </div>
-          </section>
-
-          <section class="pk-speed k-wrap" aria-labelledby="speed-title">
-            <div class="pk-speed-copy">
-              <h3 id="speed-title">꾸며도 가볍게, <br>입력한 자리에서.</h3>
-              <p>문장을 바꿀 때마다 브라우저가 그 자리에서 글자를 만들어요. 이 페이지는 보이는 예문만 움직이고, 글꼴 파일을 만드는 코드는 받을 때 불러와요.</p>
-            </div>
-            <details data-compare-speed>
-              <summary>내 브라우저에서 반응 비교하기</summary>
-              <div class="pk-paces">
-                <figure><div data-speed="plain" aria-hidden="true"></div><figcaption>기본 글씨</figcaption></figure>
-                <figure><div data-speed="motion" aria-hidden="true"></div><figcaption data-speed-label>받침 색과 움직임</figcaption></figure>
-              </div>
-              <button class="pk-btn" type="button" data-benchmark>두 문장으로 비교</button>
-              <p role="status" data-speed-result></p>
-              <p>‘봄날의 꿈’과 ‘여름의 빛’을 번갈아 넣어 모양과 배치를 계산하는 시간을 각 12회 재고 가운데 값을 보여 줍니다. 새 파일을 읽거나 화면에 칠하는 시간은 빠져요. 기기와 실행 환경에 따라 달라져요.</p>
-            </details>
-          </section>
-
-          <section class="pk-hand">
-            <div class="k-wrap pk-pair">
-              <div class="pk-copy">
-                <span class="pk-label">내 손으로 한글 한 벌</span>
-                <h2>그릴수록 내 글씨를<br>닮아가요.</h2>
-                <p>가로선과 동그라미를 그리면 현대 한글 11,172자를 쓸 수 있어요. 여기에 내 손으로 기울여 쓴 ㅁ을 더하면 어떻게 될까요?</p>
-                <p>‘엄’의 받침과 ‘마’ 두 곳의 첫소리가 함께 바뀌어요. 원하는 자모나 글자를 한 자씩 더 그려 내 글씨에 가깝게 다듬으세요.</p>
-                <a class="pk-btn" href="./handwriting.html">손글씨로 글꼴 만들기 <span>→</span></a>
-              </div>
-              <div class="pk-art pk-note" data-letter>
-                <div class="pk-sheet">
-                  <div class="pk-tiles" aria-hidden="true"></div>
-                  <div class="pk-ink" role="img" aria-label="엄마 고마워. 직접 쓴 ㅁ이 세 곳에 쓰입니다."></div>
-                  <div class="pk-modes" role="group" aria-label="그린 모양 비교">
-                    <button type="button" data-letter-mode="two" aria-pressed="false">두 칸으로</button>
-                    <button type="button" data-letter-mode="three" aria-pressed="true">내 ㅁ 더하기</button>
+            <div class="pk-workbench">
+              <div class="pk-rule-play">
+                <div class="pk-rule-stage pk-art">
+                  <div class="pk-roles"><span>ㅁ　첫소리</span><span>ㅁ　받침</span></div>
+                  <div class="pk-heart" data-target="all"></div>
+                  <div class="pk-modes" role="group" aria-label="바꿀 부분">
+                    <button type="button" data-role="all" aria-pressed="true">모든 ㅁ</button>
+                    <button type="button" data-role="tail" aria-pressed="false">받침 ㅁ</button>
+                    <button type="button" data-role="move" aria-pressed="false">받침만 통통</button>
                   </div>
+                </div>
+                <div class="pk-rule-controls">
+                  <div class="pk-words" role="group" aria-label="예문과 내 문장 비교">
+                    <button type="button" data-word="마음" aria-pressed="true">마음</button>
+                    <button type="button" data-word="봄날" aria-pressed="false">봄날</button>
+                    <button type="button" data-word="바다" aria-pressed="false">바다</button>
+                    <button type="button" data-word-custom aria-pressed="false">내 문장</button>
+                  </div>
+                  <div class="pk-rule-links">
+                    <button type="button" class="pk-text-btn" data-go-input>문장 수정 ↑</button>
+                    <button type="button" class="pk-text-btn" data-copy-rule>원문 복사</button>
+                    <a class="pk-link" data-move-to-title href="./title.html">움직이는 제목 만들기 →</a>
+                  </div>
+                </div>
+                <p class="pk-reason" role="status"></p>
+              </div>
+
+              <div class="pk-code-box" id="live-code" tabindex="-1">
+                <details class="pk-code-panel" data-live-code-panel open>
+                  <summary>웹에 붙이는 코드 보기</summary>
+                  <div class="pk-code-inner">
+                    <div class="pk-code-bar">
+                      <strong>이 효과를 내 웹페이지에 붙이려면</strong>
+                      <span>HTML · CSS</span>
+                    </div>
+                    <pre class="pk-code-pre" tabindex="0"><code data-live-code></code></pre>
+                    <div class="pk-code-actions">
+                      <button type="button" class="pk-btn pk-btn-sm" data-copy-live-code>코드 복사</button>
+                      <a class="pk-code-link" href="./docs.html">개발 문서 →</a>
+                      <a class="pk-code-link" href="https://www.npmjs.com/package/@tty.link/font-kku" rel="noopener">npm ↗</a>
+                    </div>
+                    <p class="pk-code-note">기본 세벌식(sebul) 기준 예제예요. 위에서 만든 그림 자모 전체 코드는 아래 ‘글꼴 코드 복사’로 가져갈 수 있어요.</p>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div class="pk-dual" aria-label="폰꾸를 쓰는 두 가지 방법">
+              <article class="pk-dual-card">
+                <span class="pk-dual-num">01</span>
+                <div>
+                  <h3>내 글꼴 만들기</h3>
+                  <p>직접 그린 자모나 쓰던 글꼴로 시작해 웹에서 쓰고, 직접 그린 글꼴은 TTF·WOFF 파일로 받아 보세요.</p>
+                  <div class="pk-dual-links">
+                    <a href="./handwriting.html">손글씨로 시작 →</a>
+                    <a href="./font-studio.html#draw">글꼴 작업실 →</a>
+                  </div>
+                </div>
+              </article>
+              <article class="pk-dual-card">
+                <span class="pk-dual-num">02</span>
+                <div>
+                  <h3>내 웹사이트에 붙이기</h3>
+                  <p>HTML 태그 한 줄과 CSS·JavaScript로 글자 안의 모양과 움직임을 제어하세요. 코드는 MIT입니다.</p>
+                  <div class="pk-dual-links">
+                    <a href="./docs.html">개발 문서 →</a>
+                    <a href="./create.html">내 페이지에 적용 →</a>
+                    <a href="https://www.npmjs.com/package/@tty.link/font-kku" rel="noopener">npm ↗</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="pk-hand wh-next" aria-labelledby="font-download">
+            <div class="k-wrap pk-hand-grid">
+              <div class="pk-hand-side">
+                <div class="pk-copy">
+                  <span class="pk-label">내 손으로 한글 한 벌</span>
+                  <h2>그릴수록 내 글씨를<br>닮아가요.</h2>
+                  <p>가로선과 동그라미 두 칸을 그리면 현대 한글 11,172자를 쓸 수 있어요. 기울여 쓴 ㅁ을 한 칸 더하면 ‘엄’의 받침과 ‘마’ 두 곳의 첫소리가 함께 바뀌어요.</p>
+                </div>
+                <div class="pk-art pk-note" data-letter>
+                  <div class="pk-sheet">
+                    <div class="pk-tiles" aria-hidden="true"></div>
+                    <div class="pk-ink" role="img" aria-label="엄마 고마워. 직접 쓴 ㅁ이 세 곳에 쓰입니다."></div>
+                    <div class="pk-modes" role="group" aria-label="그린 모양 비교">
+                      <button type="button" data-letter-mode="two" aria-pressed="false">두 칸으로</button>
+                      <button type="button" data-letter-mode="three" aria-pressed="true">내 ㅁ 더하기</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="pk-hand-cta">
+                  <a class="pk-btn" href="./handwriting.html">손글씨로 글꼴 만들기 <span>→</span></a>
+                </div>
+              </div>
+
+              <div class="pk-download">
+                <span class="pk-label">웹과 문서에 쓰기</span>
+                <h3 id="font-download" tabindex="-1">지금 만든 글꼴을 파일로 받아요.</h3>
+                <div class="pk-export-source" role="group" aria-label="내려받을 글꼴 선택">
+                  <button type="button" data-export-source="stage" aria-pressed="true">위에서 체험한 글꼴</button>
+                  <button type="button" data-export-source="handwriting" aria-pressed="false">손글씨 견본</button>
+                </div>
+                <div class="pk-proof-title">
+                  <strong data-face-name></strong>
+                  <button type="button" data-go="try-font" data-edit-stage-text>문장 바꾸기 ↑</button>
+                </div>
+                <div class="pk-output"></div>
+                <div data-font-files></div>
+                <p class="pk-export-boundary">파일(TTF·WOFF)에는 한글의 단색 윤곽이 담겨요. 색·움직임과 기기 글꼴 디자인은 웹에서 사용하세요.</p>
+                <div class="pk-actions">
+                  <a class="wh-take wh-studio" href="./font-studio.html#draw">작업실에서 이어 그리기 ↗</a>
+                  <button type="button" class="wh-code">글꼴 코드 복사</button>
+                </div>
+                <small class="wh-problem" role="status"></small>
+                <div class="pk-file-links">
+                  <a href="./font-file.html" class="pk-file-guide">글꼴 파일 만들기 도구 →</a>
+                  <a href="./docs.html#make-font-file" class="pk-file-guide">지원 범위 살펴보기 →</a>
                 </div>
               </div>
             </div>
@@ -202,9 +265,9 @@
               <div class="pk-copy">
                 <span class="pk-label">지금 쓰는 글꼴의 자모부터</span>
                 <h3>같은 ㅂ으로, 다른 모양의 제목을.</h3>
-                <p>‘봄’에서는 ㅂ을 ㅗ 위에 넓게, ‘밤’에서는 ㅏ 옆에 길게 놓아요. 다음 호가 ‘봉선화 밭’이라면요? ‘봉’과 ‘밭’에서도 두 ㅂ이 각자 자리를 찾아갑니다.</p>
+                <p>‘봄’에서는 ㅂ을 ㅗ 위에 넓게, ‘밤’에서는 ㅏ 옆에 길게 놓아요. 다음 호가 ‘봉선화 밭’이라면 ‘봉’과 ‘밭’에서도 두 ㅂ이 각자 자리를 찾아갑니다.</p>
                 <label class="pk-journal-field">
-                  <span>내 문장으로 바꿔 보기</span>
+                  <span>다음 호 제목으로 바꿔 보기</span>
                   <input type="text" value="봉선화 밭" maxlength="80" aria-label="다음 호 제목" autocomplete="off" />
                 </label>
                 <a class="pk-btn" href="./device-font.html">기존 글꼴로 만들기 →</a>
@@ -222,10 +285,27 @@
               </div>
             </div>
             <div class="pk-paths">
-              <a href="./mix.html"><strong>여러 글꼴에서 골라요.</strong><span>글꼴마다 마음에 드는 자모와 글자를 골라 규칙대로 섞거나 무작위로 뽑아요. 마음에 든 조합은 다시 쓸 수 있어요.</span><b>글꼴 섞기 ↗</b></a>
-              <a href="./font-studio.html#draw"><strong>그림을 글꼴로 바꿔요.</strong><span>직접 그린 SVG나 자소판 이미지를 쓰고, 조립 방법과 배치까지 다듬어요.</span><b>글꼴 작업실 ↗</b></a>
-              <a href="./ai-font.html"><strong>AI와 첫 모양을 잡아요.</strong><span>원하는 느낌을 말로 적어 요청문을 만들고, AI가 그린 자모를 한 칸씩 검토해 고쳐요.</span><b>AI와 글꼴 만들기 ↗</b></a>
+              <a href="./mix.html"><strong>여러 글꼴에서 골라요.</strong><span>글꼴마다 마음에 드는 자모와 글자를 규칙대로 섞거나 무작위로 뽑아요.</span><b>글꼴 섞기 ↗</b></a>
+              <a href="./font-studio.html#draw"><strong>그림을 글꼴로 바꿔요.</strong><span>직접 그린 SVG나 자소판 이미지를 쓰고 조립과 배치까지 다듬어요.</span><b>글꼴 작업실 ↗</b></a>
+              <a href="./ai-font.html"><strong>AI와 첫 모양을 잡아요.</strong><span>원하는 느낌으로 요청문을 만들고 AI가 그린 자모를 한 칸씩 고쳐요.</span><b>AI와 글꼴 만들기 ↗</b></a>
             </div>
+          </section>
+
+          <section class="pk-speed k-wrap" aria-labelledby="speed-title">
+            <div class="pk-speed-copy">
+              <h3 id="speed-title">꾸며도 가볍게, 입력한 자리에서.</h3>
+              <p>문장을 바꿀 때마다 브라우저가 그 자리에서 글자를 조립해요. 보이는 예문만 움직이고, 글꼴 파일 생성기는 내려받을 때 불러옵니다. 제목과 짧은 문구에 알맞으며 복사하면 원문이 그대로 남아요.</p>
+            </div>
+            <details data-compare-speed>
+              <summary>내 브라우저에서 반응 비교하기</summary>
+              <div class="pk-paces">
+                <figure><div data-speed="plain" aria-hidden="true"></div><figcaption>기본 글씨</figcaption></figure>
+                <figure><div data-speed="motion" aria-hidden="true"></div><figcaption data-speed-label>받침 색과 움직임</figcaption></figure>
+              </div>
+              <button class="pk-btn" type="button" data-benchmark>두 문장으로 비교</button>
+              <p role="status" data-speed-result></p>
+              <p>‘봄날의 꿈’과 ‘여름의 빛’을 번갈아 넣어 모양과 배치를 계산하는 시간을 각 12회 재고 가운데 값을 보여 줍니다. 새 파일을 읽거나 화면에 칠하는 시간은 빠져요. 기기와 실행 환경에 따라 달라져요.</p>
+            </details>
           </section>
 
           <section class="pk-learn k-wrap">
@@ -239,28 +319,7 @@
               <a class="wh-feature" data-topic="export" href="./about.html">글꼴 파일 만들기</a>
             </nav>
           </section>
-        </div>
-        <section class="wh-next" aria-labelledby="font-download">
-          <div class="k-wrap pk-pair">
-            <div class="pk-copy">
-              <span class="pk-label">웹과 문서에 쓰기</span>
-              <h2 id="font-download" tabindex="-1">내 글꼴을<br>파일로 만들어요.</h2>
-              <p>직접 그린 글꼴은 <strong>TTF</strong>로 받아 문서에 쓰거나 <strong>WOFF</strong>로 웹에 올릴 수 있어요. 파일에는 한글의 단색 윤곽만 담겨요. 기기 글꼴로 만든 디자인은 웹에서만 쓸 수 있어요.</p>
-              <p>웹에서는 글꼴 코드로 색과 움직임을 더하고 원문도 그대로 복사할 수 있어요. 나중에 다시 고치려면 작업실에서 글꼴 묶음을 저장하세요.</p>
-              <div class="pk-actions">
-                <a class="wh-take wh-studio" href="./font-studio.html#draw">작업실에서 이어 그리기 ↗</a>
-                <button type="button" class="wh-code">글꼴 코드 복사</button>
-              </div>
-              <small class="wh-problem" role="status"></small>
-            </div>
-            <div class="pk-download">
-              <div class="pk-proof-title"><strong data-face-name></strong><button type="button" data-go="try-font">문장 바꾸기 ↑</button></div>
-              <div class="pk-output"></div>
-              <div data-font-files></div>
-              <a href="./font-file.html" class="pk-file-guide">글꼴 파일 만들기 도구 열기 →</a>
-              <a href="./docs.html#make-font-file" class="pk-file-guide">지원 범위 살펴보기 →</a>
-            </div>
-          </div>
+
           <div class="k-wrap pk-end">
             <div>
               <h2>폰꾸로 만든 도구와 작품</h2>
@@ -269,7 +328,7 @@
             </div>
             <button type="button" data-go="world-heading">맨 위로 ↑</button>
           </div>
-        </section>
+        </div>
       </template>
     </main>
 
@@ -301,14 +360,14 @@
         }
       })();
     </script>
-    <script src="./worlds/registry.js?v=20261215-2"></script>
-    <script src="./worlds/preview.js?v=20261215-2"></script>
+    <script src="./worlds/registry.js?v=20261220-1"></script>
+    <script src="./worlds/preview.js?v=20261220-1"></script>
     <script src="./worlds/catalog.js"></script>
-    <script src="./worlds/stage.js"></script>
+    <script src="./worlds/stage.js?v=20261220-1"></script>
     <script src="./device-letters.js"></script>
-    <script src="./worlds/film.js"></script>
-    <script src="./font-files.js?v=20261215-2"></script>
-    <script src="./worlds/product.js?v=20261215-2"></script>
-    <script src="./worlds/host.js?v=20261215-2"></script>
+    <script src="./worlds/film.js?v=20261220-1"></script>
+    <script src="./font-files.js?v=20261220-1"></script>
+    <script src="./worlds/product.js?v=20261220-1"></script>
+    <script src="./worlds/host.js?v=20261220-1"></script>
   </body>
 </html>

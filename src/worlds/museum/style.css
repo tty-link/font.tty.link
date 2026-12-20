@@ -25,11 +25,14 @@
 
 .wh-museum .wh-cover {
   --mark: #b2311d;
+  --cta-bg: #35271a;
+  --cta-ink: #fffaf0;
   color: #35271a;
   background: radial-gradient(ellipse at 82% 23%,#fffaf0,transparent 57%),#f2e8d5;
 }
-.wh-museum .wh-lead { order: 1; font-family: "AppleMyungjo", "Nanum Myeongjo", Batang, serif; }
-.wh-museum .wh-lead h1 { font-family: inherit; font-weight: 680; }
+.wh-museum .wh-lead { order: 1; }
+.wh-museum .wh-lead :is(h1, .wh-slogan) { font-family: "AppleMyungjo", "Nanum Myeongjo", Batang, serif; }
+.wh-museum .wh-lead h1 { font-weight: 680; }
 [data-film="museum"] { aspect-ratio: 1.15; }
 .letter-paper {
   position: absolute; inset: 10% 18% 9% 5%; background: #fffdf5; box-shadow: 0 20px 34px #57310e19, 0 2px 4px #57310e14;

@@ -31,7 +31,7 @@
 
   function asset(path) {
     if (urls.has(path)) return urls.get(path);
-    const css = path.endsWith(".css");
+    const css = /\.css(?:\?|$)/.test(path);
     const promise = new Promise((resolve, reject) => {
       const el = document.createElement(css ? "link" : "script");
       if (css) { el.rel = "stylesheet"; el.href = path; }
@@ -137,7 +137,7 @@
     }
     if (!active) return;
     if (active.input.value !== phrase) active.input.value = phrase;
-    active.setText();
+    active.setText(phrase, true);
   }
 
   function link(el, target) {
@@ -161,9 +161,8 @@
     main.append(document.getElementById("home-template").content.cloneNode(true));
     const find = selector => main.querySelector(selector);
     find(".wh-controls").hidden = find(".wh-recommend").hidden = !more;
-    find(".wh-swap").hidden = worlds.length < 3;
     find(".wh-current b").textContent = world.name;
-    find(".wh-number").textContent = [index + 1, worlds.length].map(i => String(i).padStart(2, "0")).join(" / ");
+    find(".wh-number").textContent = (index + 1) + "/" + worlds.length;
     find("[data-try-label]").textContent = world.name + "에서 직접 해 보기";
     find(".wh-story").textContent = world.intro || world.description;
     find(".wh-guide").href = about(world);
@@ -177,18 +176,6 @@
       };
     }
     find(".wh-options").addEventListener("toggle", restartClock);
-    let copyTimer;
-    find(".wh-copy-link").onclick = () => {
-      clearTimeout(copyTimer);
-      const url = address(world).href;
-      const note = find(".wh-copy-status");
-      const fallback = () => { note.textContent = "현재 세계 주소　" + url; };
-      if (!navigator.clipboard?.writeText) return fallback();
-      navigator.clipboard.writeText(url).then(() => {
-        note.textContent = world.name + " 주소를 복사했어요. 입력한 문장은 공유되지 않아요.";
-        copyTimer = setTimeout(() => { note.textContent = ""; }, 4200);
-      }, fallback);
-    };
     const input = find(".wh-input input");
     find(".wh-plain").onclick = e => FontKkuSite.copyText(input.value, e.currentTarget);
     let composing = false, displayed;
@@ -196,7 +183,7 @@
     input.addEventListener("compositionstart", () => { composing = true; });
     input.oninput = e => {
       if (active?.input !== input) return;
-      if (e.isComposing || composing) active.setText(input.value);
+      if (e.isComposing || composing) active.setText(input.value, true);
       else updateText(input.value);
     };
     input.addEventListener("compositionend", () => {
@@ -229,17 +216,12 @@
       rotation.querySelector("span").textContent = paused ? "재개" : "자동 " + label;
     }
     showPace();
-    let offset = 1;
     function recommend() {
-      const next = turn(offset);
+      const next = turn(1);
       link(find(".wh-portal"), next);
       find(".wh-portal b").textContent = next.name;
       previews.render(find(".wh-window"), next, next.teaser || next.story[0].sample);
     }
-    find(".wh-swap").onclick = () => {
-      offset = offset % (worlds.length - 1) + 1;
-      recommend();
-    };
 
     const product = WorldProduct.mount(main, restartClock);
     const scene = stage.mount(main, world, getState(world.id), design, product.onInk);
@@ -248,9 +230,11 @@
       find(".wh-visual").textContent = world.title || world.name;
       find(".wh-cover").classList.add("wh-static");
     }
+    const openCode = find("[data-open-code]");
+    if (openCode) openCode.onclick = () => product.openCode();
     return { world, main, scene, product, film, input, showPace,
       refreshPreviews() { if (more) recommend(); },
-      setText(value = phrase) {
+      setText(value = phrase, userEdit = false) {
         find(".wh-unsaved").hidden = !unsaved;
         // 취소하면 이전 문장으로 돌아가고, 확정 뒤 같은 input이 와도 한 번만 그린다.
         if (value === displayed) return;
@@ -259,9 +243,9 @@
         const short = FontKkuDemo.previewText(value);
         find(".wh-limit").hidden = value === short;
         scene.setText(short, value);
+        product.onPhrase(value, userEdit);
       },
       dispose() {
-        clearTimeout(copyTimer);
         film?.dispose();
         product.dispose();
         scene.dispose();
@@ -302,7 +286,7 @@
     try {
       const folder = "./worlds/" + world.id + "/";
       const [design] = await Promise.all([
-        previews.load(world), asset(folder + "style.css"), asset(previews.scriptPath(world, "main")),
+        previews.load(world), asset(folder + "style.css?v=20261220-1"), asset(previews.scriptPath(world, "main")),
         world.handwriting && asset("./handwriting-pad.js"),
         world.handwriting && asset("./handwriting-principles.js")
       ]);
@@ -317,7 +301,7 @@
       // 직접 쓴 문장은 세계를 바꿔도 유지한다. 그전에는 마지막 장면의 예문을 이어 쓴다.
       const value = edited ? phrase : candidate.film?.example ?? sample;
       candidate.input.value = value;
-      candidate.setText(value);
+      candidate.setText(value, false);
       // #worlds에서 새로고침할 때 기존 목록을 덮어쓰고 또 한 칸 쌓지 않는다.
       const resumeList = list && history.state?.worldCatalog && history.state.homeWorld === world.id;
       if (!resumeList && (mode !== "history" || history.state?.homeWorld !== world.id)) {
