@@ -34,6 +34,16 @@ def built(files):
 FILES = built({"index.html": b"<p>hi</p>", "lib/font-kku.js": b"// runtime", "CNAME": b"font.tty.link"})
 
 
+class DocumentPaths(unittest.TestCase):
+    def test_site_guide_links(self):
+        guide = "skills/font-kku-use/SKILL.md"
+        package = {"README.md": f"[guide]({guide})".encode(), guide: b"[setup](setup.md#start)",
+                   "skills/font-kku-use/setup.md": b"# Start"}
+        self.assertEqual(B.site_markdown("README.md", package["README.md"], package), b"[guide](skill/SKILL.md)")
+        self.assertEqual(B.site_markdown(guide, package[guide], package), package[guide])
+        old = b"[notes](docs/NOTES/example.md) [`fixture`](tests/fixtures/) `[sample](a)`"
+        self.assertEqual(B.site_markdown("README.md", old, package).decode(), "notes (설치판 미포함) `fixture` (설치판 미포함) `[sample](a)`")
+
 class OutputProtection(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -179,7 +189,8 @@ class WorldRegistry(unittest.TestCase):
         (self.src / "index.html").write_text('<script src="./worlds/registry.js"></script>')
         (self.src / "worlds.html").write_text("<ol><!-- WORLD_LINKS --></ol>")
         (self.worlds / "topics.json").write_bytes((ROOT / "src/worlds/topics.json").read_bytes())
-        self.package = {"package.json": json.dumps({"name": V.PACKAGE, "version": V.current_version(ROOT)}).encode()}
+        self.package = {"package.json": json.dumps({"name": V.PACKAGE, "version": V.current_version(ROOT)}).encode(),
+                        "skills/font-kku-use/SKILL.md": b"# Guide"}
 
     def build(self):
         with patch.object(B, "ROOT", self.root):

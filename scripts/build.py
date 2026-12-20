@@ -16,7 +16,7 @@ import re
 import shutil
 import tarfile
 from pathlib import Path, PurePosixPath
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://font.tty.link/"
@@ -48,7 +48,7 @@ SYLLABLE_COUNT = re.compile(r"(?<![\d,])(\d{2},?\d{3})\s*(?:자(?!모|판|리)|(
 
 def wanted(name: str) -> bool:
     path = PurePosixPath(name)
-    if name.startswith("docs/NOTES/") or name in {"MEMORY.md", "AGENTS.md", "CLAUDE.md"}:
+    if name.startswith(("docs/NOTES/", "docs/REVIEW/")) or name in {"MEMORY.md", "AGENTS.md", "CLAUDE.md"}:
         return False
     return (path.parts[0] in PUBLIC_DIRS or name in PUBLIC_FILES or
             name.startswith("tests/baselines/") or
@@ -285,8 +285,44 @@ def source_paths(folder: Path, drafts: set[Path]):
             yield path
 
 
+def site_markdown(name: str, data: bytes, package: dict[str, bytes]) -> bytes:
+    """Keep examples verbatim. Resolve links against the packaged files, then the site layout."""
+    def rewrite(match: re.Match[str]) -> str:
+        label, ref = match.groups()
+        url = urlsplit(ref)
+        if not url.path or url.scheme or url.netloc or url.path.startswith("/"):
+            return match[0]
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path)))
+        if target not in package and not any(p.startswith(target + "/") for p in package):
+            # Previously published guides also reference development-only material.
+            return label + " (설치판 미포함)"
+        if lib_target(target) == "lib/" + target and lib_target(name) == "lib/" + name:
+            return match[0]
+        dest = posixpath.relpath(lib_target(target), posixpath.dirname(lib_target(name)))
+        return f"[{label}]({url._replace(path=dest).geturl()})"
+
+    lines = []
+    fence = None
+    for line in data.decode().splitlines(keepends=True):
+        marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if marker:
+            char = marker[1][0]
+            fence = None if fence == char else fence or char
+        elif not fence:
+            line = re.sub(r"`[^`]*`|\[([^\]]+)\]\(([^\s)]+)\)",
+                          lambda m: rewrite(m) if m[1] is not None else m[0], line)
+
+        lines.append(line)
+    return "".join(lines).encode()
+
+
 def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_verified: bool = False) -> dict[str, bytes]:
-    files = {lib_target(name): data for name, data in package.items()}
+    files = {}
+    for name, data in package.items():
+        # 설치 폴더의 사용 설명서는 사이트에서 기존 /lib/skill/ 주소로 열린다.
+        if name.endswith(".md"):
+            data = site_markdown(name, data, package)
+        files[lib_target(name)] = data
     registry, drafts = world_registry(ROOT / "src" / "worlds")
     for path in source_paths(ROOT / "src", drafts):
         name = path.relative_to(ROOT / "src").as_posix()
@@ -337,9 +373,6 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
     files["README.md"] = files["AGENTS.md"] = NOTICE.encode()
     files["CLAUDE.md"] = b"@AGENTS.md\n"
     files[".gitignore"] = b".DS_Store\n.cloudflare/\n.claude/\n"
-    problems = check(files, package, site_url)
-    if problems:
-        raise ValueError("broken links:\n  " + "\n  ".join(problems))
     meta = json.loads(package["package.json"])
     manifest = {"builder": "font.tty.link/source-v1", "name": meta["name"], "version": meta["version"],
                 "built": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
@@ -348,6 +381,9 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
                 "skill": site_url + "lib/skill/SKILL.md",
                 "sha256": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())}}
     files[MANIFEST] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    problems = check(files, package, site_url)
+    if problems:
+        raise ValueError("broken links:\n  " + "\n  ".join(problems))
     return files
 
 

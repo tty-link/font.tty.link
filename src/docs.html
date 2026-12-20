@@ -81,6 +81,12 @@
           이 문서는 붙이는 법부터 글꼴 모양·재료 고르기, 페이지 CSS로 꾸미기, 움직임, 평문 모드, 글꼴 만들기, JavaScript API까지 한 페이지에
           모았습니다. 고를 것에는 모두 기본값이 있습니다 — 간단하게 시작하고, 원하면 세세하게 고칩니다. 이 페이지의 제목도 모두 폰꾸로, 글꼴을 밝히지 않은 기본 세벌식으로 그렸습니다. 앞 판에서 올라왔다면 <a href="#start-version">판마다 바뀐 것</a>부터 봅니다. 처음 보는 말은 <a href="#terms">용어</a>에서 찾습니다.
         </p>
+        <p>이 화면의 버전은 사이트를 만들 때 사용한 패키지 판입니다. 사이트 화면은 별도로 바뀔 수 있습니다.
+          <a href="lib/build.json">빌드 기록</a>과 설치한 패키지의 <code>package.json</code>에서 판을 비교하세요.
+          설치판에서는 함께 받은 <code>README.md</code>와 예제를 먼저 보세요.</p>
+        <p><a href="about.html">폰꾸의 원리</a> · <a href="worlds.html">전체 도입부</a> · <a href="fonts.html">사용할 글꼴</a> ·
+          <a href="apps.html">도구 모음</a> · <a href="lib/skill/SKILL.md">AI 제작 안내</a></p>
+        <p>여기서는 화면과 사용법을 확인할 수 있습니다. 내부 구현의 채택 근거, 개발 계획과 글꼴 판독 대기는 화면만으로 확인할 수 없습니다.</p>
         <ul class="d-quick">
           <li><a href="#start"><span>1</span>한 줄로 붙이기</a></li>
           <li><a href="#fonts"><span>2</span>글꼴 고르기</a></li>
@@ -280,7 +286,8 @@ FontKku.upgrade(note);</code></pre>
           <div class="k-code-bar"><span>터미널</span><button type="button" data-copy="#c-exact">복사</button></div>
           <pre id="c-exact"><code>npm install --save-exact @tty.link/font-kku@0.1.6</code></pre>
         </div>
-        <p>이전 동작을 유지하려면 CDN 주소와 설치 버전을 <code>@0.1.4</code>로 고정하세요. <span data-fk-version>0.1.6</span>의 주요 변경은 다음과 같습니다.</p>
+        <p>같은 모양을 유지하려면 사용하던 판과 원본을 보관하세요. 0.1.6에서 작업실에 자모 사용처와 나누기 비교, 특징 편집이 추가됐습니다. 새로 내보낸 손글씨와 일부 자소판·벡터 글꼴은 윤곽 좌표가 달라질 수 있습니다. 이전 출력이 필요하면 0.1.5에 고정하세요.</p>
+        <p>0.1.5의 주요 변경은 다음과 같습니다.</p>
         <ul>
           <li><code>font="auto"</code>를 쓰면 글꼴을 비운 것과 같이 기본 세벌식으로 그립니다. <code>font="sebul"</code>은 계속 네모꼴입니다.</li>
           <li>화면에서 떼어 둔 글자를 다시 붙이면 그동안 바꾼 그림 세트를 반영합니다. <a href="#api-fonts">글꼴 CSS</a>를 받는 중에 링크를 지우거나 바꾸면 요청이 취소되고 다시 시도할 수 있습니다.</li>
@@ -2511,6 +2518,10 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
           그대로 둡니다. 코드 이름까지 담은 전체 목록은 <a href="lib/docs/GLOSSARY.md">용어집</a>에 있습니다.
         </p>
 
+        <p>
+          <strong>원천</strong>은 자모 모양을 가져오는 곳입니다. <strong>원천 선택</strong>으로 역할·자모·조각마다 원천을 달리한 <strong>혼합 디자인</strong>은 웹과 작업실의 선택 실험입니다.
+          <strong>자소판 칸 가져오기</strong>는 경계를 확인한 칸을 빌려 씁니다. <strong>동적 생성기</strong>는 자모를 그릴 때 도형을 만드는 함수로 이 설치판에는 없습니다. 혼합 디자인은 글꼴 파일로 내보낼 수 없습니다.
+        </p>
         <p>
           <strong>쓰는 계약</strong>은 페이지에서 쓸 때 이름과 뜻이 유지되는 기능입니다. <strong>제작 계약</strong>은 글꼴을 만들 때 같은 글꼴 계약 판 안에서 유지되는 기능입니다.
           <strong>내부</strong> 값은 예고 없이 바뀔 수 있습니다. <strong>실험</strong>은 이름과 형식이 바뀔 수 있다는 표시이고, <strong>폐기 예고</strong>는 호환을 위해 남긴 옛 이름입니다.

@@ -180,6 +180,23 @@ def test_studio_embed_example_and_svg_reopen(page, browser, server_url):
         fresh.close()
 
 
+def test_docs_build_and_guides(page, server_url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(urljoin(server_url, "docs.html"))
+    header = page.locator(".d-intro")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(header).to_contain_text("글꼴 판독 대기")
+    for rel in ("lib/build.json", "lib/skill/SKILL.md", "about.html", "worlds.html", "fonts.html", "apps.html"):
+        link = header.locator(f'a[href="{rel}"]')
+        expect(link).to_be_visible()
+        response = page.request.get(urljoin(page.url, link.get_attribute("href")))
+        assert response.ok, rel
+        if rel == "lib/build.json":
+            assert response.json()["version"] == header.locator("[data-fk-version]").inner_text()
+        elif rel.endswith(".md"):
+            assert "font-kku" in response.text()
+
+
 def test_docs_export_example_runs_alone(page, server_url):
     # CDN 요청은 이 빌드에 쓰인 패키지로만 응답한다. 문서의 예제 코드는 그대로 연다.
     page.goto(urljoin(server_url, "docs.html"))
