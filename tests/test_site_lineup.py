@@ -318,6 +318,9 @@ def test_intro_studio_and_copy(page, server_url):
         assert parse_qs(urlsplit(page.url).query) == {"page": ["sheet" if font in MAKING else "edit"], "font": [font]}
         assert frame.locator("[data-studio-preview-root] [data-studio-host]").evaluate(RENDER) == expected
         assert load_copy(page, server_url, code, runtime).evaluate(RENDER) == expected
+        # 같은 탭에서 다음 글꼴로 넘어가기 전에 이전 작업실과 SVG 문서를 수거할 기회를 준다.
+        # 저장 상태와 이동 기록은 유지하고, 실제 수거 여부를 통과 조건으로 쓰지 않는다.
+        page.request_gc()
 
 
 def test_texture_and_monochrome_copy(page, server_url):

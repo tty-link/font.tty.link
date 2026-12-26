@@ -98,12 +98,12 @@ python3 -m http.server 8494 --bind 127.0.0.1 --directory dist
 
 ### 갤러리에서 작업 이어가기
 
-`showcase.html`의 작품 22개는 쓰임·글꼴·검색어와 ‘직접 입력’, ‘인쇄용’을 함께 써서 찾는다. 목록의 작은 미리보기는 화면 가까이 왔을 때 열고 멀어지면 잠시 뒤에 닫는다. 크게 연 작품은 별도 문서에서 입력을 받는다. 뒤로 가면 검색 조건과 열었던 작품을 복원한다.
+`showcase.html`의 작품 22개는 쓰임·글꼴·검색어와 ‘직접 입력’, ‘인쇄용’을 함께 써서 찾는다. 목록의 작은 미리보기는 화면 가까이 왔을 때 열고 멀어지면 잠시 뒤에 닫는다. 크게 연 작품은 별도 문서에서 입력을 받는다. 고쳐 쓰기에서 뒤로 가면 검색 조건과 작품 카드의 위치가 복원된다. 크게 보기에서 입력한 내용은 남지 않는다.
 
 - **원본 HTML**을 복사하거나 받으면 처음 예제가 열린다. 바꾼 내용을 옮기려면 작품에서 **함께 가져가기**를 켜고 같은 탭에서 글꼴을 바꾼다. HTTP로 연 페이지에서 `src/showcase-inputs.js`가 지정한 10개 작품의 칸만 한 번 전달한다. 신청서와 연락처, 그림판은 제외한다. 탭 저장 공간이 없으면 복사를 안내한다.
 - 글꼴을 바꿀 때 **함께 저장**을 켜면 그 값이 복사하거나 받은 HTML에도 들어간다. 파일을 건네기 전에 이름과 문장을 확인한다. 선택을 풀거나 작품을 바꾸거나 새로고침하면 원래 문장으로 돌아간다. 공유 주소로는 입력값을 넘기지 않는다.
 - **이번 주 메뉴**에서 이름과 가격을 바꿔 HTML로 받아 다시 고친다. **이름표**에서 두벌식으로 입력해 전광판으로 보낼 수 있다. 이때 전광판 주소에는 보낸 글이 들어간다. **낭독회 입장권**은 그림을 바꾼 뒤에도 직결식과 세벌식의 ㄱ을 겹쳐 본다.
-- **축제 길 안내**는 출발지와 도착지를 맞바꾼다. `noseondo`와 `golmok`을 모두 갖춘 패키지에서 두 글꼴을 쓰고, 공개판 0.1.7에서는 `gothic`과 `pilgi`를 쓴다. 해당 빌드의 작품 목록과 HTML을 함께 바꾼다.
+- **축제 길 안내**에서 야시장과 별 관측소의 위치를 맞바꾼다. 고쳐 쓸 때 두 글꼴을 같은 그림으로 바꾸면 글꼴에 따른 폭의 차이가 사라진다. 한 글꼴만 바꾸거나 원본에서 비교한다. `noseondo`와 `golmok`을 모두 갖춘 패키지에서 두 글꼴을 쓰고, 공개판 0.1.7에서는 `gothic`과 `pilgi`를 쓴다. 해당 빌드의 작품 목록과 HTML을 함께 바꾼다.
 
 ### 새 소개 방식 추가
 
@@ -132,12 +132,18 @@ python3 -m http.server 8494 --bind 127.0.0.1 --directory dist
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m playwright install chromium
+npm install --ignore-scripts
+npm run build
 npm test
 npm run check
 FONT_KKU_JOBS=1 .venv/bin/python -m pytest tests/test_site_*.py -q -n 1
 ```
 
 먼저 패키지로 `dist/`를 빌드한다. Node 콘텐츠 시험도 기본적으로 `dist/lib/`의 런타임을 쓰며 `FONT_KKU_PACKAGE_DIR`로 설치·추출 패키지 위치를 지정할 수 있다. 빌드 보호 시험은 Python 표준 라이브러리만으로 `python3 -m unittest discover -s tests -p 'test_build.py'`를 실행할 수 있다. 문구 시험(`test_copy.py`)은 용어집이 바꾼 옛 이름이 '예전 이름' 줄 밖에 다시 나오지 않는지, 머리 도장과 페이지 제목이 글꼴을 비워 기본 세벌식으로 그리는지 본다. 특정 화면은 pytest `-k`로 좁혀 실행한다. `tests/test_site_reusable.py`는 원본과 사본의 실제 배치, 메뉴 재편집, 입력값 복원과 인쇄 범위를 확인한다. `tests/test_site_lineup.py`는 글꼴 비교와 복사 코드를 검사한다. 외부 주소를 쓰는 사본은 요청한 판과 경로를 확인하고 시험할 패키지에서 파일을 돌려준다. `FONT_KKU_SITE_DIST`로 빌드 위치를 바꿀 수 있다.
+
+세 엔진을 모두 확인할 때는 `.venv/bin/python -m playwright install chromium firefox webkit`으로 준비한다. 위 pytest 명령 앞에 `FONT_KKU_REQUIRE_ENGINES=1`을 붙이면 빠진 엔진이 있을 때 실패한다. 다른 빌드를 시험할 때는 `FONT_KKU_SITE_DIST`에 빌드 출력 폴더를, Node 시험의 `FONT_KKU_PACKAGE_DIR`에 그 안의 `lib` 폴더를 지정한다.
+
+브라우저 시험은 한 번에 한 항목을 실행한다. 일꾼 수는 브라우저가 쓰는 CPU 코어 수와 다르다. 여러 글꼴을 한 탭에서 고르고 작업실과 복사한 HTML까지 확인하는 시험은 한 글꼴이 끝날 때마다 브라우저에 쓰지 않는 문서의 수거를 요청한다. 탭을 닫거나 저장소를 지우지 않는다.
 
 전후 화면 검수는 `scripts/site_preview_check.py`가 맡는다. 공개 사이트에 접속하는 선택형 점검이므로 오프라인 시험과 별도로 실행한다. Chromium·WebKit·Firefox와 Pillow가 필요하다. 덜 그려진 바탕 요소를 셀 때 원문(`data-source`)이 빈 것(원고지 빈칸 등)은 그릴 글자가 없으므로 세지 않는다. 훑어 내리는 동안 열리지 않은 지연 iframe(사례·소개의 미리보기)은 하나씩 화면에 데려와 열고, 끝내 열리지 않으면 실패로 본다. 이 두 판정식은 `tests/preview_check.test.js`가 지킨다.
 
