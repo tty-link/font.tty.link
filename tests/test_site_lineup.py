@@ -226,6 +226,49 @@ def test_long_list_keeps_selection_focus_print_and_latest_input(page, server_url
     assert page.locator(".fp-stage > span").evaluate_all("es => es.every(h => h.dataset.source === '마지막 원문')")
 
 
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_comparison_browser_back_consistency(request, server_url, engine):
+    page = request.getfixturevalue(engine).new_page(viewport={"width": 360, "height": 800})
+    try:
+        clipboard(page)
+        page.goto(server_url.replace("index.html", "fonts.html?font=sebul"))
+        page.fill("[data-picks-text]", PHRASE)
+        page.click("[data-picks-preset=pair]")
+        page.select_option("[data-picks-duo]", "geumbak,glitch")
+        page.select_option("[data-picks-look]", "inju")
+        page.locator("[data-picks-size]").press("End")
+        page.check("[data-pick-id=glitch] input")
+        assert urlsplit(page.url).query == "font=glitch"
+        page.goto(server_url.replace("index.html", "examples/weekly-menu.html"))
+        page.go_back()
+        expect(page.locator("[data-pick-id=glitch] input")).to_be_checked()
+        assert ids(page) == ["geumbak", "glitch"]
+        expect(page.locator("[data-picks-look]")).to_have_value("inju")
+        expect(page.locator("[data-picks-size]")).to_have_value("112")
+        expect(page.locator("[data-picks-output]")).to_have_text("112px")
+        host = page.locator(".is-picked .fp-stage > .font-kku").first
+        expect(host).to_have_attribute("data-size", "112")
+        expect(host).to_have_attribute("data-source", PHRASE)
+        page.click("[data-picks-copy]")
+        code = page.evaluate("window.copied")
+        assert 'font="glitch"' in code and 'size="112"' in code and 'class="kku-look-inju"' in code
+    finally:
+        page.close()
+
+
+def test_all_fonts_load_for_print_without_scrolling(page, server_url):
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(server_url.replace("index.html", "fonts.html"))
+    page.click("[data-picks-preset=all]")
+    ready = """() => [...document.querySelectorAll('.fp-stage > span')]
+      .every(h => h.dataset.source && FontKku.fontInfo(h)?.loaded)"""
+    page.wait_for_function(ready, timeout=12000)
+    assert page.locator(".fp-stage").last.evaluate("e => e.getBoundingClientRect().top > innerHeight")
+    page.emulate_media(media="print")
+    assert page.evaluate(ready)
+    assert len(ids(page)) == 1 + page.evaluate("Object.keys(FontKkuThemes.fonts).length") + len(SHORTCUTS)
+
+
 def test_shortcut_below_the_fold_opens_without_scroll(page, server_url):
     # 화면이 작고 맨 아래에 있는 견본도 주소로 고르면 즉시 들어와야 한다.
     page.set_viewport_size({"width": 335, "height": 410})

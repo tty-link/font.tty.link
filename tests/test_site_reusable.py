@@ -211,6 +211,18 @@ def test_name_tag_keyboard_and_sign(page, server_url):
         sign.close()
 
 
+def test_poetry_overlay_keeps_a_second_cue_in_forced_colors(page, server_url):
+    page.emulate_media(forced_colors="active")
+    page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
+    page.click("#overlay")
+    for name, style in [("typewriter", "solid"), ("sebeol", "dashed")]:
+        assert page.locator("#" + name + " [part~=choseong]").evaluate_all(
+            "js => js.map(j => getComputedStyle(j).outlineStyle)"
+        ) == [style] * 4
+    assert page.locator(".legend b").evaluate_all(
+        "es => es.map(e => getComputedStyle(e).borderBottomStyle)") == ["solid", "dashed"]
+
+
 def test_poetry_typewriter_and_route_swap(page, server_url):
     page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
     for selector, layout in [("#typewriter", "sebul-fixed-v1"), ("#sebeol", "sebul-cases-v1")]:

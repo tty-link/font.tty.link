@@ -70,6 +70,16 @@
       .seal { font-size: .85em; }
       #overlay { margin-left: 0; }
     }
+    @media (forced-colors: active) {
+      .layered > * { mix-blend-mode: normal; }
+      #samples.layered [part~="glyph"] { outline: none; }
+      #samples.layered #typewriter [part~="choseong"] { outline: 1px solid CanvasText; outline-offset: 1px; }
+      #samples.layered #sebeol [part~="choseong"] { outline: 1px dashed CanvasText; outline-offset: 3px; }
+      .layered + .legend .fixed { border-bottom: 2px solid; }
+      .layered + .legend .cases { border-bottom: 2px dashed; }
+      .layered + .legend .fixed::after { content: " (실선)"; }
+      .layered + .legend .cases::after { content: " (점선)"; }
+    }
     @media print {
       body { background: white; }
       main { padding: 0; }

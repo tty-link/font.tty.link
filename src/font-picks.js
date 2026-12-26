@@ -84,6 +84,19 @@
         .map(function (item) { return item.id; });
     }
 
+    // 직접 고른 견본과 모두 펼친 목록은 화면 밖에서도 인쇄할 수 있어야 한다.
+    function ensureFont(sheet) {
+      if (sheet.id !== "auto" && !window.FontKku.fontInfo(sheet.host)?.loaded) {
+        var host = sheet.host;
+        var href = new URL("lib/profiles/" + sheet.id + ".css", location.href);
+        window.FontKku.loadFont(href.href).catch(function () {
+          if (host.isConnected && sheet.host === host && !window.FontKku.fontInfo(host)?.loaded) {
+            sheet.node.querySelector(".fp-use").textContent = "글꼴을 불러오지 못했습니다.";
+          }
+        });
+      }
+    }
+
     function choose(sheet) {
       selected = sheet;
       find("foot").hidden = !sheet;
@@ -94,16 +107,7 @@
         item.radio.checked = item === sheet;
         item.node.classList.toggle("is-picked", item === sheet);
       });
-      // 주소로 고른 글꼴은 화면 밖에 있어도 받아 둔다. 나머지 견본은 런타임이 보이는 순서대로 받는다.
-      if (sheet.id !== "auto" && !window.FontKku.fontInfo(sheet.host)?.loaded) {
-        var host = sheet.host;
-        var href = new URL("lib/profiles/" + sheet.id + ".css", location.href);
-        window.FontKku.loadFont(href.href).catch(function () {
-          if (host.isConnected && sheet.host === host && !window.FontKku.fontInfo(host)?.loaded) {
-            sheet.node.querySelector(".fp-use").textContent = "글꼴을 불러오지 못했습니다.";
-          }
-        });
-      }
+      ensureFont(sheet);
       var making = presets.making.includes(sheet.id);
       var query = new URLSearchParams({ page: making ? "sheet" : "edit", font: sheet.id });
       find("studio").href = "./font-studio.html?" + query.toString();
@@ -122,9 +126,13 @@
       var url = new URL(location.href);
       url.searchParams.set("font", selected.id);
       if (url.hash && byId.has(names.canonical(url.hash.slice(1)))) url.hash = "";
-      if (url.href !== location.href) {
-        try { history.replaceState(history.state, "", url); } catch (_) { /* 로컬 파일에서도 선택은 유지한다. */ }
-      }
+      // 뒤로 돌아왔을 때도 크기, 칠, 고른 쌍을 같이 복원한다. 개인 문장과 검색어는 담지 않는다.
+      var view = {
+        font: selected.id, preset: preset, size: selected.host.dataset.size, mono: selected.mono, look: selected.look,
+        ids: selected.select ? sheets.map(function (item) { return item.id; }) : null
+      };
+      try { history.replaceState(Object.assign({}, history.state, { fontComparison: view }), "", url); }
+      catch (_) { /* 로컬 파일에서도 현재 화면의 선택은 유지한다. */ }
     }
 
     function note(font, id) {
@@ -165,6 +173,7 @@
       sheet.ink = sheet.look ? "" : sheet.mono ? window.FontKkuThemes.tones.light.ink : themes.inkFor(id, sheet.tone);
       var stage = sheet.node.querySelector(".fp-stage");
       stage.dataset.tone = sheet.tone;
+      if (!pair.hidden) stage.style.backgroundColor = window.FontKkuThemes.tones[sheet.tone].background;
       function sample(text) {
         var host = document.createElement("span");
         host.className = defer ? "fp-wait" : "font-kku";
@@ -186,22 +195,27 @@
       stage.replaceChildren(...sheet.samples);
     }
 
-    // 긴 목록의 이름·라디오와 원문은 한 번에 놓는다. 첫 두 줄과 고른 글꼴부터 찍고
+    // 긴 목록의 이름·라디오와 원문은 한 번에 놓는다. 첫 여덟 장과 고른 글꼴부터 찍고
     // 나머지는 한 번에 네 장씩 만든다. 검색이 바뀌면 이전 대기열을 버린다.
-    var frame, waiting = [];
+    var frame, waiting = [], shownSearch = "";
     function prepare(sheet) { return sheet.host.classList.replace("fp-wait", "font-kku"); }
     function finish(sheet) {
       if (prepare(sheet)) window.FontKku.upgrade(sheet.host);
     }
     function drawNext() {
-      if (waiting.splice(0, 4).map(prepare).some(Boolean)) window.FontKku.upgradeAll(list);
+      var batch = waiting.splice(0, 4);
+      var prepared = batch.filter(prepare);
+      if (prepared.length) window.FontKku.upgradeAll(list);
+      batch.forEach(ensureFont);
       if (waiting.length) frame = requestAnimationFrame(drawNext);
     }
     window.addEventListener("beforeprint", function () {
       if (!waiting.length) return;
       cancelAnimationFrame(frame);
-      waiting.splice(0).forEach(prepare);
+      var rest = waiting.splice(0);
+      rest.forEach(prepare);
       window.FontKku.upgradeAll(list);
+      rest.forEach(ensureFont);
     });
 
     // 세 장을 직접 바꿔 보던 선택기는 모양별·획별에 남긴다. 긴 목록에서는 라디오 한 묶음만 순회한다.
@@ -235,6 +249,7 @@
     }
 
     function show(preferred) {
+      shownSearch = search.value;
       var query = normalized(search.value);
       cancelAnimationFrame(frame);
       waiting = [];
@@ -278,7 +293,12 @@
       list.replaceChildren(...sheets.map(function (sheet) { return sheet.node; }));
       window.FontKku.upgradeAll(list);
       choose(sheets.find(function (sheet) { return sheet.id === preferred; }) || sheets[0]);
-      if (waiting.length) frame = requestAnimationFrame(function () { frame = requestAnimationFrame(drawNext); });
+      if (waiting.length) {
+        frame = requestAnimationFrame(function () {
+          sheets.slice(0, 8).forEach(ensureFont);
+          frame = requestAnimationFrame(drawNext);
+        });
+      } else if (preset === "all" || !pair.hidden) sheets.forEach(ensureFont);
     }
 
     function write() {
@@ -380,8 +400,12 @@
         (selected ? selected.radio : find("clear")).focus();
       }
     });
-    mono.addEventListener("change", function () { show(selected.id); });
-    look.addEventListener("change", function () { show(selected.id); });
+    function repaint() {
+      show(selected.id);
+      rememberChoice();
+    }
+    mono.addEventListener("change", repaint);
+    look.addEventListener("change", repaint);
     duo.addEventListener("change", function () {
       if (!duo.value) {
         sheets[0].select.focus();
@@ -394,6 +418,7 @@
     recommend.addEventListener("click", function () {
       size.value = String(selected.font.sampleSize || 64);
       size.dispatchEvent(new Event("input"));
+      rememberChoice();
     });
     function updateSize() {
       var cssSize = size.value + "px";
@@ -406,15 +431,52 @@
         sheet.samples.forEach(function (host) { host.dataset.size = size.value; });
       });
     });
+    size.addEventListener("change", rememberChoice);
     find("copy").addEventListener("click", function () {
-      window.FontKkuSite.copyText(snippet(selected.font, phrase, selected.ink, size.value, selected.tone, selected.mono, selected.look), this);
+      window.FontKkuSite.copyText(snippet(selected.font, phrase, selected.ink, selected.host.dataset.size, selected.tone, selected.mono, selected.look), this);
     });
     if (window.matchMedia("(max-width: 720px)").matches) size.value = "32";
     updateSize();
     initDeviceComparison(input);
     // 주소로 바로 온 사람에게 대표 견본을 한 번 그렸다 지우면, 쓰지 않을 글꼴 파일까지 받아 버린다.
+    var back = history.state?.fontComparison;
+    if (back && !location.hash && byId.has(back.font) && back.font === new URLSearchParams(location.search).get("font") &&
+        Object.prototype.hasOwnProperty.call(presets, back.preset)) {
+      var manual = ["pair", "shapes", "strokes"].includes(back.preset);
+      if (manual && Array.isArray(back.ids) && back.ids.length === presets[back.preset].length &&
+          back.ids.every(function (id) { return byId.has(id); }) && back.ids.includes(back.font)) {
+        presets[back.preset] = back.ids;
+      }
+      if (presets[back.preset].includes(back.font)) {
+        preset = back.preset;
+        size.min = preset === "pair" ? "16" : "24";
+        size.max = preset === "pair" ? "112" : "80";
+        size.value = back.size;
+        mono.checked = back.mono;
+        look.value = back.look === "inju" ? "inju" : "";
+        show(back.font);
+      }
+    }
     reveal();
     if (!selected) show();
+
+    // 브라우저가 폼의 순번만 보고 복원한 값은 지금 고른 글꼴과 다를 수 있다.
+    window.addEventListener("pageshow", function () {
+      requestAnimationFrame(function () {
+        search.value = shownSearch;
+        if (readText() !== phrase) write();
+        if (!selected) return;
+        size.value = selected.host.dataset.size;
+        updateSize();
+        if (!mono.parentElement.hidden) mono.checked = selected.mono;
+        if (!pair.hidden) look.value = selected.look;
+        sheets.forEach(function (sheet) {
+          if (sheet.select) sheet.select.value = sheet.id;
+          sheet.radio.checked = sheet === selected;
+        });
+        describePair();
+      });
+    });
     window.addEventListener("hashchange", function () {
       if (location.hash && byId.has(names.canonical(location.hash.slice(1)))) reveal();
     });
