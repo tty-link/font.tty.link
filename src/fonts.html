@@ -158,6 +158,7 @@
           <div class="fp-filters">
             <div class="fp-presets" role="group" aria-label="비교할 글꼴 묶음">
               <button type="button" data-picks-preset="fonts" aria-pressed="true">대표 글꼴</button>
+              <button type="button" data-picks-preset="pair" aria-pressed="false">두 글꼴 비교</button>
               <button type="button" data-picks-preset="sebeol" aria-pressed="false">세벌 비교</button>
               <button type="button" data-picks-preset="texture" aria-pressed="false">질감</button>
               <button type="button" data-picks-preset="making" aria-pressed="false">직접 만들기</button>
@@ -168,6 +169,17 @@
               <button type="button" data-picks-preset="all" aria-pressed="false">모두 보기</button>
             </div>
             <label class="fp-mono" hidden><input type="checkbox" data-picks-mono /> 같은 색으로 보기</label>
+          </div>
+          <div class="fp-pair" data-picks-pair hidden>
+            <div class="fp-pair-tools">
+              <label>비교할 짝 <select data-picks-duo><option value="">아래에서 직접 선택</option></select></label>
+              <label>꾸밈 <select data-picks-look>
+                <option value="">각자 원래 꾸밈</option>
+                <option value="inju">둘 다 인주 한 색</option>
+              </select></label>
+              <button type="button" data-picks-recommend>크기 맞추기</button>
+            </div>
+            <p>첫 줄은 내 문장입니다. 아래 두 줄에서 ㅇ과 ㅁ이 없을 때와 많을 때를 비교하세요. 코드는 선택한 꾸밈과 내 문장만 담습니다.</p>
           </div>
           <div class="fp-results" data-picks-results hidden>
             <span role="status" data-picks-status></span>
@@ -572,6 +584,7 @@
             name: window.FontKkuFontNames.entry(id)?.exportName || T.looks[theme.look].name,
             displayName: window.FontKkuFontNames.name(id),
             base: theme.font,
+            originalLook: T.looks[theme.look].name,
             paint: T.looks[theme.look].hollow ? "hollow" : "fill",
             glow: id === "neon",
             alpha: id === "riso" ? "e0" : "",
@@ -612,6 +625,7 @@
             tone: tone === "light" ? "" : tone,
             toneLabel: tone === "light" ? "밝은 바탕" : T.tones[tone].name,
             use: font.use,
+            sampleSize: font.sampleSize,
             desc: font.desc,
             stroke: font.stroke,
             texture: font.texture || "",
@@ -670,7 +684,7 @@
           return id ? ' font="' + id + '"' : "";
         }
 
-        function snippet(font, text, ink, previewSize, tone, mono) {
+        function snippet(font, text, ink, previewSize, tone, mono, look) {
           // 비교 견본은 글자마다 줄을 바꾸고 선택한 바탕과 한 색까지 보낸다. 시험대의 씨앗과는 독립이다.
           var attrs = previewSize ? ' wrap-unit="glyph"' : window.FontKkuLab.attrs(font);
           var style = ink ? ' style="color: ' + escapeHtml(ink) + '; --fy-sprite-paint: mask"' : "";
@@ -682,7 +696,11 @@
             attrs += ' class="fp-mono-ink"';
             css += '.fp-mono-ink [part~="jamo"] { color: inherit; }';
           }
-          return '<script src="' + RUNTIME + '" data-fonts="' + (font.id || "sebul") + '"></' + 'script>\n' +
+          if (look) attrs += ' class="kku-look-' + look + '"';
+          var addon = look ? ' data-addons="looks"' : "";
+          // 복사본을 파일로 바로 열 때도 런타임의 한글 문자 범위를 UTF-8로 읽는다.
+          return '<meta charset="utf-8">\n' +
+            '<script src="' + RUNTIME + '" data-fonts="' + (font.id || "sebul") + '"' + addon + '></' + 'script>\n' +
             (css ? "<style>" + css + "</style>\n" : "") +
             "<font-kku" + fontAttr(font.id || "auto") + ' size="' + (previewSize || 64) + '"' + style + attrs + ">" + escapeHtml(text) + "</font-kku>";
         }

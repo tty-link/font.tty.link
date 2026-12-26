@@ -115,6 +115,44 @@
 .fp-mono input { accent-color: var(--fp-red); margin: 0; width: 1rem; height: 1rem; }
 .fp-results { justify-content: flex-start; gap: .85rem; }
 .fp-results button { color: #a72732; }
+.fp-pair {
+  padding-block: .35rem .8rem;
+  color: var(--fp-ink);
+  font-size: .9rem;
+}
+.fp-pair-tools, .fp-pair-tools label { display: flex; gap: .5rem; align-items: center; }
+.fp-pair-tools { gap: .65rem 1.5rem; flex-wrap: wrap; }
+.fp-pair-tools label { min-inline-size: 0; }
+.fp-pair-tools select, .fp-pair-tools button {
+  min-block-size: 2.55rem;
+  min-inline-size: 0;
+  padding: .35rem .5rem;
+  border: 1px solid var(--fp-hair);
+  border-radius: 5px;
+  background: var(--fp-paper);
+  color: inherit;
+  font: inherit;
+}
+.fp-pair-tools button { color: #a72732; }
+.fp-pair p { margin: .65rem 0 0; color: var(--fp-muted); line-height: 1.6; word-break: keep-all; }
+.fp-pair:not([hidden]) ~ .fp-list .fp-stage { padding-block: 1rem; gap: .5rem; }
+.fp-pair:not([hidden]) ~ .fp-list .fp-stage > :first-child {
+  width: 100%;
+  padding-bottom: .6rem;
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 32%, transparent);
+}
+.fp-wait {
+  visibility: hidden;
+  font-size: var(--fp-size);
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .fp-pair-tools { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+  .fp-pair-tools label { display: grid; grid-template-columns: 5rem minmax(0,1fr); }
+  .fp-pair-tools select { width: 100%; }
+  .fp-pair p { font-size: .81rem; }
+}
 .fp-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

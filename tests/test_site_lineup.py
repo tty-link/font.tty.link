@@ -147,6 +147,85 @@ def test_keyboard_and_small_screen(request, server_url, engine):
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_paired_samples_and_copy(request, server_url, engine):
+    page = request.getfixturevalue(engine).new_page(viewport={"width": 320, "height": 720}, reduced_motion="reduce")
+    try:
+        clipboard(page)
+        page.goto(server_url.replace("index.html", "fonts.html?font=geumbak"))
+        runtime = page.evaluate("FontKkuSite.RUNTIME")
+        page.fill("[data-picks-text]", PHRASE)
+        page.click("[data-picks-preset=pair]")
+        hosts = page.locator(".fp-stage > .font-kku")
+        assert ids(page) == ["geumbak", "glitch"]
+        assert hosts.evaluate_all("es => es.map(e => e.dataset.source)") == [PHRASE, "꽃길 산책", "엄마 마음"] * 2
+        expect(page.locator(".fp-use").first).to_contain_text("바탕 글꼴 포스터 세벌 · 원래 꾸밈 금박")
+        page.select_option("[data-picks-look]", "inju")
+        assert page.locator(".fp-stage").evaluate_all("es => es.map(e => e.dataset.tone)") == ["paper"] * 2
+        colors = "es => [...new Set(es.map(e => getComputedStyle(e).color))]"
+        assert page.locator(".fp-stage [part~=jamo]").evaluate_all(colors) == ["rgb(196, 30, 40)"]
+        page.select_option("[data-picks-look]", "")
+        assert page.locator(".fp-stage").evaluate_all("es => es.map(e => e.dataset.tone)") == ["dark"] * 2
+        assert not page.locator(".fp-stage .kku-look-inju").count()
+        page.locator(".fp-sheet-head select").last.select_option("geumbak")
+        assert ids(page) == ["glitch", "geumbak"]
+        assert urlsplit(page.url).query == "font=geumbak"
+        page.click("[data-picks-recommend]")
+        expect(page.locator("[data-picks-size]")).to_have_value("64")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if page.locator("[data-picks-duo] option[value='bareun,gothic']").count():
+            for option, px in [("bareun,gothic", 20), ("munjang,chaekgalpi", 24), ("madang,golmok", 64)]:
+                page.select_option("[data-picks-duo]", option)
+                page.click("[data-picks-recommend]")
+                assert hosts.evaluate_all("es => es.map(e => e.dataset.size)") == [str(px)] * 6
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.select_option("[data-picks-duo]", "riso,saekdong")
+        page.select_option("[data-picks-look]", "inju")
+        page.fill("[data-picks-text]", PHRASE + "봄" * 42)
+        expect(hosts.first).to_have_attribute("data-source", (PHRASE + "봄" * 42)[:40])
+        expect(hosts.nth(1)).to_have_attribute("data-source", "꽃길 산책")
+        page.click("[data-picks-copy]")
+        code = page.evaluate("window.copied")
+        assert code.startswith('<meta charset="utf-8">')
+        assert 'data-addons="looks"' in code and 'class="kku-look-inju"' in code
+        assert "꽃길 산책" not in code and "엄마 마음" not in code
+        assert urlsplit(page.url).query == "font=riso"
+        copy = load_copy(page, server_url, code, runtime)
+        expect(copy).to_have_attribute("data-source", PHRASE + "봄" * 42)
+        expect(copy).to_have_attribute("data-fy-font", "riso")
+        assert copy.locator("[part~=jamo]").evaluate_all(colors) == ["rgb(196, 30, 40)"]
+    finally:
+        page.close()
+
+
+def test_long_list_keeps_selection_focus_print_and_latest_input(page, server_url):
+    page.goto(server_url.replace("index.html", "fonts.html?font=blueprint"))
+    counts = page.evaluate("""() => {
+      const el = name => document.querySelector("[data-picks-" + name + "]");
+      const all = () => document.querySelector("[data-picks-preset=all]").click();
+      all();
+      const first = el("list").querySelectorAll(".fp-wait").length;
+      const chosen = el("list").querySelector(".is-picked [data-source]")?.dataset.font;
+      const radio = el("list").querySelector(".fp-wait").closest("label").querySelector("input");
+      radio.focus();
+      const ready = !!radio.closest("label").querySelector("[data-source]");
+      el("text").value = "마지막 원문";
+      el("text").dispatchEvent(new Event("input"));
+      dispatchEvent(new Event("beforeprint"));
+      const matches = [...el("list").querySelectorAll(".fp-stage > span")].every(h => h.dataset.source === "마지막 원문");
+      all();
+      el("search").value = "jikgyeol";
+      el("search").dispatchEvent(new Event("input"));
+      return {first, chosen, ready, matches};
+    }""")
+    assert counts["first"] > 0 and counts["chosen"] == "blueprint"
+    assert counts["ready"] and counts["matches"]
+    assert ids(page) == ["jikgyeol"]
+    page.click("[data-picks-clear]")
+    expect(page.locator(".fp-wait")).to_have_count(0)
+    assert page.locator(".fp-stage > span").evaluate_all("es => es.every(h => h.dataset.source === '마지막 원문')")
+
+
 def test_shortcut_below_the_fold_opens_without_scroll(page, server_url):
     # 화면이 작고 맨 아래에 있는 견본도 주소로 고르면 즉시 들어와야 한다.
     page.set_viewport_size({"width": 335, "height": 410})
