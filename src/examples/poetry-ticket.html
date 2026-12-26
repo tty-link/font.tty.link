@@ -45,6 +45,7 @@
     }
     input { min-width: 0; flex: 1 1 12em; }
     button { background: #172b46; color: white; font-weight: bold; cursor: pointer; }
+    button:disabled { cursor: default; opacity: .5; }
     button:focus-visible, input:focus-visible { outline: 3px solid #b63324; outline-offset: 2px; }
     .guide { background: #f9fbf8; padding: clamp(12px, 3vw, 24px); border: 1px solid #c5cec8; }
     h2 { font-size: 20px; }
@@ -98,9 +99,10 @@
     <section data-controls aria-label="입장권과 글자 고치기">
       <div class="line">
         <label for="ticket-name">손님 이름</label>
-        <input id="ticket-name" value="김하늘" maxlength="24" autocomplete="off">
+        <input id="ticket-name" value="김하늘" maxlength="24" required aria-describedby="ticket-hint" autocomplete="off">
         <button id="print">입장권 인쇄</button>
       </div>
+      <span id="ticket-hint" role="status" hidden>손님 이름을 적어 주세요.</span>
       <div class="guide">
         <div class="line">
           <h2>타자기의 ㄱ은 어디에 찍힐까요?</h2>
@@ -120,17 +122,24 @@
       const field = document.getElementById("ticket-name");
       const guest = document.getElementById("guest");
       const button = document.getElementById("overlay");
-      field.addEventListener("input", () => {
-        const text = field.value.trim() || "이름을 적어 주세요";
+      function update() {
+        const text = field.value.trim();
+        document.getElementById("print").disabled = !text;
+        document.getElementById("ticket-hint").hidden = Boolean(text);
+        if (guest.dataset.source === text) return;
         if (window.FontKku) FontKku.refresh(guest, { text });
         else guest.textContent = text;
-      });
+      }
+      field.addEventListener("input", update);
+      // 브라우저가 뒤로 가기 때 폼 값을 되돌린 다음 화면의 문구와 인쇄 조건을 맞춘다.
+      window.addEventListener("pageshow", () => requestAnimationFrame(update));
+      window.addEventListener("beforeprint", update);
       button.onclick = () => {
         const active = document.getElementById("samples").classList.toggle("layered");
         button.setAttribute("aria-pressed", String(active));
         button.textContent = active ? "두 줄로 보기" : "첫소리 겹쳐 보기";
       };
-      document.getElementById("print").onclick = () => window.print();
+      document.getElementById("print").onclick = () => { update(); if (field.value.trim()) window.print(); };
     })();
   </script>
 </body>

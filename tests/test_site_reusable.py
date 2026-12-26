@@ -57,6 +57,25 @@ def fits(page):
 
 
 @pytest.mark.parametrize("case", CASES)
+def test_no_prompt_on_print_and_long_names_fit_a4(page, server_url, case):
+    page.set_viewport_size({"width": 794, "height": 1123})
+    page.goto(urljoin(server_url, "examples/" + case + ".html"))
+    field, _, _ = CASES[case]
+    for name in ([field, "route-start"] if case == "festival-route" else [field]):
+        input_box = page.locator("#" + name)
+        input_box.fill("   ")
+        expect(page.locator("#print")).to_be_disabled()
+        input_box.fill("별" * int(input_box.get_attribute("maxlength")))
+        expect(page.locator("#print")).to_be_enabled()
+    page.emulate_media(media="print")
+    expect(page.locator("[data-controls]")).to_be_hidden()
+    fits(page)
+    pdf = page.pdf(format="A4", margin={side: "10mm" for side in ("top", "bottom", "left", "right")})
+    # Chromium의 PDF에서 자식 페이지 사전만 센다. 상위 /Pages와 구별한다.
+    assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+
+
+@pytest.mark.parametrize("case", CASES)
 def test_reusable_example(page, server_url, case):
     field, host, new = CASES[case]
     page.set_viewport_size({"width": 360, "height": 800})
@@ -101,6 +120,45 @@ def test_reusable_copy_and_remix(page, server_url, case):
             assert page.locator('[data-fy-face="svg"]').count()
         fits(page)
     assert "font-kku.js" in requests
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_forms_match_preview_on_back_and_restore(page, server_url, case):
+    field, host, new = CASES[case]
+    page.goto(urljoin(server_url, "examples/" + case + ".html"))
+    page.fill("#" + field, new)
+    if case == "weekly-menu":
+        page.fill("#bread-price", "7300")
+    page.goto(urljoin(server_url, "examples/poetry-ticket.html" if case != "poetry-ticket" else "examples/name-tag.html"))
+    page.go_back()
+    # 자동 완성 여부가 달라도 브라우저가 선택한 폼 값과 출력은 같아야 한다.
+    expected = page.locator("#" + field).input_value().strip()
+    expect(page.locator("#" + host)).to_have_attribute("data-source", expected)
+    if case == "weekly-menu":
+        price = page.locator("#bread-price").input_value()
+        expect(page.locator("#price")).to_have_text(f"{int(price):,}원")
+    # input 사건 없이 pageshow 직후에 복원하는 브라우저를 재현한다.
+    page.evaluate("""id => {
+      dispatchEvent(new Event('pageshow'));
+      document.getElementById(id).value = '다시 온 별';
+      const price = document.getElementById('bread-price');
+      if (price) price.value = '-1';
+    }""", field)
+    expect(page.locator("#" + host)).to_have_attribute("data-source", "다시 온 별")
+    if case == "weekly-menu":
+        expect(page.locator("#print")).to_be_disabled()
+        expect(page.locator("#save")).to_be_disabled()
+    if case == "name-tag":
+        assert parse_qs(urlsplit(page.locator("#sign-link").get_attribute("href")).fragment)["t"] == ["다시 온 별"]
+
+
+def test_name_tag_manual_copy_uses_the_same_trimmed_name(page, server_url):
+    page.goto(urljoin(server_url, "examples/name-tag.html"))
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: null})")
+    page.fill("#guest-name", "  해님  ")
+    page.click("#copy")
+    selected = page.locator("#guest-name").evaluate("e => e.value.substring(e.selectionStart,e.selectionEnd)")
+    assert selected == "해님"
 
 
 def test_weekly_menu_saves_another_editable_copy(page, server_url, tmp_path):

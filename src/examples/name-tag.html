@@ -102,8 +102,10 @@
       function draw() {
         const text = field.value.trim();
         status.textContent = "";
-        if (window.FontKku) FontKku.refresh(badge, { text });
-        else badge.textContent = text;
+        if (badge.dataset.source !== text) {
+          if (window.FontKku) FontKku.refresh(badge, { text });
+          else badge.textContent = text;
+        }
         copy.disabled = !text;
         document.getElementById("print").disabled = !text;
         if (text) {
@@ -124,14 +126,17 @@
       }
       field.addEventListener("input", draw);
       document.addEventListener("DOMContentLoaded", draw);
-      document.getElementById("print").onclick = () => window.print();
+      // 브라우저가 뒤로 가기 때 폼 값을 되돌린 다음 화면의 문구와 인쇄 조건을 맞춘다.
+      window.addEventListener("pageshow", () => requestAnimationFrame(draw));
+      window.addEventListener("beforeprint", draw);
+      document.getElementById("print").onclick = () => { draw(); if (!copy.disabled) window.print(); };
       copy.onclick = async () => {
         try {
           await navigator.clipboard.writeText(field.value.trim());
           status.textContent = "이름을 복사했어요. Copied.";
         } catch {
           field.focus();
-          field.select();
+          field.setSelectionRange(field.value.length - field.value.trimStart().length, field.value.trimEnd().length);
           status.textContent = "Ctrl+C 또는 ⌘C로 복사하세요. Press Ctrl+C or ⌘C.";
         }
       };

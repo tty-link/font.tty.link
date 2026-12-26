@@ -118,7 +118,7 @@
       function update() {
         const title = name.value.trim();
         const valid = /^[1-9][0-9]{0,8}$/.test(price.value);
-        const next = title || "이름을 적어 주세요";
+        const next = title;
         if (label.dataset.source !== next) {
           if (window.FontKku) FontKku.refresh(label, { text: next });
           else label.textContent = next;
@@ -135,8 +135,10 @@
       }
       name.addEventListener("input", update);
       price.addEventListener("input", update);
-      printMenu.onclick = () => window.print();
+      printMenu.onclick = () => { update(); if (!printMenu.disabled) window.print(); };
       save.onclick = () => {
+        update();
+        if (save.disabled) return;
         const page = source.cloneNode(true);
         page.querySelector("#bread-name").setAttribute("value", name.value);
         page.querySelector("#bread-price").setAttribute("value", price.value);
@@ -150,6 +152,9 @@
         setTimeout(() => URL.revokeObjectURL(link.href), 2000);
       };
       document.addEventListener("DOMContentLoaded", update);
+      // 브라우저가 뒤로 가기 때 폼 값을 되돌린 다음 화면의 문구와 인쇄 조건을 맞춘다.
+      window.addEventListener("pageshow", () => requestAnimationFrame(update));
+      window.addEventListener("beforeprint", update);
     })();
   </script>
 </body>

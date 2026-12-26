@@ -44,6 +44,7 @@
     }
     input { display: block; min-width: 0; width: 100%; margin-top: .25em; font-weight: normal; }
     button { cursor: pointer; font-weight: 650; }
+    button:disabled { cursor: default; opacity: .5; }
     #swap { color: white; background: #173d96; }
     .tools { margin-block: .8em; }
     :focus-visible { outline: 3px solid #b43f26; outline-offset: 2px; }
@@ -51,6 +52,10 @@
     @media print {
       body { background: white; }
       main { padding: 0; }
+      .stop { gap: 4mm; padding-inline: 5mm; }
+      .label { padding-block: 6mm; }
+      .arrow { width: 14mm; }
+      .label .font-kku { font-size: min(6.5vw, 13mm); line-height: 1.25; }
       [data-controls] { display: none; }
       article { break-inside: avoid; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
@@ -96,8 +101,8 @@
     </article>
     <section data-controls aria-label="이름을 바꿔 길 안내판 비교하기">
       <div class="fields">
-        <label>01 야시장 위치<input id="route-start" value="별길" maxlength="24"></label>
-        <label>02 별 관측소 위치<input id="route-end" value="별빛도서관 앞" maxlength="24"></label>
+        <label>01 야시장 위치<input id="route-start" value="별길" maxlength="24" required aria-describedby="rows"></label>
+        <label>02 별 관측소 위치<input id="route-end" value="별빛도서관 앞" maxlength="24" required aria-describedby="rows"></label>
       </div>
       <div class="tools">
         <button id="swap">장소 이름 맞바꾸기</button>
@@ -113,23 +118,39 @@
       const signs = ["origin", "destination"].map(id => document.getElementById(id));
       const rows = document.getElementById("rows");
       function draw(i) {
-        const text = fields[i].value.trim() || "장소";
+        const text = fields[i].value.trim();
+        if (signs[i].dataset.source === text) return;
         if (window.FontKku) FontKku.refresh(signs[i], { text });
         else signs[i].textContent = text;
       }
       function report() {
+        const empty = fields.findIndex(input => !input.value.trim());
+        document.getElementById("print").disabled = empty !== -1;
+        if (empty !== -1) {
+          rows.textContent = (empty ? "02 별 관측소" : "01 야시장") + " 위치를 적어 주세요.";
+          return;
+        }
         const counts = signs.map(node => new Set(Array.from(node.querySelectorAll('[part~="glyph"]'),
           glyph => Math.round(glyph.getBoundingClientRect().top))).size);
         rows.textContent = counts.every(Boolean) ? "01은 " + counts[0] + "줄 · 02는 " + counts[1] + "줄" : "";
       }
-      fields.forEach((input, i) => input.addEventListener("input", () => { draw(i); report(); }));
-      document.getElementById("swap").onclick = () => {
-        [fields[0].value, fields[1].value] = [fields[1].value, fields[0].value];
+      function update() {
         draw(0);
         draw(1);
         report();
+      }
+      fields.forEach(input => input.addEventListener("input", update));
+      document.getElementById("swap").onclick = () => {
+        [fields[0].value, fields[1].value] = [fields[1].value, fields[0].value];
+        update();
       };
-      document.getElementById("print").onclick = () => window.print();
+      // 브라우저가 뒤로 가기 때 폼 값을 되돌린 다음 화면의 문구와 인쇄 조건을 맞춘다.
+      window.addEventListener("pageshow", () => requestAnimationFrame(update));
+      window.addEventListener("beforeprint", update);
+      document.getElementById("print").onclick = () => {
+        update();
+        if (fields.every(field => field.value.trim())) window.print();
+      };
       if ("ResizeObserver" in window) {
         const observer = new ResizeObserver(report);
         signs.forEach(sign => observer.observe(sign));
