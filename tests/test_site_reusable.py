@@ -96,7 +96,7 @@ def test_reusable_example(page, server_url, case):
 
 
 @pytest.mark.parametrize("case", CASES)
-def test_reusable_copy_and_remix(page, server_url, case):
+def test_reusable_copy_and_remix(page, server_url, case, tmp_path):
     field, host, new = CASES[case]
     page.set_viewport_size({"width": 390, "height": 844})
     requests = intercept_package(page)
@@ -119,6 +119,20 @@ def test_reusable_copy_and_remix(page, server_url, case):
         if index:
             assert page.locator('[data-fy-face="svg"]').count()
         fits(page)
+        if case == "poetry-ticket":
+            check_layouts(page)
+        if case == "weekly-menu" and index:
+            page.fill("#bread-price", "4900")
+            with page.expect_download() as saved:
+                page.click("#save")
+            path = tmp_path / "new-menu.html"
+            saved.value.save_as(path)
+            page.goto(path.as_uri())
+            expect(page.locator("#bread-line")).to_have_attribute("data-source", new)
+            expect(page.locator("#price")).to_have_text("4,900원")
+            expect(page.locator("#bread-line")).to_have_attribute("data-jamo-set", "my-font")
+            expect(page.locator("#bread-line")).to_have_attribute("data-fy-face", "svg")
+            assert not page.locator("[data-fy-error]").count()
     assert "font-kku.js" in requests
 
 
@@ -223,8 +237,7 @@ def test_poetry_overlay_keeps_a_second_cue_in_forced_colors(page, server_url):
         "es => es.map(e => getComputedStyle(e).borderBottomStyle)") == ["solid", "dashed"]
 
 
-def test_poetry_typewriter_and_route_swap(page, server_url):
-    page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
+def check_layouts(page):
     for selector, layout in [("#typewriter", "sebul-fixed-v1"), ("#sebeol", "sebul-cases-v1")]:
         expect(page.locator(selector)).to_have_attribute("data-fy-layout", layout)
         expect(page.locator(selector + ' [part~="choseong"]')).to_have_count(4)
@@ -241,6 +254,11 @@ def test_poetry_typewriter_and_route_swap(page, server_url):
     assert max(v[2] for v in positions[0]) - min(v[2] for v in positions[0]) < 1
     assert max(v[2] for v in positions[1]) - min(v[2] for v in positions[1]) > 2
     expect(page.locator('#samples [part~="jungseong"]').first).to_have_css("opacity", "0")
+
+
+def test_poetry_typewriter_and_route_swap(page, server_url):
+    page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
+    check_layouts(page)
     page.goto(urljoin(server_url, "examples/festival-route.html"))
     page.fill("#route-start", "다리")
     page.fill("#route-end", "새벽 책방")

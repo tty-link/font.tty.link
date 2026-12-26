@@ -642,8 +642,10 @@ def test_worlds_stages_and_maker(page, smoke_target):
             expect(page.locator(".wh-frame")).to_have_attribute("data-part", "choseong")
         if key == "museum":
             page.locator(".wh-options > summary").click()
-            page.locator(".wh-extra button").click()
+            controls = page.locator(".wh-extra")
+            controls.get_by_role("button", name="세로로 읽기", exact=True).click()
             expect(page.locator(".wh-frame.upright")).to_be_visible()
+            expect(controls.get_by_role("button", name="가로로 읽기", exact=True)).to_be_visible()
         page.locator(".wh-all").click()
         page.locator(".wc-step").last.click()
     expect(page.locator(".wh-universe")).to_be_visible()

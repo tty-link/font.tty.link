@@ -56,6 +56,9 @@
     #samples [part~="glyph"] { outline: 1px solid #7b8e9340; }
     #samples [part~="choseong"] { color: var(--role); }
     #samples > * { --fy-glyph-gap: calc(1.18em - var(--fy-glyph-width)); color: #546374; }
+    /* 그림을 바꾼 사본에서도 같은 ㄱ을 두 배치에 놓아 본다. */
+    #typewriter { --fy-layout: sebul-fixed-v1; }
+    #sebeol { --fy-layout: sebul-cases-v1; }
     #typewriter, .fixed { --role: #a73124; }
     #sebeol, .cases { --role: #004f9f; }
     .legend { display: flex; gap: 1.2em; justify-content: center; font-size: 14px; }
