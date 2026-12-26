@@ -244,6 +244,8 @@
         ["input", "change", "click"].forEach(function (name) {
           frame.contentDocument.addEventListener(name, readEdits);
         });
+        // 런타임보다 먼저 표시된 칸에서 이미 고친 글도 바뀐 줄과 사본에 반영한다.
+        readEdits();
       }
       frameBox.setAttribute("data-loaded", "true");
     });
@@ -283,8 +285,8 @@
   // 미리보기에서 타자 중에는 파일만 갱신하고, 줄 대조는 입력이 멎으면 한 번 한다.
   var diffTimer;
   function readEdits() {
-    if (!keep.checked || !remix.frame || !remix.ready || keep.disabled) return;
-    var values = catalog.inputs.read(remix.file, remix.frame.contentDocument);
+    if (!keep.checked || !remix.frame || !remix.ready) return;
+    var values = catalog.inputs.read(remix.file, remix.frame.contentDocument, remix.values);
     if (!values || (remix.values && values.every(function (value, i) { return value === remix.values[i]; }))) return;
     remix.values = values;
     remix.out = catalog.inputs.apply(remix.base, remix.file, values);
