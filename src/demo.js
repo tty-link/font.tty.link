@@ -592,20 +592,21 @@
     var hint = document.querySelector("[data-phrase-limit]");
     var warning;
     var composing = false;
+    var unsaved = false;
     function showLimit() {
       if (hint) hint.hidden = previewText(input.value) === input.value;
     }
     function save(event) {
       if (event.isComposing || composing) return;
-      var saved = savePhrase(input.value);
-      if (!saved && !warning) {
+      unsaved = !savePhrase(input.value);
+      if (unsaved && !warning) {
         warning = document.createElement("small");
         warning.setAttribute("role", "status");
         warning.dataset.phraseUnavailable = "";
         warning.textContent = "이 탭에 문장을 저장하지 못했어요. 다른 화면으로 이동하기 전에 문장을 복사해 주세요.";
         (hint || input).after(warning);
       }
-      if (warning) warning.hidden = saved;
+      if (warning) warning.hidden = !unsaved;
       showLimit();
       redraw();
     }
@@ -616,7 +617,8 @@
     input.addEventListener("input", save);
     input.addEventListener("compositionend", function (event) { composing = false; save(event); });
     window.addEventListener("pageshow", function (event) {
-      if (!event.persisted) return;
+      // 쓰기에 실패해도 이전 문장은 읽힐 수 있다. 다시 저장할 때까지 화면의 원문을 지킨다.
+      if (!event.persisted || unsaved) return;
       var value = readPhrase();
       if (value === null || value === input.value) return;
       input.value = value;

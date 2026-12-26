@@ -24,12 +24,17 @@
       fields.every(([, max], i) => typeof values[i] === "string" && values[i].length <= max));
   }
 
-  function read(file, doc) {
+  function read(file, doc, previous) {
     if (!doc || !specs.has(file)) return null;
     const source = new URL(doc.baseURI);
     source.hash = "";
     if (source.href !== new URL("./examples/" + file, location.href).href) return null;
-    const values = specs.get(file).slice(1).map(([selector]) => doc.querySelector(selector)?.value);
+    // 로드 도중에 다시 글꼴을 바꾸거나 복사해도 아직 손대지 않은 칸은 이전 값을 쓴다.
+    const restoring = doc.readyState === "loading" && valid(file, previous);
+    const values = specs.get(file).slice(1).map(([selector], i) => {
+      const field = doc.querySelector(selector);
+      return restoring && !field?.hasAttribute("data-remix-edited") ? previous[i] : field?.value;
+    });
     return valid(file, values) ? values : null;
   }
 
@@ -39,17 +44,32 @@
     if (!valid(file, values)) return html;
     const fields = specs.get(file).slice(1).map(([selector], i) => [selector, values[i]]);
     const data = JSON.stringify(fields).replace(/[</\u2028\u2029]/g, ch => "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"));
-    const script = "<script>\n" +
-      "  document.addEventListener('DOMContentLoaded', () => {\n" +
-      "    for (const [selector, value] of " + data + ") {\n" +
-      "      const field = document.querySelector(selector);\n" +
-      "      if (!field || field.value === value) continue;\n" +
-      "      field.value = value;\n" +
-      "      field.dispatchEvent(new Event('input', { bubbles: true }));\n" +
-      "    }\n" +
-      "  });\n" +
-      "</script>\n";
-    const end = html.lastIndexOf("</body>");
+    // 칠판처럼 입력 칸 다음에 런타임이 오는 작품도 있다. 칸이 생기기 전부터 입력을
+    // 구분하고, 빵집 메뉴가 내려받기용 서식을 복제하기 전에 일회용 스크립트를 뺀다.
+    const script = `<script>
+  (() => {
+    const fields = ${data};
+    function edited(event) {
+      if (fields.some(([selector]) => event.target.matches?.(selector))) event.target.dataset.remixEdited = "";
+    }
+    document.addEventListener("input", edited, true);
+    document.addEventListener("DOMContentLoaded", () => {
+      document.removeEventListener("input", edited, true);
+      for (const [selector, value] of fields) {
+        const field = document.querySelector(selector);
+        if (!field) continue;
+        if (field.hasAttribute("data-remix-edited")) delete field.dataset.remixEdited;
+        else if (field.value !== value) field.value = value;
+        else continue;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    document.currentScript.remove();
+  })();
+</script>
+`;
+    const head = html.indexOf("</head>");
+    const end = head < 0 ? html.lastIndexOf("</body>") : head;
     return end < 0 ? html + script : html.slice(0, end) + script + html.slice(end);
   }
 

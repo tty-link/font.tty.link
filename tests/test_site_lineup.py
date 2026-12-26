@@ -147,6 +147,48 @@ def test_keyboard_and_small_screen(request, server_url, engine):
         page.close()
 
 
+def test_unsaved_phrase_survives_cached_return_until_next_save(page, server_url):
+    page.goto(server_url.replace("index.html", "fonts.html"))
+    field = page.locator("[data-picks-text]")
+    preview = page.locator(".is-picked .fp-stage > .font-kku").first
+    warning = page.locator("[data-phrase-unavailable]")
+
+    def cached_return():
+        # 브라우저의 캐시 사용 여부와 관계없이 복귀 처리와 뒤이은 견본 갱신까지 확인한다.
+        page.evaluate("""() => {
+          dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
+          return new Promise(requestAnimationFrame);
+        }""")
+
+    field.fill("먼저 저장한 문장")
+    # 읽기는 되지만 새 문장을 쓰는 한 번만 저장 공간이 부족하다.
+    page.evaluate("""() => {
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (this === sessionStorage && key === 'font-kku:world-text') {
+          Storage.prototype.setItem = setItem;
+          throw new DOMException('full', 'QuotaExceededError');
+        }
+        return setItem.call(this, key, value);
+      };
+    }""")
+    field.fill("저장하지 못한 문장")
+    expect(warning).to_be_visible()
+    assert page.evaluate("sessionStorage.getItem('font-kku:world-text')") == "먼저 저장한 문장"
+    cached_return()
+    expect(field).to_have_value("저장하지 못한 문장")
+    expect(preview).to_have_attribute("data-source", "저장하지 못한 문장")
+    expect(warning).to_be_visible()
+
+    field.fill("다시 저장한 문장")
+    expect(warning).to_be_hidden()
+    assert page.evaluate("sessionStorage.getItem('font-kku:world-text')") == "다시 저장한 문장"
+    page.evaluate("sessionStorage.setItem('font-kku:world-text', '다른 화면의 새 문장')")
+    cached_return()
+    expect(field).to_have_value("다른 화면의 새 문장")
+    expect(preview).to_have_attribute("data-source", "다른 화면의 새 문장")
+
+
 @pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
 def test_paired_samples_and_copy(request, server_url, engine):
     page = request.getfixturevalue(engine).new_page(viewport={"width": 320, "height": 720}, reduced_motion="reduce")
