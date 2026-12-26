@@ -69,6 +69,43 @@ def test_product_directory_deep_links_keyboard_and_copy(request, engine, server_
         check_set("share", GROUPS["share"])
 
 
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_rule_copy_fallback_keeps_preset_and_original_separate(request, engine, server_url):
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(viewport={"width": 320, "height": 740}, reduced_motion="reduce") as page:
+        page.add_init_script("""Object.defineProperty(navigator, "clipboard", {configurable:true, value:undefined});""")
+        page.goto(server_url)
+        original = page.locator(".wh-input input")
+        active = page.locator("[data-word-custom]")
+        copy = page.locator("[data-copy-rule]")
+        manual = page.get_by_role("textbox", name="직접 복사할 원문")
+        phrase = "생일 축하 <봄> & 달빛 " * 4
+        original.fill(phrase)
+        page.locator('[data-word="봄날"]').click()
+        copy.click()
+        expect(page.locator(".pk-reason")).to_contain_text("직접 복사")
+        expect(manual).to_have_value("봄날", timeout=1800)
+        assert manual.evaluate("n => n.readOnly && n.selectionStart === 0 && n.selectionEnd === n.value.length")
+        expect(original).to_have_value(phrase)
+        active.click()
+        expect(manual).to_be_hidden()
+        page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {configurable:true,
+          value:{writeText:async () => {throw Error("denied");}}})""")
+        copy.click()
+        expect(manual).to_have_value(phrase)
+        assert manual.evaluate("n => n.selectionEnd === n.value.length && n.selectionStart === 0")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # 늦게 온 거절은 다음 화면의 문장과 초점을 바꾸지 않는다.
+        page.evaluate("""() => {navigator.clipboard.writeText = () => new Promise((ok,no) => window.rejectCopy=no);}""")
+        copy.click()
+        page.locator('[data-word="바다"]').click()
+        page.evaluate("() => window.rejectCopy(Error('denied'))")
+        expect(manual).to_be_hidden()
+        expect(page.locator(".pk-reason")).not_to_contain_text("직접 복사")
+        expect(original).to_have_value(phrase)
+        assert not page.locator("[data-rule-original]").input_value()
+
+
 def test_product_rule_new_words_original_and_title(page, server_url):
     fake_clipboard(page)
     resources = []

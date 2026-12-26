@@ -77,6 +77,13 @@
 .pk-rule-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .wh-overview p.pk-reason { min-height: 1.6em; font-size: .9rem; color: #484356; margin-top: 10px; }
 
+.wh-home [data-rule-original] {
+  display: block; box-sizing: border-box; width: 100%; margin-top: .5rem;
+  padding: .7rem .85rem; resize: vertical; border: 1px solid #766ca0; border-radius: 10px;
+  color: #221857; background: white; font: inherit; line-height: 1.5;
+}
+.wh-home [data-rule-original][hidden] { display: none; }
+
 /* 실시간 코드 카드 */
 .pk-code-box { min-width: 0; }
 .pk-code-panel {

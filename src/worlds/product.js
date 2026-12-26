@@ -47,6 +47,12 @@
   function applyRule(main) {
     const host = main.querySelector(".pk-heart");
     const reason = main.querySelector(".pk-reason");
+    const original = main.querySelector("[data-rule-original]");
+    let copyRequest = 0;
+    function clearManualCopy() {
+      original.hidden = true;
+      original.value = "";
+    }
     const modes = main.querySelectorAll("[data-role]");
     const wordButtons = main.querySelectorAll("[data-word]");
     const customButton = main.querySelector("[data-word-custom]");
@@ -88,6 +94,8 @@
     // 긴 붙여넣기에도 한 번에 40자만 그린다. 다음 시작점은 분해형 한글과 이모지 경계에 맞춘다.
     function draw() {
       const phrase = currentPhrase();
+      ++copyRequest;
+      clearManualCopy();
       if (phrase !== lastPhrase) {
         offsets.length = 1;
         expanded = false;
@@ -167,8 +175,21 @@
         if (input) input.focus();
         return;
       }
-      if (await KkuTools.copy(value)) reason.textContent = "꾸미기 전 원문을 복사했어요.";
-      else reason.textContent = "원문을 복사하지 못했어요. 위 입력 칸에서 직접 복사해 주세요.";
+      const request = ++copyRequest;
+      clearManualCopy();
+      const copied = await KkuTools.copy(value);
+      // 권한을 기다리는 사이에 다른 문장이나 효과를 고르면 그 화면을 그대로 둔다.
+      if (request !== copyRequest) return;
+      if (copied) {
+        reason.textContent = "꾸미기 전 원문을 복사했어요.";
+        return;
+      }
+      // 위 입력 칸에는 이전에 쓰던 문장이 있을 수 있다. 예문도 생략 없는 원문으로 보여 준다.
+      reason.textContent = "자동 복사를 쓸 수 없어요. 아래 칸의 원문을 직접 복사해 주세요.";
+      original.value = value;
+      original.hidden = false;
+      original.focus();
+      original.select();
     };
     if (copyCodeButton) {
       copyCodeButton.onclick = e => FontKkuSite.copyText(currentCode, e.currentTarget);

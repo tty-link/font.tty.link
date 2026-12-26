@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="./worlds/catalog.css" />
     <link rel="stylesheet" href="./worlds/host.css?v=20261220-1" />
     <link rel="stylesheet" href="./worlds/film.css?v=20261220-1" />
-    <link rel="stylesheet" href="./worlds/product.css?v=20261227-1" />
+    <link rel="stylesheet" href="./worlds/product.css?v=20261227-2" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
 
@@ -159,7 +159,9 @@
                     <a class="pk-link" data-move-to-title href="./title.html">움직이는 제목 만들기 →</a>
                   </div>
                 </div>
-                <p class="pk-reason" role="status"></p>
+                <p class="pk-reason" role="status" id="rule-reason"></p>
+                <textarea data-rule-original hidden readonly rows="2" autocomplete="off" spellcheck="false"
+                  aria-label="직접 복사할 원문" aria-describedby="rule-reason"></textarea>
                 <div class="pk-words" data-rule-pages hidden>
                   <button type="button" data-rule-expand aria-controls="rule-preview" aria-expanded="false">전체 문장 보기</button>
                   <button type="button" data-rule-prev aria-controls="rule-preview" hidden>이전 부분</button>
@@ -372,7 +374,7 @@
     <script src="./device-letters.js"></script>
     <script src="./worlds/film.js?v=20261220-1"></script>
     <script src="./font-files.js?v=20261220-1"></script>
-    <script src="./worlds/product.js?v=20261227-1"></script>
+    <script src="./worlds/product.js?v=20261227-2"></script>
     <script src="./worlds/host.js?v=20261220-1"></script>
   </body>
 </html>
