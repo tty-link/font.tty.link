@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="lib/font-kku.css" />
     <link rel="stylesheet" href="lib/profiles/gothic.css" />
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261227-1" />
   </head>
   <body>
     <div class="demo-shell">
@@ -355,7 +355,7 @@
           겹받침을 통짜(<code>brw</code>·<code>bw</code>·<code>bbw</code>)로 그려 그 줄의 이름이 다르다.
           현재 기본 제공 일반 글꼴은 선택자 표 대신 한 블록의 자리 변수를 쓰지만, 구조를 읽는 기준 자체는 이 분류를 그대로 따른다.
         </p>
-        <div class="demo-specimen-catalog-wrap">
+        <div class="demo-specimen-catalog-wrap" data-demo-scroll tabindex="0" role="region" aria-label="짜임 비교표">
           <table class="demo-specimen-catalog">
             <thead>
               <tr>
@@ -474,6 +474,7 @@
 
     <script src="lib/font-kku.js"></script>
     <script src="./demo.js"></script>
+    <script src="./demo-scroll.js"></script>
     <script>
       window.FontKkuDemo.renderNav("shape-comparison");
 

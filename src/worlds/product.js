@@ -27,8 +27,23 @@
     return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   }
 
-  // 2B 규칙 체험: 기본 세벌식(sebul)과 실시간 HTML/CSS 코드를 1:1로 맞춘다.
+  // 기본 세벌식은 글꼴 이름을 비워 쓴다. data-fonts="sebul"은 CSS를 미리 읽는 설정이다.
   const rule = { mode:"preset", preset:"마음", custom:"마음", target:"all" };
+  const selectors = {
+    all:':is([data-jamo="ᄆ"], [data-jamo="ᆷ"])',
+    tail:'[part~="jongseong"][data-jamo="ᆷ"]',
+    move:'[part~="jongseong"]'
+  };
+  function ruleCSS(parent, animation, active = "") {
+    const target = parent + " " + selectors[rule.target];
+    const color = target + " { color: #bd311d; }";
+    if (rule.target !== "move") return color;
+    return "\n  " + color + "\n" +
+      "  @media (prefers-reduced-motion: no-preference) {\n" +
+      "    " + active + target + " { animation: " + animation + " .68s ease-in-out 5; }\n" +
+      "  }\n" +
+      "  @keyframes " + animation + " { 50% { translate: 0 .09em; } }\n";
+  }
   function applyRule(main) {
     const host = main.querySelector(".pk-heart");
     const reason = main.querySelector(".pk-reason");
@@ -39,13 +54,23 @@
     const codeNode = main.querySelector("[data-live-code]");
     const codePanel = main.querySelector("[data-live-code-panel]");
     const copyCodeButton = main.querySelector("[data-copy-live-code]");
+    const pages = main.querySelector("[data-rule-pages]");
+    const expand = main.querySelector("[data-rule-expand]");
+    const prev = main.querySelector("[data-rule-prev]");
+    const next = main.querySelector("[data-rule-next]");
+    const style = document.createElement("style");
     const letters = document.createElement("span");
     let currentCode = "";
-    host.append(letters);
+    let lastPhrase;
+    let lastTarget;
+    let nextOffset;
+    let expanded = false;
+    const offsets = [0];
+    host.append(style, letters);
     letters.className = "font-kku";
-    letters.dataset.font = "sebul";
+    letters.dataset.wrapUnit = "glyph";
     letters.dataset.size = "1em";
-    letters.textContent = "마음";
+    letters.textContent = FontKkuDemo.previewText(currentPhrase(), 10) || " ";
     FontKku.upgrade(letters);
 
     function currentPhrase() {
@@ -53,33 +78,41 @@
     }
 
     function snippetFor(phrase) {
-      const text = phrase.trim() ? phrase : "마음";
-      const escaped = escapeHtml(text);
+      const escaped = escapeHtml(phrase);
       const runtime = window.FontKkuSite?.RUNTIME || "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js";
-      const head = '<script src="' + runtime + '" data-fonts="sebul"></script>\n' +
-        '<font-kku class="demo" size="64">' + escaped + "</font-kku>\n";
-      if (rule.target === "all") {
-        return head + '<style>.demo :is([data-jamo="ᄆ"], [data-jamo="ᆷ"]) { color: #bd311d; }</style>';
-      }
-      if (rule.target === "tail") {
-        return head + '<style>.demo [part~="jongseong"][data-jamo="ᆷ"] { color: #bd311d; }</style>';
-      }
-      return head +
-        "<style>\n" +
-        '  .demo [part~="jongseong"] { color: #bd311d; }\n' +
-        "  @media (prefers-reduced-motion: no-preference) {\n" +
-        '    .demo [part~="jongseong"] { animation: beat .68s ease-in-out infinite; }\n' +
-        "  }\n" +
-        "  @keyframes beat { 50% { translate: 0 .09em; } }\n" +
-        "</style>";
+      return '<meta charset="utf-8">\n<script src="' + runtime + '" data-fonts="sebul"></script>\n' +
+        '<font-kku class="demo" size="64" wrap-unit="glyph">' + escaped + "</font-kku>\n" +
+        "<style>" + ruleCSS(".demo", "beat") + "</style>";
     }
 
+    // 긴 붙여넣기에도 한 번에 40자만 그린다. 다음 시작점은 분해형 한글과 이모지 경계에 맞춘다.
     function draw() {
       const phrase = currentPhrase();
-      const short = FontKkuDemo.previewText(phrase, 10);
-      const n = Math.max(2, Array.from(short).length);
+      if (phrase !== lastPhrase) {
+        offsets.length = 1;
+        expanded = false;
+        lastPhrase = phrase;
+      }
+      const start = offsets.at(-1);
+      const short = FontKkuDemo.previewText(phrase.slice(start), expanded ? 40 : 10);
+      nextOffset = start + short.length;
+      const more = nextOffset < phrase.length;
+      pages.hidden = !expanded && !more;
+      expand.setAttribute("aria-expanded", String(expanded));
+      if (!pages.hidden) {
+        expand.textContent = expanded ? "앞 10자만 보기" : FontKkuDemo.previewText(phrase, 40) === phrase
+          ? "전체 문장 보기" : "40자씩 보기";
+      }
+      prev.hidden = next.hidden = !expanded || (!start && !more);
+      prev.disabled = start === 0;
+      next.disabled = !more;
+      const n = Math.max(2, Math.min(10, Array.from(short).length));
       host.style.setProperty("--sample", Math.min(34, 84/n) + "cqw");
       host.dataset.target = rule.target;
+      if (lastTarget !== rule.target) {
+        style.textContent = ruleCSS(".pk-heart", "pk-beat", ".pk-active ");
+        lastTarget = rule.target;
+      }
       if (letters.dataset.source !== (short || " ")) FontKku.refresh(letters, {text:short || " "});
       label.hidden = phrase !== "마음";
       for (const node of modes) node.setAttribute("aria-pressed", String(node.dataset.role === rule.target));
@@ -87,22 +120,24 @@
         node.setAttribute("aria-pressed", String(rule.mode === "preset" && node.dataset.word === rule.preset));
       }
       customButton.setAttribute("aria-pressed", String(rule.mode === "custom"));
-      const selector = rule.target === "all"
-        ? ':is([data-jamo="ᄆ"], [data-jamo="ᆷ"])'
-        : rule.target === "tail"
-          ? '[part~="jongseong"][data-jamo="ᆷ"]'
-          : '[part~="jongseong"]';
-      const count = host.querySelectorAll(selector).length;
+      const count = letters.querySelectorAll(selectors[rule.target]).length;
       const which = {all:"ㅁ", tail:"받침 ㅁ", move:"받침"}[rule.target];
       const detail = rule.target === "move" && !quiet.matches ? "곳이 움직여요" : "곳에 색을 입혀요";
-      reason.textContent = (short === phrase ? "" : "앞 10자 미리보기 · ") + (!short.trim()
+      const scope = short === phrase ? "" : !expanded ? "앞 10자에는 "
+        : offsets.length + "번째 부분" + (more ? "" : " (끝)") + "에는 ";
+      reason.textContent = scope + (!phrase.trim()
         ? "위 입력 칸에 내 문장을 써 보세요."
         : count ? which + " " + count + detail + ". 복사하면 원문이 남아요."
-        : which + "이 없어서 그대로예요.");
-      currentCode = snippetFor(phrase);
-      if (codeNode) codeNode.textContent = currentCode;
+        : which + (scope ? "이 없어요. 코드는 전체 문장에 적용돼요." : "이 없어서 그대로예요."));
+      if (copyCodeButton) copyCodeButton.disabled = !phrase.trim();
+      const code = snippetFor(phrase);
+      if (codeNode && currentCode !== code) codeNode.textContent = code;
+      currentCode = code;
     }
 
+    expand.onclick = () => { offsets.length = 1; expanded = !expanded; draw(); };
+    next.onclick = () => { offsets.push(nextOffset); draw(); if (next.disabled) prev.focus(); };
+    prev.onclick = () => { offsets.pop(); draw(); if (prev.disabled) next.focus(); };
     if (codePanel) codePanel.open = !compactCode.matches;
     for (const button of modes) button.onclick = () => { rule.target = button.dataset.role; draw(); };
     for (const button of wordButtons) {
@@ -140,13 +175,21 @@
     }
     main.querySelector("[data-move-to-title]").onclick = event => {
       const value = currentPhrase();
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !value.trim()) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
-      try { KkuTools.send("title.html", {text:value}); }
+      if (!value.trim()) {
+        reason.textContent = "제목으로 쓸 문장을 먼저 입력해 주세요.";
+        return;
+      }
+      const max = KkuTools.textLimits["title.html"];
+      if (value.length > max) {
+        reason.textContent = "제목은 " + max + "자까지예요. 문장을 줄이거나 ‘원문 복사’로 모두 가져가세요.";
+        return;
+      }
+      try { KkuTools.send("title.html", {text:value, rule:rule.target}); }
       catch (_) { reason.textContent = "현재 탭에 저장할 공간이 없어요. 원문을 복사해서 사용하세요."; }
     };
 
-    draw();
     let wasQuiet = quiet.matches;
     return {
       update() {

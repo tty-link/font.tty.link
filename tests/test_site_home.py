@@ -132,6 +132,67 @@ def test_worlds_keep_input_while_exploring(request, engine, server_url):
         assert not errors
 
 
+def test_worlds_choose_mark_compare_beats_and_saved_drawing(page, server_url):
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(server_url + "#world=factory")
+    field = page.locator(".wh-input input")
+    note = page.locator(".wh-note")
+    letters = page.locator(".wh-letters > .font-kku")
+    field.fill("몸")
+    page.click(".wh-action")
+    expect(note).to_contain_text("2곳")
+    for world in ("universe", "playground", "museum"):
+        page.evaluate("key => location.hash = 'world=' + key", world)
+        expect(page.locator(".wh-home")).to_have_attribute("data-world", world)
+        page.click(".wh-options summary")
+        if world == "universe":
+            letters.evaluate("host => { window.firstMark = host.querySelector('[part~=jamo]'); }")
+            page.get_by_role("button", name="모음 빛내기", exact=True).click()
+            expect(page.locator(".glowing[data-light=jungseong] [part~=jungseong]")).to_have_count(1)
+            # 색만 바꾸면 첫소리·모음·받침을 다시 만들지 않는다.
+            assert letters.evaluate("host => host.querySelector('[part~=jamo]') === firstMark")
+        elif world == "playground":
+            page.get_by_role("button", name="다른 말에 같은 색").click()
+            expect(letters).to_have_attribute("data-source", "달빛 숲")
+            expect(page.locator(".wh-letters")).to_have_attribute("data-emphasis", "jongseong")
+            page.get_by_role("button", name="내 문장과 비교").click()
+            page.emulate_media(reduced_motion="no-preference")
+            # 클릭한 직후 같은 박자와 효과를 읽어 재생이 끝나는 시각에 의존하지 않는다.
+            measure = """button => {
+                button.click();
+                const first = document.querySelector('.wh-letters [part~=jongseong]');
+                const effect = first.getAnimations()[0].effect;
+                return [effect.getTiming().duration, effect.getKeyframes().map(frame => frame.translate)];
+            }"""
+            beat = page.get_by_role("button", name="효과 바꾸기").evaluate(measure)
+            other = page.get_by_role("button", name="다른 말로 같은 박자")
+            assert other.evaluate(measure) == beat
+            expect(note).to_contain_text("물결")
+            assert page.get_by_role("button", name="내 문장과 비교").evaluate(measure) == beat
+            page.emulate_media(reduced_motion="reduce")
+        else:
+            page.get_by_role("button", name="다른 편지의 ㅁ 찾기").click()
+            expect(note).to_contain_text("편지 견본의 ㅁ")
+            drawing = "M8 10 L90 10 L93 58 L11 90 L8 10"
+            before = page.evaluate("""d => {
+                const draft = JSON.stringify({v:1, edited:["ㅁ"], cells:{"ㅁ":{box:[8,10,93,90], shapes:[d]}}});
+                localStorage.setItem("font-kku:landing-draft", draft);
+                return draft;
+            }""", drawing)
+            page.get_by_role("button", name="내가 그린 ㅁ 불러오기").click()
+            expect(note).to_contain_text("직접 그린 ㅁ")
+            page.get_by_role("button", name="다른 편지의 ㅁ 찾기").click()
+            marks = letters.locator('[data-cell="ㅁ"] path')
+            expect(marks).to_have_count(3)
+            assert marks.evaluate_all("paths => paths.map(p => p.getAttribute('d'))") == [drawing] * 3
+            assert page.evaluate("localStorage.getItem('font-kku:landing-draft')") == before
+            page.click(".wh-action")
+        expect(field).to_have_value("몸")
+        expect(letters).to_have_attribute("data-source", "몸")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def test_worlds_pause_resume_and_last_seconds(page, server_url):
     page.set_viewport_size({"width": 320, "height": 640})
     page.emulate_media(reduced_motion="no-preference")

@@ -6,11 +6,13 @@ WorldStage.define("factory", ctx => {
     ctx.show(preview ? ctx.sample : ctx.text, {set:state.round ? "world-round" : "world-square"});
     if (preview) ctx.example();
     frame.classList.toggle("printed", !!state.round);
-    const missing = !ctx.word.querySelector('[data-cell="ㅁ"]');
+    const count = ctx.word.querySelectorAll('[data-cell="ㅁ"]').length;
+    const missing = count === 0;
     ctx.setAction(preview ? "내 문장 보기" : missing ? "ㅁ 예시 보기" : state.round ? "네모로 돌리기" : null);
-    ctx.explain(preview ? "예문에서 ‘꿈’과 ‘봄’의 ㅁ만 둥글게 바꿨어요." :
+    ctx.explain(preview ? "예문에서 ‘꿈’과 ‘봄’ 두 곳의 ㅁ만 둥글게 바꿨어요." :
       missing ? "견본에 ㅁ이 없어요. ‘마음’처럼 ㅁ이 든 말을 적어 보세요." :
-      state.round ? "일곱 칸은 그대로 두고 ㅁ 한 칸만 둥글게 바꿨어요." : "‘더 해보기’에서 나만의 ㅁ 도장을 그려 보세요.");
+      state.round ? "ㅁ 도장 하나로 견본 " + count + "곳을 바꿨어요. ‘몸’도 찍어 보세요." :
+      "도장을 바꾸면 ㅁ이 찍힌 " + count + "곳이 함께 바뀌어요.");
   }
   ctx.control("직접 ㅁ 그리기", () => {
     location.href = "./about.html#world=factory&anchor=maker-draw&cell=" + encodeURIComponent("ㅁ");

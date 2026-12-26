@@ -35,6 +35,7 @@
   var search = $("[data-showcase-search]");
   var results = $("[data-showcase-results]");
   var activeKind = "";
+  var features = $$("[data-showcase-feature]");
   var items = [];
   var byFile = {};
   var saved = history.state && history.state.gallery;
@@ -46,7 +47,7 @@
     return '<article class="k-showcase-card sc-card" id="case-' + name + '" data-case="' + item.file + '"' +
       (item.kind ? ' data-kind="' + escapeHtml(item.kind) + '"' : "") + ">" +
       '<div class="k-case-frame"' + (item.preview === "phone" ? ' data-preview="phone"' : "") + ">" +
-      '<iframe src="' + href + '" title="' + title + ' 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>' +
+      '<span aria-hidden="true" class="sc-loading">미리보기 불러오는 중…</span>' +
       '<button class="sc-enlarge" type="button" data-view-case aria-haspopup="dialog" aria-label="' + title + ' 크게 보기">' +
       '<span><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
       '<path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12"/></svg>크게 보기</span></button>' +
@@ -54,6 +55,42 @@
       '<div class="k-showcase-body sc-caption"><h3><a href="' + href + '" target="_blank" rel="noopener">' + title + "</a></h3>" +
       (item.kind ? '<p class="sc-kind">' + escapeHtml(item.kind) + "</p>" : "") +
       "</div></article>";
+  }
+
+  // 크게 보기와 달리 카드의 축소판에는 입력할 수 없다. 화면에서 멀어지면 문서도 내린다.
+  var retiring = new WeakMap();
+  function preview(node, visible) {
+    var frame = $("iframe", node);
+    if (frame && retiring.has(frame)) {
+      clearTimeout(retiring.get(frame));
+      retiring.delete(frame);
+    }
+    if (!visible || node.hidden) {
+      if (!frame) return;
+      // 빠르게 훑는 중 WebKit이 그림 글꼴을 받다 끊지 않도록 잠깐 기다린다. 검색에서 빠진 카드는 바로 내린다.
+      if (node.hidden) frame.remove();
+      else retiring.set(frame, setTimeout(function () { frame.remove(); }, 450));
+      return;
+    }
+    if (frame) return;
+    var item = byFile[node.dataset.case];
+    frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    frame.title = item.title + " 미리보기";
+    // 화면 근처인지는 위에서 검사한다. WebKit에서는 지연 로딩을 겹쳐 쓰면 지나간 카드가 비기도 한다.
+    if (!previews) frame.loading = "lazy";
+    frame.addEventListener("load", function () { frame.classList.add("is-ready"); }, {once:true});
+    frame.src = "./examples/" + item.file;
+    $(".k-case-frame", node).prepend(frame);
+  }
+
+  var previews = window.IntersectionObserver && new IntersectionObserver(function (changes) {
+    changes.forEach(function (entry) { preview(entry.target, entry.isIntersecting); });
+  }, { rootMargin:"200px 0px 280px" });
+
+  function selectedFeatures() {
+    return features.filter(function (control) { return control.checked; }).map(function (control) { return control.value; });
   }
 
   function kindsOf(data) {
@@ -97,23 +134,33 @@
   var searchIndex = [];
   function applyFilter(kind) {
     activeKind = kind;
+    var required = selectedFeatures();
     var words = normalized(search.value).trim().split(/\s+/).filter(Boolean);
     if (/[가-힣]/.test(words.join(""))) loadFontNames();
     var shown = 0;
     searchIndex.forEach(function (entry) {
-      entry.card.hidden = Boolean(kind && entry.kind !== kind) ||
+      var hide = Boolean(kind && entry.kind !== kind) ||
+        !required.every(function (feature) { return entry.features.includes(feature); }) ||
         !words.every(function (word) { return entry.text.includes(word); });
-      if (!entry.card.hidden) shown += 1;
+      if (!hide) shown += 1;
+      if (entry.hidden === hide) return;
+      entry.hidden = entry.card.hidden = hide;
+      if (previews) {
+        if (!hide) previews.observe(entry.card);
+        else previews.unobserve(entry.card);
+      }
+      if (hide || !previews) preview(entry.card, !hide);
     });
     $$("button", kindsBox).forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.getAttribute("data-kind") === kind));
     });
-    results.hidden = !kind && !words.length;
-    shownOut.textContent = shown ? "작품 " + shown + "편" : "맞는 작품이 없습니다. 다른 낱말이나 쓰임을 골라 보세요.";
+    results.hidden = !kind && !words.length && !required.length;
+    shownOut.textContent = shown ? "작품 " + shown + "편" : "맞는 작품이 없습니다. 낱말이나 쓰임, 기능을 바꿔 보세요.";
   }
 
   function clearFilter() {
     search.value = "";
+    features.forEach(function (control) { control.checked = false; });
     applyFilter("");
   }
 
@@ -128,7 +175,11 @@
       if (button) applyFilter(button.getAttribute("data-kind"));
     });
     searchIndex = items.map(function (item) {
-      return { card: document.getElementById("case-" + baseName(item.file)), kind: item.kind, text: searchable(item) };
+      return { card: document.getElementById("case-" + baseName(item.file)), kind: item.kind, text: searchable(item), features: item.features || [] };
+    });
+    features.forEach(function (control) {
+      control.checked = Boolean(saved && Array.isArray(saved.features) && saved.features.includes(control.value));
+      control.addEventListener("change", function () { applyFilter(activeKind); });
     });
     search.addEventListener("input", function () { applyFilter(activeKind); });
     $("[data-showcase-reset]").addEventListener("click", function () {
@@ -199,11 +250,20 @@
     var next = $("[data-viewer-next]", viewer);
     var phone = $("[data-viewer-phone]", viewer);
     var remixLink = $("[data-viewer-remix]", viewer);
+    var carry = $("[data-viewer-carry]", viewer);
+    var check = $("[data-carry-check]", carry);
+    var error = $("[data-carry-error]", carry);
     var visible;
     var current;
 
     function currentItem() { return byFile[visible[current].dataset.case]; }
     function close() { viewer.close(); }
+
+    function syncCarry() {
+      error.textContent = "";
+      remixLink.textContent = check.checked ? "내 글로 고쳐 보기 →" : "원본 글꼴 바꾸기 →";
+    }
+    check.addEventListener("change", syncCarry);
 
     function showInfo(open) {
       info.setAttribute("aria-expanded", String(open));
@@ -238,6 +298,12 @@
       $("[data-viewer-open]", viewer).href = path;
       remixLink.hidden = item.remix === false;
       remixLink.href = "./remix.html#remix=" + baseName(item.file);
+      var label = catalog.inputs.label(item.file);
+      $("[data-carry-fields]", carry).textContent = label;
+      carry.hidden = !label || remixLink.hidden || location.protocol === "file:";
+      check.checked = false;
+      check.disabled = true;
+      syncCarry();
 
       // 파일로 열어도 이전·다음 작품이 브라우저 탐색 기록에 남지 않도록 새 틀에서 연다.
       var frame = document.createElement("iframe");
@@ -245,7 +311,8 @@
       frame.title = item.title + " 미리보기";
       frame.src = path;
       frame.addEventListener("load", function () {
-        if (!viewer.open || location.protocol === "file:" || !frame.contentDocument) return;
+        if (!viewer.open || !frame.isConnected || location.protocol === "file:" || !frame.contentDocument) return;
+        if (!carry.hidden) check.disabled = false;
         frame.contentDocument.addEventListener("keydown", function (event) {
           if (event.key === "Escape" && !event.defaultPrevented) close();
         });
@@ -277,7 +344,22 @@
     remixLink.addEventListener("click", function (event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       // 뒤로 가면 열었던 작품과 검색 결과를 다시 보여 준다. 검색어는 공유 주소에 넣지 않는다.
-      history.replaceState({ gallery: { search: search.value, kind: activeKind, file: currentItem().file } }, "");
+      history.replaceState({ gallery: { search: search.value, kind: activeKind, features: selectedFeatures(), file: currentItem().file } }, "");
+      if (!carry.hidden && check.checked) {
+        event.preventDefault();
+        var file = currentItem().file;
+        var values = catalog.inputs.read(file, $("iframe", stage).contentDocument);
+        if (!values) {
+          error.textContent = "이 작품의 입력 칸을 찾지 못했어요. 원본을 다시 열어 주세요.";
+          return;
+        }
+        try {
+          KkuTools.send("remix.html", { file:file, values:values });
+        } catch (_) {
+          error.textContent = "이 탭에 저장할 공간이 없어요. 입력한 글을 복사하고 선택을 풀면 원본에서 시작할 수 있어요.";
+          return;
+        }
+      }
       close();
     });
     viewer.addEventListener("close", function () {

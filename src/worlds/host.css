@@ -78,7 +78,7 @@
 
 .wh-home .wh-under {justify-content:space-between;align-items:baseline;padding:10px 0 8px;font-size:.875rem;line-height:1.55}
 .wh-under > span {min-width:0;overflow-wrap:anywhere}
-.wh-options {text-align:right; flex:none}
+.wh-options {text-align:right; flex:none; max-width:100%}
 .wh-options summary {display:inline-block; padding:5px; list-style:none}
 .wh-options summary::-webkit-details-marker {display:none}
 .wh-options summary::after {content:" ＋"}

@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="./worlds/catalog.css" />
     <link rel="stylesheet" href="./worlds/host.css?v=20261220-1" />
     <link rel="stylesheet" href="./worlds/film.css?v=20261220-1" />
-    <link rel="stylesheet" href="./worlds/product.css?v=20261220-1" />
+    <link rel="stylesheet" href="./worlds/product.css?v=20261227-1" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
 
@@ -139,7 +139,7 @@
               <div class="pk-rule-play">
                 <div class="pk-rule-stage pk-art">
                   <div class="pk-roles"><span>ㅁ　첫소리</span><span>ㅁ　받침</span></div>
-                  <div class="pk-heart" data-target="all"></div>
+                  <div class="pk-heart" data-target="all" id="rule-preview"></div>
                   <div class="pk-modes" role="group" aria-label="바꿀 부분">
                     <button type="button" data-role="all" aria-pressed="true">모든 ㅁ</button>
                     <button type="button" data-role="tail" aria-pressed="false">받침 ㅁ</button>
@@ -160,6 +160,11 @@
                   </div>
                 </div>
                 <p class="pk-reason" role="status"></p>
+                <div class="pk-words" data-rule-pages hidden>
+                  <button type="button" data-rule-expand aria-controls="rule-preview" aria-expanded="false">전체 문장 보기</button>
+                  <button type="button" data-rule-prev aria-controls="rule-preview" hidden>이전 부분</button>
+                  <button type="button" data-rule-next aria-controls="rule-preview" hidden>다음 부분</button>
+                </div>
               </div>
 
               <div class="pk-code-box" id="live-code" tabindex="-1">
@@ -176,7 +181,7 @@
                       <a class="pk-code-link" href="./docs.html">개발 문서 →</a>
                       <a class="pk-code-link" href="https://www.npmjs.com/package/@tty.link/font-kku" rel="noopener">npm ↗</a>
                     </div>
-                    <p class="pk-code-note">기본 세벌식(sebul) 기준 예제예요. 위에서 만든 그림 자모 전체 코드는 아래 ‘글꼴 코드 복사’로 가져갈 수 있어요.</p>
+                    <p class="pk-code-note">기본 세벌식으로 문장 전체에 규칙을 적용해요. 위에서 만든 그림 자모 코드는 ‘글꼴 코드 복사’로 가져갈 수 있어요.</p>
                   </div>
                 </details>
               </div>
@@ -347,7 +352,7 @@
     </footer>
 
     <script src="./demo.js"></script>
-    <script src="./tool-kit.js"></script>
+    <script src="./tool-kit.js?v=20261227-1"></script>
     <script src="./kk.js"></script>
     <script>
       (function () {
@@ -367,7 +372,7 @@
     <script src="./device-letters.js"></script>
     <script src="./worlds/film.js?v=20261220-1"></script>
     <script src="./font-files.js?v=20261220-1"></script>
-    <script src="./worlds/product.js?v=20261220-1"></script>
+    <script src="./worlds/product.js?v=20261227-1"></script>
     <script src="./worlds/host.js?v=20261220-1"></script>
   </body>
 </html>
