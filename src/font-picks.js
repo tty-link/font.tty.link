@@ -195,7 +195,7 @@
       stage.replaceChildren(...sheet.samples);
     }
 
-    // 긴 목록의 이름·라디오와 원문은 한 번에 놓는다. 첫 여덟 장과 고른 글꼴부터 찍고
+    // 긴 목록의 이름·라디오와 원문은 한 번에 놓는다. 첫 여덟 장(한 열은 네 장)과 고른 글꼴부터 찍고
     // 나머지는 한 번에 네 장씩 만든다. 검색이 바뀌면 이전 대기열을 버린다.
     var frame, waiting = [], shownSearch = "";
     function prepare(sheet) { return sheet.host.classList.replace("fp-wait", "font-kku"); }
@@ -268,6 +268,7 @@
       find("status").textContent = ids.length ? "검색 결과 " + ids.length + "종" : "맞는 글꼴이 없습니다.";
       list.hidden = !ids.length;
       list.dataset.count = String(ids.length);
+      var firstCount = window.matchMedia("(max-width: 560px)").matches ? 4 : 8;
       sheets = ids.map(function (id, i) {
         var node = find("template").content.firstElementChild.cloneNode(true);
         var sheet = { node: node, radio: node.querySelector("input") };
@@ -284,7 +285,7 @@
           choose(sheet);
           rememberChoice();
         });
-        var defer = ids.length > 8 && i >= 8 && id !== preferred;
+        var defer = ids.length > 8 && i >= firstCount && id !== preferred;
         setFont(sheet, id, defer);
         if (defer) waiting.push(sheet);
         sheet.radio.addEventListener("focus", function () { finish(sheet); });
@@ -295,7 +296,7 @@
       choose(sheets.find(function (sheet) { return sheet.id === preferred; }) || sheets[0]);
       if (waiting.length) {
         frame = requestAnimationFrame(function () {
-          sheets.slice(0, 8).forEach(ensureFont);
+          sheets.slice(0, firstCount).forEach(ensureFont);
           frame = requestAnimationFrame(drawNext);
         });
       } else if (preset === "all" || !pair.hidden) sheets.forEach(ensureFont);

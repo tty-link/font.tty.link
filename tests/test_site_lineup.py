@@ -198,13 +198,17 @@ def test_paired_samples_and_copy(request, server_url, engine):
         page.close()
 
 
-def test_long_list_keeps_selection_focus_print_and_latest_input(page, server_url):
+@pytest.mark.parametrize(("width", "initial"), [(360, 4), (1280, 8)])
+def test_long_list_keeps_selection_focus_print_and_latest_input(page, server_url, width, initial):
+    page.set_viewport_size({"width": width, "height": 800})
     page.goto(server_url.replace("index.html", "fonts.html?font=blueprint"))
     counts = page.evaluate("""() => {
       const el = name => document.querySelector("[data-picks-" + name + "]");
       const all = () => document.querySelector("[data-picks-preset=all]").click();
       all();
       const first = el("list").querySelectorAll(".fp-wait").length;
+      const ids = Array.from(el("list").querySelectorAll(".fp-stage > [data-source]"), h => h.dataset.font);
+      const order = Array.from(el("list").children, child => child.dataset.pickId);
       const chosen = el("list").querySelector(".is-picked [data-source]")?.dataset.font;
       const radio = el("list").querySelector(".fp-wait").closest("label").querySelector("input");
       radio.focus();
@@ -216,9 +220,10 @@ def test_long_list_keeps_selection_focus_print_and_latest_input(page, server_url
       all();
       el("search").value = "jikgyeol";
       el("search").dispatchEvent(new Event("input"));
-      return {first, chosen, ready, matches};
+      return {first, chosen, ready, matches, ids, order};
     }""")
     assert counts["first"] > 0 and counts["chosen"] == "blueprint"
+    assert counts["ids"] == list(dict.fromkeys([*counts["order"][:initial], "blueprint"]))
     assert counts["ready"] and counts["matches"]
     assert ids(page) == ["jikgyeol"]
     page.click("[data-picks-clear]")
