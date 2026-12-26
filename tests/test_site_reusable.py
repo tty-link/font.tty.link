@@ -341,6 +341,24 @@ def test_name_tag_keyboard_and_sign(page, server_url):
         sign.close()
 
 
+@pytest.mark.parametrize("engine", ["firefox", "webkit"])
+def test_ticket_editor_fits_embedded_view(request, engine, server_url):
+    """좁은 틀에서도 이름 입력칸과 첫소리 비교를 옆으로 밀지 않고 읽는다."""
+    page = request.getfixturevalue(engine).new_page(viewport={"width": 242, "height": 840})
+    try:
+        page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
+        page.fill("#ticket-name", "이다솜")
+        expect(page.locator("#guest")).to_have_attribute("data-source", "이다솜")
+        for layered in (False, True):
+            if layered:
+                page.click("#overlay")
+                expect(page.locator("#overlay")).to_have_attribute("aria-pressed", "true")
+            fits(page)
+            assert page.locator("[data-controls]").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    finally:
+        page.close()
+
+
 def test_poetry_overlay_keeps_a_second_cue_in_forced_colors(page, server_url):
     page.emulate_media(forced_colors="active")
     page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
