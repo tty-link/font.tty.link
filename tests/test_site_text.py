@@ -1,11 +1,12 @@
 """평문·전송 주소·저장 파일은 같은 글이어야 한다."""
 
 import re
-from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import pytest
 from playwright.sync_api import expect
+
+from playwright_smoke import ROOT_DIR
 
 
 def open_tool(page, server_url):
@@ -206,7 +207,7 @@ def test_text_rejects_truncated_links_and_preserves_work(page, server_url):
 
 def test_text_file_mode_without_network(browser):
     with browser.new_page() as page:
-        page.goto((Path(__file__).parents[1] / "dist/text.html").resolve().as_uri())
+        page.goto((ROOT_DIR / "text.html").as_uri())
         expect(page.locator("#result")).to_contain_text("작은 음악회")
         address = link(page)
         assert re.fullmatch(r"text\.html#t1=[gu][\w-]+", address)

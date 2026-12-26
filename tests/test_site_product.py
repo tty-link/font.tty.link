@@ -1,14 +1,13 @@
 """처음 온 사람의 동선. 홈, 열 가지 도구와 작업실을 실제 링크로 오가며 결과를 비교한다."""
 
 import re
-from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import pytest
 from PIL import Image
 from playwright.sync_api import expect
 
-from playwright_smoke import studio_content
+from playwright_smoke import ROOT_DIR, studio_content
 from test_site_creative import download
 from test_site_font_files import download as ff_download, ink
 from test_site_handwriting import draw, open_letter, sample, start
@@ -25,15 +24,14 @@ TOOLS = set.union(*GROUPS.values())
 
 def test_product_links_have_static_previews_without_user_data():
     # 공유 앱은 자바스크립트를 실행하지 않고 기본 HTML과 정적 그림을 읽을 수 있어야 한다.
-    root = Path(__file__).resolve().parents[1] / "dist"
     for name in sorted(TOOLS | {"apps"}):
-        html = (root / f"{name}.html").read_text().split("</head>")[0]
+        html = (ROOT_DIR / f"{name}.html").read_text().split("</head>")[0]
         fields = dict(re.findall(r'<meta property="og:([^"]+)" content="([^"]+)"', html))
         assert fields["title"] == re.search(r"<title>([^<]+)</title>", html)[1]
         assert fields["description"] == re.search(r'<meta name="description" content="([^"]+)"', html)[1]
         assert fields["image"] == f"https://font.tty.link/tool-covers/{name}.png"
         assert fields["image:alt"] and fields["type"] == "website"
-        with Image.open(root / "tool-covers" / f"{name}.png") as image:
+        with Image.open(ROOT_DIR / "tool-covers" / f"{name}.png") as image:
             assert image.size == (int(fields["image:width"]), int(fields["image:height"])) == (1200, 630)
             image.verify()
 
