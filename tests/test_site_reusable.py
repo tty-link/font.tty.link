@@ -253,8 +253,11 @@ def test_remix_dark_captions_on_light_scenes(page, server_url, all_fonts):
             assert_caption_ink(selector.locator(".cap-main"), bright=scene == "market")
         if all_fonts:
             assert_caption_ink(selector.locator(".slide").first)
-            if scene == "sunset":
-                assert_caption_ink(selector.locator(".cap-sfx"))
+            if scene in ("market", "sunset"):
+                # 기울어진 첫 글자의 사각형에는 시장 천막의 짙은 줄도 들어간다. 실제 획의 색을 함께 확인한다.
+                mark = selector.locator(".cap-sfx")
+                assert_caption_ink(mark)
+                expect(mark.locator("[jamo-set] [part~=jamo]").first).to_have_css("color", "rgb(67, 32, 64)")
         page.click("[data-next]")
 
 
