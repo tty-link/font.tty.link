@@ -11,7 +11,7 @@
     ["weekly-menu.html", ["빵 이름·가격", ["#bread-name", 24], ["#bread-price", 9]]],
     ["name-tag.html", ["이름표 글", ["#guest-name", 32]]],
     ["poetry-ticket.html", ["손님 이름", ["#ticket-name", 24]]],
-    ["festival-route.html", ["출발지·도착지", ["#route-start", 24], ["#route-end", 24]]]
+    ["festival-route.html", ["야시장·별 관측소 위치", ["#route-start", 24], ["#route-end", 24]]]
   ]);
 
   function label(file) {
