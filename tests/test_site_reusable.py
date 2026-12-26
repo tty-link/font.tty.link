@@ -1,9 +1,11 @@
 """사례를 골라 문장을 고친 다음에도 복사·재사용·인쇄가 이어지는가."""
 import json
 import re
+from io import BytesIO
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 import pytest
+from PIL import Image
 from playwright.sync_api import expect
 
 from playwright_smoke import ROOT_DIR
@@ -121,6 +123,8 @@ def test_reusable_copy_and_remix(page, server_url, case, tmp_path):
         fits(page)
         if case == "poetry-ticket":
             check_layouts(page)
+        if case == "festival-route":
+            check_route_ink(page)
         if case == "weekly-menu" and index:
             page.fill("#bread-price", "4900")
             with page.expect_download() as saved:
@@ -164,6 +168,26 @@ def test_forms_match_preview_on_back_and_restore(page, server_url, case):
         expect(page.locator("#save")).to_be_disabled()
     if case == "name-tag":
         assert parse_qs(urlsplit(page.locator("#sign-link").get_attribute("href")).fragment)["t"] == ["다시 온 별"]
+
+
+def check_route_ink(page):
+    # 노선도의 제 색은 파랑 바탕에서 사라진다. 글자 칸 안에 실제로 칠해진 밝은 획과 어두운 획을 센다.
+    for sign, bright in [("#origin", True), ("#destination", False)]:
+        glyph = page.locator(sign + " [part~=glyph]").first
+        with Image.open(BytesIO(glyph.screenshot())) as image:
+            histogram = image.convert("L").histogram()
+            ink = sum(histogram[200:] if bright else histogram[:100])
+            assert ink > image.width * image.height * .02, (sign, ink, image.size)
+
+
+def test_two_route_inks_on_screen_and_print(page, server_url):
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto(urljoin(server_url, "examples/festival-route.html"))
+    check_route_ink(page)
+    page.click("#swap")
+    check_route_ink(page)
+    page.emulate_media(media="print")
+    check_route_ink(page)
 
 
 def test_name_tag_manual_copy_uses_the_same_trimmed_name(page, server_url):

@@ -33,7 +33,8 @@
     .stop + .stop .track span { border-color: #192f55; background: #192f55; }
     .label { padding-block: clamp(20px, 4vw, 40px); }
     .label b { display: block; margin-bottom: 10px; font-size: 14px; }
-    .font-kku { --fy-sprite-paint: mask; display: block; max-width: 100%; overflow-wrap: anywhere; }
+    /* 두 표지의 바탕색이 다르므로 글꼴 고유의 먹색 대신 표지의 글자색을 쓴다. */
+    .label .font-kku { color: inherit; --fy-sprite-paint: mask; display: block; max-width: 100%; overflow-wrap: anywhere; }
     .arrow { width: clamp(32px, 8vw, 88px); aspect-ratio: 1; }
     footer { font-size: 15px; font-weight: 650; }
     [data-controls] { margin-top: 2rem; }
