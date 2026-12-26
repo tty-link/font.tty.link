@@ -199,6 +199,95 @@ def test_name_tag_manual_copy_uses_the_same_trimmed_name(page, server_url):
     assert selected == "해님"
 
 
+def remix_copy(page, server_url, slug, all_fonts=False):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    intercept_package(page)
+    page.goto(urljoin(server_url, "remix.html#remix=" + slug))
+    page.wait_for_function("""name => { const r = FontKkuShowcase.remixState();
+      return r.ready && r.file === name; }""", arg=slug + ".html")
+    if all_fonts:
+        for button in page.locator("[data-remix-font]").all():
+            if button.get_attribute("aria-pressed") == "false":
+                button.click()
+        page.wait_for_function("FontKkuShowcase.remixState().ready")
+        expect(page.locator('[data-remix-font][aria-pressed="false"]')).to_have_count(0)
+    html = page.evaluate("FontKkuShowcase.remixState().html")
+    copy = urljoin(server_url, slug + "-copy.html")
+    page.route(copy, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=html))
+    return copy
+
+
+def test_remix_neon_off_also_dims_the_open_sign(page, server_url):
+    page.goto(remix_copy(page, server_url, "neon-sign"))
+    letters = page.locator('.open-sign[data-jamo-set] [part~=jamo]').first
+    expect(letters).to_have_css("color", "rgb(141, 255, 181)")
+    page.click("[data-switch]")
+    expect(letters).to_have_css("animation-name", "none")
+    expect(letters).to_have_css("color", "rgb(90, 76, 92)")
+    page.click("[data-switch]")
+    expect(letters).to_have_css("color", "rgb(141, 255, 181)")
+
+
+def assert_caption_ink(host, bright=False):
+    # 기기 글꼴의 외곽선이 없는 마커 사본에서 글씨 자체가 바탕과 구분되어야 한다.
+    letter = host.locator("[jamo-set] [part~=glyph]").first
+    with Image.open(BytesIO(letter.screenshot(animations="disabled"))) as image:
+        histogram = image.convert("L").histogram()
+        ink = sum(histogram[200:] if bright else histogram[:85])
+        assert ink > image.width * image.height * .025, (host, ink, image.size)
+
+
+def test_remix_poster_badge(page, server_url):
+    page.goto(remix_copy(page, server_url, "event-poster", all_fonts=True))
+    assert_caption_ink(page.locator(".badge"))
+
+
+@pytest.mark.parametrize("all_fonts", [False, True])
+def test_remix_dark_captions_on_light_scenes(page, server_url, all_fonts):
+    page.goto(remix_copy(page, server_url, "variety-caption", all_fonts))
+    for scene in ("market", "food", "twist", "sunset"):
+        selector = page.locator(f".scene-{scene}")
+        expect(selector).to_be_visible()
+        if scene != "twist":
+            assert_caption_ink(selector.locator(".cap-main"), bright=scene == "market")
+        if all_fonts:
+            assert_caption_ink(selector.locator(".slide").first)
+            if scene == "sunset":
+                assert_caption_ink(selector.locator(".cap-sfx"))
+        page.click("[data-next]")
+
+
+def test_thread_colors_change_both_in_original_and_with_new_drawings(page, server_url):
+    copy = remix_copy(page, server_url, "craft-class")
+    for src in (urljoin(server_url, "examples/craft-class.html"), copy):
+        page.goto(src)
+        page.fill("#hoop-input", "가을")
+        hoop = page.locator("#hoop-text")
+        expect(hoop).to_have_attribute("data-source", "가을")
+        if src == copy:
+            expect(hoop).to_have_attribute("jamo-set", "my-font")
+
+        def colors():
+            with Image.open(BytesIO(hoop.screenshot(animations="disabled"))) as image:
+                samples = image.convert("RGB").getcolors(maxcolors=1_000_000)
+                red = sum(n for n, (r, g, b) in samples if r > max(b, g) + 60)
+                blue = sum(n for n, (r, g, b) in samples if b > r + 60)
+                return red, blue
+
+        red, _ = colors()
+        page.get_by_role("button", name="쪽빛 실").click()
+        _, blue = colors()
+        assert min(red, blue) > 90, (src, red, blue)
+        page.get_by_role("button", name="진홍 실").click()
+        assert colors()[0] > 90
+        page.fill('#apply-form input[name="name"]', "가을")
+        page.click("#apply-form button")
+        expect(page.locator("#apply-done")).to_contain_text("신청 예시 · 가을")
+        assert page.url == src
+        assert not page.locator("[data-fy-error]").count()
+
+
 def test_weekly_menu_saves_another_editable_copy(page, server_url, tmp_path):
     page.goto(urljoin(server_url, "examples/weekly-menu.html"))
     page.click("#next-week")

@@ -2,7 +2,7 @@
 <!-- 폰꾸 사례 템플릿 — 공방 원데이 클래스 (글꼴 jasu · riso)
   고쳐 쓰기
   - 글: 공방 이름·일정·참가비는 본문 글을 바꿉니다. 수틀의 처음 이름은 #hoop-text와 #hoop-input의 value를 함께 바꿉니다.
-  - 실 색: 실 단추의 data-filter가 자소판 색을 돌리는 CSS filter이고, --c가 단추 색입니다.
+  - 실 색: 실 단추의 data-filter가 자소판 색을 돌리는 CSS filter이고, --c는 단추 색과 내 그림을 쓸 때의 글자색입니다.
   - 색: 맨 위 :root의 변수를 바꿉니다. --thread는 실과 강조, --linen은 천, --wood는 수틀 색입니다.
   - 글꼴: font="jasu"·font="riso"의 글꼴 이름을 바꿉니다. 첫 화면 글꼴은 맨 위 스크립트의 data-fonts에도 적습니다. 글꼴 목록 https://font.tty.link/fonts.html
   - 내 글꼴: 여덟 칸(ㄱ ㄴ ㅁ ㅅ ㅇ ㆍ ㅡ ㅣ)을 그려 FontKku.registerJamo("my-hand", …, { frame: "box" })로 등록하고 font="sebul" jamo-set="my-hand"로 씁니다. 그리는 곳 https://font.tty.link/font-studio.html#draw
@@ -297,7 +297,7 @@
               </span>
               <span></span>
             </label>
-            <p class="hoop-note">글자가 많으면 수틀에 들어가게 크기를 줄여요. 실 색을 바꿔도 땀의 빛과 그림자는 그대로예요.</p>
+            <p class="hoop-note">글자가 많으면 수틀에 맞춰 작아져요. 실을 골라 이름의 색을 바꿔 보세요.</p>
           </div>
         </div>
       </section>
@@ -378,9 +378,10 @@
 
       <section class="section apply" id="apply" aria-labelledby="apply-title">
         <h2 id="apply-title"><font-kku font="riso" size="clamp(30px, 5vw, 40px)">신청하기</font-kku></h2>
-        <form id="apply-form">
-          <label>이름 <input name="name" type="text" required autocomplete="name" /></label>
-          <label>연락처 <input name="phone" type="tel" required autocomplete="tel" placeholder="010-0000-0000" /></label>
+        <p id="apply-help">연습용 신청서예요. 가명을 쓰고 예시 번호를 그대로 두세요. 실제 예약이나 문자 발송은 이뤄지지 않아요.</p>
+        <form id="apply-form" autocomplete="off" aria-describedby="apply-help">
+          <label>이름 <input name="name" type="text" required placeholder="다온" /></label>
+          <label>예시 연락처 <input name="phone" type="tel" required value="010-0000-0000" /></label>
           <label>날짜
             <select name="date">
               <option>10월 25일 (토) 14:00</option>
@@ -388,7 +389,7 @@
               <option>11월 8일 (토) 14:00</option>
             </select>
           </label>
-          <button type="submit">자리 잡기</button>
+          <button type="submit" disabled>신청 예시 보기</button>
         </form>
         <p class="done" id="apply-done" role="status"></p>
       </section>
@@ -431,26 +432,31 @@
       });
       if ("ResizeObserver" in window) new ResizeObserver(fit).observe(hoop);
       fit();
-      // 실 색: 페이지 전용 --fy-sprite-filter로 자소판 색만 돌린다(땀의 빛·그림자는 그대로)
       var threads = document.querySelectorAll(".threads button");
+      function selectThread(button) {
+        // 자수판은 땀의 음영을 살려 색을 돌린다. 내 그림은 획 자체에 단추의 색을 입힌다.
+        var filter = button.getAttribute("data-filter");
+        if (hoopText.hasAttribute("jamo-set")) {
+          hoopText.style.color = button.style.getPropertyValue("--c");
+        } else if (filter === "none") {
+          hoopText.style.removeProperty("--fy-sprite-filter");
+        } else {
+          hoopText.style.setProperty("--fy-sprite-filter", filter);
+        }
+        threads.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+      }
       threads.forEach(function (button) {
-        button.addEventListener("click", function () {
-          var filter = button.getAttribute("data-filter");
-          if (filter === "none") {
-            hoopText.style.removeProperty("--fy-sprite-filter");
-          } else {
-            hoopText.style.setProperty("--fy-sprite-filter", filter);
-          }
-          threads.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
-        });
+        button.addEventListener("click", function () { selectThread(button); });
       });
+      selectThread(document.querySelector('.threads [aria-pressed="true"]'));
 
       document.getElementById("apply-form").addEventListener("submit", function (event) {
         event.preventDefault();
         var data = new FormData(event.currentTarget);
         document.getElementById("apply-done").textContent =
-          (data.get("name") || "신청하신 분") + "님, " + data.get("date") + " 자리를 잡아 두었어요. 문자로 안내드릴게요.";
+          "신청 예시 · " + data.get("name") + "님, " + data.get("date") + " 수업을 선택했어요.";
       });
+      document.querySelector("#apply-form button").disabled = false;
     })();
   </script>
 </body>
