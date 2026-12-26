@@ -400,3 +400,24 @@ def test_poetry_typewriter_and_route_swap(page, server_url):
     expect(page.locator("#origin")).to_have_attribute("data-source", "새벽 책방")
     expect(page.locator("#destination")).to_have_attribute("data-source", "다리")
     assert [page.locator(node).get_attribute("data-fy-font") for node in ("#origin", "#destination")] == gallery()["festival-route.html"]["fonts"]
+
+
+def test_festival_route_location_handoff(page, server_url):
+    """두 위치를 같은 글꼴로 바꿔도 안내와 각 칸의 이름이 맞아야 한다."""
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto(urljoin(server_url, "showcase.html#case-festival-route"))
+    page.click("#case-festival-route [data-view-case]")
+    original = page.frame_locator("[data-viewer-frame]")
+    original.get_by_label("01 야시장 위치").fill("붉은 다리")
+    original.get_by_label("02 별 관측소 위치").fill("솔숲")
+    places = "야시장·별 관측소 위치"
+    expect(page.locator("[data-carry-fields]")).to_have_text(places)
+    page.check("[data-carry-check]")
+    page.click("[data-viewer-remix]")
+    page.wait_for_url("**/remix.html#remix=festival-route")
+    expect(page.locator("[data-remix-fields]")).to_have_text(places + " 함께 저장")
+    preview = page.frame_locator("[data-remix-preview]")
+    expect(preview.locator("#origin")).to_have_attribute("data-source", "붉은 다리")
+    expect(preview.locator("#destination")).to_have_attribute("data-source", "솔숲")
+    expect(preview.locator(".label [data-jamo-set='my-font']")).to_have_count(2)
+    expect(preview.locator("[data-controls] p")).to_contain_text("글꼴이나 화면 너비")
