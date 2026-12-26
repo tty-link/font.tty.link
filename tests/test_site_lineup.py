@@ -261,6 +261,27 @@ def test_comparison_browser_back_consistency(request, server_url, engine):
         page.close()
 
 
+def test_comparison_restored_when_entering_from_a_section(page, server_url):
+    # 갤러리에서 세벌식의 짜임을 보러 오면 #layout에서 시작한다.
+    page.goto(server_url.replace("index.html", "fonts.html#layout"))
+    page.click("[data-picks-preset=pair]")
+    page.select_option("[data-picks-duo]", "geumbak,glitch")
+    page.select_option("[data-picks-look]", "inju")
+    page.locator("[data-picks-size]").press("End")
+    page.check("[data-pick-id=glitch] input")
+    assert urlsplit(page.url).fragment == "layout"
+    assert urlsplit(page.url).query == "font=glitch"
+    # 뒤로 간 페이지를 브라우저가 통째로 보관하지 않고 다시 만드는 경로도 확인한다.
+    page.goto(server_url.replace("index.html", "examples/weekly-menu.html"))
+    page.go_back()
+    page.reload()
+    expect(page.locator("[data-picks-preset=pair]")).to_have_attribute("aria-pressed", "true")
+    assert ids(page) == ["geumbak", "glitch"]
+    expect(page.locator("[data-pick-id=glitch] input")).to_be_checked()
+    expect(page.locator("[data-picks-look]")).to_have_value("inju")
+    expect(page.locator("[data-picks-size]")).to_have_value("112")
+
+
 def test_all_fonts_load_for_print_without_scrolling(page, server_url):
     page.set_viewport_size({"width": 360, "height": 740})
     page.goto(server_url.replace("index.html", "fonts.html"))

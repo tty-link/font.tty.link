@@ -120,12 +120,19 @@
       find("name").textContent = sheet.font.displayName;
     }
 
+    function pointsToFont(hash) {
+      return Boolean(hash && byId.has(names.canonical(hash.slice(1))));
+    }
+    function pointsToEditor(hash) {
+      return /^#(?:kku|compose)=/.test(hash);
+    }
+
     // 비교에서 고른 모양만 주소에 남긴다. 검색어·문장은 보내지 않고, 꾸미기·조합기 주소도 건드리지 않는다.
     function rememberChoice() {
-      if (!selected || /^#(?:kku|compose)=/.test(location.hash)) return;
+      if (!selected || pointsToEditor(location.hash)) return;
       var url = new URL(location.href);
       url.searchParams.set("font", selected.id);
-      if (url.hash && byId.has(names.canonical(url.hash.slice(1)))) url.hash = "";
+      if (pointsToFont(url.hash)) url.hash = "";
       // 뒤로 돌아왔을 때도 크기, 칠, 고른 쌍을 같이 복원한다. 개인 문장과 검색어는 담지 않는다.
       var view = {
         font: selected.id, preset: preset, size: selected.host.dataset.size, mono: selected.mono, look: selected.look,
@@ -313,8 +320,7 @@
 
     // 기존 글꼴 주소는 아래 견본 행 또는 테마 카드를 연다. 위로 돌아와도 같은 글꼴을 고른 상태다.
     function reveal() {
-      var hash = location.hash.slice(1);
-      if (hash && !byId.has(names.canonical(hash))) hash = "";
+      var hash = pointsToFont(location.hash) ? location.hash.slice(1) : "";
       var value = hash || new URLSearchParams(location.search).get("font");
       if (!value) return;
       var id = names.canonical(value);
@@ -441,7 +447,9 @@
     initDeviceComparison(input);
     // 주소로 바로 온 사람에게 대표 견본을 한 번 그렸다 지우면, 쓰지 않을 글꼴 파일까지 받아 버린다.
     var back = history.state?.fontComparison;
-    if (back && !location.hash && byId.has(back.font) && back.font === new URLSearchParams(location.search).get("font") &&
+    // #layout 같은 절은 문서 안의 위치만 가리킨다. 글꼴·꾸미기·조합기를 지정한 링크는 그 선택을 우선한다.
+    if (back && !pointsToFont(location.hash) && !pointsToEditor(location.hash) &&
+        byId.has(back.font) && back.font === new URLSearchParams(location.search).get("font") &&
         Object.prototype.hasOwnProperty.call(presets, back.preset)) {
       var manual = ["pair", "shapes", "strokes"].includes(back.preset);
       if (manual && Array.isArray(back.ids) && back.ids.length === presets[back.preset].length &&
@@ -479,7 +487,7 @@
       });
     });
     window.addEventListener("hashchange", function () {
-      if (location.hash && byId.has(names.canonical(location.hash.slice(1)))) reveal();
+      if (pointsToFont(location.hash)) reveal();
     });
   }
   // 기기 서체와 배치의 조합을 글꼴 등록부에 더하지 않는다. 화면에 들어온 뒤 한 견본만 그린다.
