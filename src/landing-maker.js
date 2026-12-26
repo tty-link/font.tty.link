@@ -754,7 +754,7 @@
   }
 
   function pageCode(info, text) {
-    return registerCode(info) + "\n" + headingCode(info, text, 48);
+    return '<meta charset="utf-8">\n' + registerCode(info) + "\n" + headingCode(info, text, 48);
   }
 
   function heroText() {

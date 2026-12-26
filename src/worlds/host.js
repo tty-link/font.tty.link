@@ -286,7 +286,7 @@
     try {
       const folder = "./worlds/" + world.id + "/";
       const [design] = await Promise.all([
-        previews.load(world), asset(folder + "style.css?v=20261220-1"), asset(previews.scriptPath(world, "main")),
+        previews.load(world), asset(folder + "style.css?v=" + encodeURIComponent(world.scriptRevision || "20261220-1")), asset(previews.scriptPath(world, "main")),
         world.handwriting && asset("./handwriting-pad.js"),
         world.handwriting && asset("./handwriting-principles.js")
       ]);

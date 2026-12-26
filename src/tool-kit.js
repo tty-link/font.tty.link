@@ -2,13 +2,13 @@
  * 전자는 탭에서 읽을 영수표만, 후자는 사용자가 고른 결과 자체를 담는다. */
 (function (global) {
   "use strict";
-  const pages = new Set(["handwriting", "type", "memo", "sign", "text", "title", "mix", "ai-font", "font-file", "device-font"].map(id => id + ".html"));
+  const pages = new Set(["handwriting", "type", "memo", "sign", "text", "title", "mix", "ai-font", "font-file", "device-font", "remix"].map(id => id + ".html"));
   const folder = "font-kku:tools:1:";
   const sessionLimit = 4 * 1024 * 1024;
   const maxBytes = 300000;
   const limit = 8192;
   // 문자 수는 받는 화면의 maxlength와 같은 단위다.
-  const textLimits = Object.freeze({ "type.html": 5000, "memo.html": 5000, "sign.html": 200 });
+  const textLimits = Object.freeze({ "type.html": 5000, "memo.html": 5000, "sign.html": 200, "title.html": 80 });
   const encoder = new TextEncoder();
   const sizeError = () => new RangeError("내용이 너무 길어요. 잘라 보내지 않고 파일로 저장해 주세요.");
   const badLink = () => new TypeError("링크가 잘렸거나 읽을 수 없는 형식이에요. 전체 주소를 확인해 주세요.");
@@ -41,12 +41,13 @@
     }
   }
 
-  function receive() {
+  function receive({ consume = false } = {}) {
     if (!location.hash.startsWith("#from=")) return null;
     const key = location.hash.slice(6);
     if (!/^[a-f0-9]{24}$/.test(key)) throw missing();
     const record = JSON.parse(sessionStorage.getItem(folder + key));
     if (!record || record.page !== location.pathname.split("/").pop() || !record.data) throw missing();
+    if (consume) sessionStorage.removeItem(folder + key);
     return record.data;
   }
 

@@ -123,6 +123,121 @@ def test_showcase_gallery_pages_within_results_and_remixes(gallery):
     expect(dialog).not_to_be_visible()
 
 
+def test_showcase_gallery_limits_frames_and_combines_features(gallery):
+    gallery.set_viewport_size({"width": 360, "height": 800})
+    data = gallery.evaluate("async () => (await FontKkuSite.exampleIndex()).examples")
+    cards = gallery.locator("[data-case]")
+    expect(cards).to_have_count(len(data))
+    frames = cards.locator("iframe")
+    expect(frames.first).to_be_visible()
+    expect(frames.first).to_have_css("opacity", "1")
+    expect(cards.last.locator("iframe")).to_have_count(0)
+    assert frames.count() < len(data)
+    # 첫 화면에 없는 끝 작품은 키보드로도 바로 열 수 있다. 먼 축소판은 내린다.
+    last = cards.last.locator("[data-view-case]")
+    last.focus()
+    expect(cards.last.locator("iframe")).to_be_visible()
+    expect(cards.last.locator("iframe")).to_have_css("opacity", "1")
+    expect(cards.first.locator("iframe")).to_have_count(0)
+    last.press("Enter")
+    expect(gallery.locator("#viewer-title")).to_have_text(data[-1]["title"])
+    gallery.keyboard.press("Escape")
+    expect(last).to_be_focused()
+    needed = set()
+    for name in ("입력하면 다시 그림", "인쇄용"):
+        feature = gallery.locator(f'[data-showcase-feature][value="{name}"]')
+        feature.focus()
+        feature.press("Space")
+        needed.add(name)
+        shown = [item["file"] for item in data if needed.issubset(item.get("features", []))]
+        assert gallery.locator("[data-case]:not([hidden])").evaluate_all(
+            "cards => cards.map(card => card.dataset.case)") == shown
+        expect(gallery.locator("[data-showcase-shown]")).to_have_text(f"작품 {len(shown)}편")
+    gallery.fill("[data-showcase-search]", "달빛")
+    expect(frames).to_have_count(1)
+    expect(frames.first).to_have_attribute("src", "./examples/moon-cinema.html")
+    gallery.click("[data-showcase-reset]")
+    expect(gallery.locator("[data-showcase-search]")).to_be_focused()
+    expect(gallery.locator("[data-showcase-feature]:checked")).to_have_count(0)
+    expect(gallery.locator("[data-case]:not([hidden])")).to_have_count(len(data))
+
+
+def test_showcase_gallery_remix_consent_quota_and_independent_html(gallery):
+    gallery.set_viewport_size({"width": 360, "height": 800})
+    gallery.locator('[data-showcase-feature][value="입력하면 다시 그림"]').check()
+    gallery.click("#case-moon-cinema [data-view-case]")
+    transfer = gallery.locator("[data-carry-check]")
+    expect(transfer).not_to_be_checked()
+    viewed = gallery.frame_locator("[data-viewer-frame]")
+    field = viewed.locator("input[name=title]")
+    value = '봄 </script> & 별'
+    field.fill(value)
+    viewed.locator("input[name=start]").fill("21:45")
+    transfer.check()
+    link = gallery.locator("[data-viewer-remix]")
+    expect(link).to_have_attribute("href", "./remix.html#remix=moon-cinema")
+    assert not gallery.evaluate("text => JSON.stringify(sessionStorage).includes(text)", value)
+    gallery.evaluate("""() => {
+        window.setItemBefore = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); };
+    }""")
+    link.click()
+    expect(gallery.locator("[data-carry-error]")).to_contain_text("공간")
+    expect(field).to_have_value(value)
+    gallery.evaluate("() => { Storage.prototype.setItem = setItemBefore; }")
+    link.click()
+    gallery.wait_for_url("**/remix.html#remix=moon-cinema")
+    expect(gallery.locator("[data-remix-keep]")).to_be_checked()
+    assert not gallery.evaluate("text => JSON.stringify([history.state, sessionStorage, localStorage]).includes(text)", value)
+    gallery.check("[data-remix-sets] input[value='pilgi-box']")
+    gallery.wait_for_function(playwright_smoke.REMIX_PREVIEW_READY_JS)
+    edited = gallery.frame_locator("[data-remix-preview]")
+    expect(edited.locator("#movie")).to_have_attribute("data-source", value)
+    expect(edited.locator("time")).to_have_text("21:45")
+    edited.locator("input[name=start]").fill("22:10")
+    gallery.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText: async text=>{window.copied=text}}})")
+    gallery.click("[data-remix-copy]")
+    html = gallery.evaluate("window.copied")
+    assert '봄 </script>' not in html
+    with gallery.context.browser.new_page() as outside:
+        # 외부 CDN에는 요청하지 않고 같은 빌드에서 런타임과 CSS를 읽는다.
+        stub = gallery.evaluate("() => [FontKkuSite.RUNTIME, new URL('./lib/font-kku.js',location.href).href]")
+        assert stub[0] in html
+        outside.set_content(html.replace(*stub))
+        expect(outside.locator("#movie")).to_have_attribute("data-source", value)
+        expect(outside.locator("time")).to_have_text("22:10")
+        outside.emulate_media(media="print")
+        expect(outside.locator("#movie")).to_be_visible()
+        expect(outside.locator("input[name=title]")).to_be_hidden()
+    gallery.uncheck("[data-remix-keep]")
+    expect(edited.locator("#movie")).to_have_attribute("data-source", "밤을 걷는 고양이")
+    gallery.go_back()
+    expect(gallery.locator('[data-showcase-feature][value="입력하면 다시 그림"]')).to_be_checked()
+
+
+def test_showcase_gallery_only_reads_approved_fields(gallery):
+    gallery.locator('[data-showcase-feature][value="입력하면 다시 그림"]').check()
+    cards = gallery.locator("[data-case]:not([hidden])")
+    for index in range(cards.count()):
+        card = cards.nth(index)
+        card.locator("[data-view-case]").click()
+        expect(gallery.locator("[data-carry-check]")).to_be_enabled()
+        file = card.get_attribute("data-case")
+        assert gallery.evaluate("""f => {
+            const fields = FontKkuShowcase.inputs;
+            const doc = document.querySelector('[data-viewer-frame]').contentDocument;
+            return fields.valid(f, fields.read(f, doc));
+        }""", file), file
+        if file == "craft-class.html":
+            frame = gallery.frame_locator("[data-viewer-frame]")
+            frame.locator('#hoop-input').fill("달빛")
+            frame.locator('[name=phone]').fill("010-0000-0000")
+            frame.locator('[name=name]').fill("비공개 손님")
+            assert gallery.evaluate("""f => FontKkuShowcase.inputs.read(f,
+                document.querySelector('[data-viewer-frame]').contentDocument)""", file) == ["달빛"]
+        gallery.click("[data-viewer-close]")
+
+
 def test_showcase_gallery_interactive_preview_keeps_edits_across_widths(gallery):
     gallery.locator("#case-moon-cinema [data-view-case]").click()
     frame = gallery.frame_locator("[data-viewer-frame]")
@@ -369,6 +484,32 @@ def test_api_studio(page, smoke_target):
     url, label = smoke_target
     page.goto(url.replace("index.html", "api-studio.html"), wait_until="load")
     assert_api_studio(page, label)
+
+
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_narrow_examples_keyboard_scroll_only_inside_the_table_or_code(request, engine, server_url):
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(viewport={"width": 360, "height": 800}, reduced_motion="reduce") as page:
+        for name, selector in (("api-studio", "pre.demo-code"), ("shape-comparison", ".demo-specimen-catalog-wrap")):
+            page.goto(server_url.replace("index.html", name + ".html"))
+            box = page.locator(selector)
+            expect(box).to_have_attribute("tabindex", "0")
+            for width in (360, 390, 320):
+                page.set_viewport_size({"width": width, "height": 800})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert box.evaluate("el => el.scrollWidth > el.clientWidth")
+                box.focus()
+                page.keyboard.press("ArrowRight")
+                assert box.evaluate("el => el.scrollLeft > 0 && !window.scrollX")
+                page.keyboard.press("ArrowLeft")
+                assert box.evaluate("el => el.scrollLeft === 0")
+                if name == "shape-comparison":
+                    assert page.locator(".demo-specimen-pair").evaluate_all("""pairs => pairs.length > 0 &&
+                        pairs.every(pair => [...pair.children].every(item => {
+                            const label = item.querySelector('.demo-specimen-label');
+                            return label && item.getBoundingClientRect().right <= innerWidth &&
+                                label.getBoundingClientRect().bottom <= item.lastElementChild.getBoundingClientRect().top + 1;
+                        }))""")
 
 
 def test_real_file_showcase_without_flag(playwright_driver):
@@ -643,6 +784,7 @@ def test_worlds_export_and_studio(page, server_url):
     page.locator(".wh-code").click()
     html = page.evaluate("window.copied")
     seed = page.locator(".wh-letters .font-kku").get_attribute("data-seed")
+    assert html.startswith('<meta charset="utf-8">')
     assert seed and f'seed="{seed}"' in html and 'data-addons="looks"' in html
     assert "값 &lt;봄&gt; &amp; 달" in html and "FontKku.registerJamo" in html
     long_text = " 문장 🌱 " * 12 + "끝 "

@@ -107,6 +107,86 @@ def test_product_rule_new_words_original_and_title(page, server_url):
     expect(page.locator("#cr-text")).to_have_value(phrase)
     assert re.fullmatch("from=[0-9a-f]{24}", urlsplit(page.url).fragment)
     expect(page.locator("#title-host")).to_have_attribute("data-source", phrase)
+    expect(page.locator("#title-motion")).to_have_value("beat")
+    expect(page.locator("#title-host [part~=jongseong]").first).to_have_css("animation-iteration-count", "5")
+    page.locator("#title-host").evaluate("host => host.getAnimations({subtree:true}).forEach(item => item.finish())")
+    expect(page.locator("#title-pause")).to_have_text("다시 재생")
+    page.locator("#title-pause").click()
+    expect(page.locator("#title-motion-status")).to_have_text("재생 중")
+
+
+def test_rule_pages_and_title_keep_the_selected_role(page, server_url):
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(server_url + "#world=factory")
+    field = page.locator(".wh-input input")
+    phrase = "바다" * 5 + "마음"
+    field.fill(phrase)
+    page.locator('[data-role="tail"]').click()
+    expect(page.locator(".pk-reason")).to_contain_text("앞 10자에는 받침 ㅁ이 없어요")
+    expand = page.locator("[data-rule-expand]")
+    expand.press("Enter")
+    expect(expand).to_have_attribute("aria-expanded", "true")
+    expect(page.locator(".pk-heart .font-kku")).to_have_attribute("data-source", phrase)
+    expect(page.locator(".pk-reason")).to_contain_text("받침 ㅁ 1곳")
+    # 한글 자모와 이모지의 경계를 지키며 한 번에 40자까지만 그린다.
+    phrase = "바" * 39 + "👩‍👩‍👧" + "봄날" * 20
+    field.fill(phrase)
+    expand.click()
+    page.locator("[data-rule-next]").press("Enter")
+    expect(page.locator(".pk-heart .font-kku")).to_have_attribute("data-source", "봄날" * 20)
+    expect(page.locator("[data-rule-prev]")).to_be_focused()
+    expect(page.locator("[data-live-code]")).to_contain_text(phrase)
+    page.locator("[data-move-to-title]").click()
+    expect(page.locator(".pk-reason")).to_contain_text("80자")
+    expect(field).to_have_value(phrase)
+    field.fill("봄날")
+    page.locator("[data-move-to-title]").click()
+    expect(page.locator("#title-when")).to_have_value("only")
+    expect(page.locator("#title-letter")).to_have_value("ㅁ")
+    expect(page.locator("#title-count")).to_have_text("받침 1곳에 적용")
+    expect(page.locator("#title-motion")).to_have_value("still")
+    page.locator("#cr-text").fill("바다")
+    expect(page.locator("#title-count")).to_contain_text("없어요")
+    page.goto(server_url + "#world=universe")
+    page.locator('[data-word="마음"]').click()
+    page.locator('[data-role="all"]').click()
+    page.locator("[data-move-to-title]").click()
+    expect(page.locator("#title-count")).to_contain_text("2곳")
+    both = page.locator('#title-host [data-sprite-jamo="ㅁ"]')
+    expect(both).to_have_count(2)
+    assert both.evaluate_all("parts => parts.every(p => getComputedStyle(p).color === 'rgb(189, 49, 29)')")
+    page.goto(urljoin(server_url, "title.html"))
+    expect(page.locator("#title-when")).to_have_value("all")
+    expect(page.locator("#title-motion")).to_have_value("hop")
+
+
+def test_webkit_home_copy_is_a_utf8_document(webkit, server_url):
+    """사용자가 복사한 글을 그대로 파일로 저장하면 인코딩을 알려 주는 HTTP 헤더가 없다."""
+    with webkit.new_page(reduced_motion="reduce") as page, webkit.new_page() as blank:
+        fake_clipboard(page)
+        page.goto(server_url + "#world=factory")
+        page.locator(".wh-input input").fill("마음 <봄>")
+        page.click('[data-role="tail"]')
+        runtime = page.evaluate("FontKkuSite.RUNTIME")
+        html = []
+        for selector in ("[data-copy-live-code]", ".wh-code"):
+            page.click(selector)
+            html.append(page.evaluate("copiedText"))
+        page.goto(urljoin(server_url, "about.html"))
+        page.wait_for_function("document.querySelector('[data-web-code]').textContent.includes('registerJamo')")
+        html.append(page.locator("[data-web-code]").text_content())
+        for i, snippet in enumerate(html):
+            assert runtime in snippet
+            url = urljoin(server_url, f"plain-{i}.html")
+            document = snippet.replace(runtime, urljoin(server_url, "lib/font-kku.js"))
+            blank.route(url, lambda route: route.fulfill(body=document.encode(), content_type="text/html"))
+            blank.goto(url)
+            assert blank.evaluate("document.characterSet") == "UTF-8"
+            # 자모는 display:contents일 수 있다. 위치를 가진 글자와 그 안에 조립된 자모를 확인한다.
+            expect(blank.locator("font-kku[data-fy-upgraded=true]")).to_be_visible()
+            expect(blank.locator("font-kku [part~=jamo]").first).to_be_attached()
+            assert blank.locator("font-kku").evaluate("host => FontKku.fontInfo(host).loaded")
 
 
 def test_home_clarity_above_fold_live_code_and_export_sources(page, browser, server_url):
@@ -138,6 +218,7 @@ def test_home_clarity_above_fold_live_code_and_export_sources(page, browser, ser
     expect(page.locator("[data-live-code]")).to_be_in_viewport()
 
     # 생성된 실시간 HTML/CSS 코드가 빈 페이지에서 독립 실행돼 같은 자모에 적용되는지 확인한다.
+    page.emulate_media(reduced_motion="no-preference")
     page.set_viewport_size({"width": 1440, "height": 900})
     page.goto(server_url + "#world=universe")
     page.locator(".wh-input input").fill("마음 <봄> & 날")
@@ -148,17 +229,33 @@ def test_home_clarity_above_fold_live_code_and_export_sources(page, browser, ser
         ("move", '[part~="jongseong"]', 3),
     ):
         page.locator(f'[data-role="{role}"]').click()
-        snippet = page.locator("[data-live-code]").inner_text()
+        page.locator("[data-copy-live-code]").click()
+        snippet = page.evaluate("copiedText")
+        assert snippet.startswith('<meta charset="utf-8">')
+        assert snippet == page.locator("[data-live-code]").inner_text()
         assert "마음 &lt;봄&gt; &amp; 날" in snippet
         standalone = re.sub(r'https://cdn\.jsdelivr\.net/npm/@tty\.link/font-kku@[^/]+/font-kku\.min\.js', local_runtime, snippet)
         with browser.new_page(reduced_motion="no-preference") as blank:
             blank.set_content(f"<!doctype html><html lang='ko'><body>{standalone}</body></html>", wait_until="networkidle")
             blank.wait_for_selector("font-kku.demo[data-fy-upgraded='true']")
+            profile = "host => FontKku.fontInfo(host).layout?.profile"
+            local = page.locator(".pk-heart .font-kku")
+            assert local.evaluate(profile) == blank.locator("font-kku.demo").evaluate(profile) == "sebul-cases-v1"
+            places = """host => [...host.querySelectorAll('[part~=jamo]')].map(el => [
+                el.dataset.jamo, el.dataset.fyPos, getComputedStyle(el).color === 'rgb(189, 49, 29)',
+                getComputedStyle(el).animationIterationCount
+            ])"""
+            assert local.evaluate(places) == blank.locator("font-kku.demo").evaluate(places)
             matched = blank.locator(f"font-kku.demo {expected_selector}")
             expect(matched).to_have_count(expected_count)
             assert matched.evaluate_all("els => els.every(el => getComputedStyle(el).color === 'rgb(189, 49, 29)')")
             if role == "move":
-                assert matched.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'beat')")
+                assert matched.evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'beat' && "
+                                            "getComputedStyle(el).animationIterationCount === '5')")
+                for tab in (blank, page):
+                    tab.emulate_media(reduced_motion="reduce")
+                expect(matched.first).to_have_css("animation-name", "none")
+                expect(page.locator(".pk-heart [part~=jongseong]").first).to_have_css("animation-name", "none")
 
     # 3구역: 손글씨 견본과 체험 글꼴 출처를 전환해 실제 TTF 윤곽 차이를 확인한다.
     page.locator("[data-export-source='handwriting']").click()

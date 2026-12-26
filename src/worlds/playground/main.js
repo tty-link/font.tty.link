@@ -2,24 +2,27 @@ WorldStage.define("playground", ctx => {
   const { frame, state, slot, animate } = ctx;
   const effects = ["튕기기","물결","흩뿌리기","늘이기"];
   state.effect = ctx.indexOf("effect", effects);
-  let dragged = null, preview = false, all;
+  let dragged = null, preview = false, other = "", all;
   function render(edited) {
-    if (edited) preview = false;
+    if (edited) { preview = false; other = ""; }
+    if (dragged) dragged.target.style.removeProperty("translate");
     dragged = null;
     delete slot.dataset.emphasis;
-    ctx.show(preview ? ctx.sample : ctx.text);
-    if (preview) ctx.example();
+    ctx.show(other || (preview ? ctx.sample : ctx.text));
+    if (preview || other) ctx.example();
     const final = !!slot.querySelector('[part~="jongseong"]');
     const available = !!slot.querySelector('[part~="jamo"]');
     all = state.all || !final;
     toggle.hidden = !final;
     toggle.textContent = all ? "받침만 선택" : "전체 선택";
     effect.hidden = !available || ctx.quiet;
+    compare.hidden = !available || preview;
+    compare.textContent = other ? "내 문장과 비교" : ctx.quiet ? "다른 말에 같은 색" : "다른 말로 같은 박자";
     ctx.explain(!available ? "한글을 넣어 자모를 따로 움직여 보세요." :
       !final ? "받침이 없어 모든 자모를 골랐어요." :
       ctx.quiet ? "움직임을 줄인 화면에서는 고른 부분을 색으로 구분해요." : "글자를 당겼다 놓거나 ‘더 해보기’에서 효과를 골라 보세요.");
     const target = all ? "전체" : "받침";
-    ctx.setAction(preview ? "내 문장 보기" : !available ? "한글 예시 보기" :
+    ctx.setAction(preview || other ? "내 문장 보기" : !available ? "한글 예시 보기" :
       target + (ctx.quiet ? " 표시" : " " + effects[state.effect]));
   }
   function bounce() {
@@ -50,6 +53,16 @@ WorldStage.define("playground", ctx => {
     render();
     bounce();
   });
+  const compare = ctx.control("", () => {
+    // 받침이 없어 전체를 골랐으면 새 낱말에서도 그대로 비교한다. 입력 칸과 내보낼 원문은 보존한다.
+    const samples = all && !state.all ? ["나비야", "무지개"] : ["달빛 숲", "별빛 길"];
+    other = other ? "" : samples.find(text => text !== ctx.text);
+    render();
+    bounce();
+    const part = all ? "모든 자모" : "받침";
+    ctx.explain((other ? "예문" : "내 문장") + "의 " + part +
+      (ctx.quiet ? "에 같은 색을 입혔어요." : "에 같은 박자로 ‘" + effects[state.effect] + "’를 적용했어요."));
+  });
   ctx.listen(frame, "pointerdown", event => {
     const target = event.target.closest('[part~="jamo"]');
     if (!target || !event.isPrimary || ctx.quiet) return;
@@ -70,6 +83,7 @@ WorldStage.define("playground", ctx => {
     dragged = null;
   });
   return {render, onMotionChange:render, action() {
+    if (other) { other = ""; render(); bounce(); return; }
     if (preview || !slot.querySelector('[part~="jamo"]')) {
       preview = !preview;
       render();

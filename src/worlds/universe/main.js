@@ -1,24 +1,32 @@
 WorldStage.define("universe", ctx => {
   const { state, frame, slot, animate } = ctx;
+  const roles = [["choseong", "첫소리"], ["jungseong", "모음"], ["jongseong", "받침"]];
+  const choices = roles.map(([role, name]) => ctx.control(name + " 빛내기", () => {
+    state.light = role;
+    state.lit = true;
+    render();
+  }));
   let preview = false;
   function render(edited) {
     if (edited) preview = false;
     ctx.show(preview ? ctx.sample : ctx.text);
     if (preview) ctx.example();
-    // 받침 없는 문장도 직접 체험할 수 있도록 첫소리를 고른다.
-    const final = !!slot.querySelector('[part~="jongseong"]');
-    const available = final || !!slot.querySelector('[part~="choseong"]');
-    const target = final ? "받침" : "첫소리";
+    const present = roles.filter(([role]) => slot.querySelector('[part~="' + role + '"]'));
+    const available = present.length > 0;
+    const [role, target] = present.find(([id]) => id === state.light) ||
+      present.find(([id]) => id === "jongseong") || present[0] || roles[2];
     const lit = preview || (available && state.lit);
     frame.classList.toggle("glowing", !!lit);
-    frame.dataset.light = final ? "jongseong" : "choseong";
+    frame.dataset.light = role;
+    choices.forEach((button, i) => {
+      button.disabled = !present.includes(roles[i]);
+      button.setAttribute("aria-pressed", String(Boolean(lit && roles[i][0] === role)));
+    });
     ctx.setAction(preview ? "내 문장 보기" : !available ? "받침 예시 보기" :
-      lit ? "빛 끄기" : final ? null : "첫소리 빛내기");
-    ctx.explain(preview ? "예문의 받침에만 별빛을 입혔어요." :
-      !available ? "한글을 넣으면 첫소리나 받침을 빛낼 수 있어요." :
-      lit ? target + "만 별빛으로 칠했어요. 나머지 자모와 원문은 그대로예요." :
-      !final ? "받침이 없는 문장이라 첫소리를 골랐어요." :
-      ctx.quiet ? "입력한 글자에서 받침의 색이 달라져요." : "‘더 해보기’에서 자모를 별처럼 흩어 보세요.");
+      lit ? "빛 끄기" : role === "jongseong" ? null : target + " 빛내기");
+    ctx.explain(!available ? "한글을 넣으면 첫소리, 모음, 받침을 빛낼 수 있어요." :
+      (preview ? "예문의 " : "") + target + (lit ? "만 빛나요. " : "만 빛내 보세요. ") +
+      "‘더 해보기’에서 어느 자모를 칠할지 골라 보세요.");
     scatterButton.hidden = !available || ctx.quiet;
   }
   function scatter() {
@@ -34,7 +42,7 @@ WorldStage.define("universe", ctx => {
   }
   const scatterButton = ctx.control("자모 흩어 보기", scatter);
   return { render, onMotionChange:render, action() {
-    if (preview || !slot.querySelector('[part~="choseong"], [part~="jongseong"]')) preview = !preview;
+    if (preview || !slot.querySelector('[part~="jamo"]')) preview = !preview;
     else state.lit = !state.lit;
     render();
     if (frame.classList.contains("glowing")) slot.querySelectorAll('[part~="' + frame.dataset.light + '"]').forEach(el =>

@@ -43,6 +43,15 @@
         </figure>
 
         <form class="sc-remix-controls" id="remix-options" data-remix-form>
+          <p class="k-note" data-remix-error role="alert" hidden></p>
+          <div data-remix-carry hidden>
+            <div class="sc-seed">
+              <label><input type="checkbox" data-remix-keep autocomplete="off" aria-describedby="keep-note">
+                <span data-remix-fields></span>
+              </label>
+            </div>
+            <p class="k-note sc-about" id="keep-note">선택하면 글꼴을 바꿔도 입력이 남고, 복사·내려받은 HTML에 들어가요. 선택을 풀거나 작품을 바꾸거나 새로고침하면 원래 글로 돌아가요.</p>
+          </div>
           <fieldset class="sc-fieldset">
             <legend class="sc-label">새 글씨</legend>
             <!-- 그린 8칸(등록 코드를 함께 넣는다)과 폰꾸에 든 그림 세트(이름만 건다) — 둘 다 재료만 바꾼다 -->
@@ -113,6 +122,8 @@
     <script src="./font-names.js"></script>
     <script src="./showcase-remix.js"></script>
     <script src="./showcase-catalog.js"></script>
-    <script src="./remix.js"></script>
+    <script src="./tool-kit.js?v=20261227-1"></script>
+    <script src="./showcase-inputs.js"></script>
+    <script src="./remix.js?v=20261227-1"></script>
   </body>
 </html>
