@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>별빛 축제 · 동네 길 안내</title>
+  <script src="../lib/font-kku.js" data-fonts="noseondo golmok"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #eeeee6; color: #1e2b41; margin: 0; font: 16px/1.5 system-ui, sans-serif; word-break: keep-all; }
+    main { max-width: 980px; margin: 0 auto; padding: clamp(12px, 4vw, 40px); }
+    article { background: #fcfbf2; border: 2px solid; border-radius: 16px; box-shadow: 0 5px 0 #172b46; }
+    header, footer, .tools, .fields { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header, footer { justify-content: space-between; padding: 16px clamp(14px, 3vw, 32px); }
+    h1, p { margin: 0; }
+    h1 { display: flex; align-items: center; gap: .6em; font-size: clamp(18px, 3vw, 25px); letter-spacing: -.03em; }
+    .spark { color: #ce4429; width: 1.6em; height: 1.6em; }
+    .date { font-weight: bold; font-variant-numeric: tabular-nums; }
+    .stop {
+      --route: #173d96;
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+      gap: clamp(8px, 2vw, 26px); padding-inline: clamp(10px, 3vw, 36px);
+      color: white; background: var(--route);
+    }
+    .stop + .stop { --route: #f9cf48; color: #192f55; }
+    .track { height: 100%; width: 40px; display: grid; place-items: center; position: relative; }
+    .track::before { content: ""; position: absolute; inset: 50% calc(50% - 3px) 0; background: white; }
+    .stop + .stop .track::before { inset-block: 0 50%; background: #192f55; }
+    .track span {
+      position: relative; border: 3px solid; color: var(--route); background: white;
+      font-size: 16px; font-weight: bold; line-height: 34px; width: 40px; text-align: center; border-radius: 50%;
+    }
+    .stop + .stop .track span { border-color: #192f55; background: #192f55; }
+    .label { padding-block: clamp(20px, 4vw, 40px); }
+    .label b { display: block; margin-bottom: 10px; font-size: 14px; }
+    .font-kku { --fy-sprite-paint: mask; display: block; max-width: 100%; overflow-wrap: anywhere; }
+    .arrow { width: clamp(32px, 8vw, 88px); aspect-ratio: 1; }
+    footer { font-size: 15px; font-weight: 650; }
+    [data-controls] { margin-top: 2rem; }
+    label { flex: 1 1 210px; font-weight: bold; min-width: 0; }
+    button, input {
+      color: inherit; background: white; font: inherit; font-size: 16px; padding: .6em .8em;
+      min-height: 44px; border: 1px solid #5c667a; border-radius: 9px;
+    }
+    input { display: block; min-width: 0; width: 100%; margin-top: .25em; font-weight: normal; }
+    button { cursor: pointer; font-weight: 650; }
+    #swap { color: white; background: #173d96; }
+    .tools { margin-block: .8em; }
+    :focus-visible { outline: 3px solid #b43f26; outline-offset: 2px; }
+    #rows { display: block; font-size: 14px; }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      [data-controls] { display: none; }
+      article { break-inside: avoid; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @media (forced-colors: active) {
+      .stop { border-top: 2px solid; }
+      .track::before { background: CanvasText; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>
+          <svg class="spark" aria-hidden="true" viewBox="0 0 48 48" fill="currentColor">
+            <path d="M24 0 29 15 41 7 33 19 48 24 33 29 41 41 29 33 24 48 19 33 7 41 15 29 0 24 15 19 7 7 19 15Z"/>
+          </svg>
+          동네 별빛 축제
+        </h1>
+        <span class="date">9월 12일 · 저녁 6시</span>
+      </header>
+      <div class="stop">
+        <div class="track" aria-hidden="true"><span>01</span></div>
+        <div class="label">
+          <b>야시장 · 오른쪽</b>
+          <span id="origin" class="font-kku" data-font="noseondo" data-size="clamp(40px, 11.6vw, 86px)" data-wrap-unit="glyph">별길</span>
+        </div>
+        <svg class="arrow" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="8" aria-hidden="true">
+          <path d="M3 32H56M32 8l24 24-24 24"/>
+        </svg>
+      </div>
+      <div class="stop">
+        <div class="track" aria-hidden="true"><span>02</span></div>
+        <div class="label">
+          <b>별 관측소 · 직진</b>
+          <span id="destination" class="font-kku" data-font="golmok" data-size="clamp(40px, 11.6vw, 86px)" data-wrap-unit="glyph">별빛도서관 앞</span>
+        </div>
+        <svg class="arrow" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="8" aria-hidden="true">
+          <path d="M32 61V8M8 32 32 8l24 24"/>
+        </svg>
+      </div>
+      <footer><span>순환 버스 15분 간격</span><span>마지막 버스 밤 10시</span></footer>
+    </article>
+    <section data-controls aria-label="이름을 바꿔 길 안내판 비교하기">
+      <div class="fields">
+        <label>01 야시장 위치<input id="route-start" value="별길" maxlength="24"></label>
+        <label>02 별 관측소 위치<input id="route-end" value="별빛도서관 앞" maxlength="24"></label>
+      </div>
+      <div class="tools">
+        <button id="swap">장소 이름 맞바꾸기</button>
+        <button id="print">안내판 인쇄</button>
+      </div>
+      <p>같은 이름을 다른 글꼴로 옮겨 보세요. 어느 쪽에서 한 줄에 들어가나요?</p>
+      <output id="rows" aria-live="polite"></output>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const fields = ["route-start", "route-end"].map(id => document.getElementById(id));
+      const signs = ["origin", "destination"].map(id => document.getElementById(id));
+      const rows = document.getElementById("rows");
+      function draw(i) {
+        const text = fields[i].value.trim() || "장소";
+        if (window.FontKku) FontKku.refresh(signs[i], { text });
+        else signs[i].textContent = text;
+      }
+      function report() {
+        const counts = signs.map(node => new Set(Array.from(node.querySelectorAll('[part~="glyph"]'),
+          glyph => Math.round(glyph.getBoundingClientRect().top))).size);
+        rows.textContent = counts.every(Boolean) ? "01은 " + counts[0] + "줄 · 02는 " + counts[1] + "줄" : "";
+      }
+      fields.forEach((input, i) => input.addEventListener("input", () => { draw(i); report(); }));
+      document.getElementById("swap").onclick = () => {
+        [fields[0].value, fields[1].value] = [fields[1].value, fields[0].value];
+        draw(0);
+        draw(1);
+        report();
+      };
+      document.getElementById("print").onclick = () => window.print();
+      if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(report);
+        signs.forEach(sign => observer.observe(sign));
+      }
+      window.addEventListener("load", report);
+    })();
+  </script>
+</body>
+</html>

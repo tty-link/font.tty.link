@@ -353,6 +353,14 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
         files[name] = ("window.FontKkuTitleAssets=" + json.dumps(assets, ensure_ascii=False) + ";\n").encode()
     # file://에서 fetch가 막히는 브라우저용 사본. 웹에서는 기존 JSON과 개별 HTML만 읽는다.
     if "examples/index.json" in files:
+        # 글꼴 두 종이 빠진 설치판에서도 미리보기, 고쳐 쓰기와 복사본에 같은 이름을 넣는다.
+        route = "examples/festival-route.html"
+        if route in files and not all(f"profiles/{name}.css" in package for name in ("noseondo", "golmok")):
+            index = json.loads(files["examples/index.json"])
+            item = next(item for item in index["examples"] if item["file"] == "festival-route.html")
+            item["fonts"] = ["gothic", "pilgi"]
+            files["examples/index.json"] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
+            files[route] = files[route].replace(b"noseondo", b"gothic").replace(b"golmok", b"pilgi")
         sources = {"./" + name: data.decode() for name, data in files.items()
                    if re.fullmatch(r"examples/[a-z0-9-]+\.html", name)}
         for key, data in (("Index", json.loads(files["examples/index.json"])), ("Sources", sources)):

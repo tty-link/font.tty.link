@@ -1,0 +1,180 @@
+"""사례를 골라 문장을 고친 다음에도 복사·재사용·인쇄가 이어지는가."""
+import json
+import re
+from urllib.parse import parse_qs, urljoin, urlsplit
+
+import pytest
+from playwright.sync_api import expect
+
+from playwright_smoke import ROOT_DIR
+
+
+CASES = {
+    "weekly-menu": ("bread-name", "bread-line", "쑥크림빵"),
+    "name-tag": ("guest-name", "badge-name", "다솜"),
+    "poetry-ticket": ("ticket-name", "guest", "한겨울"),
+    "festival-route": ("route-end", "destination", "별빛도서관 앞"),
+}
+
+
+def gallery():
+    return {entry["file"]: entry for entry in json.loads((ROOT_DIR / "examples/index.json").read_text())["examples"]}
+
+
+def test_reusable_catalog():
+    items = gallery()
+    for case in CASES:
+        entry = items.get(case + ".html")
+        assert entry and {"입력하면 다시 그림", "인쇄용"} <= set(entry["features"]), case
+        for font in entry["fonts"]:
+            name = font if font != "fixed" else "sebul"
+            assert (ROOT_DIR / f"lib/profiles/{name}.css").is_file()
+    drawing = (ROOT_DIR / "lib/profiles/noseondo.css").is_file() and (ROOT_DIR / "lib/profiles/golmok.css").is_file()
+    assert items["festival-route.html"]["fonts"] == (["noseondo", "golmok"] if drawing else ["gothic", "pilgi"])
+
+
+def intercept_package(page):
+    """독립 HTML의 jsDelivr 경로와 버전을 확인하고 같은 패키지의 실제 파일로 응답한다."""
+    manifest = json.loads((ROOT_DIR / "lib/build.json").read_text())
+    requests = []
+
+    def answer(route):
+        url = route.request.url
+        assert url.startswith(manifest["base"]), url
+        path = re.sub(r"\.min\.(js|css)$", r".\1", urlsplit(url[len(manifest["base"]):]).path)
+        asset = ROOT_DIR / "lib" / path
+        assert asset.is_file(), path
+        requests.append(path)
+        route.fulfill(path=asset, headers={"Access-Control-Allow-Origin": "*"})
+
+    page.route("https://cdn.jsdelivr.net/**", answer)
+    return requests
+
+
+def fits(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_reusable_example(page, server_url, case):
+    field, host, new = CASES[case]
+    page.set_viewport_size({"width": 360, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    response = page.goto(urljoin(server_url, "examples/" + case + ".html"))
+    assert response.ok
+    page.fill("#" + field, new)
+    expect(page.locator("#" + host)).to_have_attribute("data-source", new)
+    fits(page)
+    page.fill("#" + field, "별" * 24)
+    expect(page.locator("#" + host)).to_have_attribute("data-source", "별" * 24)
+    fits(page)
+    page.emulate_media(media="print")
+    expect(page.locator("[data-controls]")).to_be_hidden()
+    expect(page.locator("#" + host)).to_be_visible()
+    assert not errors
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_reusable_copy_and_remix(page, server_url, case):
+    field, host, new = CASES[case]
+    page.set_viewport_size({"width": 390, "height": 844})
+    requests = intercept_package(page)
+    page.goto(urljoin(server_url, "remix.html#remix=" + case))
+    page.wait_for_function("name => { const m = FontKkuShowcase.remixState(); return m.ready && m.file === name }",
+                           arg=case + ".html")
+    raw, remixed = page.evaluate("""async file => {
+      const raw = await (await fetch('./examples/'+file)).text();
+      return [FontKkuSite.toCdn(raw), FontKkuShowcase.remixState().html];
+    }""", case + ".html")
+    assert raw != remixed and "my-font" in remixed
+    for index, html in enumerate([raw, remixed]):
+        assert "../lib/" not in html
+        dest = urljoin(server_url, f"copy-{case}-{index}.html")
+        page.route(dest, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=html))
+        page.goto(dest)
+        page.fill("#" + field, new)
+        expect(page.locator("#" + host)).to_have_attribute("data-source", new)
+        assert not page.locator("[data-fy-error]").count()
+        if index:
+            assert page.locator('[data-fy-face="svg"]').count()
+        fits(page)
+    assert "font-kku.js" in requests
+
+
+def test_weekly_menu_saves_another_editable_copy(page, server_url, tmp_path):
+    page.goto(urljoin(server_url, "examples/weekly-menu.html"))
+    page.click("#next-week")
+    expect(page.locator("#bread-line")).to_have_attribute("data-source", "쑥크림빵")
+    expect(page.locator("#price")).to_have_text("4,200원")
+    expect(page.locator('#bread-line [part~="glyph"][data-source="빵"]')).to_have_count(1)
+    page.fill("#bread-price", "-1")
+    expect(page.locator("#save")).to_be_disabled()
+    page.fill("#bread-price", "5200")
+    name = '달빛 <빵> & "봄"'
+    page.fill("#bread-name", name)
+    requests = intercept_package(page)
+    for iteration in range(2):
+        with page.expect_download() as saved:
+            page.click("#save")
+        path = tmp_path / f"bread{iteration}.html"
+        saved.value.save_as(path)
+        html = path.read_text()
+        assert "../lib/" not in html and "<base " not in html and "data-fy-upgraded" not in html
+        page.goto(path.as_uri())
+        expect(page.locator("#bread-name")).to_have_value(name)
+        expect(page.locator("#bread-line")).to_have_attribute("data-source", name)
+        expect(page.locator("#price")).to_have_text("5,200원")
+        name = "올리브빵"
+        page.fill("#bread-name", name)
+    assert requests.count("font-kku.js") >= 2
+
+
+def test_name_tag_keyboard_and_sign(page, server_url):
+    page.goto(urljoin(server_url, "examples/name-tag.html"))
+    field = page.locator("#guest-name")
+    field.fill("")
+    field.press_sequentially("gksrmf")
+    expect(field).to_have_value("한글")
+    expect(page.locator("#badge-name")).to_have_attribute("data-source", "한글")
+    assert page.locator("#badge-name").get_attribute("data-fy-font") == "sprite-system"
+    assert "한글" not in page.url
+    with page.expect_popup() as popup:
+        page.click("#sign-link")
+    sign = popup.value
+    try:
+        sign.wait_for_load_state()
+        assert urlsplit(sign.url).path == "/sign.html"
+        fragment = parse_qs(urlsplit(sign.url).fragment)
+        assert fragment["t"] == ["한글"] and fragment["end"] == ["1"]
+        expect(sign.locator('[data-source="한글"]').first).to_be_visible()
+    finally:
+        sign.close()
+
+
+def test_poetry_typewriter_and_route_swap(page, server_url):
+    page.goto(urljoin(server_url, "examples/poetry-ticket.html"))
+    for selector, layout in [("#typewriter", "sebul-fixed-v1"), ("#sebeol", "sebul-cases-v1")]:
+        expect(page.locator(selector)).to_have_attribute("data-fy-layout", layout)
+        expect(page.locator(selector + ' [part~="choseong"]')).to_have_count(4)
+    page.click("#overlay")
+    expect(page.locator("#overlay")).to_have_attribute("aria-pressed", "true")
+    positions = page.evaluate("""() => ["#typewriter", "#sebeol"].map(id =>
+        Array.from(document.querySelectorAll(id + ' [part~="glyph"]'), cell => {
+          const box = cell.getBoundingClientRect();
+          const head = cell.querySelector('[part~="choseong"]').getBoundingClientRect();
+          return [box.x, box.y, head.x - box.x, head.y - box.y];
+        }))""")
+    for fixed, cases in zip(*positions):
+        assert abs(fixed[0] - cases[0]) < 1 and abs(fixed[1] - cases[1]) < 1
+    assert max(v[2] for v in positions[0]) - min(v[2] for v in positions[0]) < 1
+    assert max(v[2] for v in positions[1]) - min(v[2] for v in positions[1]) > 2
+    expect(page.locator('#samples [part~="jungseong"]').first).to_have_css("opacity", "0")
+    page.goto(urljoin(server_url, "examples/festival-route.html"))
+    page.fill("#route-start", "다리")
+    page.fill("#route-end", "새벽 책방")
+    page.click("#swap")
+    expect(page.locator("#origin")).to_have_attribute("data-source", "새벽 책방")
+    expect(page.locator("#destination")).to_have_attribute("data-source", "다리")
+    assert [page.locator(node).get_attribute("data-fy-font") for node in ("#origin", "#destination")] == gallery()["festival-route.html"]["fonts"]

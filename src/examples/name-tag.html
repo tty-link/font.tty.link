@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한글 이름표 · My Hangul name tag</title>
+  <script src="../lib/font-kku.js" data-fonts="sprite-system"></script>
+  <script src="../lib/font-kku-ime.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: #182350; background: #edf2fa radial-gradient(#ccd8e8 1px, transparent 1px) 0 0 / 16px 16px;
+      font: 16px/1.45 system-ui, sans-serif; word-break: keep-all;
+    }
+    main { width: min(100%, 760px); margin: auto; padding: 0 clamp(14px, 4vw, 32px) 2em; }
+    .clip { margin: auto; width: 85px; height: 72px; display: block; }
+    article {
+      background: white; text-align: center; border-radius: 20px;
+      border: 3px solid; box-shadow: 0 7px 0 #182350; margin-bottom: 1.75rem;
+    }
+    header {
+      color: white; border-radius: 16px 16px 0 0; background: #334ccb;
+      padding: 1.2rem .6rem 1rem; position: relative;
+    }
+    header::before { content: ""; width: 56px; height: 8px; background: #182350; border-radius: 10px; position: absolute; top: -4px; left: calc(50% - 28px); }
+    h1, p { margin: 0; }
+    h1 { font-size: clamp(34px, 8vw, 60px); line-height: 1; letter-spacing: .04em; }
+    header p { font-weight: 600; font-size: 17px; margin-top: .35em; }
+    #badge-name {
+      --fy-sprite-paint: mask; min-height: 1.8em;
+      display: grid; place-content: center; margin: .22em .18em;
+      color: #182350; overflow-wrap: anywhere;
+    }
+    #badge-name [part~="jongseong"] { color: #cf3f27; }
+    footer {
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; border-top: 2px dashed #b1becf;
+      font-size: 13px; font-weight: bold; letter-spacing: .08em;
+    }
+    .blocks { background: repeating-linear-gradient(115deg,#334ccb 0 5px,#fff 5px 9px); width: 90px; height: 16px; }
+    [data-controls] { background: #fff; padding: clamp(14px, 3vw, 24px); border: 1px solid #b4c2d8; border-radius: 16px; }
+    label { font-weight: bold; }
+    .line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: .6rem 0; }
+    input, button, a {
+      font: inherit; color: inherit; background: white; border: 1px solid #6578a2; padding: .6em .8em;
+      border-radius: 9px; min-height: 44px; max-width: 100%;
+    }
+    input { flex: 1 1 200px; min-width: 0; font-size: 20px; }
+    button, a { cursor: pointer; font-weight: 650; text-decoration: none; }
+    button[aria-pressed="true"], a { background: #203693; color: white; }
+    a:not([href]), button:disabled { cursor: default; opacity: .6; }
+    input:focus, :focus-visible { outline: 3px solid #db592e; outline-offset: 2px; }
+    .help { color: #414e6b; font-size: 14px; }
+    kbd { font-size: 1.15em; letter-spacing: .05em; color: #1b3597; font-weight: bold; }
+    output { display: block; font-weight: 600; margin-top: .4rem; }
+    @media print {
+      [data-controls], .clip { display: none; }
+      body { background: white; }
+      article { margin-top: 8mm; box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="clip" viewBox="0 0 86 78" aria-hidden="true">
+      <path d="M8 -4 42 50 78 -4" stroke="#182350" stroke-width="18" fill="none"/>
+      <path d="M8 -4 42 50 78 -4" stroke="#fb7259" stroke-width="12" fill="none"/>
+      <path d="M29 40h28v38H29z" fill="#ffd058" stroke="#182350" stroke-width="3"/>
+      <circle cx="43" cy="52" r="4" fill="#182350"/>
+    </svg>
+    <article aria-label="한글 이름표">
+      <header lang="en"><h1>HELLO</h1><p>my name is</p></header>
+      <div id="badge-name" class="font-kku" data-font="sprite-system" data-wrap-unit="glyph" data-size="clamp(46px, 14vw, 92px)">한글</div>
+      <footer><span lang="en">HANGUL CLUB</span><span class="blocks" aria-hidden="true"></span></footer>
+    </article>
+    <section data-controls aria-label="이름 고치기">
+      <label for="guest-name">이름 <span lang="en">/ Name</span></label>
+      <div class="line">
+        <input id="guest-name" value="한글" maxlength="32" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="none">
+        <button id="mode" aria-pressed="true" lang="en">Hangul keys</button>
+      </div>
+      <p class="help" id="hint" lang="en">Clear the box and type <kbd>gksrmf</kbd> for the name above. Shift + Space switches to English. You can also paste Korean text.</p>
+      <div class="line">
+        <button id="copy">이름 복사 <span lang="en">/ Copy</span></button>
+        <button id="print">인쇄 <span lang="en">/ Print</span></button>
+        <a id="sign-link" target="_blank" rel="noopener noreferrer" aria-describedby="link-note">전광판 열기 <span lang="en">/ Open sign</span></a>
+      </div>
+      <p class="help" id="link-note">새 탭의 주소에 이름이 들어갑니다. <span lang="en">Your name will appear in the new tab’s URL.</span></p>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const field = document.getElementById("guest-name");
+      const badge = document.getElementById("badge-name");
+      const copy = document.getElementById("copy");
+      const sign = document.getElementById("sign-link");
+      const mode = document.getElementById("mode");
+      const status = document.querySelector("output");
+      const local = document.querySelector("script[data-fonts]").getAttribute("src").startsWith("../");
+      const target = local ? new URL("../sign.html", document.baseURI) : new URL("https://font.tty.link/sign.html");
+      function draw() {
+        const text = field.value.trim();
+        status.textContent = "";
+        if (window.FontKku) FontKku.refresh(badge, { text });
+        else badge.textContent = text;
+        copy.disabled = !text;
+        document.getElementById("print").disabled = !text;
+        if (text) {
+          target.hash = new URLSearchParams({signLink: "1", t: text, f: "sprite-system", d: "off", end: "1"});
+          sign.href = target.href;
+        } else {
+          sign.removeAttribute("href");
+        }
+      }
+      if (window.FontKkuIme) {
+        const ime = FontKkuIme.attach(field, { layout: "dubeol", onChange(state) {
+          mode.setAttribute("aria-pressed", String(state.mode === "hangul"));
+        } });
+        mode.onclick = () => { ime.toggleMode(); field.focus(); };
+      } else {
+        mode.hidden = true;
+        document.getElementById("hint").textContent = "Keyboard unavailable. Paste a name or check your internet connection.";
+      }
+      field.addEventListener("input", draw);
+      document.addEventListener("DOMContentLoaded", draw);
+      document.getElementById("print").onclick = () => window.print();
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(field.value.trim());
+          status.textContent = "이름을 복사했어요. Copied.";
+        } catch {
+          field.focus();
+          field.select();
+          status.textContent = "Ctrl+C 또는 ⌘C로 복사하세요. Press Ctrl+C or ⌘C.";
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가을밤 낭독회 · 타자기로 찍는 입장권</title>
+  <script src="../lib/font-kku.js" data-fonts="sebul jikgyeol dunggeun"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #172b46; background: #e3e7e5; font: 16px/1.6 system-ui, sans-serif; word-break: keep-all; }
+    main { max-width: 940px; margin: auto; padding: clamp(14px, 4vw, 50px); }
+    h1, h2, p { margin: 0; }
+    .ticket {
+      display: grid; grid-template-columns: minmax(0, 1fr) 23%;
+      border: 1px solid #273955; background: #fff9e7; box-shadow: 3px 5px 0 #28384940;
+    }
+    .ticket > div { padding: clamp(17px, 4vw, 48px); }
+    .ticket header { border-block: 2px solid; padding: .5rem 0; font-weight: bold; }
+    .line, .ticket header { display: flex; align-items: center; flex-wrap: wrap; gap: .4em .8em; }
+    .ticket header { justify-content: space-between; }
+    .number { font: bold 16px ui-monospace, monospace; letter-spacing: .1em; color: #ab3328; }
+    h1 { line-height: 1.35; margin: .45em 0; font-size: clamp(32px, 7vw, 68px); }
+    .poem { font-family: "AppleMyungjo", serif; font-size: clamp(16px, 2.4vw, 22px); }
+    .place { margin-top: 1.6rem; font-weight: 700; }
+    .guest { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid; display: grid; gap: .4em; }
+    #guest { --fy-sprite-paint: mask; color: #9b3025; overflow-wrap: anywhere; max-width: 100%; }
+    aside {
+      position: relative; border-left: 2px dashed; padding: 1em .5em;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-around;
+      text-align: center; gap: .7em; background: #f5eaca;
+    }
+    .date { font: 700 clamp(26px, 4vw, 48px)/1 ui-monospace, monospace; letter-spacing: -.05em; }
+    .seal {
+      display: grid; place-items: center; border: 4px double; border-radius: 50%; transform: rotate(-12deg);
+      width: 4.2em; aspect-ratio: 1; font-weight: 750; color: #ac3d2b; letter-spacing: .04em;
+    }
+    .punch {
+      width: 72%; height: 30px;
+      background: repeating-linear-gradient(90deg, #172b46 0 2px, transparent 2px 6px, #172b46 6px 10px, transparent 10px 13px);
+    }
+    [data-controls] { display: grid; gap: 1rem; margin-top: 1.6em; }
+    input, button {
+      font: inherit; padding: .6em .85em; border: 1px solid #5b6e77; border-radius: 6px; background: white; color: inherit;
+      min-height: 44px; max-width: 100%;
+    }
+    input { min-width: 0; flex: 1 1 12em; }
+    button { background: #172b46; color: white; font-weight: bold; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #b63324; outline-offset: 2px; }
+    .guide { background: #f9fbf8; padding: clamp(12px, 3vw, 24px); border: 1px solid #c5cec8; }
+    h2 { font-size: 20px; }
+    .guide p { font-size: 14px; margin-top: .4em; }
+    #overlay { margin-left: auto; }
+    #overlay[aria-pressed="true"] { background: #963024; }
+    #samples { display: grid; justify-items: center; align-items: start; gap: .65rem; margin: 1rem 0; }
+    #samples [part~="glyph"] { outline: 1px solid #7b8e9340; }
+    #samples [part~="choseong"] { color: var(--role); }
+    #samples > * { --fy-glyph-gap: calc(1.18em - var(--fy-glyph-width)); color: #546374; }
+    #typewriter, .fixed { --role: #a73124; }
+    #sebeol, .cases { --role: #004f9f; }
+    .legend { display: flex; gap: 1.2em; justify-content: center; font-size: 14px; }
+    .legend b { color: var(--role); }
+    /* 두 도장의 폭이 달라도 다음 칸은 같은 위치에서 시작하게 한다. */
+    .layered > * { grid-area: 1/1; mix-blend-mode: multiply; }
+    .layered [part~="jamo"]:not([part~="choseong"]) { opacity: 0; }
+    @media (max-width: 580px) {
+      .ticket { grid-template-columns: minmax(0, 1fr); }
+      aside { flex-direction: row; border: 0; border-top: 2px dashed; flex-wrap: wrap; }
+      .punch { width: 20%; }
+      .seal { font-size: .85em; }
+      #overlay { margin-left: 0; }
+    }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      .ticket { box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      [data-controls] { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="ticket">
+      <div>
+        <header>느티나무 책방 <span class="number">NO. 0084</span></header>
+        <h1 class="font-kku" data-font="jikgyeol" data-size="clamp(32px, 7vw, 68px)" data-wrap-unit="glyph">가을밤 낭독회</h1>
+        <p class="poem">책장을 넘길 때마다<br>마당에 작은 바람이 인다.</p>
+        <p class="place">10월 9일 저녁 7시 · 책방 안뜰</p>
+        <div class="guest">초대합니다
+          <span id="guest" class="font-kku" data-font="dunggeun" data-size="clamp(27px, 5vw, 44px)" data-wrap-unit="glyph">김하늘</span>
+        </div>
+      </div>
+      <aside aria-label="입장 확인용">
+        <span class="date">10.09</span>
+        <span class="seal">한 사람</span>
+        <span class="punch" aria-hidden="true"></span>
+      </aside>
+    </article>
+    <section data-controls aria-label="입장권과 글자 고치기">
+      <div class="line">
+        <label for="ticket-name">손님 이름</label>
+        <input id="ticket-name" value="김하늘" maxlength="24" autocomplete="off">
+        <button id="print">입장권 인쇄</button>
+      </div>
+      <div class="guide">
+        <div class="line">
+          <h2>타자기의 ㄱ은 어디에 찍힐까요?</h2>
+          <button id="overlay" aria-pressed="false" aria-controls="samples">첫소리 겹쳐 보기</button>
+        </div>
+        <p>직결식은 같은 첫소리를 같은 자리에 찍습니다. 세벌식은 모음과 받침에 따라 자리가 달라집니다.</p>
+        <div id="samples">
+          <span id="typewriter" class="font-kku" data-font="jikgyeol" data-size="clamp(32px, 11vw, 60px)">고가각광</span>
+          <span id="sebeol" class="font-kku" data-size="clamp(32px, 11vw, 60px)">고가각광</span>
+        </div>
+        <div class="legend"><b class="fixed">직결식 ㄱ</b><b class="cases">세벌식 ㄱ</b></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const field = document.getElementById("ticket-name");
+      const guest = document.getElementById("guest");
+      const button = document.getElementById("overlay");
+      field.addEventListener("input", () => {
+        const text = field.value.trim() || "이름을 적어 주세요";
+        if (window.FontKku) FontKku.refresh(guest, { text });
+        else guest.textContent = text;
+      });
+      button.onclick = () => {
+        const active = document.getElementById("samples").classList.toggle("layered");
+        button.setAttribute("aria-pressed", String(active));
+        button.textContent = active ? "두 줄로 보기" : "첫소리 겹쳐 보기";
+      };
+      document.getElementById("print").onclick = () => window.print();
+    })();
+  </script>
+</body>
+</html>
