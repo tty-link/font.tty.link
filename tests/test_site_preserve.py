@@ -95,7 +95,18 @@ def test_syllables_and_clusters_survive_edit(engine_page, server_url):
     expect(page.locator("#count")).to_contain_text("96 / 96자")
     assert page.evaluate(chars) == ["값"]
     assert page.locator("#manuscript .cell").count() >= 960
+    # 화면 열 칸으로 열 줄인 문장은 종이 열두 칸으로도 열 줄이다. 아홉 줄이 넘으면 미리 알려 준다.
+    lines = "\n".join(["별"] * 10)
+    page.fill("#text-input", lines)
+    expect(page.locator("#count")).to_contain_text("장수를 확인")
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    expect(page.locator("#manuscript .cell")).to_have_count(120)
+    assert page.evaluate(chars) == ["별"] * 10
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    expect(page.locator("#manuscript .cell")).to_have_count(110)
+    expect(page.locator("#text-input")).to_have_value(lines)
     page.fill("#text-input", "글")
+    expect(page.locator("#count")).not_to_contain_text("장수를 확인")
     assert page.locator("#manuscript .cell").count() <= 110
     fits(page)
 
@@ -313,6 +324,21 @@ def test_print_a4_without_trailing_pages(page, server_url, slug, field, text):
             page.fill(field, text)
         pdf = page.pdf(format="A4", margin={side: "10mm" for side in ("top", "bottom", "left", "right")})
         assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1, (slug, fill)
+
+
+def test_diary_prints_a_full_paper_from_a_narrow_screen(page, server_url):
+    page.set_viewport_size({"width": 320, "height": 780})
+    page.goto(urljoin(server_url, "examples/picture-diary.html"))
+    page.fill("#title-input", "한" * 14)
+    text = normalize("NFD", "꿈" * 96)
+    page.fill("#text-input", text)
+    cells = page.locator("#manuscript .cell")
+    expect(cells).to_have_count(110)
+    pdf = page.pdf(format="A4", margin={side: "10mm" for side in ("top", "bottom", "left", "right")})
+    assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+    expect(cells).to_have_count(110)
+    expect(page.locator("#text-input")).to_have_value(text)
+    expect(page.locator('#manuscript .font-kku[data-source="꿈"]')).to_have_count(96)
 
 
 def test_new_page_uses_choices_and_keeps_original(engine_page, server_url):
