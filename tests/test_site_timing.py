@@ -123,6 +123,41 @@ def test_tester_uses_all_rows_without_intersection_observer(page, server_url):
     }""")
 
 
+def test_tester_reads_pending_text_and_paints_last_visible_row_first(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html"))
+    stages = page.locator(".k-fontrow-stage")
+    stages.last.scroll_into_view_if_needed()
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    # 바로 다음 프레임을 잠깐 붙들어, 화면 밖의 이전 그림이 남아 있을 때 낭독할 문장을 살핀다.
+    page.evaluate("""() => {
+      const field = document.querySelector("[data-tester] [name=text]");
+      const schedule = window.requestAnimationFrame;
+      window.requestAnimationFrame = fn => { window.paintTester = fn; return 0; };
+      try {
+        for (const value of ["여름 소식", "가을 소식"]) {
+          field.value = value;
+          field.dispatchEvent(new Event("input"));
+        }
+      } finally {
+        window.requestAnimationFrame = schedule;
+      }
+    }""")
+    first = stages.first.locator("font-kku")
+    expect(first).not_to_have_attribute("data-source", "가을 소식")
+    snapshot = stages.first.aria_snapshot()
+    assert "여름 소식" not in snapshot and snapshot.count("가을 소식") == 1
+    assert first.get_attribute("data-source") not in snapshot
+    assert page.evaluate("""() => {
+      window.paintTester();
+      const hosts = [...document.querySelectorAll(".k-fontrow-stage font-kku")];
+      return hosts.at(-1).dataset.source === "가을 소식" && hosts[12].dataset.source !== "가을 소식";
+    }""")
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    expect(stages.locator("font-kku[aria-hidden=true]")).to_have_count(0)
+    assert stages.first.aria_snapshot().count("가을 소식") == 1
+
+
 def test_remix_reserves_the_preview_before_the_catalog(engine_page, server_url):
     page = engine_page
     page.add_init_script("""{

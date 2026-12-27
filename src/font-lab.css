@@ -2,6 +2,18 @@
  * 자소판 표시, "내 글꼴 만들기" 카드. site.css의 토큰(--k-*)과 부품(.k-stage, .k-chips, .k-btn)을 쓴다.
  * 견본(<font-kku>)을 품은 자리의 규칙은 자식 결합자(>)로만 쓴다 — 자손 선택자는 런타임 안쪽 span까지 잡는다. */
 
+/* 뒤쪽 글씨를 그리는 동안에만 낭독할 새 원문. 복사 범위에는 들어가지 않는다. */
+.fl-pending-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ── 시험대 변주 ── */
 /* 변주 묶음과 글꼴 뽑기가 더해진 시험대 줄 — 넓은 화면에서 한 줄에 들도록 조금 좁힌다 */
 .k-tester-inner {

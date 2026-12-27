@@ -139,12 +139,34 @@
     const hosts = config.hosts();
     const visible = new Set();
     const pending = new Set();
+    const reading = new Map();
     let text = readText(), size = fields.size.value, frame = 0;
 
+    // 화면 낭독기는 스크롤 없이도 뒤쪽 줄을 읽는다. 그림이 바뀌기 전에는
+    // 이전 문장 대신 새 원문을 읽게 한다. 런타임이 관리하는 노드는 고치지 않는다.
+    function announce(host) {
+      let source = reading.get(host);
+      if (!source) {
+        source = document.createElement("span");
+        source.className = "fl-pending-source";
+        host.setAttribute("aria-hidden", "true");
+        host.after(source);
+        reading.set(host, source);
+      }
+      source.textContent = text;
+    }
     function paint(host) {
-      if (!pending.delete(host) || !host.isConnected) return;
-      setAttr(host, "size", size);
-      if (host.dataset.source !== text) window.FontKku.refresh(host, { text });
+      if (!pending.delete(host)) return;
+      if (host.isConnected) {
+        setAttr(host, "size", size);
+        if (host.dataset.source !== text) window.FontKku.refresh(host, { text });
+      }
+      const source = reading.get(host);
+      if (source) {
+        source.remove();
+        reading.delete(host);
+        host.removeAttribute("aria-hidden");
+      }
     }
     function finish() {
       if (frame) cancelAnimationFrame(frame);
@@ -163,8 +185,11 @@
       }
       if (pending.size) frame = requestAnimationFrame(step);
     }
-    function queue() {
-      for (const host of hosts) pending.add(host);
+    function queue(changedText) {
+      for (const host of hosts) {
+        pending.add(host);
+        if (changedText && window.IntersectionObserver) announce(host);
+      }
       if (!window.IntersectionObserver) finish();
       else if (!frame) frame = requestAnimationFrame(step);
     }
@@ -181,7 +206,7 @@
     }
     KkuLetters.bind(fields.text, () => {
       const next = readText();
-      if (next !== text) { text = next; queue(); }
+      if (next !== text) { text = next; queue(true); }
     });
     fields.size.addEventListener("input", () => {
       fields.sizeOut.value = fields.size.value + "px";
