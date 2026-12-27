@@ -213,6 +213,8 @@
   function previewDoc(html, file) {
     var base = new URL("./examples/" + file, location.href).href;
     var tag = '<base href="' + escapeHtml(base) + '">';
+    // 본문 링크는 글꼴과 그림이 다 오기 전부터 누를 수 있다. 이 알림은 저장한 작품에는 남기지 않는다.
+    tag += '<script>frameElement.dispatchEvent(new Event("kku:remix-document"));document.currentScript.remove();</script>';
     return /<head\b[^>]*>/i.test(html) ? html.replace(/<head\b[^>]*>/i, function (head) { return head + "\n" + tag; }) : tag + html;
   }
 
@@ -226,7 +228,9 @@
       event.preventDefault();
       var id = decodeURIComponent(link.getAttribute("href").slice(1));
       var target = id ? doc.getElementById(id) : doc.documentElement;
-      if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      if (!target) return;
+      if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
   }
 
@@ -236,9 +240,9 @@
     frame.className = "sc-remix-iframe";
     frame.title = byFile[file].title + " 미리보기";
     frame.setAttribute("data-remix-preview", "");
+    frame.addEventListener("kku:remix-document", function () { keepAnchors(frame); }, { once: true });
     frame.addEventListener("load", function () {
       if (remix.frame !== frame) return;
-      keepAnchors(frame);
       if (!carry.hidden && frame.contentDocument) {
         keep.disabled = false;
         // 작품 안의 ‘다른 낱말’이나 ‘지우기’ 단추도 값을 바꾼다.

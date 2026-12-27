@@ -407,3 +407,74 @@ def test_same_size_anonymous_swatches_keyboard_and_original(engine_page, server_
     expect(page.locator("[data-picks-text]")).to_have_value(phrase)
     page.uncheck("[data-picks-test]")
     expect(page.locator(".fp-stage > .font-kku")).to_have_count(6)
+
+
+def test_blog_keyboard_links_keep_the_preview(engine_page, server_url):
+    from playwright_smoke import ROOT_DIR
+
+    page = engine_page
+    page.goto(urljoin(server_url, "examples/blog-post.html"))
+    links = page.locator('a[href^="#"]')
+    assert links.count() == 14
+    for link in links.all():
+        target = link.get_attribute("href")
+        assert target != "#"
+        dest = page.locator(target)
+        expect(dest).to_have_count(1)
+        link.press("Enter")
+        expect(dest).to_be_focused()
+        expect(dest).to_be_in_viewport()
+    fits(page)
+
+    # 그림·글꼴을 받기 전에도 차례를 누르면 편집 중인 화면 안에서 이동한다.
+    article = (ROOT_DIR / "examples/blog-post.html").read_text(encoding="utf-8")
+    article = article.replace("</body>", '<script src="./late.js"></script></body>')
+    page.route("**/examples/blog-post.html", lambda r: r.fulfill(body=article, content_type="text/html; charset=utf-8"))
+    held = []
+    page.route("**/examples/late.js", lambda route: held.append(route), times=1)
+    with page.expect_request("**/examples/late.js"):
+        page.goto(urljoin(server_url, "remix.html#remix=blog-post"), wait_until="domcontentloaded")
+    frame = page.frame_locator("[data-remix-preview]")
+    try:
+        for name in ("route", "jeonju", "neighbors"):
+            frame.locator(f'a[href="#{name}"]').first.press("Enter")
+            expect(frame.locator("#" + name)).to_be_focused()
+            assert frame.locator("body").evaluate("() => location.href") == "about:srcdoc"
+    finally:
+        held[0].fulfill(body="", content_type="text/javascript")
+    frame.locator('a[href="#morning"]').first.press("Enter")
+    expect(frame.locator("#morning")).to_be_focused()
+    assert page.url.endswith("#remix=blog-post")
+
+
+def test_poster_and_attendance_controls(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "examples/dev-meetup-poster.html"))
+    summary = page.locator("#apply summary")
+    info = page.locator("#apply p").last
+    expect(info).to_be_hidden()
+    summary.press("Enter")
+    expect(info).to_be_visible()
+    expect(info).to_contain_text("실제 참가 신청은 받지 않습니다")
+    fits(page)
+    summary.press("Space")
+    expect(info).to_be_hidden()
+
+    page.goto(urljoin(server_url, "examples/game-notice.html"))
+    button = page.get_by_role("button", name="출석 도장 찍기")
+    days = page.locator(".rewards .day")
+    labels = days.all_text_contents()
+    rewards = page.locator(".rewards b").all_text_contents()
+    assert len(rewards) == 7
+    result = page.locator("#stamp-result")
+    for i, reward in enumerate(rewards, 1):
+        button.press("Space" if i % 2 else "Enter")
+        expect(result).to_have_text(f"도장 {i} / 7개 · {reward}")
+        expect(page.locator("[data-stamped]")).to_have_count(i)
+        assert days.nth(i - 1).text_content().startswith("✓ ")
+    fits(page)
+    page.get_by_role("button", name="처음부터 다시").press("Enter")
+    expect(result).to_have_text("도장 0 / 7개")
+    expect(page.locator("[data-stamped]")).to_have_count(0)
+    assert days.all_text_contents() == labels
+    expect(button).to_be_focused()
