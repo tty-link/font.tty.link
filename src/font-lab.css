@@ -56,6 +56,8 @@
     white-space: normal;
   }
   .k-fontrow-stage > font-kku [part="line"] { text-wrap: balance; }
+  /* 다음 쪽 자소판의 마스크가 앞쪽 맨 아래에 남지 않도록 세로 칠을 글자 칸에 맞춘다. */
+  .k-fontrow-stage > font-kku[data-fy-sprite-paint="mask"] [part="glyph"] { overflow-y: clip; }
   /* 배경 그래픽을 꺼도 밝은 분필 등이 흰 종이에 묻히지 않게 어두운 견본 칸만 보존한다. */
   .k-fontrow:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) > .k-fontrow-stage:not([data-print-missing]),
   .fp-stage:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) {
