@@ -161,17 +161,20 @@
         setAttr(host, "size", size);
         if (host.dataset.source !== text) window.FontKku.refresh(host, { text });
       }
-      const source = reading.get(host);
-      if (source) {
+    }
+    // 매 줄마다 낭독할 대상을 교체하면 다음 글꼴을 그리기 전 배치를 다시 읽게 된다.
+    function restoreReading() {
+      for (const [host, source] of reading) {
         source.remove();
-        reading.delete(host);
         host.removeAttribute("aria-hidden");
       }
+      reading.clear();
     }
     function finish() {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       pending.forEach(paint);
+      restoreReading();
     }
     function step() {
       frame = 0;
@@ -184,6 +187,7 @@
         if (++count >= 4 || performance.now() >= end) break;
       }
       if (pending.size) frame = requestAnimationFrame(step);
+      else restoreReading();
     }
     function queue(changedText) {
       for (const host of hosts) {
