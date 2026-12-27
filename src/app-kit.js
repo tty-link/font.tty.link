@@ -411,19 +411,30 @@
       caret.style.top = pos.top + "px";
       caret.style.height = pos.height + "px";
       root.classList.toggle("is-composing", Boolean(composingState));
-      /* 숨은 필드를 캐럿 자리에 둬 모바일 스크롤·후보 창이 캐럿을 따라오게 한다 */
-      field.style.left = clamp(pos.x - view.scrollLeft, 0, Math.max(0, view.clientWidth - 2)) + "px";
-      field.style.top = clamp(pos.top - view.scrollTop, 0, Math.max(0, view.clientHeight - 2)) + "px";
       if (!multiline) {
+        var left = view.scrollLeft;
         var right = pos.x - view.scrollLeft;
         if (right > view.clientWidth - 24) {
-          view.scrollLeft = pos.x - view.clientWidth + 48;
-          cache = {};
+          left = pos.x - view.clientWidth + 48;
         } else if (right < 0) {
-          view.scrollLeft = Math.max(0, pos.x - 24);
+          left = pos.x - 24;
+        }
+        // 짧은 문구를 골랐으면 작은 화면에서도 처음과 끝을 함께 확인할 수 있게 한다.
+        if (end > start) {
+          var first = positionAt(start).x;
+          var last = positionAt(end).x;
+          if (last - first <= view.clientWidth - 8) {
+            left = clamp(left, last - view.clientWidth + 4, first - 4);
+          }
+        }
+        if (Math.max(0, left) !== view.scrollLeft) {
+          view.scrollLeft = Math.max(0, left);
           cache = {};
         }
       }
+      /* 숨은 필드를 캐럿 자리에 둬 모바일 스크롤·후보 창이 캐럿을 따라오게 한다 */
+      field.style.left = clamp(pos.x - view.scrollLeft, 0, Math.max(0, view.clientWidth - 2)) + "px";
+      field.style.top = clamp(pos.top - view.scrollTop, 0, Math.max(0, view.clientHeight - 2)) + "px";
       caret.style.animation = "none";
       void caret.offsetWidth;
       caret.style.animation = "";
@@ -689,8 +700,14 @@
     }
 
     var dragAnchor = null;
+    var pickPoint = null;
+    // 화면 자판에서는 Shift를 누른 채 드래그하기 어렵다. 두 번 눌러 범위를 고르는
+    // 동안 스크롤은 그대로 두고, 손가락을 떼어 클릭으로 확정한 위치만 읽는다.
+    view.addEventListener("click", function (event) {
+      if (pickPoint) pickPoint(indexAtPoint(event.clientX, event.clientY));
+    });
     view.addEventListener("pointerdown", function (event) {
-      if (event.button !== 0) {
+      if (pickPoint || event.button !== 0) {
         return;
       }
       event.preventDefault();
@@ -800,6 +817,15 @@
         return field.value;
       },
       setValue: setValue,
+      setSelection: setSelection,
+      pickPoint: function (callback) {
+        if (callback) {
+          ime.commit();
+          example = false;
+          dragAnchor = null;
+        }
+        pickPoint = callback;
+      },
       setFont: setFont,
       getFont: function () {
         return font;

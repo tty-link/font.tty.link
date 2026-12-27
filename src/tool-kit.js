@@ -2,7 +2,7 @@
  * 전자는 탭에서 읽을 영수표만, 후자는 사용자가 고른 결과 자체를 담는다. */
 (function (global) {
   "use strict";
-  const pages = new Set(["handwriting", "type", "memo", "sign", "text", "title", "mix", "ai-font", "font-file", "device-font", "remix"].map(id => id + ".html"));
+  const pages = new Set(["handwriting", "type", "memo", "sign", "text", "title", "mix", "ai-font", "font-file", "device-font", "remix", "create", "effects"].map(id => id + ".html"));
   const folder = "font-kku:tools:1:";
   const sessionLimit = 4 * 1024 * 1024;
   const maxBytes = 300000;
@@ -25,7 +25,41 @@
     sessionStorage.setItem(folder + key, record);
   }
 
-  function send(page, data) {
+  // 방문 기록에는 번호만 남긴다. 입력기의 기존 저장 키를 따르며, 같은 주소를 새로 열 때는 읽지 않는다.
+  const tool = location.pathname.split("/").pop().replace(/\.html$/, "");
+  const returnField = tool + "Return";
+  const returnKey = "font-kku:" + tool + "-return:";
+
+  function remember(data) {
+    const token = crypto.getRandomValues(new Uint32Array(3)).join("-");
+    try {
+      sessionStorage.setItem(returnKey + token, JSON.stringify(data));
+      history.replaceState({ ...history.state, [returnField]: token }, "");
+      return true;
+    } catch {
+      try { sessionStorage.removeItem(returnKey + token); } catch { /* 저장소 접근 불가 */ }
+      return false;
+    }
+  }
+
+  function takeReturn() {
+    const token = history.state?.[returnField];
+    if (!token) return null;
+    try {
+      const stored = sessionStorage.getItem(returnKey + token);
+      sessionStorage.removeItem(returnKey + token);
+      const state = { ...history.state };
+      delete state[returnField];
+      history.replaceState(state, "");
+      if (performance.getEntriesByType("navigation")[0]?.type !== "reload") return JSON.parse(stored);
+    } catch { /* 다시 열 때 보관함을 쓸 수 없으면 원래 주소를 따른다. */ }
+    return null;
+  }
+  global.addEventListener("pageshow", event => {
+    if (event.persisted) takeReturn();
+  });
+
+  function send(page, data, beforeSend) {
     if (!pages.has(page)) throw new TypeError("도구 주소를 확인해 주세요.");
     const key = ticket();
     const url = new URL("./" + page, location.href);
@@ -34,10 +68,53 @@
     url.hash = "from=" + key;
     write(page, key, data);
     try {
+      // 받는 글은 들어가도 원문까지 남길 수 없다면 이동하지 않고 임시 사본을 거둔다.
+      if (beforeSend && !beforeSend()) {
+        const error = new Error("원문을 저장하지 못해 이동을 멈췄어요. 먼저 원문을 복사해 주세요.");
+        error.name = "DraftSaveError";
+        throw error;
+      }
       location.assign(url.href);
     } catch (e) {
       sessionStorage.removeItem(folder + key);
+      if (beforeSend) takeReturn();
       throw e;
+    }
+  }
+
+  // 맛보기와 편집기가 같은 조건으로 건넨다. 한 줄로 바꿀지 결정하는 일은 보내는 화면에서 맡는다.
+  function textError(page, text, english = false) {
+    const limit = textLimits[page];
+    if (!limit) return "";
+    if (!text.trim()) return english ? "Enter some text first." : "보낼 글을 먼저 입력해 주세요.";
+    if ((page === "sign.html" || page === "title.html") && /[\r\n]/.test(text)) {
+      return english ? "Choose one line to send." : "한 줄로 보낼 문구를 골라 주세요.";
+    }
+    if (page === "title.html" ? global.KkuLetters.prefix(text, limit) !== text : text.length > limit) {
+      const unit = page === "title.html" ? " characters." : " Korean characters.";
+      return english ? "Shorten your text to " + limit + unit :
+        "보낼 글을 " + limit.toLocaleString("ko-KR") + "자 이내로 줄여 주세요.";
+    }
+    return "";
+  }
+
+  function sendText(page, data, tell, english = false, beforeSend) {
+    const error = textError(page, data.text, english);
+    if (error) {
+      tell(error);
+      return false;
+    }
+    try {
+      send(page, data, beforeSend);
+      return true;
+    } catch (error) {
+      if (error.name === "DraftSaveError") {
+        tell(english ? "Could not save the original. Copy it before leaving." : error.message);
+      } else {
+        tell(english ? "Could not send in this tab. Your original is unchanged. Copy the text first." :
+          "이 탭에서 글을 건네지 못했어요. 원문은 그대로예요. 먼저 복사해 주세요.");
+      }
+      return false;
     }
   }
 
@@ -152,5 +229,7 @@
     }
   }
 
-  global.KkuTools = Object.freeze({ send, receive, update, pack, unpack, copy, download, limit, maxBytes, textLimits });
+  global.KkuTools = Object.freeze({
+    send, sendText, textError, receive, update, remember, takeReturn, pack, unpack, copy, download, limit, maxBytes, textLimits
+  });
 })(window);

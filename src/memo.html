@@ -68,6 +68,11 @@
 
             <div class="memo-paper" data-memo-paper></div>
 
+            <div class="writing-selection" data-memo-only-edit>
+              <button type="button" class="writing-quiet" data-pick-text data-en="Select part">일부 선택</button>
+              <span data-pick-hint role="status" data-en="Select up to 200 Korean characters for the LED sign.">전광판에 보낼 문구를 200자까지 고를 수 있어요.</span>
+            </div>
+
             <div class="app-toolbar" data-memo-only-edit>
               <div class="k-chips" role="group" aria-label="글꼴" data-en-label="Font" data-font-choices>
                 <button type="button" data-font="handwriting" aria-pressed="false" data-en="Handwriting" hidden>손글씨</button>
@@ -102,12 +107,15 @@
               <button type="button" class="k-btn k-btn--primary" data-write-copy data-memo-copy data-en="Copy text">글 복사</button>
               <button type="button" class="k-btn" data-write-download data-memo-download data-en="Download .txt">.txt 내려받기</button>
               <button type="button" class="k-btn" data-memo-image data-en="Save image (.png)" hidden>그림으로 저장 (.png)</button>
-              <button type="button" class="k-btn" data-send="sign.html" data-memo-only-edit data-en="Show on LED sign">전광판에 띄우기</button>
+              <button type="button" class="k-btn" data-send="sign.html" data-send-part data-memo-only-edit data-en="Show on LED sign">전광판에 띄우기</button>
             </div>
             <div class="writing-preview" data-sign-preview hidden>
               <p data-en="Line breaks become spaces on a sign.">전광판에는 줄바꿈이 공백으로 바뀌어요.</p>
               <font-kku font="pixel" size="28" wrap-unit="glyph"></font-kku>
-              <button type="button" class="k-btn" data-send="sign.html" data-confirm-line data-en="Send as one line">한 줄로 보내기</button>
+              <div class="app-actions">
+                <button type="button" class="k-btn k-btn--primary" data-send="sign.html" data-confirm-line data-en="Send as one line">한 줄로 보내기</button>
+                <button type="button" class="writing-quiet" data-cancel-line data-en="Cancel">취소</button>
+              </div>
             </div>
             <details class="writing-share" data-writing-share data-memo-only-edit></details>
             <p class="writing-status" data-write-status role="status"></p>
@@ -120,6 +128,7 @@
         <summary data-en="Editing and saving notes">메모 편집과 저장 방법</summary>
         <ul>
           <li data-en="Use the arrow keys or Home and End. Hold Shift to select, drag over the text, or press Ctrl or Cmd + Z to undo.">화살표나 Home·End로 옮기고 Shift를 누른 채 선택하세요. 글을 끌어 선택하거나 Ctrl 또는 Cmd + Z로 되돌릴 수도 있어요.</li>
+          <li data-en="Choose Select part and tap the start and end of the message for your sign. Copy, download and share still use the full note.">‘일부 선택’을 누르고 보낼 글의 처음과 끝을 짚으면 그 부분만 전광판에 띄울 수 있어요. 복사와 내려받기, 링크 공유에는 메모 전체가 들어가요.</li>
           <li data-en="This page composes Hangul from English keys and draws it using images. Copy and download keep the original Unicode text.">폰꾸가 영문 키를 한글로 조합하고 자모 그림으로 그려요. 복사와 내려받기는 꾸밈이 없는 유니코드 글이에요.</li>
           <li data-en="Your own note is saved in this browser. Imported notes and editable copies use tab storage. Download a file before closing the tab or clearing browser data.">내 메모는 이 브라우저에 저장해요. 다른 도구에서 받은 글과 공유 메모의 사본은 이 탭에만 남아요. 탭을 닫거나 브라우저 데이터를 지우기 전에 파일로 받아 두세요.</li>
         </ul>
@@ -130,6 +139,7 @@
     <script src="./lib/authoring/themes-data.js"></script>
     <script src="./font-names.js"></script>
     <script src="./app-kit.js"></script>
+    <script src="./letter-input.js"></script>
     <script src="./tool-kit.js"></script>
     <script src="lib/authoring/font-studio-util.js"></script>
     <script src="lib/authoring/font-studio-draw-model.js"></script>
