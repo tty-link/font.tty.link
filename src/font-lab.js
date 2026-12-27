@@ -14,7 +14,7 @@
  * 카드 단추는 행 단추와 다른 속성(data-lab-*)을 쓴다 — 행의 [data-customize-font]·[data-download-font]는
  * 글꼴마다 하나씩이라는 약속(브라우저 smoke)이 있다.
  *
- * 쓰는 법: FontKkuLab.init({ fonts, form, hosts, cdn, skillUrl, copyText }); 코드 복사는 attrs(font)로
+ * 쓰는 법: FontKkuLab.init({ fonts, form, hosts, text, cdn, skillUrl, copyText }); 코드 복사는 attrs(font)로
  * 변주 속성을 붙인다. */
 (function () {
   "use strict";
@@ -131,6 +131,71 @@
     }
     // 폭이 좁아져 시험대가 붙지 않게 되는 때(크기는 같고 position만 바뀜)
     window.addEventListener("resize", measureTester);
+  }
+
+  // 긴 시험대는 화면 안의 행부터 그린다. 아직 그리지 않은 행에는 항상 마지막 입력만 반영한다.
+  function bindRows(readText) {
+    const fields = config.form.elements;
+    const hosts = config.hosts();
+    const visible = new Set();
+    const pending = new Set();
+    let text = readText(), size = fields.size.value, frame = 0;
+
+    function paint(host) {
+      if (!pending.delete(host) || !host.isConnected) return;
+      setAttr(host, "size", size);
+      if (host.dataset.source !== text) window.FontKku.refresh(host, { text });
+    }
+    function finish() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      pending.forEach(paint);
+    }
+    function step() {
+      frame = 0;
+      // 화면 밖도 한 줄 이상 진행한다. 13ms가 지나면 나머지를 다음 프레임으로 넘긴다.
+      const end = performance.now() + 13;
+      visible.forEach(paint);
+      let count = 0;
+      for (const host of pending) {
+        paint(host);
+        if (++count >= 4 || performance.now() >= end) break;
+      }
+      if (pending.size) frame = requestAnimationFrame(step);
+    }
+    function queue() {
+      for (const host of hosts) pending.add(host);
+      if (!window.IntersectionObserver) finish();
+      else if (!frame) frame = requestAnimationFrame(step);
+    }
+    if (window.IntersectionObserver) {
+      const observer = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+          if (isIntersecting) {
+            visible.add(target);
+            paint(target);
+          } else visible.delete(target);
+        }
+      });
+      hosts.forEach(host => observer.observe(host));
+    }
+    KkuLetters.bind(fields.text, () => {
+      const next = readText();
+      if (next !== text) { text = next; queue(); }
+    });
+    fields.size.addEventListener("input", () => {
+      fields.sizeOut.value = fields.size.value + "px";
+      if (fields.size.value !== size) { size = fields.size.value; queue(); }
+    });
+    // 빠르게 건너뛴 행도 복사·내려받기·키보드 조작에 앞서 맞춘다.
+    const groups = $("[data-fontgroups]");
+    for (const type of ["focusin", "pointerdown", "click"]) {
+      groups.addEventListener(type, event => {
+        const row = event.target.closest?.(".k-fontrow");
+        if (row) paint($(".k-fontrow-stage font-kku", row));
+      }, true);
+    }
+    window.addEventListener("beforeprint", finish);
   }
 
   // ── 뽑기 미리보기(기능 모음 카드) ──────────────────────
@@ -266,6 +331,7 @@
     config.form.addEventListener("change", onInput);
     applyVariation();
     watchTester();
+    bindRows(options.text);
     renderDrawPreview(null);
   }
 

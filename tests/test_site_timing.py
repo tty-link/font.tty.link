@@ -48,6 +48,81 @@ def test_customizer_restores_pending_composition(engine_page, server_url):
     page.wait_for_function("location.hash === '#layout'")
 
 
+def test_tester_uses_one_final_sentence_per_row_before_print(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html"))
+    page.locator("[data-tester]").scroll_into_view_if_needed()
+    expect(page.locator(".k-fontrow-stage font-kku").last).to_have_attribute("data-fy-upgraded", "true")
+    rows = page.evaluate("""() => {
+      const text = document.querySelector("[data-tester] [name=text]");
+      const hosts = Array.from(document.querySelectorAll(".k-fontrow-stage font-kku"));
+      const updates = hosts.map(() => []);
+      function track(event) {
+        const index = hosts.indexOf(event.target);
+        if (index >= 0) updates[index].push(event.target.dataset.source);
+      }
+      document.addEventListener("font-kku:render", track);
+      function input(value, isComposing = false) {
+        text.value = value;
+        text.dispatchEvent(new InputEvent("input", {bubbles:true, isComposing}));
+      }
+      input("첫 문장");
+      input("고치는 중");
+      text.dispatchEvent(new CompositionEvent("compositionstart"));
+      input("마지막 ㄱ", true);
+      text.value = "마지막 글";
+      text.dispatchEvent(new CompositionEvent("compositionend"));
+      input(text.value);
+      const before = updates.flat().length;
+      // 화면 밖으로 키보드로 건너뛰는 행은 다음 프레임을 기다리지 않는다.
+      const last = hosts.at(-1).closest(".k-fontrow");
+      last.querySelector("button").focus({preventScroll:true});
+      const focused = hosts.at(-1).dataset.source;
+      window.dispatchEvent(new Event("beforeprint"));
+      document.removeEventListener("font-kku:render", track);
+      return {before, focused, count:hosts.length, updates};
+    }""")
+    assert rows["count"] > 10
+    assert rows["before"] == 0 and rows["focused"] == "마지막 글"
+    assert rows["updates"] == [["마지막 글"]] * rows["count"]
+
+
+def test_tester_copies_latest_and_eventually_updates_every_row(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html"))
+    copied = page.evaluate("""() => {
+      let copy;
+      Object.defineProperty(navigator, "clipboard", {value:{writeText:async value=>{copy=value}}});
+      const tester = document.querySelector("[data-tester]").elements;
+      for (const [text,size] of [["이전",52],["지금",64]]) {
+        tester.text.value = text;
+        tester.text.dispatchEvent(new Event("input"));
+        tester.size.value = size;
+        tester.size.dispatchEvent(new Event("input"));
+      }
+      const button = document.querySelector("[data-copy-set='claude-pen-1']");
+      button.click();
+      const host = button.closest(".k-fontrow").querySelector("font-kku");
+      return [copy, host.dataset.source, host.getAttribute("size"),tester.sizeOut.value];
+    }""")
+    assert "지금</font-kku>" in copied[0] and "이전" not in copied[0]
+    assert copied[1:] == ["지금", "64", "64px"]
+    page.wait_for_function("""() => [...document.querySelectorAll('.k-fontrow-stage font-kku')]
+      .every(host => host.dataset.source === '지금' && host.getAttribute('size') === '64')""")
+
+
+def test_tester_uses_all_rows_without_intersection_observer(page, server_url):
+    page.add_init_script("delete window.IntersectionObserver")
+    page.goto(urljoin(server_url, "fonts.html"))
+    assert page.evaluate("""() => {
+      const field = document.querySelector("[data-tester] [name=text]");
+      field.value = "모두 그리기";
+      field.dispatchEvent(new Event("input", {bubbles:true}));
+      const hosts = [...document.querySelectorAll(".k-fontrow-stage font-kku")];
+      return hosts.length > 10 && hosts.every(h => h.dataset.source === field.value);
+    }""")
+
+
 def test_remix_reserves_the_preview_before_the_catalog(engine_page, server_url):
     page = engine_page
     page.add_init_script("""{
