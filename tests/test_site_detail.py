@@ -4,6 +4,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
 
+from test_site_preserve import engine_page
+
 
 def open_guide(page, server_url, topic="build"):
     page.emulate_media(reduced_motion="reduce")
@@ -51,10 +53,13 @@ def test_detail_interrupted_stroke_and_unavailable_storage(page, server_url):
     page.mouse.up()
     drawing = page.evaluate("FontKkuLanding.state().cells")
     assert drawing["ㄱ"] != original["ㄱ"]
+    page.click("[data-maker-cap=butt]")
     expect(page.locator("[data-draft-status]")).to_contain_text("이 화면에서만")
     page.click("[data-maker-set=claude-pen-1]")
+    page.click("[data-maker-cap=round]")
     page.click("[data-maker-set=draw]")
     assert page.evaluate("FontKkuLanding.state().cells") == drawing
+    assert page.evaluate("FontKkuLanding.state().cap") == "butt"
     page.once("dialog", lambda dialog: dialog.dismiss())
     page.click("[data-maker-forget]")
     assert page.evaluate("FontKkuLanding.state().cells") == drawing
@@ -71,6 +76,8 @@ def test_detail_other_tab_draft_preserved(browser, server_url):
         stored = "localStorage.getItem('font-kku:landing-draft')"
         saved = first.evaluate(stored)
         assert saved
+        second.click("[data-maker-cap=butt]")
+        assert second.evaluate(stored) == saved
         second.click("[data-maker-cell='ㅁ']")
         second.click("[data-maker-clear]")
         expect(second.locator("[data-draft-status]")).to_contain_text("이 화면에서만")
@@ -78,6 +85,30 @@ def test_detail_other_tab_draft_preserved(browser, server_url):
         second.once("dialog", lambda dialog: dialog.accept())
         second.click("[data-maker-forget]")
         assert second.evaluate(stored) == saved
+
+
+def test_detail_draft_restores_width_cap_and_older_cells(engine_page, server_url):
+    page = engine_page
+    open_guide(page, server_url)
+    page.click("[data-maker-set=draw]")
+    page.click("[data-maker-clear]")
+    page.locator("[data-maker-width]").evaluate("e=>{e.value=.065;e.dispatchEvent(new Event('input'))}")
+    page.click("[data-maker-cap=butt]")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('font-kku:landing-draft'))")
+    assert saved["v"] == 1 and saved["cap"] == "butt" and saved["width"] == "0.065em"
+    assert "ㄱ" not in saved["cells"]
+    page.reload()
+    expect(page.locator("[data-maker-cap=butt]")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("[data-maker-host] [part=vector]").first).to_have_css("stroke-linecap", "butt")
+    assert page.evaluate("FontKkuLanding.state().cells") == saved["cells"]
+    assert page.evaluate("FontKkuLanding.state().width") == saved["width"]
+    assert 'cap: "butt", join: "miter"' in page.evaluate("FontKkuLanding.pageCode()")
+    del saved["cap"]
+    page.evaluate("d=>localStorage.setItem('font-kku:landing-draft',JSON.stringify(d))", saved)
+    page.reload()
+    expect(page.locator("[data-maker-cap=round]")).to_have_attribute("aria-pressed", "true")
+    assert page.evaluate("FontKkuLanding.state().cells") == saved["cells"]
+    assert page.evaluate("JSON.parse(localStorage.getItem('font-kku:landing-draft'))") == saved
 
 
 def test_detail_example_and_export_match(page, server_url):
@@ -135,9 +166,46 @@ def test_detail_empty_drawing_cannot_export_old_strokes(page, server_url):
         page.click(f'[data-maker-cell="{key}"]')
         page.click("[data-maker-clear]")
     page.click("[data-maker-done]")
+    for selector in ["[data-maker-copy]", "[data-maker-download]", '[data-copy="#web-code"]', "[data-fullcheck]"]:
+        expect(page.locator(selector)).to_be_disabled()
+    expect(page.locator("[data-jamomap-grid] font-kku")).to_have_count(0)
+    expect(page.locator("[data-web-code]")).to_have_text("")
+    for selector in ["[data-maker-studio]", "[data-about-studio]"]:
+        link = page.locator(selector)
+        assert link.get_attribute("href") is None
+        link.evaluate("a=>a.click()")
+    assert page.evaluate("localStorage.getItem('font-kku:studio-handoff')") is None
     page.click("[data-about-topics] [data-topic=export]")
     expect(page.locator("[data-file-empty]")).to_be_visible()
     expect(page.locator("[data-font-files]")).to_be_hidden()
     page.click("[data-maker-set=claude-pen-1]")
     expect(page.locator("[data-file-empty]")).to_be_hidden()
     expect(page.locator("[data-ff-ttf]")).to_be_visible()
+    expect(page.locator("[data-maker-studio]")).to_have_attribute("href", "./font-studio.html#draw")
+    expect(page.locator("[data-web-code]")).to_contain_text("registerJamo")
+    page.click("[data-maker-set=draw]")
+    page.reload()
+    expect(page.locator("[data-maker-cell][data-empty=true]")).to_have_count(8)
+    expect(page.locator("[data-maker-download]")).to_be_disabled()
+    box = page.locator("[data-maker-canvas]").bounding_box()
+    page.mouse.move(box["x"] + 20, box["y"] + 24)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 110, box["y"] + 54, steps=4)
+    page.mouse.up()
+    expect(page.locator("[data-maker-download]")).to_be_enabled()
+    expect(page.locator("[data-fullcheck]")).to_be_enabled()
+    assert len(page.evaluate("Object.keys(FontKkuLanding.state().cells)")) == 1
+
+
+def test_detail_new_stroke_stops_old_proof(page, server_url):
+    open_guide(page, server_url)
+    page.click("[data-maker-set=draw]")
+    assert page.evaluate("""() => {
+      const button = document.querySelector("[data-fullcheck]");
+      button.click();
+      const running = button.disabled && !!document.querySelector(".k-fullcheck-probe");
+      document.querySelector("[data-maker-clear]").click();
+      return running && !button.disabled && !document.querySelector(".k-fullcheck-probe");
+    }""")
+    expect(page.locator("[data-fullcheck-out]")).to_contain_text("다시 세어")
+    expect(page.locator("[data-fullcheck-sample] font-kku")).to_have_count(0)

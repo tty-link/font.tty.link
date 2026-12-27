@@ -239,8 +239,6 @@
     var hasCells = state.mode !== "draw" || Object.keys(currentCells()).length > 0;
     followers().forEach(function (node) {
       var attr = setAttrOf(node);
-      /* 모양 × 재료 표의 '그린 8칸' 칸은 그린 칸이 하나도 없으면 앞 세트를 그대로 둔다 — 비우면 원소 획 칸과 같아진다 */
-      if (!hasCells && node.closest(".k-shape")) return;
       node.style.setProperty("--fy-element-width", widthFor(node));
       if (hasCells) {
         if (node.getAttribute(attr) !== setName) node.setAttribute(attr, setName);
@@ -292,6 +290,10 @@
     var set = S.byId(state.source);
     keepRow.hidden = state.mode !== "draw";
     if (state.mode === "draw") {
+      if (!drawnCount()) {
+        metaOut.textContent = "그린 칸이 없어 기본 획을 보여 드려요. 한 칸 이상 그리면 코드와 HTML을 받거나 작업실로 가져갈 수 있어요.";
+        return;
+      }
       metaOut.innerHTML = "직접 그리기 — " + escapeHtml(tabLabel(state.source)) + "에서 시작했습니다" +
         (state.edited.length ? ". 고친 칸: " + escapeHtml(state.edited.join(" ")) : ". 칸을 누르고 그어 보세요") +
         ". 아래 <a href=\"#web\">내 페이지에 쓰기</a> 코드에도 그대로 들어갑니다.";
@@ -371,7 +373,7 @@
   function showDraftStatus(draft) {
     forget.hidden = !draft;
     draftStatus.toggleAttribute("data-unsaved", !!pendingDraft);
-    var message = pendingDraft ? "이 화면에서만 유지돼요. 떠나기 전에 내 글꼴 HTML을 받아 두세요." :
+    var message = pendingDraft ? "이 화면에서만 유지돼요." + (drawnCount() ? " 떠나기 전에 내 글꼴 HTML을 받아 두세요." : "") :
       draft ? "이 브라우저에 저장했어요. 다음에는 ‘이어 그리기’로 여세요." :
         "브라우저가 저장을 허용하면 그린 칸을 여기에 남겨 둬요.";
     if (draftStatus.textContent !== message) draftStatus.textContent = message;
@@ -400,8 +402,12 @@
   }
 
   function validDraft(draft) {
-    return draft && draft.v === 1 && draft.cells && typeof draft.cells === "object" && answers[draft.from] &&
-      ORDER.some(function (key) { return draft.cells[key] && Array.isArray(draft.cells[key].shapes); });
+    if (!draft || draft.v !== 1 || !draft.cells || typeof draft.cells !== "object" || !S.byId(draft.from)) return false;
+    if (ORDER.some(function (key) { return draft.cells[key] && Array.isArray(draft.cells[key].shapes); })) return true;
+    // 사용자가 여덟 칸을 하나씩 모두 비우면 그림은 없어도 고친 칸의 기록이 남는다.
+    return !Object.keys(draft.cells).length && Array.isArray(draft.edited) && ORDER.every(function (key) {
+      return draft.edited.includes(key);
+    });
   }
 
   function enterDraw(key) {
@@ -414,6 +420,7 @@
         state.source = draft.from;
         /* 굵기 막대의 끝(0.15em — 풍선 둘째 답의 굵기, 그보다 굵으면 짧은 획이 묻힌다. 예전에는 0.2em까지)을 넘는 값은 끝으로 */
         state.width = /^0?\.\d+em$/.test(draft.width) ? Math.min(parseFloat(draft.width), Number(widthInput.max)) + "em" : state.width;
+        if (draft.cap === "round" || draft.cap === "butt") selectCap(draft.cap);
         state.edited = Array.isArray(draft.edited) ? draft.edited.filter(function (k) { return ORDER.indexOf(k) >= 0; }) : [];
         ORDER.forEach(function (k) {
           var cell = draft.cells[k];
@@ -443,7 +450,7 @@
 
   function saveDraft() {
     if (state.mode !== "draw") return;
-    var draft = { v: 1, from: state.source, width: state.width, edited: state.edited.slice(), cells: currentCells(), at: Date.now() };
+    var draft = { v: 1, from: state.source, width: state.width, cap: state.cap, edited: state.edited.slice(), cells: currentCells(), at: Date.now() };
     pendingDraft = writeDraft(draft) ? null : draft;
     showDraftStatus(draft);
   }
@@ -599,7 +606,7 @@
     var ok = registerDraw();
     if (!ok || host.getAttribute("jamo-set") !== DRAW_SET) applyToHosts();
     else followers().forEach(function (node) { if (node !== host) FK.refresh(node); });
-    lastEdit = { key: key, total: affected(DRAW_SET, key) };
+    lastEdit = ok ? { key: key, total: affected(DRAW_SET, key) } : null;
     saveDraft();
     renderCells();
     renderCount();
@@ -754,6 +761,7 @@
   }
 
   function pageCode(info, text) {
+    if (!Object.keys(info.cells).length) return "";
     return '<meta charset="utf-8">\n' + registerCode(info) + "\n" + headingCode(info, text, 48);
   }
 
@@ -766,10 +774,14 @@
   }
 
   function sendDrawing(cells, width, text) {
-    return site.sendDrawing(cells, width, text, undefined, state.cap);
+    return Object.keys(cells).length > 0 && site.sendDrawing(cells, width, text, undefined, state.cap);
   }
 
   function handoffToStudio(event) {
+    if (!drawnCount()) {
+      event.preventDefault();
+      return;
+    }
     if (!sendDrawing(currentCells(), state.width, heroText())) {
       event.preventDefault();
       var message = event.currentTarget.hasAttribute("data-about-studio") ? $("[data-about-error]") : metaOut;
@@ -777,11 +789,13 @@
       message.textContent = "브라우저 저장 공간이 막혀 작업실에 옮기지 못했어요. 페이지 코드를 복사해 두세요.";
     }
   }
-  $$("[data-maker-studio], [data-about-studio]", maker).forEach(function (link) {
+  var studioLinks = $$("[data-maker-studio], [data-about-studio]", maker);
+  var studioHref = studioLinks[0].getAttribute("href");
+  studioLinks.forEach(function (link) {
     link.addEventListener("click", handoffToStudio);
   });
   $("[data-maker-cta]", maker).addEventListener("click", function (event) {
-    if (state.mode === "draw" && state.edited.length) handoffToStudio(event);
+    if (state.mode === "draw" && state.edited.length && drawnCount()) handoffToStudio(event);
   });
 
   /* HTML 한 장 — AI 답과 같은 모양이라 브라우저로 열면 내 글꼴로 그린 문장이 보이고, 코드를 그대로 옮겨 쓴다 */
@@ -827,12 +841,16 @@
     });
   }
 
+  function selectCap(cap) {
+    state.cap = cap;
+    pressGroup("[data-maker-cap]", "data-maker-cap", cap);
+    applyHeroOptions();
+  }
   $("[data-maker-caps]", maker).addEventListener("click", function (event) {
     var button = event.target.closest("[data-maker-cap]");
-    if (!button) return;
-    state.cap = button.getAttribute("data-maker-cap");
-    pressGroup("[data-maker-cap]", "data-maker-cap", state.cap);
-    applyHeroOptions();
+    if (!button || button.dataset.makerCap === state.cap) return;
+    selectCap(button.dataset.makerCap);
+    saveDraft();
     emit();
   });
 
@@ -913,6 +931,26 @@
     cellsOf: cellsOf,
     ORDER: ORDER
   };
+
+  // 빈 세트는 등록할 수 없다. 첫 획이 들어오면 내보내기를 다시 켠다.
+  window.FontKkuLanding.on(function (current) {
+    var empty = !Object.keys(current.cells).length;
+    $$('[data-maker-download], [data-maker-copy], [data-copy="#web-code"]', maker).forEach(function (button) {
+      button.disabled = empty;
+    });
+    studioLinks.forEach(function (link) {
+      if (empty) {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+      } else {
+        link.setAttribute("href", studioHref);
+        link.removeAttribute("aria-disabled");
+      }
+    });
+    var message = $("[data-about-error]");
+    message.hidden = !empty;
+    if (empty) message.textContent = "작업실로 가져가려면 위에서 한 칸 이상 그려 주세요.";
+  });
 
   // ‘ㅗ’는 음절로 지은 머리의 일부도, 통째로 지은 ㅘ의 일부도, 그 자체로도 칠할 수 있다.
   // 가로획이 붙는 굵은 펜에서도 차이가 보이도록 이 비교표에서만 최대 0.075em로 맞춘다.
@@ -1082,7 +1120,26 @@
   var fullButton = $("[data-fullcheck]");
   var fullOut = $("[data-fullcheck-out]");
   var fullSample = $("[data-fullcheck-sample]");
+  var fullSignature;
+  var stopCheck;
   if (fullButton) {
+    var checkLabel = fullButton.textContent;
+    window.FontKkuLanding.on(function (current) {
+      var signature = JSON.stringify([current.set, current.cells, current.width, current.cap]);
+      if (fullSignature === signature) return;
+      fullSignature = signature;
+      // 세트 이름이 같아도 다시 등록하면 측정 중인 그림이 달라진다.
+      if (stopCheck) stopCheck();
+      var empty = !Object.keys(current.cells).length;
+      fullButton.disabled = empty;
+      fullButton.textContent = checkLabel;
+      fullSample.hidden = true;
+      fullSample.replaceChildren();
+      if (fullOut.textContent) fullOut.textContent = empty ? "" : "그림이나 펜 설정이 달라졌어요. 다시 세어 보세요.";
+      $("[data-proof-empty]").hidden = !empty;
+      $("[data-jamomap]").hidden = empty;
+      $("[data-make-proof]").hidden = empty;
+    });
     fullButton.addEventListener("click", function () {
       var current = window.FontKkuLanding.state();
       fullButton.disabled = true;
@@ -1096,6 +1153,12 @@
       probe.setAttribute("wrap-unit", "glyph");
       probe.style.setProperty("--fy-element-width", current.width);
       fullSample.parentNode.insertBefore(probe, fullSample);
+      var frame;
+      stopCheck = function () {
+        cancelAnimationFrame(frame);
+        probe.remove();
+        stopCheck = null;
+      };
       var started = performance.now();
       var start = 0xac00;
       var tally = { glyphs: 0, nodes: 0, fromSet: 0, other: 0 };
@@ -1103,7 +1166,7 @@
         var text = "";
         for (var c = start; c < Math.min(start + 588, 0xd7a4); c += 1) text += String.fromCharCode(c);
         FK.refresh(probe, { text: text });
-        requestAnimationFrame(function () { measure(); });
+        frame = requestAnimationFrame(measure);
       }
       function measure() {
         tally.glyphs += probe.querySelectorAll('[part~="glyph"]').length;
@@ -1116,14 +1179,14 @@
         start += 588;
         fullOut.textContent = "그리는 중… " + num(Math.min(start - 0xac00, 11172)) + " / 11,172";
         if (start <= 0xd7a3) {
-          requestAnimationFrame(step);
+          frame = requestAnimationFrame(step);
           return;
         }
         var seconds = ((performance.now() - started) / 1000).toFixed(1);
         fullOut.textContent = "11,172자 중 " + num(tally.glyphs) + "자를 그렸습니다. 자모 노드 " + num(tally.nodes) + "개 가운데 " + num(tally.fromSet) +
           "개가 그린 " + Object.keys(current.cells).length + "칸에서 나왔고, 다른 데서 온 것은 " + num(tally.other) + "개입니다 (이 브라우저, " + seconds +
           "초 — 자모마다 출처를 추적한 시간이라 그리는 속도와 다릅니다).";
-        probe.remove();
+        stopCheck();
         /* 고르게 뽑은 48자 — 칸마다 하나씩, 겹치지 않게 */
         var cells = [];
         for (var k = 0; k < 48; k += 1) cells.push(String.fromCharCode(0xac00 + Math.floor(k * 11172 / 48) + (k * 37) % 200));
@@ -1134,17 +1197,23 @@
         fullButton.disabled = false;
         fullButton.textContent = "다시 세기";
       }
-      requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     });
   }
 
   // ── 다섯: 내 페이지에 쓰는 코드 ─────────────────────────────────
   var webCode = $("[data-web-code]");
   var webSize = $("[data-web-size]");
+  // 아래 단추를 입력 직후 눌러도 공통 복사기가 확정한 최신 문장을 받도록 한다.
+  $('[data-copy="#web-code"]')?.addEventListener("click", function () { renderWeb(info()); });
   function renderWeb(current) {
     if (!webCode) return;
     webCode.textContent = pageCode(current, heroText());
     if (webSize) {
+      if (!webCode.textContent) {
+        webSize.textContent = "한 칸 이상 그리면 여기에 웹 코드가 나와요.";
+        return;
+      }
       var bytes = new Blob([JSON.stringify(current.cells)]).size;
       webSize.textContent = "그린 칸 " + Object.keys(current.cells).length + "개, 칸 자료 " + num(bytes) + "바이트 — 이것이 글꼴 전부입니다. 나머지는 런타임이 조립합니다.";
     }
@@ -1199,7 +1268,7 @@
       });
       // ㅅ이 쓰이지 않는 문장이라면 ㅅ 변화가 보이는 원래 예문을 유지한다.
       var fix = $("[data-fix-host]");
-      var useText = textAffected(currentSet(), "ㅅ", text);
+      var useText = drawnCount() && textAffected(currentSet(), "ㅅ", text);
       var sample = useText ? text : "소소한 저녁, 찻집에서 쉬자";
       if (fix && fix.dataset.source !== sample) FK.refresh(fix, { text: sample });
       $("[data-fix-example]").hidden = !!useText;
@@ -1213,11 +1282,16 @@
 
   var followTimer = 0;
   window.FontKkuLanding.on(function (current) {
+    renderWeb(current);
     clearTimeout(followTimer);
+    if (!Object.keys(current.cells).length) {
+      Object.values(mapGrids).forEach(function (grid) { grid.replaceChildren(); });
+      countList?.replaceChildren();
+      return;
+    }
     followTimer = setTimeout(function () {
       renderMap(current);
       renderCellCounts(current);
-      renderWeb(current);
     }, current.mode === "draw" ? 250 : 0);
   });
 })();
