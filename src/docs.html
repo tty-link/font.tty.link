@@ -107,6 +107,10 @@
 
         <h3 id="start-oneline">한 줄 설치</h3>
         <p>
+          아래 코드는 UTF-8 HTML에 붙이는 예입니다. 새 파일로 바로 열려면 <a href="#design">디자인의 전체 예제</a>를 복사해 <code>index.html</code>로 저장합니다.
+          CDN은 공개판을 불러옵니다. 이 페이지가 같은 번호의 개발판을 쓰는 경우에는 자모 자리나 제공하는 글꼴이 다를 수 있습니다.
+        </p>
+        <p>
           <code>data-fonts</code> 속성을 단 <code>&lt;script&gt;</code> 하나로 런타임을 불러오면, 런타임이 스크립트 주소를
           기준으로 <code>font-kku.css</code>와 나열한 글꼴의 <code>profiles/&lt;이름&gt;.css</code>를 함께 붙입니다. <code>data-addons</code>에 적은 확장도 같이 붙습니다.
           글꼴을 밝히지 않은 글은 기본 <a href="#fonts-layout">세벌식</a>으로 그리는데, 세벌식도 <code>sebul</code> 글꼴 CSS 위에 지으므로 <code>data-fonts</code>에는 <code>sebul</code>을 적습니다.
@@ -1994,14 +1998,34 @@ npm test</code></pre>
           JS로 등록하고 CSS <code>--fy-design</code>으로 이름만 고릅니다. 세벌·고딕 계열과 글꼴을 밝히지 않은 바탕 요소에서 듣고, 그림 자소 글꼴
           (<code>pixel</code> 등)은 디자인을 받지 않습니다. <a href="./font-studio.html">글꼴 작업실</a>이 같은 JSON을 만들고 '내보내기 ▾ ▸ 내 페이지에 쓰기 — 코드 복사'로 내줍니다.
         </p>
+        <p>
+          <strong>새 디자인</strong>은 그릴 곳에서 <code>FontKku.layoutProfiles[profile].revision</code>을 읽습니다.
+          이 페이지에서 쓰는 글꼴 모양의 개정 번호는 세벌식 <code data-layout-revision="sebul-cases-v1">…</code>,
+          직결식 <code data-layout-revision="sebul-fixed-v1">…</code>, 네모꼴 <code data-layout-revision="square-context-v1">…</code>입니다.
+          아래 코드를 복사하면 CDN의 공개판을 불러옵니다. 개정 번호가 다르면 자모 자리도 달라질 수 있습니다.
+        </p>
+        <p>
+          <strong>저장한 디자인</strong>은 처음 적은 번호를 그대로 둡니다.
+          <code>accepts</code>에 있는 이전 번호는 <code>DESIGN_LAYOUT_REVISION_ACCEPTED</code>로 알리고 지금 자리 값으로 그립니다.
+          더 큰 번호도 받아들이는 판은 <code>DESIGN_LAYOUT_REVISION_NEWER</code>로 알립니다.
+          이런 경고가 난 배치로 그리면 <code>FontKku.fontInfo(host).layout</code>의 <code>requested</code>는 원래 번호이고 <code>revision</code>은 그린 번호입니다.
+          지원하지 않는 번호라서 <code>DESIGN_LAYOUT_REVISION</code> 오류가 나면 디자인을 만들 때 쓰던 판을 불러옵니다.
+        </p>
         <div class="k-code">
           <div class="k-code-bar"><span>HTML</span><button type="button" data-copy="#c-design">복사</button></div>
-          <pre id="c-design"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+          <pre id="c-design"><code>&lt;!doctype html&gt;
+&lt;html lang="ko"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;받침만 둥글게&lt;/title&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
 &lt;script&gt;
   FontKku.registerDesign("hand", {
     version: "1.2",
-    // 글꼴 모양 — 1.2는 꼭 적는다(직결식은 "sebul-fixed-v1", 네모꼴은 "square-context-v1")
-    layout: { profile: "sebul-cases-v1", revision: "1" },
+    layout: {
+      profile: "sebul-cases-v1",
+      revision: FontKku.layoutProfiles["sebul-cases-v1"].revision
+    },
     mode: "svg",
     sources: {
       pen: { kind: "svg", assetSet: "pilgi-box" },
@@ -2018,7 +2042,8 @@ npm test</code></pre>
     ]
   });
 &lt;/script&gt;
-&lt;font-kku style="--fy-design: hand" size="56"&gt;뿌리 깊은 나무&lt;/font-kku&gt;</code></pre>
+&lt;font-kku style="--fy-design: hand" size="56"&gt;뿌리 깊은 나무&lt;/font-kku&gt;
+&lt;/html&gt;</code></pre>
         </div>
         <div class="d-example">
           <div class="d-example-bar"><span>같은 세벌식, 디자인만 다르게</span></div>
@@ -2040,7 +2065,7 @@ npm test</code></pre>
               <tr><td><code>mode</code>, <code>sources</code></td><td data-label="정하는 것">재료 종류(<code>primitive</code> 원소 · <code>svg</code> 그림 세트 · <code>font</code> 글꼴)와 이름 붙인 소스들. <code>svg</code> 소스의 <code>assetSet</code>은 그림 세트 이름이고(기본 제공 <code>pilgi-box</code>·<code>dunggeun-box</code>·<code>butgeul-box</code>는 필요할 때 받습니다), 보이는 칸 <code>cells</code>로 덜 그린 셈 칠 수 있습니다</td></tr>
               <tr><td><code>defaults</code>, <code>roleSources</code></td><td data-label="정하는 것">기본 소스와 방법, 역할(<code>initial</code>·<code>medial</code>·<code>final</code>·<code>standalone</code>)마다 다른 소스</td></tr>
               <tr><td><code>rules</code></td><td data-label="정하는 것"><code>match: { jamo, role? }</code> → <code>apply: { source?, method?, recipe?, bindings? }</code>. 규칙마다 겹치지 않는 <code>id</code>를 붙입니다(없거나 겹치면 <code>DESIGN_RULE_ID</code>). 방법은 <code>auto</code>(그림 → 조립 → 원소) · <code>direct</code>(그 그림만) · <code>compose</code>(그림이 있어도 조립식으로). 조립식과 조각 이름은 <a href="lib/spec/jamo-recipes.json"><code>spec/jamo-recipes.json</code></a>. 더 구체적인 규칙이 이기고, 같은 구체성으로 다르게 고르면 등록이 실패합니다</td></tr>
-              <tr><td><code>version</code>, <code>layout</code></td><td data-label="정하는 것"><code>"1.2"</code>와 글꼴 모양 <code>{ profile: "sebul-cases-v1" | "sebul-fixed-v1" | "square-context-v1", revision }</code>(세벌식 <code>"1"</code>, 직결식 <code>"3"</code>, 네모꼴 <code>"1"</code> — 직결식의 이전 revision <code>"1"</code>·<code>"2"</code>는 받아 지금 자리 값으로 그리고 경고 <code>DESIGN_LAYOUT_REVISION_ACCEPTED</code>를 남깁니다). 1.2 디자인은 글꼴 모양이 꼭 있어야 하고(빠지면 <code>DESIGN_LAYOUT_MISSING</code>), <code>square-context-v1</code>은 그 글꼴 CSS의 네모꼴입니다. 모양을 적지 않은 1.0·1.1 디자인은 바탕 요소의 지금 모양으로 그립니다(글꼴을 비웠으면 세벌식). 세벌식·직결식의 원칙은 자모·역할로만 고르는 것입니다(짜임은 글꼴 모양이 맡는다). 문맥 조건(<code>vowelLayout</code>·<code>hasFinal</code>)이나 자리마다 변주(<code>display.variationScope: "occurrence"</code>)를 적으면 받아서 지키되 경고 <code>DESIGN_FIXED_CONTEXT</code>·<code>DESIGN_FIXED_VARIATION</code>을 남깁니다. 합자 모음 통째 그리기(<code>method: "direct"</code>)만 <code>DESIGN_FIXED_COMPOUND</code>로 거부합니다</td></tr>
+              <tr><td><code>version</code>, <code>layout</code></td><td data-label="정하는 것"><code>"1.2"</code>와 글꼴 모양 <code>{ profile: "sebul-cases-v1" | "sebul-fixed-v1" | "square-context-v1", revision }</code>. 1.2 디자인은 글꼴 모양이 꼭 있어야 하고(빠지면 <code>DESIGN_LAYOUT_MISSING</code>), <code>square-context-v1</code>은 그 글꼴 CSS의 네모꼴입니다. 모양을 적지 않은 1.0·1.1 디자인은 바탕 요소의 지금 모양으로 그립니다(글꼴을 비웠으면 세벌식). 세벌식·직결식의 원칙은 자모·역할로만 고르는 것입니다(짜임은 글꼴 모양이 맡는다). 문맥 조건(<code>vowelLayout</code>·<code>hasFinal</code>)이나 자리마다 변주(<code>display.variationScope: "occurrence"</code>)를 적으면 받아서 지키되 경고 <code>DESIGN_FIXED_CONTEXT</code>·<code>DESIGN_FIXED_VARIATION</code>을 남깁니다. 합자 모음 통째 그리기(<code>method: "direct"</code>)만 <code>DESIGN_FIXED_COMPOUND</code>로 거부합니다</td></tr>
               <tr><td><code>composition</code></td><td data-label="정하는 것"><a href="#fonts-composition">짓는 방식</a> — 고르지 않아도 됩니다. 프리셋 하나(<code>"syllable"</code> 등) 또는 <code>{ preset?, vowel?, coda?, pieces? }</code>. 어느 판의 디자인에도 적을 수 있고, 페이지 CSS(<code>--fy-composition</code>·음절 나누기 변수)와 자모마다 고른 규칙이 이깁니다. 틀리면 <code>DESIGN_COMPOSITION_INVALID</code></td></tr>
               <tr><td><code>fallback</code></td><td data-label="정하는 것">대체 소스, 원소로 내려갈지, 조립 재료가 없을 때(<code>error</code>·<code>direct</code>·<code>primitive</code>)</td></tr>
             </tbody>
@@ -2319,7 +2344,7 @@ if (poster) FontKku.upgradeAll(poster);</code></pre>
 &lt;script&gt;
   const host = document.querySelector("#title");
   FontKku.fontInfo(host).layout;
-  <span class="d-out">// { profile: "sebul-cases-v1", revision: "1", model: "case-fixed" }</span>
+  <span class="d-out">// { profile: "sebul-cases-v1", revision: "<span data-layout-revision="sebul-cases-v1">…</span>", model: "case-fixed" }</span>
   FontKku.layoutStability(host);
   <span class="d-out">// { layout: "sebul-cases-v1", stable: true, keys: 4, nodes: 6, drifted: [] }</span>
 
@@ -3033,9 +3058,12 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
       // ── 디자인 견본(#design): 본문 코드 상자와 같은 디자인 ──
       if (FK.registerDesign) {
         try {
+          document.querySelectorAll("[data-layout-revision]").forEach(function (label) {
+            label.textContent = FK.layoutProfiles[label.dataset.layoutRevision].revision;
+          });
           FK.registerDesign("hand", {
             version: "1.2",
-            layout: { profile: "sebul-cases-v1", revision: "1" },
+            layout: { profile: "sebul-cases-v1", revision: FK.layoutProfiles["sebul-cases-v1"].revision },
             mode: "svg",
             sources: {
               pen: { kind: "svg", assetSet: "pilgi-box" },

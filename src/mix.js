@@ -29,7 +29,17 @@
   }
 
   function pageCode() {
-    const script = perJamo() ? `FontKku.registerDesign("my-mix", ${JSON.stringify(design(mix), null, 2)});` : "";
+    let script = "";
+    if (perJamo()) {
+      // 새 HTML은 미리보기와 다른 판을 불러올 수 있다. 그 파일에서 배치할 때의 개정 번호를 쓴다.
+      const { layout, ...settings } = design(mix);
+      script = [
+        `const mix = ${JSON.stringify(settings, null, 2)};`,
+        `const profile = ${JSON.stringify(layout.profile)};`,
+        "mix.layout = { profile, revision: FontKku.layoutProfiles[profile].revision };",
+        'FontKku.registerDesign("my-mix", mix);'
+      ].join("\n");
+    }
     const content = runs().map(({ style, face, value }) => {
       const attr = style ? `style="--fy-design: ${style}"` : `jamo-set="${face}-box"`;
       return `<font-kku ${attr} size="clamp(38px, 8vw, 96px)" wrap-unit="glyph">${html(value)}</font-kku>`;

@@ -9,6 +9,49 @@ from test_site_preserve import engine_page
 from test_site_reusable import fits, intercept_package
 
 
+def test_new_designs_follow_the_loaded_layout(engine_page, server_url):
+    """새 디자인이 현재 읽은 개정 번호로 등록되고, 복사한 HTML에서도 다시 그려지는지 본다."""
+    page = engine_page
+
+    def inspect(host, name):
+        host.scroll_into_view_if_needed()
+        host.locator("svg").first.wait_for(state="attached")
+        actual = host.evaluate("""h => {
+          const {design, layout} = FontKku.fontInfo(h);
+          const current = FontKku.layoutProfiles["sebul-cases-v1"].revision;
+          return {design, current, layout, source:h.dataset.source};
+        }""")
+        assert actual["design"] == name and actual["source"]
+        layout = actual["layout"]
+        assert layout["profile"] == "sebul-cases-v1" and layout["revision"] == actual["current"]
+        assert not layout.get("requested")
+        return actual["source"]
+
+    for path, selector, name, code in [
+        ("docs", "[data-design-demo]", "hand", "#c-design"),
+        ("mix", "#mix-preview font-kku", "my-mix", "#cr-snippet"),
+    ]:
+        page.goto(urljoin(server_url, path + ".html"))
+        if path == "docs":
+            labels = page.locator("#design [data-layout-revision]")
+            expect(labels).to_have_count(3)
+            assert labels.evaluate_all("""labels => labels.every(el =>
+                el.textContent === FontKku.layoutProfiles[el.dataset.layoutRevision].revision)""")
+        else:
+            page.locator("#cr-code summary").click()
+        expect(page.locator(code)).to_contain_text("FontKku.registerDesign(")
+        source = page.locator(code).text_content()
+        assert "FontKku.layoutProfiles[" in source
+        original = inspect(page.locator(selector), name)
+        with page.context.browser.new_page() as outside:
+            requests = intercept_package(outside)
+            outside.set_content(source)
+            assert outside.evaluate("document.compatMode") == "CSS1Compat"
+            assert outside.evaluate("document.documentElement.lang") == "ko"
+            assert inspect(outside.locator("font-kku"), name) == original
+            assert "font-kku.js" in requests
+
+
 def test_mixed_sources_keep_request_after_fallback(engine_page, server_url):
     page = engine_page
     address = "lib/studio/mixed-example.html"

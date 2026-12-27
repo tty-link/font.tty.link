@@ -386,7 +386,7 @@ def test_creative_mix_pool_comparison_and_reopening(page, server_url):
     page.locator("#mix-previous").click()
     expect(page.locator("#mix-seed")).to_have_value("첫날")
     assert shapes(page, "#mix-preview") == first
-    page.locator(".cr-sub summary").click()
+    page.locator("details:has(#mix-settings) > summary").click()
     filename, data = download(page, "mix-settings", ".json")
     assert json.loads(data)["mix"]["pool"] == ["pilgi", "dunggeun"]
     page.locator("#mix-reset").click()
@@ -440,7 +440,7 @@ def test_creative_double_check_import_and_failed_send_preserve_work(page, server
     page.locator("#mix-export").click()
     expect(page.locator("#cr-feedback")).to_contain_text("JSON")
     expect(page.locator("#cr-text")).to_have_value("보관할 글")
-    page.locator(".cr-sub summary").click()
+    page.locator("details:has(#mix-settings) > summary").click()
     _, backup = download(page, "mix-settings", ".json")
     assert json.loads(backup)["text"] == "보관할 글"
     open_tool(page, server_url, "font-file")
