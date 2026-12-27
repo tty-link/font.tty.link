@@ -1,8 +1,12 @@
 """상세 소개의 작은 화면, 편집 초안, 문장과 웹 견본을 함께 확인한다."""
 
+import json
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
+
+from playwright_smoke import ROOT_DIR
+from test_site_preserve import engine_page
 
 
 def open_guide(page, server_url, topic="build"):
@@ -141,3 +145,132 @@ def test_detail_empty_drawing_cannot_export_old_strokes(page, server_url):
     page.click("[data-maker-set=claude-pen-1]")
     expect(page.locator("[data-file-empty]")).to_be_hidden()
     expect(page.locator("[data-ff-ttf]")).to_be_visible()
+
+
+def open_pen_copy(page):
+    expect(page.locator("[data-maker-pen]")).to_be_hidden()
+    page.click('[data-maker-set="claude-balloon-2"]')
+    page.click("[data-maker-set=draw]")
+    page.click('[data-maker-cell="ㄱ"]')
+    pad = page.locator("[data-maker-canvas]")
+    pad.scroll_into_view_if_needed()
+    box = pad.bounding_box()
+    page.mouse.move(box["x"] + 20, box["y"] + 24)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 120, box["y"] + 32, steps=5)
+    page.mouse.move(box["x"] + 110, box["y"] + 112, steps=5)
+    page.mouse.up()
+    page.click("[data-maker-done]")
+    page.fill("#maker-line", "봄 소풍 · 원문 " * 9)
+    page.locator("[data-maker-width]").evaluate("""el => {
+      el.value = "0.125"; el.dispatchEvent(new Event("input", {bubbles:true}));
+    }""")
+    page.click('[data-maker-cap="butt"]')
+    page.click("[data-maker-vary]")
+    assert page.evaluate("!window.PenKit && !window.FontStudioDrawModel")
+    page.click("[data-maker-pen] summary")
+    expect(page.locator("[data-maker-pen]")).to_contain_text("둥근 획 끝")
+    expect(page.locator("[data-maker-pen-file]")).to_be_enabled()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def download_pen_copy(page):
+    with page.expect_download() as saved:
+        page.click("[data-maker-pen-file]")
+    assert saved.value.suggested_filename.endswith(".pen.json")
+    file = json.loads(saved.value.path().read_bytes())
+    assert file["stroke"] == 12.5 and file["text"] == "봄 소풍 · 원문 " * 9
+    cells = page.evaluate("FontKkuLanding.state().cells")
+    assert len(file["cells"]) == len(cells) == 8
+    assert file["cells"]["ㄱ"] == cells["ㄱ"]
+    assert "ellipse" in cells["ㅇ"]["shapes"][0]
+    assert file["cells"]["ㅇ"]["shapes"] == [page.evaluate(
+        "v => FontStudioDrawModel.ellipseData(...v)", cells["ㅇ"]["shapes"][0]["ellipse"]
+    )]
+    return file
+
+
+def test_detail_drawing_continues_in_separate_pen_copy(engine_page, server_url):
+    page = engine_page
+    hand = server_url.replace("index.html", "handwriting.html")
+    page.goto(hand)
+    page.fill("#hw-text", "기존 손글씨")
+    page.click("#hw-sample")
+    expect(page.locator("#hw-save-status")).to_contain_text("저장했어요")
+    open_guide(page, server_url)
+    open_pen_copy(page)
+    file = download_pen_copy(page)
+    original = page.evaluate("localStorage.getItem('font-kku:landing-draft')")
+    assert original
+    page.click("[data-maker-pen-open]")
+    page.wait_for_url("**/handwriting.html#from=*")
+    expect(page.locator("#hw-text")).to_have_value(file["text"])
+    expect(page.locator("#hw-separate")).to_be_visible()
+    assert page.evaluate("KkuTools.receive().pen") == file
+    page.fill("#hw-text", "손글씨에서 고침")
+    page.reload()
+    expect(page.locator("#hw-text")).to_have_value("손글씨에서 고침")
+    page.goto(hand)
+    expect(page.locator("#hw-text")).to_have_value("기존 손글씨")
+    assert page.evaluate("localStorage.getItem('font-kku:landing-draft')") == original
+
+
+def test_detail_pen_copy_retains_drawing_on_missing_cells_and_storage_failure(page, server_url):
+    open_guide(page, server_url)
+    open_pen_copy(page)
+    previous = download_pen_copy(page)
+    page.evaluate("""() => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (this === sessionStorage && key.startsWith("font-kku:tools:")) throw Error("cannot save");
+        write.call(this, key, value);
+      };
+    }""")
+    page.click("[data-maker-pen-open]")
+    expect(page.locator("[data-maker-pen-status]")).to_contain_text("사본을 열지 못했어요")
+    assert download_pen_copy(page) == previous
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.click('[data-maker-cell="ㅡ"]')
+    # ㅡ의 설명이 길어지는 좁은 화면에서 누르는 도중에 단추가 밀리면 첫 클릭이 사라진다.
+    page.click("[data-maker-clear]")
+    expect(page.locator('[data-maker-cell="ㅡ"]')).to_have_attribute("data-empty", "true")
+    page.click("[data-maker-done]")
+    for button in ("open", "file"):
+        page.click(f"[data-maker-pen-{button}]")
+        expect(page.locator("[data-maker-pen-status]")).to_contain_text("가로선")
+        assert "about.html" in page.url
+    assert page.evaluate("FontKkuLanding.state().cells['ㄱ']") == previous["cells"]["ㄱ"]
+
+
+def test_detail_pen_file_reopens_without_a_server(page):
+    page.goto((ROOT_DIR / "about.html").resolve().as_uri())
+    open_pen_copy(page)
+    expect(page.locator("[data-maker-pen-open]")).to_be_hidden()
+    file = download_pen_copy(page)
+    page.goto((ROOT_DIR / "handwriting.html").resolve().as_uri())
+    page.click("#hw-files-open")
+    page.locator("#hw-file").set_input_files({
+        "name":"eight.pen.json", "mimeType":"application/json", "buffer":json.dumps(file).encode()
+    })
+    expect(page.locator("#hw-text")).to_have_value(file["text"])
+    expect(page.locator("#hw-separate")).to_be_visible()
+
+
+def test_detail_retry_pen_copy_without_losing_the_drawing(page, server_url):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    open_guide(page, server_url)
+    page.click("[data-maker-set=draw]")
+    page.click("[data-maker-done]")
+    original = page.evaluate("FontKkuLanding.state().cells")
+    page.route("**/lib/authoring/font-studio-util.js", lambda route: route.abort(), times=1)
+    panel = page.locator("[data-maker-pen] summary")
+    panel.click()
+    expect(page.locator("[data-maker-pen-status]")).to_contain_text("다시 펼치")
+    expect(page.locator("[data-maker-pen-open]")).to_be_disabled()
+    assert page.evaluate("!window.FontStudioDrawModel && !window.PenKit")
+    panel.click()
+    panel.click()
+    expect(page.locator("[data-maker-pen-open]")).to_be_enabled()
+    assert page.evaluate("FontKkuLanding.state().cells") == original
+    assert not errors

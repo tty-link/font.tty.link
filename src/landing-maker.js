@@ -194,6 +194,8 @@
   }
   function showDerive(key) {
     if (!deriveOut) return;
+    // 그리는 동안 선택한 칸의 설명을 유지한다. 누르던 단추나 획 아래에서 줄 수가 바뀌지 않게 한다.
+    if (!key) key = state.selected;
     if (!key || (state.mode === "draw" && !Object.keys(currentCells()).length)) {
       deriveOut.textContent = DERIVE_DEFAULT;
       return;
@@ -389,6 +391,7 @@
     state.selected = null;
     lastEdit = null;
     pad.hidden = true;
+    showDerive(null);
     widthInput.value = String(parseFloat(state.width));
     selectTab(id);
     syncDrawTab();
@@ -459,6 +462,7 @@
     cancelStroke();
     state.selected = key;
     pad.hidden = false;
+    showDerive(key);
     var form = window.HandwritingPrinciples?.lookup(key);
     padTitle.textContent = (form ? form.name + " " : "") + key + " 칸";
     window.HandwritingPrinciples?.show($("#maker-lesson", maker), key);
@@ -600,6 +604,7 @@
     if (!ok || host.getAttribute("jamo-set") !== DRAW_SET) applyToHosts();
     else followers().forEach(function (node) { if (node !== host) FK.refresh(node); });
     lastEdit = { key: key, total: affected(DRAW_SET, key) };
+    showDerive(key);
     saveDraft();
     renderCells();
     renderCount();
@@ -768,6 +773,72 @@
   function sendDrawing(cells, width, text) {
     return site.sendDrawing(cells, width, text);
   }
+
+  // 손글씨로 옮길 때만 같은 판의 그림 검사기와 전달 도구를 읽는다. 작업실과 초안은 열지 않는다.
+  var penPanel = $("[data-maker-pen]", maker);
+  var openPen = $("[data-maker-pen-open]", penPanel);
+  var savePen = $("[data-maker-pen-file]", penPanel);
+  var penStatus = $("[data-maker-pen-status]", penPanel);
+  var penLoading = false;
+  var fileMode = location.protocol === "file:";
+  openPen.hidden = fileMode;
+  function loadPart(name, url) {
+    if (window[name]) return;
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = url;
+      script.onload = script.onerror = function () {
+        if (window[name]) resolve();
+        else { script.remove(); reject(new Error(name)); }
+      };
+      document.head.append(script);
+    });
+  }
+  penPanel.addEventListener("toggle", async function () {
+    if (!penPanel.open || penLoading) return;
+    penLoading = true;
+    penStatus.textContent = "손글씨 도구를 준비하고 있어요.";
+    try {
+      // 앞 파일을 받지 못한 경우 그 파일에 의존하는 코드가 실행되지 않게 한다.
+      await loadPart("FontStudioUtil", "./lib/authoring/font-studio-util.js");
+      await loadPart("FontStudioDrawModel", "./lib/authoring/font-studio-draw-model.js");
+      await loadPart("KkuTools", "./tool-kit.js?v=20261228-1");
+      await loadPart("PenKit", "./pen-kit.js?v=20261228-2");
+      openPen.disabled = savePen.disabled = false;
+      penStatus.textContent = fileMode ? "이 페이지를 파일로 열었어요. 원본을 받아 손글씨 도구의 ‘편집 파일’에서 여세요." : "";
+    } catch (_) {
+      penStatus.textContent = "손글씨 도구를 읽지 못했어요. 접었다 다시 펼치거나 내 글꼴 HTML을 받아 두세요.";
+    } finally {
+      penLoading = false;
+    }
+  });
+
+  function carryPen(event) {
+    var drawing = info();
+    if (!drawing.cells["ㅡ"] || !drawing.cells["ㅇ"]) {
+      penStatus.textContent = "가로선(ㅡ)과 동그라미(ㅇ)가 모두 있어야 해요. 빈 칸을 먼저 그려 주세요.";
+      return;
+    }
+    var pen;
+    try {
+      pen = window.PenKit.fromDrawing(drawing, "나의 여덟 칸", input.value);
+    } catch (_) {
+      penStatus.textContent = "손글씨로 옮길 수 없는 그림이나 문장이 있어요. 내 글꼴 HTML로 보관하세요.";
+      return;
+    }
+    if (event.currentTarget === savePen) {
+      window.KkuTools.download(new Blob([JSON.stringify(pen)], { type: "application/json" }), "나의-여덟-칸.pen.json");
+      penStatus.textContent = "손글씨 도구의 ‘편집 파일’에서 받은 원본을 열면 이어 그릴 수 있어요.";
+      return;
+    }
+    try {
+      window.KkuTools.send("handwriting.html", { text: pen.text, pen: pen });
+    } catch (_) {
+      penStatus.textContent = "이 탭에서 사본을 열지 못했어요. 손글씨 원본을 받아 파일로 열어 주세요.";
+    }
+  }
+  openPen.addEventListener("click", carryPen);
+  savePen.addEventListener("click", carryPen);
 
   function handoffToStudio(event) {
     if (!sendDrawing(currentCells(), state.width, heroText())) {

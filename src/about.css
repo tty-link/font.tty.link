@@ -87,6 +87,10 @@ html {scroll-behavior:auto}
 .k-web .k-sub, .k-web .k-note {margin:0}
 .k-web-stage {background:var(--paper); color:var(--pen)}
 .k-web-stage font-kku {max-width:100%; text-align:center; white-space:pre-wrap}
+.ab-pen {flex:1 0 100%; min-width:0; border-top:1px solid var(--k-line); font-size:.93rem; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere}
+.ab-pen summary {padding:.75rem 0; cursor:pointer; font-weight:720; color:var(--k-ink)}
+.ab-pen > div {display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.85rem}
+.ab-pen [role="status"]:not(:empty) {margin-top:.65rem; font-weight:650}
 .k-maker-keep [data-maker-forget] {margin-inline-start:.3rem}
 [data-draft-status][data-unsaved] {color:var(--k-ink); font-weight:700}
 .ab-expression {

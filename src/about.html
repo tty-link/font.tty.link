@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="./landing.css" />
     <link rel="preload" as="script" href="./worlds/registry.js" />
     <link rel="stylesheet" href="./worlds/preview.css" />
-    <link rel="stylesheet" href="./about.css" />
+    <link rel="stylesheet" href="./about.css?v=20261228-3" />
     <link rel="stylesheet" href="./handwriting-principles.css" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
@@ -144,6 +144,16 @@
         </div>
         <div class="k-maker-keep" data-maker-keep hidden>
           <button type="button" class="k-btn k-btn--small" data-maker-download>내 글꼴 HTML 받기</button>
+          <details class="ab-pen" data-maker-pen>
+            <summary>손글씨에서 이어 그리기</summary>
+            <p>그림과 굵기, 문장을 새 사본으로 열어요. 이 기기의 손글씨 초안은 그대로 남아요.</p>
+            <p>손글씨는 둥근 획 끝을 써요. 반듯한 끝과 변주는 위의 ‘페이지 코드 복사’로 남기세요.</p>
+            <div>
+              <button type="button" class="k-btn k-btn--small" data-maker-pen-open disabled>이 탭에서 사본 열기</button>
+              <button type="button" class="k-btn k-btn--small" data-maker-pen-file disabled>손글씨 원본 받기 (.pen.json)</button>
+            </div>
+            <p role="status" data-maker-pen-status></p>
+          </details>
           <p class="k-note"><span role="status" data-draft-status></span> <button type="button" class="k-inline-btn" data-maker-forget hidden>그린 칸 모두 지우기</button></p>
         </div>
       </section>
@@ -574,7 +584,7 @@
     <script src="./worlds/catalog.js"></script>
     <script src="./font-files.js"></script>
     <script src="./handwriting-principles.js"></script>
-    <script src="./landing-maker.js?v=20261227-1"></script>
+    <script src="./landing-maker.js?v=20261228-5"></script>
     <script src="./landing-sections.js"></script>
     <script src="./about.js"></script>
   </body>
