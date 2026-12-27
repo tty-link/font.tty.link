@@ -345,6 +345,45 @@ def test_styling_partial_clusters_keep_selection(screen, server_url):
     assert field.evaluate("el=>[el.selectionStart,el.selectionEnd]") == [0, 8]
 
 
+def test_styling_prepares_only_the_requested_list_and_retries_a_missing_style(screen, server_url):
+    page = screen
+    page.goto(urljoin(server_url, "fonts.html?font=auto"))
+    # 모두 보기를 누른 뒤 첫 화면을 그리기도 전에 검색하면 취소한 목록의 마지막 CSS는 요청하지 않는다.
+    requests = []
+    page.on("request", lambda req: requests.append(req.url) if req.url.endswith("/blueprint.css") else None)
+    page.evaluate("""async () => {
+      document.querySelector('[data-picks-preset=all]').click();
+      const search = document.querySelector('[data-picks-search]');
+      search.value = 'jikgyeol';
+      search.dispatchEvent(new Event('input'));
+      await new Promise(requestAnimationFrame);
+    }""")
+    expect(page.locator("[data-pick-id]")).to_have_count(1)
+    assert not requests
+    # 긴 목록의 마지막 칸을 그리기 전에 CSS를 요청한다. 첫 요청을 못 받은 뒤에도 다시 열 수 있다.
+    page.route("**/lib/profiles/blueprint.css", lambda route: route.abort(), times=1)
+    with page.expect_event("requestfailed", predicate=lambda req: req.url.endswith("/blueprint.css")):
+        status = page.evaluate("""async () => {
+          document.querySelector('[data-picks-preset=all]').click();
+          await new Promise(requestAnimationFrame);
+          const links = document.querySelectorAll('link[href$="/blueprint.css"]').length;
+          const waiting = !!document.querySelector('[data-pick-id=blueprint] .fp-wait');
+          // 응답을 기다리는 CSS가 다음 검사 스크립트를 늦출 수 있어 같은 프레임에서 관찰을 시작한다.
+          const start = performance.now();
+          while (document.querySelector('.fp-wait') && performance.now() - start < 5000) {
+            await new Promise(requestAnimationFrame);
+          }
+          return {links, waiting, ready: !document.querySelector('.fp-wait') && performance.now() - start < 5000};
+        }""")
+    assert status == {"links": 1, "waiting": True, "ready": True}
+    page.click("[data-picks-preset=all]")
+    page.wait_for_function("""() => FontKku.fontInfo(
+      document.querySelector('[data-pick-id=blueprint] .fp-stage > span'))?.loaded""")
+    assert len(requests) == 2
+    expect(page.locator('link[href$="/blueprint.css"]')).to_have_count(1)
+    expect(page.locator("[data-pick-id=blueprint] .fp-use")).to_have_text("꾸러미 · 기기 글꼴")
+
+
 def test_styling_choices_clear_the_fixed_actions(screen, server_url):
     page = screen
     page.set_viewport_size({"width": 320, "height": 568})

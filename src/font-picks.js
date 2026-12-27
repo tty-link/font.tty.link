@@ -124,12 +124,35 @@
         .map(function (item) { return item.id; });
     }
 
+    function profileUrl(id) {
+      return new URL("lib/profiles/" + id + ".css", location.href).href;
+    }
+
+    // 긴 목록을 펼칠 때 뒤쪽 글꼴의 CSS부터 함께 요청한다. 네 칸을 그릴 때마다
+    // 늦게 도착한 스타일로 이전 견본까지 다시 해석하는 일을 줄인다.
+    function requestListStyles(items) {
+      const known = new Set(Array.from(document.head.querySelectorAll('link[rel~="stylesheet"]'), link => link.href));
+      const links = document.createDocumentFragment();
+      for (const sheet of items) {
+        if (sheet.id === "auto") continue;
+        const href = profileUrl(sheet.id);
+        if (known.has(href)) continue;
+        known.add(href);
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        // 준비에 실패한 링크는 제거해 해당 칸을 그릴 때 loadFont가 다시 시도하게 한다.
+        link.addEventListener("error", () => link.remove(), { once:true });
+        links.append(link);
+      }
+      document.head.append(links);
+    }
+
     // 직접 고른 견본과 모두 펼친 목록은 화면 밖에서도 인쇄할 수 있어야 한다.
     function ensureFont(sheet) {
       if (sheet.id !== "auto" && !window.FontKku.fontInfo(sheet.host)?.loaded) {
         var host = sheet.host;
-        var href = new URL("lib/profiles/" + sheet.id + ".css", location.href);
-        window.FontKku.loadFont(href.href).catch(function () {
+        window.FontKku.loadFont(profileUrl(sheet.id)).catch(function () {
           if (host.isConnected && sheet.host === host && !window.FontKku.fontInfo(host)?.loaded) {
             sheet.node.querySelector(".fp-use").textContent = "글꼴을 불러오지 못했습니다.";
           }
@@ -360,6 +383,7 @@
       if (waiting.length) {
         frame = requestAnimationFrame(function () {
           sheets.slice(0, firstCount).forEach(ensureFont);
+          if (!query) requestListStyles(waiting);
           frame = requestAnimationFrame(drawNext);
         });
       } else if (preset === "all" || !pair.hidden) sheets.forEach(ensureFont);
