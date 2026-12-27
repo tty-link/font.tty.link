@@ -36,24 +36,34 @@
   var results = $("[data-showcase-results]");
   var activeKind = "";
   var features = $$("[data-showcase-feature]");
+  var labels = new Map(features.map(function (control) {
+    return [control.value, control.closest("label").textContent.trim()];
+  }));
+  var query = "";
+  var composing = false;
   var items = [];
   var byFile = {};
   var saved = history.state && history.state.gallery;
+
+  function cardFeatures(item) {
+    return (item.features || []).map(function (feature) { return labels.get(feature); }).filter(Boolean);
+  }
 
   function card(item) {
     var name = baseName(item.file);
     var title = escapeHtml(item.title);
     var href = "./examples/" + item.file;
+    var uses = [item.kind].concat(cardFeatures(item)).filter(Boolean).join(" · ");
     return '<article class="k-showcase-card sc-card" id="case-' + name + '" data-case="' + item.file + '"' +
       (item.kind ? ' data-kind="' + escapeHtml(item.kind) + '"' : "") + ">" +
       '<div class="k-case-frame"' + (item.preview === "phone" ? ' data-preview="phone"' : "") + ">" +
       '<span aria-hidden="true" class="sc-loading">미리보기 불러오는 중…</span>' +
-      '<button class="sc-enlarge" type="button" data-view-case aria-haspopup="dialog" aria-label="' + title + ' 크게 보기">' +
+      '<button class="sc-enlarge" type="button" data-view-case aria-haspopup="dialog" aria-describedby="uses-' + name + '" aria-label="' + title + ' 크게 보기">' +
       '<span><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
       '<path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12"/></svg>크게 보기</span></button>' +
       "</div>" +
       '<div class="k-showcase-body sc-caption"><h3><a href="' + href + '" target="_blank" rel="noopener">' + title + "</a></h3>" +
-      (item.kind ? '<p class="sc-kind">' + escapeHtml(item.kind) + "</p>" : "") +
+      '<p class="sc-kind" id="uses-' + name + '">' + escapeHtml(uses) + "</p>" +
       "</div></article>";
   }
 
@@ -111,8 +121,9 @@
   function searchable(item) {
     var fonts = item.fonts || [];
     var terms = fonts.flatMap(function (id) { return window.FontKkuFontNames.words(id === "fixed" ? "auto" : id); });
-    return normalized([item.title, item.kind, item.summary, baseName(item.file), madeOf(item) ? "AI 답" : ""]
-      .concat(fonts, terms, item.features || []).join(" "));
+    return [item.title, item.kind, item.summary, "examples/" + item.file, "#case-" + baseName(item.file), madeOf(item) ? "AI 답" : ""]
+      .concat(fonts, terms, item.features || [], cardFeatures(item))
+      .map(function (value) { return normalized(value || "").replace(/\s/g, ""); }).join(" ");
   }
 
   // 한국어로 검색하거나 바뀌는 글꼴을 살필 때 이름표를 읽는다.
@@ -137,7 +148,7 @@
   function applyFilter(kind) {
     activeKind = kind;
     var required = selectedFeatures();
-    var words = normalized(search.value).trim().split(/\s+/).filter(Boolean);
+    var words = normalized(query).trim().split(/\s+/).filter(Boolean);
     if (/[가-힣]/.test(words.join(""))) loadFontNames();
     var shown = 0;
     searchIndex.forEach(function (entry) {
@@ -158,10 +169,11 @@
     });
     results.hidden = !kind && !words.length && !required.length;
     shownOut.textContent = shown ? "작품 " + shown + "편" : "맞는 작품이 없습니다. 낱말이나 쓰임, 기능을 바꿔 보세요.";
+    $("[data-showcase-enter]").hidden = shown !== 1 || !words.length;
   }
 
   function clearFilter() {
-    search.value = "";
+    search.value = query = "";
     features.forEach(function (control) { control.checked = false; });
     applyFilter("");
   }
@@ -183,13 +195,23 @@
       control.checked = Boolean(saved && Array.isArray(saved.features) && saved.features.includes(control.value));
       control.addEventListener("change", function () { applyFilter(activeKind); });
     });
-    search.addEventListener("input", function () { applyFilter(activeKind); });
+    // 조합이 끝나기 전에는 원래 결과와 미리보기를 보존한다. 이름표가 늦게 와도 마지막 확정 검색어로 거른다.
+    function commitSearch() {
+      if (query === search.value) return;
+      query = search.value;
+      applyFilter(activeKind);
+    }
+    search.addEventListener("compositionstart", function () { composing = true; });
+    search.addEventListener("compositionend", function () { composing = false; commitSearch(); });
+    search.addEventListener("input", function (event) {
+      if (!composing && !event.isComposing) commitSearch();
+    });
     $("[data-showcase-reset]").addEventListener("click", function () {
       clearFilter();
       search.focus();
     });
     filterBox.hidden = !items.length;
-    if (saved) search.value = saved.search;
+    if (saved) search.value = query = saved.search || "";
     applyFilter(saved && kinds.some(function (entry) { return entry.kind === saved.kind; }) ? saved.kind : "");
   }
 
@@ -241,7 +263,9 @@
       '<p class="k-note">작품과 설명서 주소가 든 요청 글입니다. 바꿀 내용을 적어 대화창에 붙여 넣으세요. ' +
       'AI가 링크를 열 수 없다면 원본 HTML도 함께 붙여 넣으세요.</p>' +
       '<button type="button" data-ask-ai data-copy-text="' + escapeHtml(askText(item)) + '">수정 요청 글 복사</button>' +
-      madeBlock;
+      madeBlock +
+      '<label class="sc-manual" data-copy-manual hidden>자동 복사가 막혔어요. 선택한 내용을 직접 복사하세요.' +
+      '<textarea readonly spellcheck="false" rows="6"></textarea></label>';
   }
 
   // 작은 그림은 원본의 축소판이다. 크게 볼 때는 독립된 문서 하나만 열어 입력·동작을 그대로 체험한다.
@@ -257,17 +281,72 @@
     var carry = $("[data-viewer-carry]", viewer);
     var check = $("[data-carry-check]", carry);
     var error = $("[data-carry-error]", carry);
+    var save = $("[data-carry-save]", carry);
+    var note = $("[data-carry-note]", carry);
+    var warning = $("[data-carry-warning]", carry);
+    var ready = "위 항목만 담아요. 파일을 열 때는 인터넷이 필요해요.";
+    var revision = 0;
     var visible;
     var current;
 
     function currentItem() { return byFile[visible[current].dataset.case]; }
     function close() { viewer.close(); }
 
+    function checkedValues() {
+      if (carry.hidden || !check.checked || check.disabled || !viewer.open) return null;
+      return catalog.inputs.read(currentItem().file, $("iframe", stage).contentDocument);
+    }
+    function updateWarning() {
+      var item = currentItem();
+      var message = check.checked ?
+        catalog.inputs.warning(item.file, checkedValues()) || catalog.copyNotice(item) : "";
+      if (warning.textContent !== message) warning.textContent = message;
+    }
     function syncCarry() {
+      revision++;
       error.textContent = "";
+      save.hidden = !check.checked;
+      save.disabled = false;
+      note.textContent = check.checked ? ready : "닫거나 다른 작품으로 가면 입력한 글이 사라져요.";
       remixLink.textContent = check.checked ? "내 글로 고쳐 보기 →" : "원본 글꼴 바꾸기 →";
+      if (check.checked && currentItem().copyFonts) {
+        loadFontNames();
+        if (loadingFonts) loadingFonts.addEventListener("load", updateWarning, { once: true });
+      }
+      updateWarning();
     }
     check.addEventListener("change", syncCarry);
+    save.addEventListener("click", async function () {
+      var item = currentItem();
+      var values = checkedValues();
+      if (!values) {
+        error.textContent = "이 작품의 입력 칸을 찾지 못했어요. 원본을 다시 열어 주세요.";
+        return;
+      }
+      var request = ++revision;
+      save.disabled = true;
+      error.textContent = "";
+      note.textContent = "입력한 글을 담고 있어요.";
+      try {
+        var source = await site.fetchText("./examples/" + item.file);
+        // 작품을 넘겼거나 동의를 거두거나 글을 고쳤으면 이전 값으로 파일을 만들지 않는다.
+        if (request !== revision || !viewer.open) return;
+        var latest = checkedValues();
+        if (!latest || values.some(function (value, i) { return latest[i] !== value; })) {
+          note.textContent = "입력이 바뀌었어요. 다시 눌러 주세요.";
+          return;
+        }
+        var html = catalog.inputs.apply(site.toCdn(source), item.file, values);
+        site.download(baseName(item.file) + "-edited.html", html);
+        note.textContent = "내 글을 담았어요. 건네기 전에 내용을 확인하세요.";
+      } catch (_) {
+        if (request !== revision || !viewer.open) return;
+        note.textContent = "";
+        error.textContent = "원본을 읽지 못했어요. 입력을 남겨 두고 다시 눌러 주세요.";
+      } finally {
+        if (request === revision) save.disabled = false;
+      }
+    });
 
     function showInfo(open) {
       info.setAttribute("aria-expanded", String(open));
@@ -318,6 +397,12 @@
       frame.addEventListener("load", function () {
         if (!viewer.open || !frame.isConnected || location.protocol === "file:" || !frame.contentDocument) return;
         if (!carry.hidden) check.disabled = false;
+        frame.contentDocument.addEventListener("input", function (event) {
+          if (!check.checked || event.isComposing || !frame.isConnected) return;
+          if (!save.disabled && note.textContent !== ready) note.textContent = ready;
+          if (error.textContent) error.textContent = "";
+          updateWarning();
+        });
         // Firefox에서 대화 상자 안의 첫 클릭이 틀에만 초점을 줄 때가 있다.
         // 작품이 다른 곳으로 초점을 보냈다면 그대로 둔다.
         frame.contentDocument.addEventListener("click", function (event) {
@@ -328,20 +413,33 @@
           }
         });
         frame.contentDocument.addEventListener("keydown", function (event) {
-          if (event.key === "Escape" && !event.defaultPrevented) close();
+          if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) close();
         });
       });
       stage.replaceChildren(frame);
       if (!details.hidden) showInfo(true);
     }
 
+    function openCard(button, opener) {
+      visible = $$("[data-case]:not([hidden])", mount);
+      var index = visible.indexOf(button.closest("[data-case]"));
+      if (index < 0) return;
+      show(index);
+      opener.focus({ preventScroll: true });
+      viewer.showModal();
+    }
     mount.addEventListener("click", function (event) {
       var button = event.target.closest("[data-view-case]");
-      if (!button) return;
-      visible = $$("[data-case]:not([hidden])", mount);
-      show(visible.indexOf(button.closest("[data-case]")));
-      button.focus({ preventScroll: true }); // 포인터로 눌러도 닫은 뒤 이 작품에서 이어 본다.
-      viewer.showModal();
+      if (button) openCard(button, button);
+    });
+    search.addEventListener("keydown", function (event) {
+      if (composing || event.isComposing || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key !== "Enter" && event.key !== "ArrowDown") return;
+      var buttons = $$("[data-case]:not([hidden]) [data-view-case]", mount);
+      if (!buttons.length || (event.key === "Enter" && buttons.length !== 1)) return;
+      event.preventDefault();
+      if (event.key === "ArrowDown") buttons[0].focus();
+      else openCard(buttons[0], search);
     });
     prev.addEventListener("click", function () { show(current - 1); });
     next.addEventListener("click", function () { show(current + 1); });
@@ -350,7 +448,8 @@
     });
     info.addEventListener("click", function () { showInfo(details.hidden); });
     viewer.addEventListener("keydown", function (event) {
-      if (prev.disabled || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.target.closest("pre")) return;
+      if (prev.disabled || event.isComposing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+          event.target.closest("pre, input, textarea, select, [contenteditable]")) return;
       if (event.key === "ArrowLeft") show(current - 1);
       if (event.key === "ArrowRight") show(current + 1);
     });
@@ -358,11 +457,11 @@
     remixLink.addEventListener("click", function (event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       // 뒤로 가면 열었던 작품과 검색 결과를 다시 보여 준다. 검색어는 공유 주소에 넣지 않는다.
-      history.replaceState({ gallery: { search: search.value, kind: activeKind, features: selectedFeatures(), file: currentItem().file } }, "");
+      history.replaceState({ gallery: { search: query, kind: activeKind, features: selectedFeatures(), file: currentItem().file } }, "");
       if (!carry.hidden && check.checked) {
         event.preventDefault();
         var file = currentItem().file;
-        var values = catalog.inputs.read(file, $("iframe", stage).contentDocument);
+        var values = checkedValues();
         if (!values) {
           error.textContent = "이 작품의 입력 칸을 찾지 못했어요. 원본을 다시 열어 주세요.";
           return;

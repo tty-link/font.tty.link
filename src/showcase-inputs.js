@@ -48,6 +48,12 @@
     return valid(file, values) ? values : null;
   }
 
+  function warning(file, values) {
+    const draft = file === "weekly-menu.html" && values &&
+      (!values[0].trim() || !/^[1-9][0-9]{0,8}$/.test(values[1]));
+    return draft ? "메뉴 초안으로 저장합니다. 인쇄 전에 빵 이름을 적고 가격은 쉼표 없이 1원부터 숫자로 입력하세요." : "";
+  }
+
   // 작품 자체의 입력 핸들러가 미리보기와 내보낸 문서에서 똑같이 그린다.
   // '<'로 script를 닫거나 입력한 경로가 CDN 주소로 치환되지 않게 한다.
   function apply(html, file, values) {
@@ -83,5 +89,5 @@
     return end < 0 ? html + script : html.slice(0, end) + script + html.slice(end);
   }
 
-  window.FontKkuShowcase.inputs = { label, valid, read, apply };
+  window.FontKkuShowcase.inputs = { label, valid, read, warning, apply };
 })();
