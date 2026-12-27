@@ -70,6 +70,7 @@ input, select { width: 100%; }
 #hint { margin: .5rem 0 1rem; font-size: .94rem; color: var(--muted); min-height: 3.2em; }
 .vary button { font-size: .925rem; padding-inline: .7rem; background: transparent; }
 #message { margin-top: .65rem; color: var(--accent); font-size: .9rem; min-height: 1.6em; }
+#help { margin-block: .65rem; }
 .actions { display: grid; grid-template-columns: 1.7fr 1fr; gap: .55rem; margin: .4rem 0 .65rem; }
 .actions button { font-weight: 730; }
 #save { color: white; background: var(--text); border-color: var(--text); }

@@ -303,10 +303,11 @@
     remix.empty = Boolean(remix.set) && !remix.hosts && !remix.values;
     renderFontsNote();
     var warning = $("[data-remix-warning]");
-    var draft = remix.file === "weekly-menu.html" && remix.values &&
-      (!remix.values[0].trim() || !/^[1-9][0-9]{0,8}$/.test(remix.values[1]));
-    warning.hidden = !draft;
-    warning.textContent = draft ? "메뉴 초안으로 저장합니다. 인쇄 전에 빵 이름을 적고 가격은 쉼표 없이 1원부터 숫자로 입력하세요." : "";
+    warning.textContent = catalog.inputs.warning(remix.file, remix.values);
+    warning.hidden = !warning.textContent;
+    $("[data-remix-copy-note]").textContent = remix.values ?
+      "입력한 내용(" + catalog.inputs.label(remix.file) + ")과 글꼴 설정을 함께 담아요." :
+      "작품의 원래 글에 선택한 글꼴 설정을 적용해요.";
     copyButton.disabled = downloadButton.disabled = remix.empty;
   }
 

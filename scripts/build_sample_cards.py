@@ -14,13 +14,18 @@ from pathlib import Path
 TEMPLATES = Path(__file__).with_name("sample_cards")
 
 
+class MissingCardProfiles(ValueError):
+    """The installed package cannot offer the four printable designs."""
+
+
 def card_html(files: dict[str, bytes]) -> str:
     cards = json.loads((TEMPLATES / "cards.json").read_text(encoding="utf-8"))
     ids = [key for card in cards.values() for key in card["fonts"]]
-    missing = [key for key in ids if f"profiles/{key}.css" not in files or f"profiles/{key}.svg" not in files]
+    names = json.loads(files.get("spec/themes.json", b"{}")).get("fonts", {})
+    missing = [key for key in ids if not names.get(key, {}).get("name")
+               or not files.get(f"profiles/{key}.css") or not files.get(f"profiles/{key}.svg")]
     if missing:
-        raise ValueError("this package lacks the required card profiles: " + ", ".join(missing))
-    names = json.loads(files["spec/themes.json"])["fonts"]
+        raise MissingCardProfiles("this package lacks the required card profiles: " + ", ".join(missing))
     bank = {}
     for key in ids:
         css = files[f"profiles/{key}.css"].decode()

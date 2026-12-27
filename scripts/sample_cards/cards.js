@@ -203,6 +203,6 @@
     get("art-name").scrollIntoView({block: "start"});
   };
   get("print").onclick = () => window.print();
-  if (window.top !== window) get("help").textContent = "인쇄하고 사본을 받으려면 ZIP을 풀고 index.html을 브라우저에서 직접 여세요.";
+  if (window.top !== window) get("help").textContent = "인쇄하고 사본을 받으려면 작은 인쇄소를 브라우저의 새 탭에서 직접 여세요.";
   open(saved && snapshots.has(saved.card) ? saved.card : first);
 })();

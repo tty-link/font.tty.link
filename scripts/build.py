@@ -15,8 +15,14 @@ import posixpath
 import re
 import shutil
 import tarfile
+from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urljoin, urlsplit
+
+if __package__:
+    from . import build_sample_cards
+else:
+    import build_sample_cards
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = "https://font.tty.link/"
@@ -101,6 +107,33 @@ def normalize(name: str) -> str:
     return posixpath.normpath("/" + name).lstrip("/")
 
 
+class PageLinks(HTMLParser):
+    """Collect live attributes and links in markup constructed by inline scripts."""
+
+    def __init__(self):
+        super().__init__()
+        self.refs = set()
+        self.in_script = False
+
+    def handle_starttag(self, tag, attrs):
+        self.in_script = tag == "script"
+        for key, value in attrs:
+            if value and key.endswith(("src", "href")):
+                ref = re.split(r"[?#]", value, maxsplit=1)[0]
+                if ref:
+                    self.refs.add(ref)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
+
+    def handle_data(self, data):
+        if self.in_script:
+            # 설치법을 적은 설명 주석의 예시 태그와 실제로 생성하는 태그를 구분한다.
+            code = re.sub(r"^[ \t]*/\*.*?\*/", "", data, flags=re.M | re.S)
+            self.refs.update(LOCAL_REF.findall(code))
+
+
 def check(files: dict[str, bytes], package: dict[str, bytes], site_url: str) -> list[str]:
     """Check real page links and versioned snippets without contacting remote hosts."""
     problems = []
@@ -118,7 +151,10 @@ def check(files: dict[str, bytes], package: dict[str, bytes], site_url: str) -> 
             if path and "${" not in path and "{{" not in path and plain not in package and not any(p.startswith(path.rstrip('/') + '/') for p in package):
                 problems.append(f"{name}: jsDelivr file missing in package: {path}")
         if name.endswith(".html"):
-            for ref in LOCAL_REF.findall(SAMPLE.sub("", text)):
+            links = PageLinks()
+            links.feed(SAMPLE.sub("", text))
+            links.close()
+            for ref in links.refs:
                 if re.match(r"^(?:[a-z]+:|//|\$\{|\{\{)", ref) or "${" in ref or "' +" in ref:
                     continue
                 target = normalize(ref if ref.startswith("/") else posixpath.join(posixpath.dirname(name), ref))
@@ -316,6 +352,27 @@ def site_markdown(name: str, data: bytes, package: dict[str, bytes]) -> bytes:
     return "".join(lines).encode()
 
 
+def prepare_print_shop(files: dict[str, bytes], package: dict[str, bytes]) -> None:
+    """Offer one offline editor next to the filtered works, outside examples/."""
+    if "showcase.html" not in files:
+        return
+    name = "print-shop.html"
+    if name in files:
+        raise ValueError(f"src/{name} is reserved for printable cards")
+    page = files["showcase.html"].decode()
+    marker = "<!-- PRINT_SHOP -->"
+    if page.count(marker) != 1:
+        raise ValueError(f"src/showcase.html: expected one {marker}")
+    # 공개판과 개발판이 같은 버전일 수 있다. 글꼴이 빠진 판에서도 인쇄용 작품은 연다.
+    try:
+        files[name] = build_sample_cards.card_html(package).encode()
+    except build_sample_cards.MissingCardProfiles:
+        action = '<p class="k-note">작은 인쇄소는 카드용 글꼴 12종을 모두 갖춘 판에서 열 수 있어요.</p>'
+    else:
+        action = f'<a class="k-btn k-btn--primary" data-print-open href="./{name}">작은 인쇄소 열기 →</a>'
+    files["showcase.html"] = page.replace(marker, action).encode()
+
+
 def prepare_examples(files: dict[str, bytes], package: dict[str, bytes]) -> None:
     """Keep the preview, the catalog and HTML saved outside the site usable with their own packages."""
     index = json.loads(files["examples/index.json"])
@@ -398,6 +455,7 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
                 raise ValueError(f"src/{name} is reserved for the local gallery")
             encoded = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
             files[name] = f"window.FontKkuLocal{key} = {encoded};\n".encode()
+    prepare_print_shop(files, package)
     payload = json.dumps(registry, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     files[WORLD_REGISTRY] = ("window.FontKkuWorlds = " + payload + ";\n").encode()
     if registry["worlds"] or "worlds.html" in files:

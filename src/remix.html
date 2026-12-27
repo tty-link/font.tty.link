@@ -81,11 +81,13 @@
           </div>
           <p class="k-note" data-remix-warning role="status" hidden></p>
           <p class="k-note" data-copy-fonts role="status" hidden></p>
+          <p class="k-note" id="copy-note"><span data-remix-copy-note></span> 사본을 열 때는 인터넷이 필요해요.</p>
           <div class="sc-remix-actions">
-            <button type="button" class="k-btn k-btn--small k-btn--primary" data-remix-copy disabled>고친 HTML 복사</button>
-            <button type="button" class="k-btn k-btn--small" data-remix-download disabled>내려받기</button>
+            <button type="button" class="k-btn k-btn--small k-btn--primary" aria-describedby="copy-note" data-remix-copy disabled>고친 HTML 복사</button>
+            <button type="button" class="k-btn k-btn--small" aria-describedby="copy-note" data-remix-download disabled>사본 받기</button>
             <a class="k-btn k-btn--small" href="./examples/cafe-menu.html" target="_blank" rel="noopener" data-remix-open>원본 열기</a>
           </div>
+          <p class="k-note">글자 모양을 더 다듬으려면 <a href="./font-studio.html#draw" target="_blank" rel="noopener" data-remix-studio>글꼴 작업실 열기 ↗</a></p>
         </form>
 
         <div class="k-code k-code--wrap sc-diff">
@@ -120,13 +122,13 @@
 
     <script src="./letter-input.js"></script>
     <script src="./demo.js"></script>
-    <script src="./kk.js?v=20261227-3"></script>
+    <script src="./kk.js?v=20261228-1"></script>
     <script src="./lib/authoring/themes-data.js"></script>
     <script src="./font-names.js"></script>
     <script src="./showcase-remix.js"></script>
     <script src="./showcase-catalog.js?v=20261227-3"></script>
     <script src="./tool-kit.js?v=20261227-1"></script>
-    <script src="./showcase-inputs.js?v=20261227-3"></script>
-    <script src="./remix.js?v=20261227-3"></script>
+    <script src="./showcase-inputs.js?v=20261228-2"></script>
+    <script src="./remix.js?v=20261228-4"></script>
   </body>
 </html>
