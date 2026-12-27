@@ -343,3 +343,27 @@ def test_styling_partial_clusters_keep_selection(screen, server_url):
     page.go_back()
     expect(field).to_have_value(phrase)
     assert field.evaluate("el=>[el.selectionStart,el.selectionEnd]") == [0, 8]
+
+
+def test_styling_choices_clear_the_fixed_actions(screen, server_url):
+    page = screen
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(urljoin(server_url, "fonts.html"))
+    last = page.locator('[data-picks-preset="all"]')
+    foot = page.locator("[data-picks-foot]")
+    expect(foot).to_be_attached()
+    expect(page.locator(".fp-sheet").first).to_be_visible()
+    assert last.bounding_box()["y"] + last.bounding_box()["height"] < foot.bounding_box()["y"]
+    page.locator("[data-picks-search]").press("ArrowDown")
+    for key in [None, "ArrowRight", "ArrowRight", "ArrowRight", "ArrowLeft"]:
+        if key:
+            page.keyboard.press(key)
+        selected = page.locator(".fp-sheet.is-picked input[type=radio]")
+        expect(selected).to_be_focused()
+        page.wait_for_function("""() => {
+            const el = document.activeElement;
+            const sample = el.closest(".fp-sheet")?.getBoundingClientRect();
+            return sample && sample.top >= document.querySelector(".k-header").getBoundingClientRect().bottom &&
+              sample.bottom <= Math.min(innerHeight, document.querySelector(".fp-foot").getBoundingClientRect().top);
+        }""")

@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="./font-customizer.css" />
     <link rel="stylesheet" href="./font-lab.css" />
     <link rel="stylesheet" href="./font-themes.css" />
-    <link rel="stylesheet" href="./font-picks.css?v=20261228-1" />
+    <link rel="stylesheet" href="./font-picks.css?v=20261228-6" />
     <style>
       /* 글꼴 = 글꼴 모양 × 재료 — 글꼴 견본 머리의 두 줄 풀이 */
       .ft-shape-mat {
@@ -203,33 +203,35 @@
             <span role="status" data-picks-status></span>
             <button type="button" data-picks-clear>검색 지우기</button>
           </div>
-          <div class="fp-list" data-picks-list role="group" aria-label="사용할 견본 선택"></div>
-          <template data-picks-template>
-            <article class="fp-sheet">
-              <div class="fp-sheet-head">
-                <label class="fp-label"></label>
-                <span class="fp-anonymous"></span>
-                <select></select>
+          <div class="fp-samples">
+            <div class="fp-list" data-picks-list role="group" aria-label="사용할 견본 선택"></div>
+            <template data-picks-template>
+              <article class="fp-sheet">
+                <div class="fp-sheet-head">
+                  <label class="fp-label"></label>
+                  <span class="fp-anonymous"></span>
+                  <select></select>
+                </div>
+                <label class="fp-choice">
+                  <input type="radio" name="fp-font" />
+                  <span class="fp-stage"></span>
+                  <span class="fp-note"><span class="fp-use"></span> <code class="fp-id"></code></span>
+                </label>
+              </article>
+            </template>
+            <div class="fp-foot" data-picks-foot>
+              <div class="fp-picked">
+                <span aria-live="polite">선택한 글꼴 <strong data-picks-name></strong></span>
+                <a data-picks-about href="#fonts">자세히 보기</a>
               </div>
-              <label class="fp-choice">
-                <input type="radio" name="fp-font" />
-                <span class="fp-stage"></span>
-                <span class="fp-note"><span class="fp-use"></span> <code class="fp-id"></code></span>
-              </label>
-            </article>
-          </template>
-          <div class="fp-foot" data-picks-foot>
-            <div class="fp-picked">
-              <span aria-live="polite">선택한 글꼴 <strong data-picks-name></strong></span>
-              <a data-picks-about href="#fonts">자세히 보기</a>
+              <div class="fp-actions">
+                <button class="k-btn" type="button" data-picks-copy aria-live="polite">코드 복사</button>
+                <a class="k-btn" data-picks-file href="./font-file.html" title="선택한 글꼴을 TTF·WOFF로 받기" hidden>글꼴 받기</a>
+                <button class="k-btn" type="button" data-picks-create aria-describedby="fp-page-scope" hidden>새 페이지 만들기</button>
+                <a class="k-btn k-btn--red" data-picks-studio href="./font-studio.html">작업실에서 열기 ↗</a>
+              </div>
+              <p id="fp-page-scope" data-picks-scope class="k-note" role="status"></p>
             </div>
-            <div class="fp-actions">
-              <button class="k-btn" type="button" data-picks-copy aria-live="polite">코드 복사</button>
-              <a class="k-btn" data-picks-file href="./font-file.html" title="선택한 글꼴을 TTF·WOFF로 받기" hidden>글꼴 받기</a>
-              <button class="k-btn" type="button" data-picks-create aria-describedby="fp-page-scope" hidden>새 페이지 만들기</button>
-              <a class="k-btn k-btn--red" data-picks-studio href="./font-studio.html">작업실에서 열기 ↗</a>
-            </div>
-            <p id="fp-page-scope" data-picks-scope class="k-note" role="status"></p>
           </div>
         </section>
         <section class="fp-device" id="device-compare" aria-labelledby="device-comparison-title">
@@ -542,7 +544,7 @@
     <script src="./tool-kit.js?v=20261228-1"></script>
     <script src="./showcase-catalog.js"></script>
     <script src="./device-letters.js"></script>
-    <script src="./font-picks.js?v=20261228-1"></script>
+    <script src="./font-picks.js?v=20261228-6"></script>
     <script>
       (function () {
         "use strict";

@@ -165,6 +165,12 @@
   .fp-pair-tools select { width: 100%; }
   .fp-pair p { font-size: .81rem; }
 }
+/* 아래의 고정 단추는 견본 안에서만 움직인다. 첫 줄은 단추 위에서 보이게 둔다. */
+.fp-samples:has(.fp-sheet) {
+  --fp-first: 8rem;
+  padding-block-start: var(--fp-first);
+}
+.fp-samples > .fp-list { margin-block-start: calc(-1 * var(--fp-first, 0px)); }
 .fp-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

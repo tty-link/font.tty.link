@@ -504,6 +504,21 @@
     blind.addEventListener("change", describePair);
     line.addEventListener("change", updateProof);
     test.addEventListener("change", repaint);
+    // 브라우저는 고정한 받기 단추 뒤의 라디오 단추도 보이는 것으로 여길 수 있다.
+    list.addEventListener("focusin", function ({ target }) {
+      // WebKit은 방향키로 고른 라디오 단추에도 :focus-visible을 붙이지 않는다.
+      if (!target.matches('input[type="radio"], :focus-visible')) return;
+      requestAnimationFrame(function () {
+        if (target !== document.activeElement) return;
+        const foot = find("foot");
+        const top = (document.querySelector(".k-header")?.getBoundingClientRect().bottom || 0) + 8;
+        const bottom = innerHeight - (getComputedStyle(foot).position === "sticky" ? foot.offsetHeight : 0) - 8;
+        const sheet = target.closest(".fp-sheet").getBoundingClientRect();
+        const box = sheet.height <= bottom - top ? sheet : target.getBoundingClientRect();
+        const shift = box.top < top ? box.top - top : Math.max(0, box.bottom - bottom);
+        if (Math.abs(shift) >= 1) window.scrollBy({ top:shift, behavior:"instant" });
+      });
+    });
     list.addEventListener("keydown", function (event) {
       // WebKit에서 가로 스크롤 영역에 초점을 둬도 방향키가 문서를 움직일 수 있다.
       var stage = event.target;
