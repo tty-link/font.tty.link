@@ -9,6 +9,7 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -17,7 +18,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "scripts/build.py")
 B = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(B)
+with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+    spec.loader.exec_module(B)
 version_spec = importlib.util.spec_from_file_location("site_version", ROOT / "scripts/update_package.py")
 V = importlib.util.module_from_spec(version_spec)
 version_spec.loader.exec_module(V)
@@ -469,9 +471,7 @@ class PackageUpgrade(unittest.TestCase):
 
 class StandaloneCards(unittest.TestCase):
     def setUp(self):
-        spec = importlib.util.spec_from_file_location("sample_cards", ROOT / "scripts/build_sample_cards.py")
-        self.builder = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(self.builder)
+        self.builder = B.build_sample_cards
         self.fonts = "ascii bracket prompt sigil puding kongkong pungseon saesun cheoma nyang dujul neoul".split()
         self.files = {
             "spec/themes.json": json.dumps({"fonts": {key: {"name": key} for key in self.fonts}}).encode(),
@@ -501,6 +501,41 @@ class StandaloneCards(unittest.TestCase):
         self.files["profiles/nyang.css"] = b'--fy-sprite-url: url("https://example.org/font.svg");'
         with self.assertRaisesRegex(ValueError, "nyang"):
             self.builder.card_html(self.files)
+
+    def test_gallery_links_only_to_a_complete_standalone_editor(self):
+        gallery = {"showcase.html": b"<!-- PRINT_SHOP -->", "examples/index.json": b"{}"}
+        built = gallery.copy()
+        B.prepare_print_shop(built, self.files)
+        self.assertEqual(built["print-shop.html"].decode(), self.builder.card_html(self.files))
+        self.assertIn(b'href="./print-shop.html"', built["showcase.html"])
+        self.assertEqual(built["examples/index.json"], b"{}")
+        for missing in ("profiles/saesun.css", "profiles/dujul.svg", "spec/themes.json"):
+            with self.subTest(missing=missing):
+                built = gallery.copy()
+                B.prepare_print_shop(built, {name: data for name, data in self.files.items() if name != missing})
+                self.assertNotIn("print-shop.html", built)
+                self.assertNotIn(b"href", built["showcase.html"])
+                self.assertNotIn(b"<!-- PRINT_SHOP -->", built["showcase.html"])
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            B.prepare_print_shop({**gallery, "print-shop.html": b"existing"}, self.files)
+        with self.assertRaisesRegex(ValueError, "PRINT_SHOP"):
+            B.prepare_print_shop({"showcase.html": b""}, self.files)
+        # 준비된 글꼴의 잘못된 외부 참조는 그냥 인쇄소를 숨길 사유가 아니다.
+        with self.assertRaisesRegex(ValueError, "nyang"):
+            B.prepare_print_shop(gallery, {**self.files, "profiles/nyang.css": b"url(https://example.org/a.svg)"})
+
+    def test_embedded_runtime_comment_is_not_a_script_request(self):
+        script = b"""  /* example: <script src=".../font-kku.js"> */
+            const tag = '<a href="code.html">';"""
+        package = {"package.json": b'{"name":"test", "version":"1"}', "font-kku.js": script}
+        page = b'<script>' + script + b'</script><script src = ".../font-kku.js"></script>'
+        self.assertEqual(B.check({"card.html": page}, package, B.SITE_URL), [
+            "card.html: .../font-kku.js -> missing .../font-kku.js", "card.html: code.html -> missing code.html"])
+        self.assertEqual(B.check({"card.html": b'<script>' + script + b'</script>'}, package, B.SITE_URL),
+                         ["card.html: code.html -> missing code.html"])
+        example = b"<script>/* https://cdn.jsdelivr.net/npm/font-kku@2/font-kku.js */</script>"
+        self.assertIn("card.html: unexpected jsDelivr package/version font-kku@2",
+                      B.check({"card.html": example}, package, B.SITE_URL))
 
 
 if __name__ == "__main__":

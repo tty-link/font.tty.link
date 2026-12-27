@@ -1,9 +1,25 @@
 """Exercise the optional local card proof, without the gallery or a network."""
 from pathlib import Path
 import argparse
+import re
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
+
+
+def check_print(page):
+    page.emulate_media(media="print")
+    expect(page.locator("#paper")).to_be_visible()
+    expect(page.locator(".settings")).to_be_hidden()
+    assert page.evaluate("""() => {
+      const p = document.querySelector('#paper');
+      return [p.offsetWidth, p.offsetHeight, document.querySelector('.measure').offsetWidth];
+    }""") == [559, 378, 189]  # 148 × 100 mm와 50 mm 눈금
+    if page.context.browser.browser_type.name == "chromium":
+        pdf = page.pdf(format="A4", print_background=True, prefer_css_page_size=True)
+        assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+        media = re.search(rb"/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]", pdf)
+        assert media and abs(float(media[1]) - 595) < 1 and abs(float(media[2]) - 842) < 1
 
 
 def check(browser, source: Path, target: Path):
@@ -78,11 +94,7 @@ def check(browser, source: Path, target: Path):
         expect(page.locator("#font")).to_have_value("nyang")
         assert positions() == original
     assert copies[0] == copies[1]
-    page.emulate_media(media="print")
-    assert page.evaluate("""() => {
-      const p = document.querySelector('#paper');
-      return [p.offsetWidth, p.offsetHeight, document.querySelector('.measure').offsetWidth];
-    }""") == [559, 378, 189]
+    check_print(page)
     assert not errors, errors
     page.close()
 

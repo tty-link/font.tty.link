@@ -26,22 +26,28 @@
   /* 배포 빌드가 CDN을 사이트 lib/로 바꾸면(--base) 그곳에는 즉석 압축본이 없어 원본 이름을 쓴다. */
   var RUNTIME = CDN + (/^https:\/\/cdn\.jsdelivr\.net\//.test(CDN) ? "font-kku.min.js" : "font-kku.js");
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, button) {
+    // 열린 대화 상자 밖의 요소는 선택할 수 없다. 요청이 시작된 창이 닫혔다면 다른 창의 선택을 건드리지 않는다.
+    if (button && !button.isConnected) return false;
+    var previous = document.activeElement;
+    var root = button?.closest("dialog[open]") || previous?.closest("dialog[open]") || document.body;
     var area = document.createElement("textarea");
     area.value = text;
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    var ok = false;
+    area.style.inset = "0 auto auto 0";
+    root.appendChild(area);
     try {
-      ok = document.execCommand("copy");
+      area.focus({ preventScroll: true });
+      area.select();
+      return document.activeElement === area && document.execCommand("copy");
     } catch (error) {
-      ok = false;
+      return false;
+    } finally {
+      area.remove();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     }
-    document.body.removeChild(area);
-    return ok;
   }
 
   function flash(button, message) {
@@ -58,14 +64,29 @@
 
   /* 비보안 문맥(http로 연 사내·tailnet 주소)에는 clipboard API가 없다 — execCommand로 폴백. */
   function copyText(text, button) {
+    var manual = button?.closest("[data-copy-assist]")?.querySelector("[data-copy-manual]");
+    if (manual) manual.hidden = true;
     function done(ok) {
+      if (button && !button.isConnected) return;
+      if (!ok && manual) {
+        var field = manual.querySelector("textarea");
+        field.value = text;
+        manual.hidden = false;
+        field.focus();
+        field.select();
+        return;
+      }
       flash(button, ok ? "복사됨" : "복사 실패");
     }
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else {
-      done(fallbackCopy(text));
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text, button)); });
+        return;
+      }
+    } catch (_) {
+      // 브라우저 설정에 따라 클립보드 접근 자체가 막힐 수 있다.
     }
+    done(fallbackCopy(text, button));
   }
 
   function download(name, text, button) {
@@ -189,6 +210,7 @@
     if (button) {
       var path = button.getAttribute("data-template");
       fetchText(path).then(function (text) {
+        if (!button.isConnected) return;
         var html = toCdn(text);
         if (button.hasAttribute("data-template-download")) {
           download(path.split("/").pop(), html, button);
