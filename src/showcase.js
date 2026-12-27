@@ -428,7 +428,9 @@
       remixLink.href = "./remix.html#remix=" + baseName(item.file);
       var label = catalog.inputs.label(item.file);
       $("[data-carry-fields]", carry).textContent = label;
-      carry.hidden = !label || remixLink.hidden || location.protocol === "file:";
+      var editable = Boolean(label) && !remixLink.hidden;
+      carry.hidden = !editable || location.protocol === "file:";
+      $("[data-local-input-note]", viewer).hidden = !editable || location.protocol !== "file:";
       check.checked = false;
       check.disabled = true;
       syncCarry();

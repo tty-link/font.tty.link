@@ -59,6 +59,26 @@ def test_new_page_without_a_selection_and_print_filter_history(engine_page, serv
     expect(page.locator("[data-print-shop]")).to_be_hidden()
 
 
+def test_local_gallery_explains_which_inputs_stay_in_preview(page):
+    page.set_viewport_size({"width": 320, "height": 700})
+    page.goto((ROOT_DIR / "showcase.html").resolve().as_uri() + "#case-name-tag")
+    page.click("#case-name-tag [data-view-case]")
+    note = page.locator("[data-local-input-note]")
+    expect(note).to_contain_text("웹에서 갤러리")
+    expect(note).to_be_visible()
+    expect(page.locator("[data-viewer-carry]")).to_be_hidden()
+    expect(page.locator("[data-viewer-info]")).to_be_visible()
+    fits(page)
+    page.click("[data-viewer-remix]")
+    expect(page.locator("[data-remix-template]")).to_have_value("name-tag.html")
+    expect(page.locator("[data-remix-carry]")).to_be_hidden()
+    expect(note).to_be_visible()
+    expect(note).to_contain_text("글꼴만")
+    page.select_option("[data-remix-template]", "neon-sign.html")
+    expect(note).to_be_hidden()
+    fits(page)
+
+
 def test_original_edited_and_remixed_files_keep_their_own_text(engine_page, server_url, tmp_path):
     page = engine_page
     url = urljoin(server_url, "showcase.html#print")
@@ -67,6 +87,7 @@ def test_original_edited_and_remixed_files_keep_their_own_text(engine_page, serv
     card = page.locator("#case-name-tag")
     card.locator("[data-view-case]").click()
     expect(page.locator("[data-viewer-remix]")).to_contain_text("이 작품 고쳐 쓰기")
+    expect(page.locator("[data-local-input-note]")).to_be_hidden()
     name = page.frame_locator("[data-viewer-frame]").locator("#guest-name")
     before = name.input_value()
     custom = "우리 </script> 모임"

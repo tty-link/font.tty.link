@@ -383,6 +383,7 @@
     remix.values = values || null;
     var label = catalog.inputs.label(file);
     carry.hidden = !label || location.protocol === "file:";
+    $("[data-local-input-note]").hidden = !label || location.protocol !== "file:";
     keep.checked = Boolean(values);
     $("[data-remix-fields]", carry).textContent = label + " 함께 저장";
     remix.file = file;
