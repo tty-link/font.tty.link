@@ -101,12 +101,13 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 
 - [홈](https://font.tty.link/)과 [모든 세계](https://font.tty.link/worlds.html)에서 폰꾸를 소개하는 여러 첫 화면을 볼 수 있다.
 - [폰꾸란?](https://font.tty.link/about.html)에서 자모의 조립과 배치, 직접 그리기와 AI 제작, 색과 움직임, 웹 코드와 글꼴 파일의 차이를 알아본다.
-- [갤러리](https://font.tty.link/showcase.html)에서 완성 작품을 검색하고 크게 본다.
-- [글꼴](https://font.tty.link/fonts.html)에서 글꼴과 테마를 비교하고 [움직임](https://font.tty.link/effects.html)에서 자모 단위 효과를 시험한다.
+- [갤러리](https://font.tty.link/showcase.html)에서 완성 작품을 검색하고 크게 본다. 원본과 입력을 담은 사본은 따로 받는다. 파일을 열 때 인터넷이 필요하다.
+  - [인쇄용 작품](https://font.tty.link/showcase.html#print)에서 작은 인쇄소를 열 수 있는 판은 카드용 글꼴 12종을 담았다. 카드 한 장을 글꼴과 함께 저장하면 인터넷 없이 다시 고칠 수 있다.
+- [글꼴](https://font.tty.link/fonts.html)에서 글꼴과 테마를 비교하고 [움직임](https://font.tty.link/effects.html)에서 자모 단위 효과를 시험한다. 제목에 적용할 수 있는 동작과 웹 예제로 실행하는 상호작용을 구분한다.
 - [작품 고쳐 쓰기](https://font.tty.link/remix.html)에서 작품의 글꼴을 바꾸거나 [새 페이지 만들기](https://font.tty.link/create.html)에서 AI 요청 글과 HTML을 만든다.
 - [도구 모음](https://font.tty.link/apps.html)에서 개별 도구를 바로 열거나 주소를 복사한다.
   - [손글씨](https://font.tty.link/handwriting.html)는 가로선과 동그라미로 시작한다. 모양을 더 그리면 실제로 쓴 자모와 음절이 조립한 모양을 대신한다.
-  - [한글 입력기](https://font.tty.link/type.html), [웹 메모장](https://font.tty.link/memo.html), [전광판](https://font.tty.link/sign.html)은 두벌식·세벌식과 화면 자판을 제공한다. 한글 글꼴이 없어도 이미지 자소판·CSS·JavaScript를 허용하면 한글을 입력하고 읽을 수 있다.
+  - [한글 입력기](https://font.tty.link/type.html), [웹 메모장](https://font.tty.link/memo.html), [전광판](https://font.tty.link/sign.html)은 두벌식·세벌식과 화면 자판을 제공한다. 한글 글꼴이 없어도 이미지 자소판·CSS·JavaScript를 허용하면 한글을 입력하고 읽을 수 있다. 메모의 일부를 한 줄로 확인해 전광판으로 보낸다. 전광판과 제목은 사용자가 보낸 문구만 주고받는다.
   - [읽기 좋은 텍스트](https://font.tty.link/text.html)는 마크다운과 HTML을 두 줄 제목, 목록, 인용 등을 담은 일반 텍스트로 바꾼다. 원문과 결과 중 링크로 보낼 내용을 고른다.
   - [내 기기 글꼴로 만들기](https://font.tty.link/device-font.html)에서 기기 글꼴의 자모를 세벌식, 네모꼴, 직결식으로 배치하고 웹에서 쓴다. 서체 이름은 먼저 요청할 글꼴을 지정한다. 기기 글꼴을 담은 TTF나 WOFF는 만들지 않는다.
   - [그림 글꼴 섞기](https://font.tty.link/mix.html), [움직이는 제목](https://font.tty.link/title.html), [AI로 밑그림 가져오기](https://font.tty.link/ai-font.html)에서 필체와 표현을 설계한다. AI 요청문을 직접 전달하고 답을 검토한다.
