@@ -275,7 +275,11 @@
   action("ai-studio", () => pen.studio(read()));
   const restore = data => open({ ...data.pen, text:string(data.text, text.maxLength) });
   prompt();
-  selectExample(0);
+  // 소개 페이지의 링크는 여기 실린 견본의 이름만 고른다. 주소로 그림이나 코드를 받지 않는다.
+  const requested = new URLSearchParams(location.search).get("answer");
+  const index = examples.sets.findIndex(item => item.id === requested);
+  selectExample(index < 0 ? 0 : index);
+  if (requested && index < 0 && !location.hash) say("이 이름의 견본을 찾을 수 없어 첫 번째 글꼴을 열었어요.", true);
   start({
     prefix:"a1", read:transferable, restore, receive:restore,
     scope:() => "지금 편집한 자모 그림과 글꼴 이름, 문구를 보냅니다. 요청문과 편집 전 그림은 포함하지 않아요."

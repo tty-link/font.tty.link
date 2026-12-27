@@ -1677,7 +1677,8 @@ HTML은 새 탭에서, TTF는 폰꾸 없는 문서에서 확인해 줘.
   &lt;path d="M24 12 L76 12 L92 88 L8 88 Z" fill="none" stroke="#000"/&gt;
 &lt;/svg&gt;</code></pre>
         </div>
-        <p>답이 <code>registerJamo</code>가 든 HTML이면 웹에서 실행합니다. 작업실의 SVG 입력 칸에는 위와 같은 그림을 넣습니다. 브라우저에서 직접 파일을 만드는 <a href="#make-font-file">JavaScript 예제</a>도 있습니다.</p>
+        <p>여러 칸을 받았다면 자모마다 <code>data-jamo</code>가 붙은 SVG를 이어서 <a href="./ai-font.html#ai-review-title">받은 그림 검토</a>에 넣습니다. ‘그림 검토’에서 모양을 보고 ‘검토한 그림 적용’을 누릅니다. 고친 자모를 JSON으로 보관하거나 ‘글꼴 작업실로’를 눌러 함께 넘길 수 있습니다.</p>
+        <p><code>registerJamo</code>가 든 HTML은 웹페이지용입니다. 작업실의 SVG 입력 칸은 HTML이나 실행 코드를 읽지 않습니다. <a href="./about.html#ai-answers">소개에 실린 여섯 답</a>은 ‘여덟 칸 고치기’로 바로 열어 보세요. 브라우저에서 직접 파일을 만드는 <a href="#make-font-file">JavaScript 예제</a>도 있습니다.</p>
 
         <h3 id="ai-no-link">AI가 링크를 열지 못할 때</h3>
         <p>
@@ -2554,10 +2555,11 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
           그대로 둡니다. 코드 이름까지 담은 전체 목록은 <a href="lib/docs/GLOSSARY.md">용어집</a>에 있습니다.
         </p>
 
-        <p>
+        <p id="mixed-sources">
           <strong>원천</strong>은 자모 모양을 가져오는 곳입니다. <strong>원천 선택</strong>으로 역할·자모·조각마다 원천을 달리한 <strong>혼합 디자인</strong>은 웹과 작업실의 선택 실험입니다.
           <strong>자소판 칸 가져오기</strong>는 경계를 확인한 칸을 빌려 씁니다. <strong>동적 생성기</strong>는 자모를 그릴 때 도형을 만드는 함수로 이 설치판에는 없습니다. 혼합 디자인은 글꼴 파일로 내보낼 수 없습니다.
         </p>
+        <p><a href="lib/studio/mixed-example.html">역할별 원천 섞기 실험</a>에서 ‘봉선화 밭’의 ㅓ 칸을 채우기 전후에 요청한 원천과 실제로 쓴 원천을 비교하세요. <strong>.font-kku.json 왕복 확인</strong>은 이 혼합 디자인을 저장했다가 읽을 수 있는지 검사합니다. <a href="./mix.html">자모 섞기</a>의 ‘섞기 원본 JSON’은 그 도구에서 고른 그림 세트와 규칙을 보관하는 별도 파일입니다.</p>
         <p>
           <strong>쓰는 계약</strong>은 페이지에서 쓸 때 이름과 뜻이 유지되는 기능입니다. <strong>제작 계약</strong>은 글꼴을 만들 때 같은 글꼴 계약 판 안에서 유지되는 기능입니다.
           <strong>내부</strong> 값은 예고 없이 바뀔 수 있습니다. <strong>실험</strong>은 이름과 형식이 바뀔 수 있다는 표시이고, <strong>폐기 예고</strong>는 호환을 위해 남긴 옛 이름입니다.
