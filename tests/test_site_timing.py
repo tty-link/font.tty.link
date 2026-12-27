@@ -94,7 +94,7 @@ def test_tester_copies_latest_and_eventually_updates_every_row(engine_page, serv
       let copy;
       Object.defineProperty(navigator, "clipboard", {value:{writeText:async value=>{copy=value}}});
       const tester = document.querySelector("[data-tester]").elements;
-      for (const [text,size] of [["이전",52],["지금",64]]) {
+      for (const [text,size] of [["이전",52],["지금",88]]) {
         tester.text.value = text;
         tester.text.dispatchEvent(new Event("input"));
         tester.size.value = size;
@@ -106,9 +106,62 @@ def test_tester_copies_latest_and_eventually_updates_every_row(engine_page, serv
       return [copy, host.dataset.source, host.getAttribute("size"),tester.sizeOut.value];
     }""")
     assert "지금</font-kku>" in copied[0] and "이전" not in copied[0]
-    assert copied[1:] == ["지금", "64", "64px"]
+    assert 'size="88"' in copied[0]
+    assert copied[1:] == ["지금", "88", "88px"]
     page.wait_for_function("""() => [...document.querySelectorAll('.k-fontrow-stage font-kku')]
-      .every(host => host.dataset.source === '지금' && host.getAttribute('size') === '64')""")
+      .every(host => host.dataset.source === '지금' && host.getAttribute('size') === '88')""")
+
+
+def test_tester_empty_input_copies_what_the_row_shows(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html"))
+    rows = page.evaluate("""() => {
+      let copied;
+      Object.defineProperty(navigator, "clipboard", {value:{writeText:async text => { copied=text; }}});
+      const tester = document.querySelector("[data-tester]").elements;
+      tester.text.value = "   ";
+      tester.text.dispatchEvent(new Event("input"));
+      tester.size.value = "84";
+      tester.size.dispatchEvent(new Event("input"));
+      return ["[data-copy-font='']", "[data-copy-font=chalk]", "[data-copy-set=claude-pen-1]"].map(selector => {
+        const button = document.querySelector(selector);
+        button.click();
+        const host = button.closest(".k-fontrow").querySelector("font-kku");
+        const sample = new DOMParser().parseFromString(copied, "text/html").querySelector("font-kku");
+        return [host.dataset.source, sample.textContent, host.getAttribute("size"), sample.getAttribute("size")];
+      });
+    }""")
+    assert rows == [["다람쥐 헌 쳇바퀴", "다람쥐 헌 쳇바퀴", "84", "84"]] * 3
+
+
+def test_tester_download_uses_the_sentence_at_click(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html"))
+    held = []
+    page.route("**/lib/font-kku-export.js", lambda route: held.append(route), times=1)
+    # 클릭은 화면 밖 그림을 기다리지 않는다. 모듈을 받는 사이에 또 입력해도 요청한 세 글자를 담는다.
+    with page.expect_download() as received:
+        with page.expect_request("**/lib/font-kku-export.js"):
+            state = page.evaluate("""() => {
+              const row = document.querySelector("[data-font-row=chalk]");
+              const field = document.querySelector("[data-tester] [name=text]");
+              for (const value of ["어제", "새별밤"]) {
+                field.value = value;
+                field.dispatchEvent(new Event("input"));
+              }
+              row.querySelector("[data-file-range]").value = "sample";
+              row.querySelector("[data-download-font]").click();
+              return [row.querySelector("font-kku").dataset.source, !!document.querySelector(".fl-pending-source")];
+            }""")
+        try:
+            assert state == ["새별밤", True]
+            page.fill("[data-tester] [name=text]", "봄")
+        finally:
+            held[0].continue_()
+    assert received.value.suggested_filename == "fontkku-chalk-sample.ttf"
+    assert received.value.path().read_bytes()[:4] == b"\x00\x01\x00\x00"
+    expect(page.locator("[data-download-font=chalk]")).to_have_attribute("data-exported", "3")
+    expect(page.locator("[data-font-row=chalk] font-kku")).to_have_attribute("data-source", "봄")
 
 
 def test_tester_uses_all_rows_without_intersection_observer(page, server_url):

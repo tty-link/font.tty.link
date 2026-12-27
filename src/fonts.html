@@ -713,7 +713,7 @@
           // 복사본을 파일로 바로 열 때도 런타임의 한글 문자 범위를 UTF-8로 읽는다.
           return (embedded ? "" : '<meta charset="utf-8">\n' + window.FontKkuFontNames.install(font.id, look ? ["looks"] : []) + "\n") +
             (css ? "<style>" + css + "</style>\n" : "") +
-            "<font-kku" + fontAttr(font.id || "auto") + ' size="' + (previewSize || 64) + '"' + style + attrs + ">" + escapeHtml(text) + "</font-kku>";
+            "<font-kku" + fontAttr(font.id || "auto") + ' size="' + (previewSize || sizeInput.value) + '"' + style + attrs + ">" + escapeHtml(text) + "</font-kku>";
         }
 
         /* 그림 세트의 코드 — 런타임 한 줄, (AI 세트면) 받은 답의 등록 코드(이름만 세트 id로), 바탕 요소. 그대로 여는 HTML 한 장이다.
@@ -733,7 +733,7 @@
             body = body.replace(/registerJamo\(\s*"[^"]*"/, 'registerJamo("' + item.id + '"').replace(/\s+$/, "");
             lines.push("<script>" + body, "</" + "script>");
           }
-          lines.push("", setTag(item, "64") + escapeHtml(text) + "</font-kku>");
+          lines.push("", setTag(item, sizeInput.value) + escapeHtml(text) + "</font-kku>");
           return lines.join("\n") + "\n";
         }
 
@@ -1100,7 +1100,7 @@
           if (!font) return;
           var host = document.querySelector((font.id ? '[data-font-row="' + font.id + '"]' : "[data-default-row]") + " .k-fontrow-stage font-kku");
           var ink = host && host.getAttribute("data-fl-ink");
-          window.FontKkuSite.copyText(snippet(font, textInput.value.trim() || font.displayName, ink || null), button);
+          window.FontKkuSite.copyText(snippet(font, testerText(), ink || null), button);
         });
         document.addEventListener("click", function (event) {
           var button = event.target.closest("[data-copy-set]");
