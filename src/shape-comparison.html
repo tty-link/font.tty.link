@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="lib/font-kku.css" />
     <link rel="stylesheet" href="lib/profiles/gothic.css" />
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
-    <link rel="stylesheet" href="./demo.css?v=20261227-1" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -22,9 +23,10 @@
         <nav class="demo-nav" data-demo-nav aria-label="데모 페이지"></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
       <section class="demo-hero">
         <span class="demo-kicker">짜임 비교</span>
-        <h1 class="demo-title">네모꼴과 탈네모꼴, <em>짜임</em>별로 본다</h1>
+        <h1 class="demo-title" id="demo-title" tabindex="-1">네모꼴과 탈네모꼴, <em>짜임</em>별로 본다</h1>
         <p class="demo-copy">
           기준 글자는 외부 웹 글꼴 없이 기기 한글 글꼴 그대로이고, 두 글꼴은 자모를 원소 획(CSS)으로 긋는다.
           엔진은 같은 짜임 메타데이터를 쓰고 <code>sebul</code>은 둥근 탈네모꼴로, <code>gothic</code>은 본고딕식 네모꼴로 정렬한다.
@@ -470,6 +472,7 @@
           </div>
         </div>
       </section>
+      </main>
     </div>
 
     <script src="lib/font-kku.js"></script>

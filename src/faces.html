@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>font-kku 데모 — 재료와 그릴 범위</title>
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
     <style>
       .faces-row {
         display: grid;
@@ -57,6 +57,7 @@
     </style>
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -69,9 +70,10 @@
         <nav class="demo-nav" data-demo-nav aria-label="데모 페이지"></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
       <section class="demo-hero">
         <span class="demo-kicker">재료와 그릴 범위</span>
-        <h1 class="demo-title">한글을 <em>원리대로</em>, 그린 만큼 짓는다</h1>
+        <h1 class="demo-title" id="demo-title" tabindex="-1">한글을 <em>원리대로</em>, 그린 만큼 짓는다</h1>
         <p class="demo-copy">
           글꼴은 글꼴 모양 × 재료다. 글꼴 모양은 그대로 두고 자모를 무엇으로 긋는지만 바꾼다 — 원소 획(<code>element</code>, 기본 — CSS 상자로 긋고 받을 파일이 없다),
           기기 글꼴(<code>device</code> — 기기 한글 글꼴을 표준 자리에 맞춘다), 사람·AI가 그린 그림 세트(<code>svg</code>). 세 재료는 같은
@@ -200,6 +202,7 @@
         </form>
         <div data-faces-rows="jamo"></div>
       </section>
+      </main>
     </div>
 
     <script src="lib/font-kku.js" data-fonts="sebul gothic" data-jamo-sets="pilgi-box dunggeun-box butgeul-box"></script>

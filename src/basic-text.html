@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="lib/font-kku.css" />
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <link rel="stylesheet" href="lib/profiles/gothic.css" />
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
     <style>
       /* 한 줄 빠른 비교는 기준 둘 + 세벌식·sebul·gothic 다섯 칸 — 데스크톱에서 한 줄에 놓는다 */
       .demo-compare-grid--five {
@@ -16,6 +16,7 @@
     </style>
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -28,9 +29,10 @@
         <nav class="demo-nav" data-demo-nav aria-label="데모 페이지"></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
       <section class="demo-hero">
         <span class="demo-kicker">기본 글</span>
-        <h1 class="demo-title">탈네모꼴과 네모꼴, <em>같은 문장</em>을 양쪽에서 본다</h1>
+        <h1 class="demo-title" id="demo-title" tabindex="-1">탈네모꼴과 네모꼴, <em>같은 문장</em>을 양쪽에서 본다</h1>
         <p class="demo-copy">
           엔진은 같은 짜임 메타데이터를 쓰고, 자리는 각 글꼴 CSS가 정한다(글꼴 모양 네모꼴). 두 글꼴 모두 자모를 원소 획(CSS)으로 그어 글꼴 파일도
           기기 한글 글꼴도 없이 어느 기기에서나 같은 모양이다 — <code>sebul</code>은 둥근 탈네모꼴로, <code>gothic</code>은 네모꼴에 가깝게 묶는다.
@@ -187,6 +189,7 @@
           <font-kku data-case="legacy-core" font="sebul" size="34">왕 과 획 밟 왜 웅</font-kku>
         </div>
       </section>
+      </main>
     </div>
 
     <script src="lib/font-kku.js"></script>
