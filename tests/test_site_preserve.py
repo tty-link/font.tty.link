@@ -326,6 +326,29 @@ def test_print_a4_without_trailing_pages(page, server_url, slug, field, text):
         assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1, (slug, fill)
 
 
+def test_diary_title_wraps_without_losing_the_last_letter(engine_page, server_url):
+    """띄어쓰기가 없는 열네 글자 제목도 종이 폭에서 휴대폰 폭으로 돌아올 때 잘리지 않는다."""
+    page = engine_page
+    page.set_viewport_size({"width": 320, "height": 780})
+    page.goto(urljoin(server_url, "examples/picture-diary.html"))
+    title = page.locator("#title-view")
+    for text in ("그림일기로기억하는첫눈오는날", normalize("NFD", "뷁" * 14)):
+        page.fill("#title-input", text)
+        expect(title.locator('[part="glyph"]')).to_have_count(14)
+        for width in (320, 390, 768, 320):
+            page.set_viewport_size({"width": width, "height": 780})
+            fits(page)
+            assert title.evaluate("""el => {
+              const bounds = el.parentElement.getBoundingClientRect();
+              return [...el.querySelectorAll('[part="glyph"]')].every(glyph => {
+                const r = glyph.getBoundingClientRect();
+                return r.width > 0 && r.left >= bounds.left && r.right <= bounds.right;
+              });
+            }""")
+        expect(page.locator("#title-input")).to_have_value(text)
+        assert normalize("NFC", title.get_attribute("data-source")) == normalize("NFC", text)
+
+
 def test_diary_prints_a_full_paper_from_a_narrow_screen(page, server_url):
     page.set_viewport_size({"width": 320, "height": 780})
     page.goto(urljoin(server_url, "examples/picture-diary.html"))
