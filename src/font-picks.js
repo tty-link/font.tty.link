@@ -22,6 +22,7 @@
     function find(name) { return root.querySelector("[data-picks-" + name + "]"); }
     var themes = window.FontKkuThemesPage;
     var names = window.FontKkuFontNames;
+    var pageFonts = new Set(["auto", ...window.FontKkuShowcase.fonts().map(font => font.id)]);
     var lineup = window.FontKkuThemes.lineup || original;
     var byId = new Map(fonts.map(function (font) { return [names.canonical(font.id), font]; }));
     var presets = Object.assign({}, lineup.groups, {
@@ -157,6 +158,11 @@
       find("studio").textContent = making ? "자소판에서 열기 ↗" : "작업실에서 열기 ↗";
       find("about").href = "#" + (sheet.font.id || "sebeolsik");
       find("name").textContent = sheet.font.displayName;
+      find("create").hidden = !pageFonts.has(sheet.id);
+      find("scope").textContent = find("create").hidden
+        ? "이 글꼴은 새 페이지 만들기에서 지원하지 않아요. 코드 복사로 가져가세요."
+        : names.localOnly(sheet.id) ? "새 페이지에서는 AI 요청 글에만 넣을 수 있어요. 복사한 코드에는 같은 개발판의 lib 폴더가 필요해요."
+        : "새 페이지에는 글꼴과 제목 문구만 옮겨요. 비교한 색과 크기는 코드 복사로 가져가세요.";
     }
 
     function pointsToFont(hash) {
@@ -360,6 +366,7 @@
     }
 
     function write() {
+      find("warning").hidden = true;
       phrase = readText();
       var preview = window.FontKkuDemo.previewText(phrase);
       sheets.forEach(function (sheet) {
@@ -413,11 +420,42 @@
         event.preventDefault();
       } catch (_) { /* 탭 저장을 쓸 수 없어도 글꼴을 지정한 링크는 열린다. */ }
     });
-    find("about").addEventListener("click", function () {
+    function chosenText() {
+      return input.value === phrase ? KkuLetters.selected(phrase, input) : phrase;
+    }
+    function usePhrase(event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      var text = chosenText();
+      if (text === null || KkuLetters.prefix(text, 40) !== text) {
+        event.preventDefault();
+        find("warning").textContent = text === null ? "한 글자가 나뉘었어요. 글자 전체를 선택해 주세요." :
+          "원문은 그대로예요. 옮길 부분을 40자 안에서 선택해 주세요.";
+        find("warning").hidden = false;
+        input.focus();
+        return;
+      }
+      if (selected) rememberChoice();
+      find("warning").hidden = true;
+      var destination = this.dataset.picksUse || (selected.font.legacy ? "themes" : "fonts");
+      if (destination === "fonts") {
+        var field = document.querySelector("[data-tester] [name=text]");
+        field.dataset.fromComparison = "";
+        field.value = text;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      } else {
+        var choice = selected && !root.hasAttribute("data-blind") ?
+          { font:selected.id, look:selected.look, tone:selected.tone } : null;
+        themes.useComparison(destination, text, choice);
+      }
+    }
+    root.querySelectorAll("[data-picks-use], [data-picks-about]").forEach(link => link.addEventListener("click", usePhrase));
+    find("create").addEventListener("click", function () {
+      if (!selected || this.hidden || !pageFonts.has(selected.id)) return;
+      const text = chosenText();
+      const error = text === null ? "한 글자가 나뉘었어요. 글자 전체를 선택해 주세요." : KkuTools.textError("title.html", text);
+      if (error) { find("scope").textContent = error; return; }
       rememberChoice();
-      var field = document.querySelector(selected.font.legacy ? "[data-theme-text]" : "[data-tester] [name=text]");
-      field.value = window.FontKkuDemo.previewText(phrase);
-      field.dispatchEvent(new Event("input", { bubbles: true }));
+      KkuTools.sendText("create.html", { text, font:selected.id }, message => { find("scope").textContent = message; });
     });
     find("next").addEventListener("click", function () {
       input.value = phrases[phraseIndex];
@@ -618,7 +656,7 @@
         status.textContent = "이 탭에서 제목을 전달할 수 없어요. 입력한 제목을 복사한 뒤 도구를 열어 주세요.";
         title.select();
         event.currentTarget.onclick = null;
-        event.currentTarget.textContent = "기존 글꼴로 만들기 →";
+        event.currentTarget.textContent = "내 기기 글꼴로 만들기 →";
       }
     };
     if (!window.IntersectionObserver) return show();

@@ -26,7 +26,7 @@
   // ── 요청 글 만들기 ────────────────────────────────────────────
   var FEEL_DEFAULT = "가는 펜으로 또박또박 쓴 단정한 글씨";
 
-  /* opts: { what, font: "auto" | "draw" | "<글꼴 id>", fontName?, feel?, seed?, assemble?, input? } */
+  /* auto는 AI에게 맡기기, fixed는 글꼴 이름을 비운 기본 세벌식이다. */
   function buildPrompt(opts) {
     opts = opts || {};
     var font = opts.font || "auto";
@@ -36,7 +36,10 @@
       opts.what + " 페이지를 HTML 파일 하나로 만들어 줘.",
       "- 제목과 짧은 강조 문구만 폰꾸로 꾸미고, 본문은 폰꾸 없이 페이지 글꼴로 둬."
     ];
-    if (font === "auto") {
+    if (opts.headline) lines.push("- 제목 문구는 " + JSON.stringify(opts.headline) + " 그대로 써 줘.");
+    if (font === "fixed") {
+      lines.push("- 기본 세벌식으로 써 줘. data-fonts에는 sebul을 쓰고 제목의 font 속성은 비워 둬.");
+    } else if (font === "auto") {
       lines.push("- 폰꾸 글꼴은 설명서 fonts.md의 글꼴 표에서 페이지 바탕에 어울리는 것으로 골라 줘.");
     } else if (font === "draw") {
       var feel = String(opts.feel || "").trim() || FEEL_DEFAULT;
@@ -65,6 +68,7 @@
     var font = choice === "pick" ? fontSelect.value : choice;
     return {
       what: typed || (pressed ? pressed.getAttribute("data-what") : "청첩장·초대장"),
+      headline: form.headline.value.trim() ? form.headline.value : "",
       font: font,
       fontName: choice === "pick" ? fontName(font) : undefined,
       feel: feelInput.value,
@@ -88,6 +92,8 @@
     var chip = $$("[data-what]", builder).filter(function (button) { return button.getAttribute("data-what") === opts.what; })[0];
     $$("[data-what]", builder).forEach(function (button) { button.setAttribute("aria-pressed", String(button === chip)); });
     form.what.value = chip ? "" : opts.what || "";
+    form.headline.value = opts.headline || "";
+    $("[data-builder-incoming]").hidden = true;
     builder.querySelector("input[name='font'][value='" + choice + "']").checked = true;
     if (choice === "pick") fontSelect.value = font;
     feelInput.value = opts.feel || "";
@@ -101,6 +107,7 @@
     fontSelect.innerHTML = FONTS.map(function (font) {
       return '<option value="' + escapeHtml(font.id) + '">' + escapeHtml(font.name) + " (" + escapeHtml(font.id) + ")</option>";
     }).join("");
+    fontSelect.add(new Option(fontName("fixed"), "fixed"));
     feelInput.placeholder = FEEL_DEFAULT;
     $("[data-builder-what]", builder).addEventListener("click", function (event) {
       var button = event.target.closest("[data-what]");
@@ -116,12 +123,29 @@
     });
     fontSelect.addEventListener("change", function () { builder.querySelector("input[name='font'][value='pick']").checked = true; });
     feelInput.addEventListener("focus", function () { builder.querySelector("input[name='font'][value='draw']").checked = true; renderPrompt(); });
-    [builder.elements.what, feelInput].forEach(function (field) { KkuLetters.bind(field, renderPrompt); });
+    var fields = [builder.elements.what, builder.elements.headline, feelInput];
+    fields.forEach(function (field) { KkuLetters.bind(field, renderPrompt); });
     builder.addEventListener("input", function (event) {
-      if (event.target !== builder.elements.what && event.target !== feelInput) renderPrompt();
+      if (!fields.includes(event.target)) renderPrompt();
     });
     builder.addEventListener("change", renderPrompt);
     builder.addEventListener("submit", function (event) { event.preventDefault(); });
+    if (location.hash.startsWith("#from=")) {
+      const notice = $("[data-builder-incoming]");
+      notice.hidden = false;
+      try {
+        const data = KkuTools.receive();
+        const font = data.font === "auto" ? "fixed" : data.font;
+        const accepted = font === "fixed" || FONTS.some(item => item.id === font);
+        if (!accepted || typeof data.text !== "string" || KkuTools.textError("title.html", data.text)) {
+          throw new Error("옮긴 글꼴이나 문구를 사용할 수 없어요. 원래 화면에서 다시 선택해 주세요.");
+        }
+        builder.elements.headline.value = data.text;
+        builder.elements.font.value = "pick";
+        fontSelect.value = font;
+        notice.textContent = "비교한 글꼴과 문구를 가져왔어요. 요청 글과 HTML에 제목 문구가 포함돼요.";
+      } catch (error) { notice.textContent = error.message; }
+    }
     renderPrompt();
   }
 
@@ -149,11 +173,12 @@
     var codeReady = $("[data-ready-html]"), noteReady = $("[data-ready-note]");
     makeReady = function (opts) {
       var drawing = opts.font === "draw";
-      var id = drawing || opts.font === "auto" ? "sebul" : opts.font;
+      var basic = opts.font === "fixed";
+      var id = drawing || basic || opts.font === "auto" ? "sebul" : opts.font;
       var themes = window.FontKkuThemes;
       var font = themes.fonts[id] || themes.looks[id];
       // 공개판 0.1.7과 같은 번호의 후보판은 새 글꼴을 요청 글에만 쓸 수 있다.
-      var unavailable = site.CDN.endsWith("@0.1.7/") && themes.lineup?.groups?.new?.includes(id);
+      var unavailable = window.FontKkuFontNames.localOnly(id);
       copyReady.disabled = downloadReady.disabled = Boolean(unavailable);
       $("[data-ready-code]").hidden = Boolean(unavailable);
       if (unavailable) {
@@ -162,14 +187,14 @@
         return;
       }
       var tone = themes.tones[font?.tone] || themes.tones.light;
-      var title = escapeHtml(opts.what);
+      var title = escapeHtml(opts.headline || opts.what);
       var features = [opts.seed && "씨앗", opts.assemble && "자모 모으기", opts.input && "입력 칸"].filter(Boolean);
       noteReady.textContent = (drawing ? "새 그림의 느낌은 AI 요청에만 들어갑니다. 코드에는 예제의 마커 여덟 칸을 씁니다." :
-        opts.font === "auto" ? "코드에는 포스터 세벌을 씁니다." : fontName(id) + " 글꼴을 씁니다.") +
+        opts.font === "auto" ? "코드에는 포스터 세벌을 씁니다." : fontName(opts.font) + " 글꼴을 씁니다.") +
         (features.length ? " 더한 기능은 " + features.join(" · ") + "입니다." : "") +
         " 열 때 인터넷 연결이 필요합니다.";
       var attrs = drawing ? 'jamo-set="my-font" style="--fy-element-width: ' + (starter.width || "0.13em") + '"' :
-        'font="' + escapeHtml(id) + '"';
+        basic ? '' : 'font="' + escapeHtml(id) + '"';
       if (opts.seed) attrs += ' seed="auto" jamo-seeds';
       if (opts.assemble) attrs += ' animate="assemble"';
       var lines = [

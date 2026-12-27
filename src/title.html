@@ -15,7 +15,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script src="lib/font-kku.js" data-fonts="sebul"></script>
+    <script src="lib/font-kku.js" data-fonts="sebul" data-addons="looks motion"></script>
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./tool-page.css" />
     <link rel="stylesheet" href="./creative.css" />
@@ -34,11 +34,11 @@
     <main class="k-wrap cr-page" data-creative="title">
       <header class="cr-head">
         <div>
-          <a class="cr-back" href="./apps.html">← 도구 모음</a>
+          <a class="cr-back" href="./apps.html" data-en="← Tools">← 도구 모음</a>
           <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">제목에 움직임 넣기</h1>
-          <p>받침만 톡톡 튀게 하거나 한 자모에만 색을 입혀 보세요.</p>
+          <p data-en="Choose an effect below. The Korean preview works without a Korean font.">받침만 톡톡 튀게 하거나 한 자모에만 색을 입혀 보세요.</p>
         </div>
-        <button type="button" id="cr-open-share" aria-controls="cr-share">링크 공유 ↗</button>
+        <button type="button" id="cr-open-share" aria-controls="cr-share" data-en="Share link ↗">링크 공유 ↗</button>
       </header>
       <div class="cr-workspace">
         <section class="cr-column cr-stick" aria-label="꾸민 제목">
@@ -58,95 +58,109 @@
             </div>
             <div class="cr-compose">
               <div>
-                <label class="cr-label" for="cr-text">제목</label>
+                <label class="cr-label" for="cr-text" data-en="Title">제목</label>
                 <input id="cr-text" type="text" value="살랑살랑" data-max-letters="80" placeholder="제목을 입력하세요 (80자까지)" />
               </div>
+              <p class="cr-note" id="title-no-font" hidden lang="en">Need a Korean keyboard? <a href="./type.html?hangul-font=none" id="title-type">Edit this text in the Hangul input tool</a>.</p>
               <div class="cr-actions">
-                <button type="button" id="title-web" class="cr-solid">웹 코드 복사</button>
-                <button type="button" id="title-plain">원문 복사</button>
+                <button type="button" id="title-web" class="cr-solid" data-en="Copy web code">웹 코드 복사</button>
+                <button type="button" id="title-plain" data-en="Copy text">원문 복사</button>
               </div>
-              <p class="cr-note">원문은 글만 복사해요. 색과 움직임을 함께 쓰려면 웹 코드를 가져가세요.</p>
+              <p class="cr-note" data-en="Copy the web code to keep the color and motion.">원문은 글만 복사해요. 색과 움직임을 함께 쓰려면 웹 코드를 가져가세요.</p>
             </div>
           <details class="cr-source" id="cr-code">
-            <summary>내 웹페이지에 쓰기</summary>
-            <p class="cr-note">이 파일을 브라우저로 열면 폰꾸를 불러와 같은 모습으로 그려요. 인터넷 연결이 필요해요.</p>
+            <summary data-en="Use on your website">내 웹페이지에 쓰기</summary>
+            <p class="cr-note" data-en="Open the HTML file in a browser with an internet connection.">이 파일을 브라우저로 열면 폰꾸를 불러와 같은 모습으로 그려요. 인터넷 연결이 필요해요.</p>
             <div class="cr-actions">
-              <button type="button" id="cr-save-code">HTML 받기 ↓</button>
-              <button type="button" id="cr-copy-code">코드 복사</button>
+              <button type="button" id="cr-save-code" data-en="Get HTML ↓">HTML 받기 ↓</button>
+              <button type="button" id="cr-copy-code" data-en="Copy code">코드 복사</button>
             </div>
             <pre tabindex="0"><code id="cr-snippet"></code></pre>
           </details>
           </div>
-          <p class="cr-note">글자 전체가 조립되거나 파도처럼 움직이는 모습은 <a href="./effects.html">움직임 견본 ↗</a>에서 확인하세요.</p>
+          <div class="cr-actions">
+            <button type="button" id="title-effects" data-en="Try effects with this text">이 문장으로 효과 보기</button>
+            <button type="button" id="title-sign" data-en="Send text to LED sign">전광판에 문구만 보내기</button>
+          </div>
+          <p class="cr-note" data-en="The LED sign gets the selection or the full title. The style stays here.">전광판에는 선택한 부분만, 선택이 없으면 제목 전체를 보내요. 색과 움직임은 여기 남아요.</p>
         </section>
         <section class="cr-card" aria-label="제목 꾸미기">
           <div class="cr-row">
-            <h2>어디를 꾸밀까요?</h2>
-            <button type="button" id="title-reset" class="cr-bare">꾸미기 초기화</button>
-          </div>
-          <div class="cr-choices" role="group" aria-label="꾸밀 부분">
-            <button type="button" data-target="choseong" aria-pressed="false">첫소리</button>
-            <button type="button" data-target="jungseong" aria-pressed="false">모음</button>
-            <button type="button" data-target="jongseong" aria-pressed="true">받침</button>
-          </div>
-          <p class="cr-note">부분마다 다른 모양과 움직임을 지정해 보세요.</p>
-          <div class="cr-inline">
-            <select aria-label="적용할 조건" id="title-when">
-              <option value="all">모두</option>
-              <option value="closed">받침이 있는 글자</option>
-              <option value="open">받침이 없는 글자</option>
-              <option value="only">특정 자모만</option>
-            </select>
-            <select aria-label="적용할 자모" id="title-letter" hidden></select>
-          </div>
-          <div class="cr-block">
-            <div class="cr-row">
-              <label class="cr-label" for="title-color">색</label>
-              <output id="title-hex" for="title-color" class="cr-serial"></output>
-            </div>
-            <div class="title-colors" role="group" aria-label="색 고르기">
-              <button type="button" data-color="#18362f" aria-label="짙은 녹색"></button>
-              <button type="button" data-color="#c74328" aria-label="주홍색"></button>
-              <button type="button" data-color="#1d5bbc" aria-label="파란색"></button>
-              <button type="button" data-color="#90562b" aria-label="밤색"></button>
-              <button type="button" data-color="#83469b" aria-label="보라색"></button>
-              <input type="color" id="title-color" aria-label="직접 색 고르기" value="#c74328" />
-            </div>
+            <h2 data-en="Motion">어떻게 움직일까요?</h2>
+            <button type="button" id="title-reset" class="cr-bare" data-en="Reset style">꾸미기 초기화</button>
           </div>
           <div>
-            <div class="cr-row">
-              <label for="title-scale" class="cr-label">부분 크기</label>
-              <output id="title-percent" for="title-scale" class="cr-serial"></output>
-            </div>
-            <input id="title-scale" type="range" min="82" max="116" step="1" value="100" />
-          </div>
-          <div>
-            <label for="title-motion" class="cr-label">움직임</label>
-            <select id="title-motion">
-              <option value="still">가만히</option>
-              <option value="hop">톡톡 튀기</option>
-              <option value="beat">통통 누르기 (5회)</option>
-              <option value="slide">옆으로 살랑이기</option>
-              <option value="tilt">좌우로 기울기</option>
-              <option value="pulse">두근두근</option>
+            <label class="cr-label" for="title-effect" data-en="Effect">효과</label>
+            <select id="title-effect">
+              <option value="" data-en="Style individual letters">자모별로 직접 꾸미기</option>
             </select>
+            <p class="cr-note" id="title-browse">다른 움직임은 <a href="./effects.html">효과 견본</a>에서 한눈에 비교하세요.</p>
+          </div>
+          <div id="title-parts">
+            <div class="cr-choices" role="group" aria-label="꾸밀 부분">
+              <button type="button" data-target="choseong" aria-pressed="false" data-en="Initial">첫소리</button>
+              <button type="button" data-target="jungseong" aria-pressed="false" data-en="Vowel">모음</button>
+              <button type="button" data-target="jongseong" aria-pressed="true" data-en="Final">받침</button>
+            </div>
+            <p class="cr-note" data-en="Choose a shape and motion for each part.">부분마다 다른 모양과 움직임을 지정해 보세요.</p>
+            <div class="cr-inline">
+              <select aria-label="적용할 조건" id="title-when">
+                <option value="all">모두</option>
+                <option value="closed" data-en="With a final">받침이 있는 글자</option>
+                <option value="open" data-en="No final">받침이 없는 글자</option>
+                <option value="only" data-en="One letter">특정 자모만</option>
+              </select>
+              <select aria-label="적용할 자모" id="title-letter" hidden></select>
+            </div>
+            <div class="cr-block">
+              <div class="cr-row">
+                <label class="cr-label" for="title-color" data-en="Color">색</label>
+                <output id="title-hex" for="title-color" class="cr-serial"></output>
+              </div>
+              <div class="title-colors" role="group" aria-label="색 고르기">
+                <button type="button" data-color="#18362f" aria-label="짙은 녹색"></button>
+                <button type="button" data-color="#c74328" aria-label="주홍색"></button>
+                <button type="button" data-color="#1d5bbc" aria-label="파란색"></button>
+                <button type="button" data-color="#90562b" aria-label="밤색"></button>
+                <button type="button" data-color="#83469b" aria-label="보라색"></button>
+                <input type="color" id="title-color" aria-label="직접 색 고르기" value="#c74328" />
+              </div>
+            </div>
+            <div>
+              <div class="cr-row">
+                <label for="title-scale" class="cr-label" data-en="Size">부분 크기</label>
+                <output id="title-percent" for="title-scale" class="cr-serial"></output>
+              </div>
+              <input id="title-scale" type="range" min="82" max="116" step="1" value="100" />
+            </div>
+            <div>
+              <label for="title-motion" class="cr-label" data-en="Motion">움직임</label>
+              <select id="title-motion">
+                <option value="still" data-en="Still">가만히</option>
+                <option value="hop" data-en="Hop">톡톡 튀기</option>
+                <option value="beat" data-en="Beat (5 times)">통통 누르기 (5회)</option>
+                <option value="slide" data-en="Slide">옆으로 살랑이기</option>
+                <option value="tilt" data-en="Tilt">좌우로 기울기</option>
+                <option value="pulse" data-en="Pulse">두근두근</option>
+              </select>
+            </div>
           </div>
           <div class="cr-sub cr-block">
-            <h3>제목 전체에 적용</h3>
+            <h3 data-en="Whole title">제목 전체에 적용</h3>
             <div class="cr-options cr-pair">
-              <label><span>글꼴</span>
+              <label id="title-face-label"><span data-en="Font">글꼴</span>
                 <select id="title-face">
-                  <option value="auto" data-lineup-name="auto">세벌식</option>
-                  <option value="pilgi" data-lineup-name="pilgi">필기</option>
-                  <option value="dunggeun" data-lineup-name="dunggeun">둥근</option>
-                  <option value="butgeul" data-lineup-name="butgeul">붓글</option>
+                  <option value="auto" data-lineup-name="auto" data-en="Default">세벌식</option>
+                  <option value="pilgi" data-lineup-name="pilgi" data-en="Pen">필기</option>
+                  <option value="dunggeun" data-lineup-name="dunggeun" data-en="Round">둥근</option>
+                  <option value="butgeul" data-lineup-name="butgeul" data-en="Brush">붓글</option>
                 </select>
               </label>
-              <label><span>빠르기</span>
+              <label><span data-en="Speed">빠르기</span>
                 <select id="title-speed">
-                  <option value="slow">느리게</option>
-                  <option value="medium" selected>보통</option>
-                  <option value="fast">빠르게</option>
+                  <option value="slow" data-en="Slow">느리게</option>
+                  <option value="medium" selected data-en="Normal">보통</option>
+                  <option value="fast" data-en="Fast">빠르게</option>
                 </select>
               </label>
             </div>
@@ -154,19 +168,19 @@
         </section>
       </div>
       <details id="cr-share" class="cr-share cr-card">
-        <summary>링크로 공유하기</summary>
+        <summary data-en="Share by link">링크로 공유하기</summary>
         <p id="cr-share-scope"></p>
-        <p class="cr-note">서버에 저장하지 않고 주소에 담아요. 주소를 아는 사람은 누구나 열어 자기 화면에서 고칠 수 있어요. 도구 주소만 복사하면 예문으로 열립니다.</p>
+        <p class="cr-note" data-en="Anyone with the result link can open the text and style. The tool link opens a sample.">서버에 저장하지 않고 주소에 담아요. 주소를 아는 사람은 누구나 열어 자기 화면에서 고칠 수 있어요. 도구 주소만 복사하면 예문으로 열립니다.</p>
         <div class="cr-actions">
-          <button type="button" id="cr-copy-result" class="cr-solid">공유 주소 복사</button>
-          <button type="button" id="cr-copy-tool">도구 주소만 복사</button>
+          <button type="button" id="cr-copy-result" class="cr-solid" data-en="Copy result link">공유 주소 복사</button>
+          <button type="button" id="cr-copy-tool" data-en="Copy tool link">도구 주소만 복사</button>
         </div>
       </details>
       <div id="cr-feedback" role="status"></div>
       <dialog id="cr-dialog" aria-labelledby="cr-manual-title">
-        <h2 id="cr-manual-title">아래 내용을 직접 복사해 주세요</h2>
+        <h2 id="cr-manual-title" data-en="Copy the contents below">아래 내용을 직접 복사해 주세요</h2>
         <textarea id="cr-manual" aria-label="복사할 내용" rows="5" readonly></textarea>
-        <form method="dialog"><button type="submit">닫기</button></form>
+        <form method="dialog"><button type="submit" data-en="Close">닫기</button></form>
       </dialog>
     </main>
 
@@ -183,16 +197,19 @@
       </div>
     </footer>
 
-    <script src="./letter-input.js"></script>
+    <script src="./letter-input.js?v=20261228-1"></script>
     <script src="./demo.js?v=20261227-3"></script>
     <script src="./lib/authoring/themes-data.js"></script>
     <script src="./font-names.js"></script>
     <script src="./kk.js"></script>
-    <script src="./tool-kit.js?v=20261227-1"></script>
-    <script src="./creative.js"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
+    <script src="./creative.js?v=20261228-1"></script>
+    <script src="./landing-ai-sets.js" data-lazy-sets></script>
     <script src="./lib/profiles/pilgi-box.jamo.js"></script>
     <script src="./lib/profiles/dunggeun-box.jamo.js"></script>
     <script src="./lib/profiles/butgeul-box.jamo.js"></script>
-    <script src="./title.js?v=20261227-3"></script>
+    <script src="./lib/profiles/sprite-system.jamo.js"></script>
+    <script src="./title-effects.js"></script>
+    <script src="./title.js?v=20261228-1"></script>
   </body>
 </html>

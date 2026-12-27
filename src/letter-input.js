@@ -30,6 +30,20 @@
     return text;
   }
 
+  // 부분 선택을 넓히지 않는다. 한글 조합이나 이모지 한가운데를 가리키면 다시 선택할 때까지 보내지 않는다.
+  function selected(text, field) {
+    const { selectionStart: a, selectionEnd: b } = field;
+    if (a === b || (a === 0 && b === text.length)) return text;
+    let cursor = 0;
+    for (const letter of letters(text)) {
+      const end = cursor + letter.length;
+      if ((cursor < a && a < end) || (cursor < b && b < end)) return null;
+      if (end === b) return text.slice(a, b);
+      cursor = end;
+    }
+    return null;
+  }
+
   function bind(field, draw) {
     const limit = Number(field.dataset.maxLetters);
     let composing = false;
@@ -58,5 +72,5 @@
     field.addEventListener("input", update);
   }
 
-  window.KkuLetters = { letters, prefix, bind };
+  window.KkuLetters = { letters, prefix, selected, bind };
 })();

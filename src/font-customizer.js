@@ -40,7 +40,7 @@
  * 기반 글꼴 가운데 id ""는 글꼴을 비운 기본 세벌식이다 — 태그에 font를 적지 않고, 한 줄 설치에는 sebul을 적는다
  * (기본 세벌식도 sebul 글꼴 CSS 위에 짓는다). 견본 행의 단추는 [data-customize-default]다.
  *
- * 쓰는 법: FontKkuCustomizer.init({ fonts, text, cdn, skillUrl, copyText }); 행 버튼이 open(id),
+ * 쓰는 법: FontKkuCustomizer.init({ fonts, text, skillUrl, copyText }); 행 버튼이 open(id),
  * draw(seed?)가 글꼴 뽑기. 상태는 주소 해시(#kku=…)에 담겨 링크로 나누고, 열 때 해시가 있으면
  * 복원한다(변주 묶음 이전의 링크도 열린다). */
 (function () {
@@ -386,7 +386,7 @@
     return "<!doctype html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"utf-8\" />\n" +
       "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n" +
       "  <title>" + escapeHtml(s.n) + " — 폰꾸 꾸밈</title>\n" +
-      "  <script src=\"" + config.runtime + "\" data-fonts=\"" + (s.f || "sebul") + "\"></" + "script>\n" +
+      "  " + window.FontKkuFontNames.install(s.f) + "\n" +
       "  <style>\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: " + bg + ";" + bodyInk + " }\n" +
       css.trim().split("\n").map(function (line) { return "    " + line; }).join("\n") +
       "\n  </style>\n</head>\n<body>\n  " + usageTag(s).replace("<font-kku", "<font-kku size=\"" + size + "\"" + paint) + "\n</body>\n</html>\n";
@@ -473,7 +473,9 @@
     var current = location.hash;
     hashTimer = setTimeout(function () {
       if (!state || !dialog.open || location.hash !== current) return;
-      dialogHash = "#kku=" + encodeState(state);
+      // 글꼴 비교에서 가져온 문장은 ‘링크 복사’로 만든 주소에만 넣는다.
+      const privateText = document.querySelector("[data-tester] [data-from-comparison]");
+      dialogHash = "#kku=" + encodeState(privateText ? { ...state, t:undefined } : state);
       history.replaceState(null, "", location.pathname + location.search + dialogHash);
     }, 200);
   }
@@ -568,6 +570,7 @@
       "</div>" +
       '<button type="button" class="k-btn k-btn--small" data-kku-replay>다시 그리기</button>' +
       "</div>" +
+      '<p class="kku-hint" data-kku-local hidden>복사한 HTML 옆에 같은 개발판의 lib 폴더를 두세요.</p>' +
       '<p class="kku-hint kku-ink-note" data-kku-ink-note hidden>이 바탕은 권장 바탕과 밝기가 반대라 미리보기 글자를 바탕의 글자색으로 칠했습니다. 이 칠은 CSS에는 들어가지 않고 HTML 복사의 태그에만 들어갑니다. 내 페이지에서는 태그에 <code>color</code>와 <code>--fy-sprite-paint: mask</code>를 함께 주세요.</p>' +
       '<figure class="k-stage kku-stage" data-kku-stage><font-kku data-kku-live></font-kku><figcaption class="kku-label">내 꾸밈 · <code data-kku-class></code></figcaption></figure>' +
       '<figure class="k-stage kku-stage kku-stage--base" data-kku-stage-base><font-kku data-kku-original></font-kku><figcaption class="kku-label">기반 글꼴 그대로</figcaption></figure>' +
@@ -578,7 +581,7 @@
       '<div class="kku-actions">' +
       '<button type="button" class="k-btn k-btn--small k-btn--primary" data-kku-action="html">HTML 복사</button>' +
       '<button type="button" class="k-btn k-btn--small" data-kku-action="download">CSS 내려받기</button>' +
-      '<button type="button" class="k-btn k-btn--small" data-kku-action="link">링크 복사</button>' +
+      '<button type="button" class="k-btn k-btn--small" data-kku-action="link" title="미리볼 문장까지 포함한 링크 복사">링크 복사</button>' +
       '<button type="button" class="k-btn k-btn--small" data-kku-action="ai">AI에게 맡기기</button>' +
       '<a class="k-btn k-btn--small" data-kku-studio target="_blank" rel="noopener">작업실에서 글꼴 고치기</a>' +
       '<button type="button" class="k-btn k-btn--small" data-kku-action="draw">또 뽑기</button>' +
@@ -744,6 +747,7 @@
       }
     });
     $("[data-kku-ink-note]").hidden = !ink;
+    $("[data-kku-local]").hidden = !window.FontKkuFontNames.localOnly(font.id);
 
     var live = $("[data-kku-live]");
     var original = $("[data-kku-original]");
@@ -1055,8 +1059,6 @@
     config = {
       fonts: options.fonts,
       text: options.text || function () { return ""; },
-      cdn: options.cdn,
-      runtime: options.runtime || options.cdn + "font-kku.js",
       skillUrl: options.skillUrl,
       copyText: options.copyText
     };
