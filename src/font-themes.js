@@ -20,7 +20,7 @@
  * 첫 값인 기본 세벌식은 선택기·견본·코드와 주소에 auto로 적는다. 예전 주소에서 글꼴을 비워도 같은 모양이다.
  * 한 줄 설치에는 sebul을 적는다 — 기본 세벌식도 sebul 글꼴 CSS 위에 짓는다(setup.md).
  *
- * 쓰는 법: FontKkuThemesPage.init({ cdn, copyText, onFont }) — onFont(id)는 글꼴 견본 행으로. */
+ * 쓰는 법: FontKkuThemesPage.init({ copyText }) */
 (function () {
   "use strict";
 
@@ -63,6 +63,10 @@
   var hashTimer = 0;
   var galleryTimer = 0;
   var interacted = false;
+  // 비교에서 불러온 개인 문장은 명시적으로 링크를 복사할 때만 주소에 포함한다.
+  var privateGallery = false;
+  var privateCompose = false;
+  var composeTimer = 0;
   var galleryFilter = "all";
   var galleryOpen = false;
 
@@ -166,7 +170,7 @@
     if (has(T.motions, raw.motion)) s.motion = raw.motion;
     if (has(T.interactions, raw.fx)) s.fx = raw.fx;
     if (has(T.tones, raw.tone)) s.tone = raw.tone;
-    if (typeof raw.text === "string") s.text = raw.text.slice(0, 40);
+    if (typeof raw.text === "string") s.text = window.FontKkuDemo.previewText(raw.text);
     return s;
   }
 
@@ -259,8 +263,7 @@
     var lines = [
       "<!doctype html>",
       '<meta charset="utf-8">',
-      '<script src="' + config.runtime + '" data-fonts="' + esc(fonts) + '"' +
-        (!shortcut && recipe.addons.length ? ' data-addons="' + recipe.addons.join(" ") + '"' : "") + "></" + "script>"
+      window.FontKkuFontNames.install(esc(fonts), shortcut ? [] : recipe.addons)
     ];
     if (recipe.tone && recipe.tone !== "light") {
       lines.push("<style>body { background: " + tone.background + "; color: " + tone.ink + "; }</style>");
@@ -714,6 +717,8 @@
   }
 
   function renderCompose(options) {
+    clearTimeout(composeTimer);
+    composeTimer = 0;
     var s = compose;
     var recipe = recipeOf(s);
     var text = s.text.trim() || DEFAULT_TEXT;
@@ -738,6 +743,8 @@
     var theme = themeMatching(s);
     $("[data-compose-badges]").innerHTML = badges(recipe, s);
     $("[data-compose-code]").textContent = snippet(recipe, text, "");
+    $("[data-compose-format]").textContent = window.FontKkuFontNames.localOnly(recipe.font) ?
+      "HTML과 개발판 lib 폴더 필요" : "HTML 한 장";
     var themeSelect = $("[data-compose-theme]");
     themeSelect.value = theme;
     var named = $("[data-compose-named]");
@@ -791,7 +798,8 @@
     clearTimeout(hashTimer);
     hashTimer = setTimeout(function () {
       if (/^#kku=/.test(location.hash)) return;
-      history.replaceState(null, "", location.pathname + location.search + "#compose=" + encodeState(compose));
+      const state = privateCompose ? { ...compose, text:"" } : compose;
+      history.replaceState(history.state, "", location.pathname + location.search + "#compose=" + encodeState(state));
     }, 200);
   }
 
@@ -802,6 +810,7 @@
   function restoreFromHash() {
     var match = /^#compose=(.*)$/.exec(location.hash);
     if (!match) return false;
+    privateCompose = false;
     interacted = true;
     setCompose(decodeState(match[1]), { hash: false });
     var section = $("#compose");
@@ -877,7 +886,8 @@
       interacted = true;
       var state = themeState(target.getAttribute("data-theme-open"));
       // 갤러리 견본 문장을 그대로 들고 간다 — 조합기 문장을 이미 고쳤으면 그쪽
-      state.text = compose.text || galleryText();
+      if (privateGallery) privateCompose = true;
+      state.text = privateGallery ? galleryText() : compose.text || galleryText();
       setCompose(state);
       scrollToCompose();
       return;
@@ -907,6 +917,7 @@
       return;
     }
     if (target.hasAttribute("data-compose-copy")) {
+      if (composeTimer) renderCompose();
       config.copyText($("[data-compose-code]").textContent, target);
       return;
     }
@@ -926,6 +937,11 @@
       interacted = true;
       var fontState = sanitize(compose);
       fontState.font = target.getAttribute("data-compose-font");
+      const sample = $("[data-tester] [data-from-comparison]");
+      if (sample) {
+        privateCompose = true;
+        fontState.text = sample.value;
+      }
       if (!fontState.look) fontState.tone = fontTone(fontState.font);
       setCompose(fontState);
       scrollToCompose();
@@ -951,8 +967,6 @@
   function init(options) {
     if (!T) return;
     config = {
-      cdn: options.cdn,
-      runtime: options.runtime || options.cdn + "font-kku.js",
       copyText: options.copyText
     };
     // 고정 머리 높이 — 조합기 견본이 그 아래에 붙는다
@@ -976,11 +990,14 @@
     form.addEventListener("input", function (event) {
       if (event.target.name === "seedValue") onComposeChange(event);
     });
-    $("[data-compose-text]").addEventListener("input", function () {
+    var sentence = $("[data-compose-text]");
+    KkuLetters.bind(sentence, function () {
       interacted = true;
-      compose.text = this.value.slice(0, 40);
-      clearTimeout(galleryTimer);
-      galleryTimer = setTimeout(function () { renderCompose(); }, 160);
+      compose.text = sentence.value;
+      clearTimeout(hashTimer);
+      hashTimer = 0;
+      clearTimeout(composeTimer);
+      composeTimer = setTimeout(function () { renderCompose(); }, 160);
     });
     $("[data-compose-theme]").addEventListener("change", function () {
       if (!this.value) return;
@@ -991,7 +1008,7 @@
     });
     var galleryInput = $("[data-theme-text]");
     if (galleryInput) {
-      galleryInput.addEventListener("input", function () {
+      KkuLetters.bind(galleryInput, function () {
         clearTimeout(galleryTimer);
         galleryTimer = setTimeout(rerenderCards, 220);
       });
@@ -1008,6 +1025,20 @@
 
   window.FontKkuThemesPage = {
     init: init,
+    useComparison: function (destination, text, choice) {
+      if (destination === "themes") {
+        privateGallery = true;
+        $("[data-theme-text]").value = text;
+        clearTimeout(galleryTimer);
+        rerenderCards();
+        return;
+      }
+      privateCompose = true;
+      interacted = true;
+      var shortcut = choice && Object.keys(T.themes).find(id => T.themes[id].shortcut === choice.font);
+      var state = shortcut ? themeState(shortcut) : choice || compose;
+      setCompose({ ...state, text:text }, { hash:false });
+    },
     recipeOf: recipeOf,
     themeState: themeState,
     snippet: function (recipe, text, shortcut) { return snippet(recipe, text, shortcut || ""); },

@@ -1,7 +1,10 @@
 (function () {
   "use strict";
-  const { el, check, oneOf, string, html, copy, action, codePanel, documentCode, start } = KkuCreative;
-  const names = { choseong:"첫소리", jungseong:"모음", jongseong:"받침" };
+  const { el, check, oneOf, string, html, copy, say, action, codePanel, documentCode, start } = KkuCreative;
+  const { choices, setCode, english } = KkuTitleEffects;
+  const names = english ? { choseong:"Initial", jungseong:"Vowel", jongseong:"Final" }
+    : { choseong:"첫소리", jungseong:"모음", jongseong:"받침" };
+  const effectName = item => english ? item.en : item.name;
   const order = Object.keys(names);
   const letters = {
     choseong:"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",
@@ -27,6 +30,10 @@
   // 예전 도구가 글만 보내면 직접 연 것과 같은 초기값을 쓴다.
   function fromRule(rule) {
     const out = sample();
+    if (rule === "hop-tail") {
+      Object.assign(out.parts.jongseong, { when:"only", letter:"ㅁ" });
+      return out;
+    }
     if (!["all", "tail", "move"].includes(rule)) return out;
     const final = out.parts.jongseong;
     final.color = "#bd311d";
@@ -44,10 +51,46 @@
   const style = document.createElement("style");
   document.head.append(style);
   let design = sample();
+  let effect = "";
   let paused = false;
   const current = () => design.parts[design.active];
-  const moving = () => order.some(role => design.parts[role].motion !== "still");
-  const usesBeat = () => order.some(role => design.parts[role].motion === "beat");
+  const moving = () => Boolean(effect) || order.some(role => design.parts[role].motion !== "still");
+  const replayable = () => effect ? choices[effect].once : order.some(role => design.parts[role].motion === "beat");
+
+  // 제목에서는 동작 이름과 빠르기만 편집한다. 글꼴·칠·조립 방식은 원래 견본에 맞춘다.
+  function attributes() {
+    const item = choices[effect];
+    const look = item?.look ? " kku-look-" + item.look : "";
+    return {
+      class:"kku-title" + look,
+      "jamo-set":item ? item.set : design.face === "auto" ? null : design.face + "-box",
+      font:item?.font,
+      animate:item && (item.animate || effect)
+    };
+  }
+
+  function effectStyle() {
+    const item = choices[effect];
+    const factor = { slow:1.6, medium:1, fast:.6 }[design.speed];
+    const rules = item.look ? [] : [".kku-title { color: #192c25; }"];
+    if (item.style) rules.push(`.kku-title { ${item.style}; }`);
+    if (item.card === "compose") rules.push(
+      '.kku-title :is([part~="choseong"], [part~="head"]) { color: #d62839; }',
+      '.kku-title [part~="jungseong"] { color: #1d4ed8; }',
+      '.kku-title [part~="jongseong"] { color: #2a9d8f; }');
+    // 한 번 도는 효과도 애니메이션이 끝난 뒤 다시 재생할 수 있도록 한다.
+    if (item.once) rules.push('.kku-title :is([part="glyph"], [part~="jamo"], [part="hoek"]) { animation-fill-mode: both; }');
+    if (factor !== 1) {
+      const time = n => Math.round(n * factor) + "ms";
+      if (item.card === "basic") rules.push(`.kku-title[animate] [part="glyph"] { animation-duration: ${time(item.duration)}; }`);
+      else if (effect === "draw") rules.push(`.kku-title { --kku-draw-stroke: ${time(item.duration)}; --kku-draw-gap: ${time(110)}; }`);
+      else {
+        rules.push(`.kku-title { --kku-motion-duration: ${time(item.duration)}; }`);
+        if (item.stagger) rules.push(`.kku-title { --kku-motion-stagger: ${time(item.stagger)}; }`);
+      }
+    }
+    return rules.join("\n");
+  }
 
   function normalize(data) {
     check(data?.parts);
@@ -80,6 +123,7 @@
   }
 
   function stylesheet() {
+    if (effect) return effectStyle();
     const rules = [".kku-title { --fy-composition: whole; color: #18362f; }"];
     const keyframes = new Set();
     const motions = [];
@@ -106,9 +150,11 @@
   }
 
   function pageCode() {
-    const assets = design.face === "auto" ? [] : [design.face + "-box"];
-    const attr = assets.length ? ` jamo-set="${assets[0]}"` : "";
-    const replay = usesBeat() ? `
+    const item = choices[effect];
+    const attrs = attributes();
+    const attr = Object.entries(attrs).filter(([, value]) => value).map(([key, value]) => `${key}="${value}"`).join(" ");
+    const assets = attrs["jamo-set"] && effect !== "mine" ? [attrs["jamo-set"]] : [];
+    const replay = replayable() ? `
   const title = document.querySelector(".kku-title");
   const finished = () => {
     const list = title.getAnimations({ subtree:true });
@@ -117,7 +163,7 @@
   title.addEventListener("animationend", () => {
     if (button.textContent !== "다시 재생" && finished()) button.textContent = "다시 재생";
   });` : "";
-    const restart = usesBeat() ? `
+    const restart = replayable() ? `
     const list = finished();
     if (list) {
       list.forEach(item => item.play());
@@ -131,13 +177,15 @@
   button.hidden = prefer.matches;
   prefer.addEventListener("change", () => { button.hidden = prefer.matches; });
   button.addEventListener("click", () => {${restart}
-    const stopped = document.querySelector(".kku-title").toggleAttribute("data-paused");
+    const stopped = document.querySelector(".kku-title").toggleAttribute("${effect ? "data-kku-paused" : "data-paused"}");
     button.textContent = stopped ? "다시 움직이기" : "움직임 멈춤";
   });
 </script>` : "";
     return documentCode({
       title:text.value, assets, tail,
-      css:stylesheet() + (moving() ? `
+      fonts:item?.font, addons:effect ? (item.look ? "looks motion" : "motion") : "",
+      script:effect === "mine" ? setCode(item.set) : "",
+      css:stylesheet() + (item?.dark ? "\nbody { background: #101525; color: #fff; }" : "") + (moving() ? `
 #toggle {
   position: relative;
   z-index: 1;
@@ -150,30 +198,47 @@
   font: 600 1rem system-ui, sans-serif;
   cursor: pointer;
 }` : ""),
-      content:`<font-kku class="kku-title"${attr} size="clamp(42px, 9vw, 108px)" wrap-unit="glyph">${html(text.value)}</font-kku>`
+      content:`<font-kku ${attr} size="clamp(42px, 9vw, 108px)" wrap-unit="glyph">${html(text.value)}</font-kku>`
     });
   }
   const updateCode = codePanel(pageCode, "font-kku-title.html");
 
-  function finishedBeats() {
-    if (!usesBeat()) return null;
+  function finished() {
+    if (!replayable()) return null;
     const list = host.getAnimations({subtree:true});
     return list.length && list.every(item => item.playState === "finished") ? list : null;
   }
 
   function motionStatus() {
     const stop = el("title-pause");
-    const hasTarget = order.some(role => design.parts[role].motion !== "still" && host.querySelector(selector(role)));
-    const ended = hasTarget && finishedBeats();
+    const hasTarget = effect ? host.getAnimations({subtree:true}).length > 0
+      : order.some(role => design.parts[role].motion !== "still" && host.querySelector(selector(role)));
+    const ended = hasTarget && finished();
     stop.disabled = reduced.matches || !hasTarget;
     stop.textContent = ended ? "다시 재생" : paused ? "다시 움직이기" : "움직임 멈춤";
-    host.toggleAttribute("data-paused", paused);
+    host.toggleAttribute("data-paused", !effect && paused);
+    host.toggleAttribute("data-kku-paused", Boolean(effect) && paused);
     el("title-motion-status").textContent = reduced.matches ? "기기 설정으로 움직임을 줄였어요."
       : !hasTarget ? "정지한 제목" : ended ? "재생 끝" : paused ? "미리보기 일시 정지" : "재생 중";
+    if (english) {
+      stop.textContent = ended ? "Replay" : paused ? "Resume" : "Pause";
+      el("title-motion-status").textContent = reduced.matches ? "Reduced motion"
+        : !hasTarget ? "Still" : ended ? "Finished" : paused ? "Paused" : "Playing";
+    }
   }
 
   function count() {
+    if (effect) {
+      const noFinal = effect === "drop" && !host.querySelector('[part~="jongseong"]');
+      el("title-count").textContent = noFinal ? "받침이 있는 한글을 입력해 보세요." : choices[effect].once ? "한 번 재생" : "반복 재생";
+      if (english) el("title-count").textContent = noFinal ? "Needs a final consonant" : choices[effect].once ? "Once" : "Loop";
+      return;
+    }
     const role = design.active;
+    if (english) {
+      el("title-count").textContent = "Matches: " + host.querySelectorAll(selector(role)).length;
+      return;
+    }
     const {choseong, jongseong} = design.parts;
     if (role !== "jungseong" && choseong.when === "only" && jongseong.when === "only" &&
         ["letter", "color", "motion", "scale"].every(key => choseong[key] === jongseong[key])) {
@@ -189,12 +254,15 @@
   function preview() {
     const nextStyle = stylesheet();
     if (style.textContent !== nextStyle) style.textContent = nextStyle;
-    const face = design.face === "auto" ? null : design.face + "-box";
-    if (host.getAttribute("jamo-set") !== face) {
-      if (face) host.setAttribute("jamo-set", face);
-      else host.removeAttribute("jamo-set");
+    const changed = host.dataset.effect !== effect;
+    host.dataset.effect = effect;
+    host.parentElement.toggleAttribute("data-dark", Boolean(choices[effect]?.dark));
+    if (effect === "mine") FontKkuLandingSets.register(choices[effect].set);
+    for (const [key, value] of Object.entries(attributes())) {
+      if (value && value !== host.getAttribute(key)) host.setAttribute(key, value);
+      if (!value && host.hasAttribute(key)) host.removeAttribute(key);
     }
-    if (host.dataset.source !== text.value) FontKku.refresh(host, { text:text.value });
+    if (changed || host.dataset.source !== text.value) FontKku.refresh(host, { text:text.value });
     el("title-percent").value = current().scale + "%";
     el("title-hex").value = current().color.toUpperCase();
     document.querySelectorAll("[data-color]").forEach(button =>
@@ -205,6 +273,8 @@
   }
 
   function controls() {
+    el("title-effect").value = effect;
+    el("title-parts").hidden = el("title-face-label").hidden = Boolean(effect);
     const part = current();
     document.querySelectorAll("[data-target]").forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.target === design.active));
@@ -215,7 +285,7 @@
     for (const option of when.options) {
       option.disabled = option.hidden = final && ["open", "closed"].includes(option.value);
     }
-    when.options[0].textContent = names[design.active] + " 모두";
+    when.options[0].textContent = english ? "All" : names[design.active] + " 모두";
     when.value = part.when;
     const letter = el("title-letter");
     letter.replaceChildren(...[...letters[design.active]].map(ch => new Option(ch, ch)));
@@ -224,10 +294,16 @@
     for (const key of ["scale", "color", "motion"]) el("title-" + key).value = part[key];
     el("title-face").value = design.face;
     el("title-speed").value = design.speed;
-    el("title-focus").textContent = names[design.active] + " 꾸미는 중";
+    el("title-focus").textContent = effect ? effectName(choices[effect]) : names[design.active] + (english ? "" : " 꾸미는 중");
     preview();
   }
 
+  for (const [key, item] of Object.entries(choices)) el("title-effect").add(new Option(effectName(item), key));
+  el("title-effect").addEventListener("change", event => {
+    effect = event.target.value;
+    paused = false;
+    controls();
+  });
   for (const button of document.querySelectorAll("[data-target]")) {
     button.addEventListener("click", () => { design.active = button.dataset.target; controls(); });
   }
@@ -245,15 +321,15 @@
   el("title-scale").addEventListener("input", e => { current().scale = Number(e.target.value); preview(); });
   el("title-color").addEventListener("input", e => { current().color = e.target.value; controls(); });
   KkuLetters.bind(text, preview);
-  host.addEventListener("font-kku:render", count);
+  host.addEventListener("font-kku:render", () => { count(); motionStatus(); });
   reduced.addEventListener("change", motionStatus);
   let beatFrame = 0;
   host.addEventListener("animationend", event => {
-    if (event.animationName !== "title-beat" || paused || beatFrame) return;
+    if (!replayable() || paused || beatFrame) return;
     beatFrame = requestAnimationFrame(() => { beatFrame = 0; motionStatus(); });
   });
   action("title-pause", () => {
-    const list = finishedBeats();
+    const list = finished();
     if (list) list.forEach(item => item.play());
     paused = !list && !paused;
     motionStatus();
@@ -263,20 +339,59 @@
     check(text.value.trim(), "제목을 입력해 주세요.");
     return copy(pageCode(), "웹 코드를");
   });
-  action("title-reset", () => { paused = false; design = sample(); controls(); });
+  action("title-reset", () => { paused = false; effect = ""; design = sample(); controls(); });
+  const remember = () => KkuTools.remember({
+    text:text.value, effect, design, paused, start:text.selectionStart, end:text.selectionEnd
+  });
+  function send(page, value) {
+    check(value.trim(), english ? "Enter some text first." : "보낼 글을 먼저 입력해 주세요.");
+    const data = page === "type.html" ? { text:value, layout:"dubeol" } : { text:value };
+    KkuTools.sendText(page, data, message => say(message, true), english, remember);
+  }
+  action("title-sign", () => {
+    const phrase = KkuLetters.selected(text.value, text);
+    check(phrase !== null, english ? "Select whole characters, including every part of an emoji." : "한 글자가 나뉘었어요. 글자 전체를 선택해 주세요.");
+    send("sign.html", phrase);
+  });
+  action("title-effects", () => send("effects.html", text.value));
 
-  function restore(data) {
+  function restore(data, key) {
     const value = data.text;
-    check(typeof value === "string" && KkuLetters.prefix(value, KkuTools.textLimits["title.html"]) === value);
-    design = normalize(data.design);
+    check(typeof value === "string" && !/[\r\n]/.test(value) && KkuLetters.prefix(value, KkuTools.textLimits["title.html"]) === value);
+    const mode = key === "r2" ? oneOf(data.effect, Object.keys(choices))
+      : key === "return" ? oneOf(data.effect, ["", ...Object.keys(choices)]) : "";
+    const next = key === "r2" ? { ...sample(), speed:oneOf(data.speed, Object.keys(speeds)) } : normalize(data.design);
+    design = next;
+    effect = mode;
     text.value = value;
-    paused = false;
+    if (key === "return") text.setSelectionRange(data.start, data.end);
+    paused = key === "return" && data.paused === true;
     controls();
   }
   controls();
   start({
-    prefix:"r1", read:() => ({ text:text.value, design:normalize(design) }), restore,
-    receive:data => restore({ text:data.text, design:fromRule(data.rule) }),
-    scope:() => "제목 원문과 글꼴, 각 자모의 색과 움직임을 보냅니다. 미리보기의 일시 정지 상태는 포함하지 않아요."
+    // 자모별 꾸미기 주소는 예전 판에서 그대로 연다. 견본 전용 주소는 숨겨 둔 자모 설정을 내보내지 않는다.
+    prefix:"r1", alternate:{ prefix:"r2", active:() => Boolean(effect) }, english,
+    read:() => effect ? { text:text.value, effect, speed:design.speed } : { text:text.value, design:normalize(design) },
+    restore, resume:data => restore(data, "return"),
+    receive:data => data.effect ? restore({ text:data.text, effect:data.effect, speed:"medium" }, "r2")
+      : restore({ text:data.text, design:fromRule(data.rule) }, "r1"),
+    scope:() => english ? "The result link includes your title and motion settings."
+      : effect ? "제목 원문과 고른 효과, 빠르기를 보냅니다. 견본 효과를 지원하는 새 버전에서 열어 주세요."
+      : "제목 원문과 글꼴, 각 자모의 색과 움직임을 보냅니다. 미리보기의 일시 정지 상태는 포함하지 않아요."
   });
+  if (english) {
+    document.documentElement.lang = "en";
+    document.documentElement.dataset.hangulFont = "none";
+    document.title = "Animated title — font-kku";
+    document.querySelectorAll("[data-en]").forEach(node => { node.textContent = node.dataset.en; });
+    text.placeholder = "Enter a title (up to 80 characters)";
+    el("title-browse").hidden = true;
+    el("title-no-font").hidden = false;
+    el("title-type").addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !text.value.trim()) return;
+      event.preventDefault();
+      send("type.html", text.value);
+    });
+  }
 })();

@@ -58,6 +58,41 @@
   gap: 0.75rem 1.25rem;
 }
 
+.fx-apply {
+  display: flex;
+  align-items: center;
+  gap: .6rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.fx-apply p {
+  flex: 1 1 20rem;
+  max-width: 62ch;
+  margin: 0;
+  color: var(--k-ink-2);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+
+.fx-actions select {
+  font: inherit;
+  min-height: 2.25rem;
+  padding-inline: .5rem;
+  border: 1px solid var(--k-line);
+  border-radius: .5rem;
+  background: var(--k-paper);
+  color: var(--k-ink);
+}
+
+.fx-apply [role="status"]:not(:empty),
+.fx-actions [role="status"]:not(:empty) {
+  flex-basis: 100%;
+  font-size: .9rem;
+  color: var(--k-red);
+}
+.fx-actions [role="status"]:empty { display: none; }
+
 .fx-index {
   display: flex;
   flex-wrap: wrap;
