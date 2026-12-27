@@ -4,20 +4,22 @@
   /* 공개 메뉴는 한 곳에서 관리한다. 글꼴이 없는 기기에서도 같은 링크를 쓸 수 있도록
    * app-kit이 읽는 영어 이름과 한 줄 설명을 함께 둔다. */
   var AI_GUIDE_HREF = "lib/skill/SKILL.md";
+  var playground = {
+    slug: "api-studio", title: "API 놀이터", en: "API playground",
+    desc: "한 문장을 화면·평문·JSON으로 비교하기", hint: "Compare HTML, text and JSON for one phrase"
+  };
   var navigation = [
     { id: "intro", title: "폰꾸 소개", en: "Discover", items: [
       { slug: "about", title: "폰꾸란?", en: "About", desc: "한글을 꾸미고 조합하는 원리", hint: "How font-kku shapes Hangul" },
       { slug: "worlds", title: "모든 세계", en: "All themes", desc: "다른 이야기로 시작하기", hint: "Browse all home themes" },
-      { slug: "fonts", title: "글꼴 견본", en: "Fonts", desc: "내 문장으로 글꼴 비교하기", hint: "Compare fonts with your own text" },
-      { slug: "draw", href: "./font-studio.html#draw", title: "내 글꼴 만들기", en: "Create a font", desc: "자모를 그리고 웹과 글꼴 파일로 쓰기", hint: "Draw letters for the web and download a font" },
+      { slug: "fonts", title: "글꼴과 테마", en: "Fonts and themes", desc: "내 문장으로 글꼴 비교하기", hint: "Compare fonts with your own text" },
       { slug: "effects", title: "움직임과 효과", en: "Motion", desc: "자음과 모음이 움직이는 예", hint: "See parts of a letter move" }
     ] },
     { slug: "apps", title: "도구 모음", en: "Tools" },
     { slug: "showcase", title: "갤러리", en: "Gallery" },
     { id: "read", title: "개발 문서", en: "Docs", items: [
-      { slug: "docs", title: "사용 설명서", en: "Guide", desc: "설치부터 꾸미기와 API까지", hint: "Installation, styling and API" },
-      { slug: "create", title: "내 페이지에 적용하기", en: "Build a page", desc: "예제 코드와 AI 요청문으로 시작", hint: "Start with sample code or an AI prompt" },
-      { slug: "remix", title: "작품 고쳐 쓰기", en: "Remix", desc: "갤러리 작품에서 HTML 받기", hint: "Change a gallery piece and download HTML" },
+      { slug: "docs", title: "사용 설명서", en: "Guide", desc: "웹에 붙이기부터 꾸미기와 API까지", hint: "Installation, styling and API" },
+      playground,
       { slug: "terminal", title: "터미널과 봇", en: "Terminal & bots", desc: "텍스트 배너와 봇 예제", hint: "Text banners and bot examples" },
       { slug: "skill", title: "AI 설명서", en: "AI guide", desc: "AI에게 건네는 사용법 · SKILL.md", hint: "Instructions for agents · SKILL.md" }
     ] }
@@ -27,22 +29,21 @@
   navigation.concat(studioPage).forEach(function (entry) {
     (entry.items || [entry]).forEach(function (page) {
       // 다른 페이지 안의 작업으로 바로 가는 링크는 독립 페이지 목록에 넣지 않는다.
-      if (page.slug === "skill" || page.slug === "draw") return;
+      if (page.slug === "skill") return;
       page.href = "./" + page.slug + ".html";
       pages.push(page);
     });
   });
 
   /* 메뉴에 없는 이름이 어느 메뉴를 밝히는지 — 자소판 그리기는 작업실의 자소판 페이지다. */
-  var aliases = { "sprite-draw": "font-studio", memo: "apps", sign: "apps" };
+  var aliases = { "sprite-draw": "font-studio", memo: "apps", sign: "apps", create: "showcase", remix: "showcase" };
 
-  /* 개발 도구 — 짜임·그리기 검증과 실험 페이지. 공개 메뉴에서 빼고 문서 끝과 서로의
-   * 머리말(이전·다음)에서만 잇는다. 브라우저 회귀 테스트가 이 페이지들을 쓴다. */
+  /* 첫 실습은 메뉴에서도 연다. 문서와 각 실습의 이전·다음은 같은 순서다. */
   var devPages = [
+    playground,
     { slug: "basic-text", href: "./basic-text.html", title: "기본 글", desc: "기본 세벌식과 sebul(둥근 탈네모꼴)·gothic(네모꼴)을 같은 문장·혼합 콘텐츠·구조 스트레스 문장으로 비교" },
     { slug: "layout-modes", href: "./layout-modes.html", title: "줄바꿈", desc: "글자·낱말·줄 단위 줄바꿈과 포스터형 대형 배치" },
     { slug: "shape-comparison", href: "./shape-comparison.html", title: "짜임 비교", desc: "글꼴을 밝힌 sebul·gothic(글꼴 모양 네모꼴)의 짜임별 자리를 기기 글꼴 기준과 견주고 문제 글자를 점검" },
-    { slug: "api-studio", href: "./api-studio.html", title: "놀이터", desc: "render·renderText·createTextModel을 조작하며 DOM·평문·구조 모델을 나란히 확인" },
     { slug: "sprite-demo", href: "./sprite-demo.html", title: "그림 자소 보기", desc: "자소판에서 자소를 잘라 조합하는 계약과 작은 크기 비교" },
     { slug: "animation-catalog", href: "./animation-catalog.html", title: "움직임 훅", desc: "글자 단위 내장 훅·자모 움직임 확장·직접 만드는 자소 훅과 씨앗값 변주" },
     { slug: "faces", href: "./faces.html", title: "재료와 그릴 범위", desc: "글꼴 모양(세벌식·직결식·네모꼴), 재료(원소 획·기기 글꼴·그림 세트), 그릴 범위(원소 그림 3·원형 8·기본 24·확장 40), 자모마다 고른 그림" }
@@ -78,9 +79,7 @@
     worlds: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z",
     fonts: "M3 5h10c0 6-3 11-10 14M18 3v18m0-10h4",
     effects: "M2 12q5-13 10 0t10 0M3 19h4M17 5h4",
-    draw: "M3 21l3-8L17 2l5 5-11 11-8 3zm3-8 5 5m3-13 5 5M14 21h7",
-    remix: "M4 8a9 9 0 0 1 16 0l1 2m0-6v6h-6M3 14l1 2a9 9 0 0 0 16 0M3 20v-6h6",
-    create: "M5 2.5h9L19 8v13.5H5zM14 3v5h5m-7 3v7m-3.5-3.5h7",
+    "api-studio": "M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18",
     apps: "M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15.5h8",
     docs: "M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15",
     terminal: "M2 4h20v16H2zM6 9l3 3-3 3m6 0h5",
@@ -104,10 +103,6 @@
       var attrs;
       if (page.slug === "skill") {
         attrs = 'href="' + AI_GUIDE_HREF + '" data-demo-nav-ai';
-      } else if (page.slug === "draw") {
-        attrs = 'href="' + page.href + '" data-demo-nav-draw';
-        // 같은 주소의 해시만 바꾸면 이미 열린 작업실 프레임에는 전달되지 않는다.
-        if (current === "font-studio") attrs += ' target="_blank" rel="noopener" aria-label="내 글꼴 만들기 (새 탭)"';
       } else {
         attrs = 'href="' + page.href + '" data-demo-nav-link="' + page.slug + '"';
       }

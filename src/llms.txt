@@ -15,7 +15,7 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 
 - 웹에서 문장을 바꾸는 제목은 [한 줄 설치](https://font.tty.link/docs.html#start-oneline)나 [npm과 CSS를 쓰는 예제](https://font.tty.link/docs.html#start-npm)를 쓴다. 입력한 글과 제목의 `data-source`가 같은지 확인한다. [나중에 추가한 요소](https://font.tty.link/docs.html#api-dynamic)가 `.font-kku` 클래스면 `FontKku.upgrade(el)`로 그린다.
 - SVG만 보낼 수 있으면 자모마다 `<svg data-jamo="ㅁ" viewBox="0 0 100 100"><path d="M24 12 L76 12 L92 88 L8 88 Z" fill="none" stroke="#000"/></svg>`처럼 이름을 붙인다. [작업실에 넣는 법](https://font.tty.link/docs.html#make-studio)을 같이 알려 준다.
-- 직접 방문해 그릴 때는 폰꾸 소개 → [내 글꼴 만들기](https://font.tty.link/font-studio.html#draw)로 들어가 아래 ‘작업실에서 파일 받기’를 따른다. 웹페이지 HTML, 다른 앱에 쓸 TTF, 편집 원본 `.font-kku.json`을 구분한다.
+- 직접 방문해 그릴 때는 [글꼴 작업실의 그리기](https://font.tty.link/font-studio.html#draw)로 들어가 아래 ‘작업실에서 파일 받기’를 따른다. 웹페이지 HTML, 다른 앱에 쓸 TTF, 편집 원본 `.font-kku.json`을 구분한다.
 - 작업실을 거치지 않고 브라우저 JS로 TTF를 만들려면 [등록부터 다운로드까지의 HTML 예제](https://font.tty.link/docs.html#c-font-file)를 쓴다. 직접 그린 세트는 `FontKku.registerJamo`로 등록하고 같은 이름을 `jamoSet`에 준다. 디자인은 `FontKku.validateDesign`을 통과한 뒤 등록한 이름을 `design`으로 준다. npm 모듈은 `@tty.link/font-kku/export`다. 화면과 같은 글꼴 모양과 굵기를 확인한다.
 
 ## 작업실에서 파일 받기
@@ -108,11 +108,12 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
   - [손글씨](https://font.tty.link/handwriting.html)는 가로선과 동그라미로 시작한다. 모양을 더 그리면 실제로 쓴 자모와 음절이 조립한 모양을 대신한다.
   - [한글 입력기](https://font.tty.link/type.html), [웹 메모장](https://font.tty.link/memo.html), [전광판](https://font.tty.link/sign.html)은 두벌식·세벌식과 화면 자판을 제공한다. 한글 글꼴이 없어도 이미지 자소판·CSS·JavaScript를 허용하면 한글을 입력하고 읽을 수 있다.
   - [읽기 좋은 텍스트](https://font.tty.link/text.html)는 마크다운과 HTML을 두 줄 제목, 목록, 인용 등을 담은 일반 텍스트로 바꾼다. 원문과 결과 중 링크로 보낼 내용을 고른다.
-  - [기존 글꼴로 만들기](https://font.tty.link/device-font.html)에서 기기 글꼴의 자모를 세벌식, 네모꼴, 직결식으로 배치하고 웹에서 쓴다. 서체 이름은 먼저 요청할 글꼴을 지정한다. 기기 글꼴을 담은 TTF나 WOFF는 만들지 않는다.
-  - [글꼴 섞기](https://font.tty.link/mix.html), [움직이는 제목](https://font.tty.link/title.html), [AI와 글꼴 만들기](https://font.tty.link/ai-font.html)에서 필체와 표현을 설계한다. AI 요청문을 직접 전달하고 답을 검토한다.
+  - [내 기기 글꼴로 만들기](https://font.tty.link/device-font.html)에서 기기 글꼴의 자모를 세벌식, 네모꼴, 직결식으로 배치하고 웹에서 쓴다. 서체 이름은 먼저 요청할 글꼴을 지정한다. 기기 글꼴을 담은 TTF나 WOFF는 만들지 않는다.
+  - [그림 글꼴 섞기](https://font.tty.link/mix.html), [움직이는 제목](https://font.tty.link/title.html), [AI로 밑그림 가져오기](https://font.tty.link/ai-font.html)에서 필체와 표현을 설계한다. AI 요청문을 직접 전달하고 답을 검토한다.
   - [글꼴 파일](https://font.tty.link/font-file.html)에서 지원 재료의 TTF와 WOFF를 만든다. 글꼴 견본에서 ‘글꼴 받기’를 누르면 같은 탭에 문구와 글꼴을 이어 쓴다. 글꼴만 지정할 때는 `font-file.html?font=chalk`처럼 글꼴 ID를 붙인다. 색과 동작은 웹에 적용한다. 음절마다 다른 필체를 쓰는 섞기는 웹 코드로 받는다.
 - [사용 설명서](https://font.tty.link/docs.html)에서 설치·속성·꾸미기·API를 읽고 [터미널과 봇](https://font.tty.link/terminal.html)에서 텍스트 배너를 만든다.
-- [글꼴 작업실](https://font.tty.link/font-studio.html)에서 글꼴을 그리고 수정하고 검수한다.
+- [글꼴 작업실](https://font.tty.link/font-studio.html)에서 글꼴을 그리고 수정하고 검수한다. [여러 서체 조합](https://font.tty.link/lib/studio/font-mix.html)과 [작은 글씨 읽기 시험](https://font.tty.link/lib/studio/reading.html)을 열 수 있다.
+- [API 놀이터](https://font.tty.link/api-studio.html)에서 한 문장의 화면·평문·JSON을 비교한다. [개발 도구 목록](https://font.tty.link/docs.html#dev-tools)에 다른 실습도 있다.
 
 ## Optional
 

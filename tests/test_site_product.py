@@ -1,4 +1,4 @@
-"""처음 온 사람의 동선. 홈, 열 가지 도구와 작업실을 실제 링크로 오가며 결과를 비교한다."""
+"""처음 온 사람의 동선. 홈, 도구 모음과 작업실을 실제 링크로 오가며 결과를 비교한다."""
 
 import re
 from urllib.parse import urljoin, urlsplit
@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 from playwright.sync_api import expect
 
-from playwright_smoke import ROOT_DIR, studio_content
+from playwright_smoke import QUICK_TOOLS, ROOT_DIR, studio_content
 from test_site_creative import download
 from test_site_font_files import download as ff_download, ink
 from test_site_handwriting import draw, open_letter, sample, start
@@ -15,16 +15,17 @@ from test_site_writing import fake_clipboard, preserved, result_link, seed
 
 
 GROUPS = {
-    "make": {"handwriting", "device-font", "mix", "font-file", "ai-font"},
+    "make": {"handwriting", "device-font", "mix"},
     "write": {"type", "memo", "sign"},
-    "share": {"memo", "sign", "title", "text"},
+    "share": {"fonts", "title"},
 }
 TOOLS = set.union(*GROUPS.values())
+TOOL_LINKS = TOOLS | set(QUICK_TOOLS) | {"text"}
 
 
 def test_product_links_have_static_previews_without_user_data():
     # 공유 앱은 자바스크립트를 실행하지 않고 기본 HTML과 정적 그림을 읽을 수 있어야 한다.
-    for name in sorted(TOOLS | {"apps"}):
+    for name in sorted(TOOL_LINKS | {"apps"}):
         html = (ROOT_DIR / f"{name}.html").read_text().split("</head>")[0]
         fields = dict(re.findall(r'<meta property="og:([^"]+)" content="([^"]+)"', html))
         assert fields["title"] == re.search(r"<title>([^<]+)</title>", html)[1]
@@ -47,14 +48,17 @@ def test_product_directory_deep_links_keyboard_and_copy(request, engine, server_
         def check_set(group, expected):
             expect(page.locator(f'[data-filter="{group}"]')).to_have_attribute("aria-pressed", "true")
             assert set(items.evaluate_all("nodes => nodes.map(n => n.dataset.app)")) == expected
+            shortcuts = page.locator(".dir-quick [data-app]:visible")
+            assert shortcuts.evaluate_all("items => items.map(a => a.dataset.app)") == QUICK_TOOLS
+            assert page.locator("[data-app=text]").is_visible() == (group != "make")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
         check_set("write", GROUPS["write"])
         for group in ("make", "share", "all"):
             page.locator(f'[data-filter="{group}"]').press("Enter")
             check_set(group, GROUPS.get(group, TOOLS))
-        for name in TOOLS:
-            card = page.locator(f'.dir-item:has([data-app="{name}"])')
+        for name in sorted(TOOL_LINKS):
+            card = page.locator(f'[data-app="{name}"]').locator("..")
             expected = urljoin(server_url, name + ".html")
             assert card.locator("[data-app]").evaluate("el => el.href") == expected
             card.locator(".dir-share").click()
@@ -517,3 +521,134 @@ def test_product_offscreen_stage_and_film_pause(page, server_url):
     }""")
     page.evaluate("window.scrollTo({top:0, behavior:'instant'})")
     art_state("paused")
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_product_directory_art_and_link_buttons_fit(request, engine, server_url):
+    # 도구 모음 전체에 가로 넘침이 없어도 그림만 잘리거나 버튼이 설명을 가릴 수 있다.
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(viewport={"width": 320, "height": 830}, reduced_motion="reduce") as page:
+        for mode in ("device", "none"):
+            page.goto(urljoin(server_url, "apps.html?hangul-font=" + mode))
+            page.wait_for_selector(".k-app-preview font-kku [part~=jamo]")
+            page.evaluate("document.fonts.ready")
+            for width in (320, 390, 760, 761, 820, 950, 951, 1151, 1440):
+                page.set_viewport_size({"width": width, "height": 830})
+                clipped = page.locator("[data-app]").evaluate_all("""async links => {
+                  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                  const bad = [];
+                  for (const link of links) {
+                    const box = link.closest(".dir-item, .dir-shortcut");
+                    const button = box.querySelector(".dir-share").getBoundingClientRect();
+                    const preview = link.querySelector(".k-app-preview");
+                    const area = preview.getBoundingClientRect();
+                    const outside = [...preview.children].some(item => {
+                      const r = item.getBoundingClientRect();
+                      return r.width && (r.left < area.left - 1 || r.right > area.right + 1 ||
+                        r.top < area.top - 1 || r.bottom > area.bottom + 1);
+                    });
+                    const overlap = [...link.querySelectorAll("[id]")].some(item => {
+                      const r = item.getBoundingClientRect();
+                      return r.width && r.right > button.left + 1 && r.left < button.right - 1 &&
+                        r.top < button.bottom - 1 && r.bottom > button.top + 1;
+                    });
+                    if (outside || overlap || button.width < 36 || button.height < 36 ||
+                        link.scrollWidth > link.clientWidth + 1) bad.push(link.dataset.app);
+                  }
+                  if (document.documentElement.scrollWidth > innerWidth) bad.push("page");
+                  return bad;
+                }""")
+                assert not clipped, (mode, width, clipped)
+
+
+def test_product_directory_reopens_keyboard_and_copies_only_tool_address(page, server_url):
+    page.add_init_script("Object.defineProperty(navigator, 'clipboard', {value: undefined})")
+    page.goto(urljoin(server_url, "apps.html?hangul-font=none#write"))
+    link = page.locator("a[href='#ime-title']")
+    link.press("Enter")
+    entry = page.locator("#ime-keys")
+    entry.fill("gksrmf")
+    page.locator(".dir-keyboard > summary").click()
+    expect(entry).to_be_hidden()
+    link.press("Enter")
+    expect(entry).to_have_value("gksrmf")
+    expect(entry).to_be_in_viewport()
+    page.locator("[data-filter=share]").click()
+    page.locator("[data-app=title] + .dir-share").press("Enter")
+    manual = page.locator("#dir-status input")
+    expect(manual).to_have_value(urljoin(server_url, "title.html?hangul-font=none"))
+    assert manual.evaluate("el => el.readOnly && !el.selectionStart && el.selectionEnd === el.value.length")
+    page.keyboard.press("Tab")
+    expect(manual).to_have_count(0)
+    expect(entry).to_have_value("gksrmf")
+
+
+@pytest.mark.parametrize("destination", ["hand", "studio"])
+def test_product_ai_routes_only_use_reviewed_drawing(page, server_url, destination):
+    start(page, server_url)
+    sample(page)
+    page.locator("#hw-text").fill("원래 초안")
+    expect(page.locator("#hw-save-status")).to_contain_text("저장했어요")
+    with page.expect_popup() as opened:
+        page.locator('.tool-route a[href="./ai-font.html"]').click()
+    ai = opened.value
+    try:
+        expect(ai).to_have_url(urljoin(server_url, "ai-font.html"))
+        ai.locator("#cr-text").fill("함께 그린 글")
+        ai.locator("#ai-answer").fill("""
+            <svg data-jamo="ㅡ" stroke="#000" fill="none" viewBox="0 0 100 100">
+              <path d="M15 55L85 55"/></svg>
+            <svg data-jamo="ㅇ" stroke="#000" fill="none" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="35"/></svg>""")
+        ai.locator("#ai-review").click()
+        expect(ai.locator("#ai-review-grid svg")).to_have_count(2)
+        expect(ai.locator("#ai-cells button")).to_have_count(8)
+        ai.locator("#ai-use").click()
+        expect(ai.locator("#ai-cells button")).to_have_count(2)
+        ai.locator("#ai-stroke").fill("7")
+        ai.locator("#ai-" + destination).click()
+        if destination == "studio":
+            ai.wait_for_url("**/font-studio.html#draw")
+            studio = studio_content(ai)
+            studio.wait_for_function("() => FontStudio.draw.doc()?.cells['ㅡ']")
+            assert set(studio.evaluate("Object.keys(FontStudio.draw.doc().cells)")) == {"ㅡ", "ㅇ"}
+        else:
+            ai.wait_for_url("**/handwriting.html#from=*")
+            expect(ai.locator("#hw-separate")).to_be_visible()
+            expect(ai.locator("#hw-text")).to_have_value("함께 그린 글")
+            pen = ai.evaluate("KkuTools.receive().pen")
+            assert set(pen["cells"]) == {"ㅡ", "ㅇ"} and pen["stroke"] == 7
+            ai.locator("#hw-text").fill("전달받아 다듬는 글")
+    finally:
+        ai.close()
+    expect(page.locator("#hw-text")).to_have_value("원래 초안")
+    page.reload()
+    expect(page.locator("#hw-text")).to_have_value("원래 초안")
+
+
+@pytest.mark.parametrize("source", ["mix", "device-font"])
+def test_product_multiple_families_open_without_replacing_current_project(page, server_url, source):
+    page.goto(urljoin(server_url, source + ".html"))
+    field = page.locator("#cr-text" if source == "mix" else "#df-text")
+    field.fill("바다 위로")
+    with page.expect_popup() as opened:
+        page.locator(".tool-route a").click()
+    room = opened.value
+    try:
+        expect(room).to_have_url(urljoin(server_url, "lib/studio/font-mix.html"))
+        expect(room.locator("#total")).to_have_text("27")
+        assert room.locator("#words").input_value() != "바다 위로"
+        assert room.evaluate("window.opener === null")
+        preset = room.locator("#preset").input_value()
+        with room.expect_popup() as lookup:
+            room.locator("#reading-lab").click()
+        reading = lookup.value
+        try:
+            assert reading.url.split("#")[0] == urljoin(server_url, "lib/studio/reading.html")
+            expect(reading.locator("#preset")).to_have_value(preset)
+            expect(reading.locator("#size")).to_have_value("16")
+        finally:
+            reading.close()
+    finally:
+        room.close()
+    expect(field).to_have_value("바다 위로")

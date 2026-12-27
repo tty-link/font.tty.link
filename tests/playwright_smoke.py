@@ -14,10 +14,11 @@ from browser_launch import browser_flavor, launch_browser
 
 ROOT_DIR = Path(os.environ.get("FONT_KKU_SITE_DIST", str(Path(__file__).resolve().parents[1] / "dist"))).resolve()
 DEMO_FILE = ROOT_DIR / "index.html"
-TOOLS = ["handwriting", "device-font", "type", "memo", "sign", "text", "mix", "title", "ai-font", "font-file"]
+TOOLS = ["handwriting", "device-font", "mix", "type", "memo", "sign", "fonts", "title"]
+QUICK_TOOLS = ["ai-font", "font-file", "effects"]
 PUBLIC_NAV = [
     "about", "worlds", "fonts", "effects", "apps", "showcase",
-    "docs", "create", "remix", "terminal", "font-studio",
+    "docs", "api-studio", "terminal", "font-studio",
 ]
 
 
@@ -265,7 +266,7 @@ def assert_demo(page, label: str) -> None:
     )
     if [value.removeprefix("./") if value else value for value in ai] != [skill, skill]:
         raise AssertionError(f"{label}: the menu and <head> should link the AI guide {ai!r}")
-    for slug in ["index", *PUBLIC_NAV, *TOOLS]:
+    for slug in dict.fromkeys(["index", *PUBLIC_NAV, *TOOLS, *QUICK_TOOLS, "text", "create", "remix"]):
         source = (ROOT_DIR / f"{slug}.html").read_text(encoding="utf-8")
         if not re.search(r'data-demo-nav[^>]*>\s*<a[^>]+href=[\"\'](?:\./)?' + re.escape(skill) + r'[\"\'][^>]*data-demo-nav-ai', source) or not re.search(r'rel=\"alternate\" type=\"text/markdown\" href=\"(?:\./)?' + re.escape(skill) + r'\"', source):
             raise AssertionError(f"{label}: site/{slug}.html must carry the AI guide link without JS (static <nav> and <head>)")
@@ -529,15 +530,20 @@ def assert_public_pages(page, url: str, label: str) -> None:
     assert not page.locator('script[src$="/showcase-remix.js"], script[src$="/landing-ai-sets.js"], '
                             'script[src$="/remix.js"], script[src$="/create.js"]').count()
 
-    open_public("remix.html", "remix")
+    open_public("remix.html", "showcase")
     page.wait_for_function(REMIX_PREVIEW_READY_JS, timeout=20000)
-    open_public("create.html", "create")
+    open_public("create.html", "showcase")
     page.wait_for_selector("[data-builder-load]")
     open_public("apps.html", "apps")
     links = page.locator("#apps .k-app-card").evaluate_all(
         "cards => cards.map(a => [a.dataset.app, a.getAttribute('href')])"
     )
     assert links == [[slug, f"./{slug}.html"] for slug in TOOLS]
+    shortcuts = page.locator("#apps .dir-quick [data-app]").evaluate_all(
+        "links => links.map(a => [a.dataset.app, a.getAttribute('href')])"
+    )
+    assert shortcuts == [[slug, f"./{slug}.html"] for slug in QUICK_TOOLS]
+    assert page.locator(".dir-convert [data-app=text]").get_attribute("href") == "./text.html"
     open_public("terminal.html", "terminal")
     snippets = page.locator("#bot [data-bot-example]")
     assert snippets.count() == 3
@@ -1732,15 +1738,15 @@ def assert_effects_page(page, url: str, label: str) -> None:
 
 
 def assert_shared_demo_chrome(page, label: str, slug: str, next_slug: str) -> None:
-    """개발 도구 페이지: 공개 메뉴(5개)에는 없고, 개발 도구 머리말이 이전·다음으로 잇는다."""
+    """개발 문서 첫 실습은 메뉴에도 표시하고, 일곱 실습을 이전·다음으로 잇는다."""
     nav_links = page.locator(".demo-nav [data-demo-nav-link]")
     links = nav_links.evaluate_all("(nodes) => nodes.map((node) => node.dataset.demoNavLink)")
     if links != public_nav(page):
         raise AssertionError(f"{label}: shared demo nav should list the public pages {public_nav(page)!r}, got {links!r}")
 
     active = page.locator(".demo-nav [aria-current='page']")
-    if active.count() != 0:
-        raise AssertionError(f"{label}: a developer page must not mark a public menu item as current")
+    expected = ["api-studio"] if slug == "api-studio" else []
+    assert active.evaluate_all("links => links.map(a => a.dataset.demoNavLink)") == expected
 
     context = page.locator(f"[data-demo-context-page='{slug}']").first
     if context.count() != 1:
@@ -1785,7 +1791,7 @@ def assert_basic_page(page, url: str, label: str) -> None:
 def assert_gothic_context_page(page, url: str, label: str) -> None:
     context_url = url.replace("index.html", "shape-comparison.html")
     page.goto(context_url, wait_until="load")
-    assert_shared_demo_chrome(page, label, "shape-comparison", "api-studio")
+    assert_shared_demo_chrome(page, label, "shape-comparison", "sprite-demo")
     if page.locator("font-kku[font='gothic2']").count() != 0:
         raise AssertionError(f"{label}: gothic2 hosts should not appear in shape comparison page")
     display_host = page.locator("font-kku[font='gothic'][size='120']").first
@@ -1895,6 +1901,7 @@ def assert_api_studio(page, label: str) -> None:
 def assert_studio_presets(page, url: str, label: str) -> None:
     studio_url = url.replace("index.html", "api-studio.html")
     page.goto(studio_url, wait_until="load")
+    assert_shared_demo_chrome(page, label, "api-studio", "basic-text")
     page.wait_for_function(
         "() => document.querySelector('[data-api-output][data-fy-upgraded=\"true\"]') !== null"
     )
@@ -2138,7 +2145,7 @@ def assert_faces_page(page, url: str, label: str) -> None:
     조립한다(원형 8에서 ㅎ = ㆍ + ㅡ + ㅇ 그림, ㄹ = ㅡ·ㅣ 다섯 — 기본 조립식, 원소 3에서는 원소 그림만). 원소 재료는 기본 조립식을
     쓰지 않는다(ㄹ·ㅎ은 획 셋 그대로)."""
     page.goto(url.replace("index.html", "faces.html"), wait_until="load")
-    assert_shared_demo_chrome(page, label, "faces", "basic-text")
+    assert_shared_demo_chrome(page, label, "faces", "api-studio")
     page.wait_for_function(
         """() => [...document.querySelectorAll('[data-faces-rows] font-kku[data-faces-set]')].length > 0 &&
             [...document.querySelectorAll('[data-faces-rows] font-kku[data-faces-set]')].every((host) => host.dataset.fyFace === 'svg')""",

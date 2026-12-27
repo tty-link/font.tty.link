@@ -601,75 +601,7 @@
   font-size: 0.92rem;
 }
 
-/* ── 한글 도구의 전광판과 메모장 ───────────────────────────── */
-.k-apps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
-}
-
-.k-app-card {
-  display: grid;
-  align-content: start;
-  gap: 0.8rem;
-  min-inline-size: 0;
-  padding: 1.25rem;
-  border: 1.5px solid var(--k-ink);
-  border-radius: 4px;
-  background: var(--k-paper);
-  color: var(--k-ink);
-  text-decoration: none;
-  transition: transform 160ms var(--k-ease), box-shadow 160ms var(--k-ease);
-}
-
-.k-app-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--k-red);
-}
-
-.k-app-card h3 {
-  margin: 0;
-  font-size: 1.2rem;
-}
-
-.k-app-card p {
-  margin: 0;
-  color: var(--k-ink-2);
-  font-size: 0.93rem;
-}
-
-.k-app-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 6.5rem;
-  overflow: hidden;
-  border-radius: var(--k-radius-sm);
-}
-
-.k-app-preview--sign {
-  background: #0c0c10;
-}
-
-.k-app-preview--sign font-kku {
-  color: #ff3b30;
-  --fy-sprite-filter: url(#k-app-led) drop-shadow(0 0 3px #ff3b30);
-}
-
-.k-app-preview--memo {
-  justify-content: flex-start;
-  padding-inline: 1rem;
-  border: 1px solid var(--k-line);
-  /* 줄 간격 52px을 17px 내려 깐다 — 줄이 16·68px에 와서 가운데 놓인 '오늘 할 일'(잉크 약 25–65px)이 68px 줄 위에 앉는다.
-   * 36px 간격은 어디에 두어도 30px 글자의 잉크(약 40px)를 가로질렀다 */
-  background: #fffdf6 linear-gradient(transparent calc(100% - 1px), rgba(31, 79, 209, 0.14) calc(100% - 1px)) 0 17px / 100% 52px;
-}
-
 @media (max-width: 720px) {
-  .k-apps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   /* 좁은 화면: 키 폭은 그대로, 키를 길게 해 누를 자리를 키운다 */
   .kk-keys {
     --kk-key-size: clamp(13px, 4.6vw, 24px);
@@ -692,9 +624,5 @@
 @media (prefers-reduced-motion: reduce) {
   .kk-editor.is-focused .kk-caret {
     animation: none;
-  }
-
-  .k-app-card {
-    transition: none;
   }
 }

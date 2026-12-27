@@ -697,7 +697,7 @@ document.querySelector("h2.font-kku").dataset.size = "48";</code></pre>
           <li>표시 문자가 호환 낱자 ㅁ이어도 <code>data-jamo</code>는 원래 받침인 <strong>U+11B7</strong>입니다. 예문을 ‘미리 온 봄’으로 바꿔 보세요. 마지막 글자의 받침에만 규칙이 남습니다.</li>
           <li>브라우저에서 표시할 자모의 실제 크기를 재고 배치합니다. 이 예제는 세 줄 모두 공통 맞춤을 사용합니다. 기기 글꼴을 요청한 제목은 웹에서 쓰고, TTF·WOFF는 <a href="#make-font-file">파일로 만들 수 있는 재료</a>로 시작하세요.</li>
         </ul>
-        <p><a href="./device-font.html">기존 글꼴로 제목 만들기 →</a>　<a href="./fonts.html#device-compare">서체와 배치 비교 →</a></p>
+        <p><a href="./device-font.html">내 기기 글꼴로 만들기 →</a>　<a href="./fonts.html#device-compare">서체와 배치 비교 →</a></p>
 
         <h3 id="fonts-tips">고를 때</h3>
         <ul>
@@ -1647,7 +1647,7 @@ render_html("광화문", composition="syllable")  # 짓는 방식 — 고르지 
         </ul>
 
         <h3 id="ai-files">AI에게 글꼴 파일까지 부탁할 때</h3>
-        <p>브라우저를 조작하고 파일을 받을 수 있는 AI에게 <a href="./font-studio.html#draw">내 글꼴 만들기</a> 주소와 원하는 문장을 줍니다. 받은 결과는 세 가지로 나눠 확인하세요.</p>
+        <p>브라우저를 조작하고 파일을 받을 수 있는 AI에게 <a href="./font-studio.html#draw">작업실에서 그리기</a> 주소와 원하는 문장을 줍니다. 받은 결과는 세 가지로 나눠 확인하세요.</p>
         <div class="k-code k-code--wrap">
           <div class="k-code-bar"><span>작업실을 쓰는 AI에게 줄 요청</span><button type="button" data-copy="#c-prompt-files">복사</button></div>
           <pre id="c-prompt-files"><code>https://font.tty.link/llms.txt 의 작업실 안내를 읽고
@@ -1739,7 +1739,13 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
         </ul>
 
         <h3 id="make-studio">글꼴 작업실</h3>
-        <p><strong>한 칸만 고쳐서 시작하세요.</strong> 폰꾸 소개 메뉴에서 <a href="./font-studio.html#draw">내 글꼴 만들기</a>를 열고 미리보기 문장에 ‘마음과 값’을 적습니다. ‘ㅁ 예문’ 단추가 보이면 한 번에 문장과 ㅁ 칸을 고를 수도 있습니다. ㅁ을 직접 그리거나 ‘SVG 가져오기’에 <a href="#c-studio-cell">ㅁ 예제</a>를 붙이세요. ‘칸마다 나눠 가져오기’에서 바뀔 칸을 살펴보고 ‘1칸 넣기’를 누릅니다. ‘마’의 첫소리와 ‘음’의 받침을 함께 확인합니다.</p>
+        <p>처음 두 칸은 <a href="./handwriting.html">손글씨로 만들기</a>에서 그립니다. <a href="./ai-font.html">AI로 밑그림 가져오기</a>에서는 답으로 받은 자모를 검토해 원하는 칸을 손글씨나 작업실에서 이어 그릴 수 있습니다. <a href="./font-file.html">글꼴 파일 받기</a>는 손글씨와 그림 섞기 원본, 지원하는 기본 글꼴을 엽니다. 작업실에서 저장한 묶음은 작업실에서 여세요.</p>
+        <ul>
+          <li><a href="./device-font.html">내 기기 글꼴로 만들기</a>는 한 서체를 다시 배치합니다. <a href="./mix.html">그림 글꼴 섞기</a>는 자모나 음절에 서로 다른 그림을 씁니다. 음절별 조합과 기기 서체는 웹에서 사용합니다.</li>
+          <li><a href="./lib/studio/font-mix.html">자모 조합실</a>에서는 여러 서체를 규칙으로 섞습니다. <a href="./lib/studio/reading.html">가독성 검수실</a>에서 작은 글씨를 읽어 보세요. 글꼴과 정답을 가리고 읽는 시험은 견본 비교와 별개입니다.</li>
+          <li><a href="./lib/studio/mixed-example.html">역할별 원천 섞기 예제</a>에서는 서체·직접 그린 자모·기본 획을 섞고 어떤 재료가 쓰였는지 확인합니다.</li>
+        </ul>
+        <p><strong>한 칸만 고쳐서 시작하세요.</strong> <a href="./font-studio.html#draw">글꼴 작업실의 그리기</a>를 열고 미리보기 문장에 ‘마음과 값’을 적습니다. ‘ㅁ 예문’ 단추가 보이면 한 번에 문장과 ㅁ 칸을 고를 수도 있습니다. ㅁ을 직접 그리거나 ‘SVG 가져오기’에 <a href="#c-studio-cell">ㅁ 예제</a>를 붙이세요. ‘칸마다 나눠 가져오기’에서 바뀔 칸을 살펴보고 ‘1칸 넣기’를 누릅니다. ‘마’의 첫소리와 ‘음’의 받침을 함께 확인합니다.</p>
         <p>그림은 글자 속 자모의 자리에 맞게 늘어납니다. ‘글자 속 높이’가 있는 작업실에서 ㅇ을 납작하게 만들려면 ㅇ을 고르고 높이를 60%로 줄여 보세요.</p>
         <p>그리기 제목 옆이나 머리 막대의 ‘내보내기’ 메뉴에서 ‘내 글꼴 가져가기’를 열면 글꼴 이름을 정하고 원하는 결과를 받을 수 있습니다. 이 항목이 없으면 ‘내보내기’에서 아래의 기존 메뉴를 사용하세요.</p>
         <ul>
@@ -2833,16 +2839,16 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
         <p class="d-kicker">더 보기</p>
         <h2 class="font-kku k-h2" data-size="clamp(28px, 3.4vw, 38px)">개발 도구</h2>
         <p>
-          짜임과 그리기를 검증하고 실험하는 페이지입니다. 공개 메뉴에는 없고, 브라우저 회귀 검사가 이 페이지들을 씁니다. 화면이
-          거칠 수 있지만 런타임의 실제 동작을 가장 자세히 볼 수 있습니다.
+          <a href="./api-studio.html">API 놀이터</a>에서 한 문장을 바꿔 보세요. 화면에 그린 글자와 두 줄 문자, 자모로 나눈 구조를 비교할 수 있습니다.
+          아래 실습에서 줄바꿈과 재료를 바꿔 보고, 두 줄 문자를 복사하거나 파일로 받으려면 <a href="./terminal.html">터미널 배너와 봇</a>을 여세요.
         </p>
         <ul class="d-cards" data-dev-tools>
+          <li><a class="d-card" href="./api-studio.html"><strong>API 놀이터</strong><span>한 문장을 화면·평문·JSON으로 비교하기</span><small>api-studio.html</small></a></li>
           <li><a class="d-card" href="./basic-text.html"><strong>기본 글</strong><span>sebul·gothic을 같은 문장·혼합 콘텐츠·구조 스트레스 문장으로 비교</span><small>basic-text.html</small></a></li>
           <li><a class="d-card" href="./layout-modes.html"><strong>줄바꿈</strong><span>글자·낱말·줄 단위 줄바꿈과 포스터형 대형 배치</span><small>layout-modes.html</small></a></li>
           <li><a class="d-card" href="./shape-comparison.html"><strong>짜임 비교</strong><span>네모꼴·탈네모꼴 기준으로 짜임과 문제 글자를 점검</span><small>shape-comparison.html</small></a></li>
-          <li><a class="d-card" href="./api-studio.html"><strong>놀이터</strong><span>render·renderText·createTextModel을 조작하며 DOM·평문·구조 모델을 나란히 확인</span><small>api-studio.html</small></a></li>
           <li><a class="d-card" href="./sprite-demo.html"><strong>그림 자소 보기</strong><span>자소판에서 자소를 잘라 조합하는 계약과 작은 크기 비교</span><small>sprite-demo.html</small></a></li>
-          <li><a class="d-card" href="./animation-catalog.html"><strong>움직임</strong><span>글자·자소 단위 움직임 훅과 씨앗값 변주</span><small>animation-catalog.html</small></a></li>
+          <li><a class="d-card" href="./animation-catalog.html"><strong>움직임 훅</strong><span>글자·자소 단위 움직임 훅과 씨앗값 변주</span><small>animation-catalog.html</small></a></li>
           <li><a class="d-card" href="./faces.html"><strong>재료와 그릴 범위</strong><span>글꼴 모양(세벌식·직결식·네모꼴), 재료(원소 획·기기 글꼴·그림 세트), 그릴 범위, 자모마다 고른 그림</span><small>faces.html</small></a></li>
         </ul>
         <p class="k-note">

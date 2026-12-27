@@ -362,7 +362,7 @@
     const prompt = "기기의 자모로 만듭니다. 다른 기기에서는 획 모양이 달라질 수 있어요.";
     const letters = window.DeviceLetters;
     if (!letters) {
-      note.textContent = "기존 글꼴로 만들기를 열어 내 문장으로 바꿔 보세요.";
+      note.textContent = "‘내 기기 글꼴로 만들기’에서 문장을 바꿔 보세요.";
       input.closest("label").hidden = true;
       return;
     }

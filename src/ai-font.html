@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href="https://font.tty.link/ai-font.html" />
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
-    <title>AI와 글꼴 만들기 — 폰꾸 font-kku</title>
-    <meta name="description" content="좋아하는 글씨를 말로 설명하고, AI가 그려 준 자모로 내 글꼴을 만드세요." />
+    <title>AI로 밑그림 가져오기 — 폰꾸 font-kku</title>
+    <meta name="description" content="요청문을 직접 AI에 건네고 받은 그림을 확인하세요. 손글씨로 다듬거나 작업실에서 이어 그릴 수 있어요." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="AI와 글꼴 만들기 — 폰꾸 font-kku" />
-    <meta property="og:description" content="좋아하는 글씨를 말로 설명하고, AI가 그려 준 자모로 내 글꼴을 만드세요." />
+    <meta property="og:title" content="AI로 밑그림 가져오기 — 폰꾸 font-kku" />
+    <meta property="og:description" content="요청문을 직접 AI에 건네고 받은 그림을 확인하세요. 손글씨로 다듬거나 작업실에서 이어 그릴 수 있어요." />
     <meta property="og:image" content="tool-covers/ai-font.png" />
     <meta property="og:image:alt" content="나만의 글꼴을 만드는 AI 요청문과 자모 편집 도구." />
     <meta property="og:image:width" content="1200" />
@@ -35,8 +35,8 @@
       <header class="cr-head">
         <div>
           <a class="cr-back" href="./apps.html">← 도구 모음</a>
-          <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">AI와 글꼴 만들기</h1>
-          <p>좋아하는 글씨를 말로 설명하고, AI가 그려 준 자모로 내 글꼴을 만드세요.</p>
+          <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">AI로 밑그림 가져오기</h1>
+          <p>요청문을 직접 AI에 건네고 받은 그림을 확인하세요. 손글씨로 다듬거나 작업실에서 이어 그릴 수 있어요.</p>
         </div>
         <button type="button" id="cr-open-share" aria-controls="cr-share">링크 공유 ↗</button>
       </header>
@@ -67,6 +67,7 @@
               <div class="cr-actions">
                 <button type="button" id="ai-file" class="cr-solid">글꼴 파일 받기 →</button>
                 <button type="button" id="ai-hand">손글씨로 다듬기 →</button>
+                <button type="button" id="ai-studio">글꼴 작업실로 →</button>
               </div>
             </div>
             <details class="cr-source">
@@ -75,7 +76,6 @@
               <div class="cr-actions">
                 <button type="button" id="ai-original">원본 JSON ↓</button>
                 <button type="button" id="ai-edited">편집본 JSON ↓</button>
-                <button type="button" id="ai-studio">글꼴 작업실로 →</button>
               </div>
             </details>
           </div>

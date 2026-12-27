@@ -16,3 +16,10 @@ body { background-color: var(--tool-paper); color: var(--tool-ink); }
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 입력값을 옮기지 않고 새로 시작하는 경로는 작업 중인 탭을 그대로 둔다. */
+main header p.tool-route {
+  margin-block-start: .45rem; font-size: .93rem; color: var(--tool-muted); line-height: 1.55;
+}
+main header .tool-route a { font-weight: 650; color: var(--tool-green); text-underline-offset: .18em; }
+.tool-new { font-size: .88em; white-space: nowrap; }

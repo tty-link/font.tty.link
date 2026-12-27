@@ -9,13 +9,32 @@
     <link rel="stylesheet" href="./demo.css" />
     <style>
       .demo-shell { height: 100vh; height: 100dvh; padding-block-end: 0; display: flex; flex-direction: column; }
-      .demo-topbar { flex-shrink: 0; }
+      .demo-topbar { flex-shrink: 0; margin-bottom: 0; }
+      .studio-routes {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+        gap: 0 clamp(.85rem, 2.5vw, 2rem); padding-block: .15rem;
+        font-size: .88rem; font-weight: 600; line-height: 1.35; color: #405e50;
+      }
+      .studio-routes small { margin-right: auto; font-size: .84rem; }
+      .studio-routes a {
+        display: inline-block; padding-block: .7rem; min-height: 40px;
+        color: inherit; text-decoration: none;
+      }
+      .studio-routes a:hover { text-decoration: underline; text-underline-offset: .24em; }
+      .studio-routes a:focus-visible { outline: 3px solid #245ec3; }
+      @media (max-width: 50em) {
+        .studio-routes { gap: 0 .6rem; justify-content: space-between; }
+        .studio-routes small, .studio-routes span { display: none; }
+      }
+      @media (max-width: 25em) {
+        .studio-routes { gap: .2rem; font-size: .8rem; letter-spacing: -.03em; }
+      }
       .demo-shell > main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       .studio-host { flex: 1; width: 100%; min-height: 0; }
       .studio-host iframe { display: block; width: 100%; min-height: 0 !important; border: 0; }
       .studio-load-status { padding: 12px 0; }
       @media (max-width: 720px) {
-        .demo-topbar { padding-block: 0.4rem; margin-bottom: 0.5rem; }
+        .demo-topbar { padding-block: 0.4rem; }
       }
     </style>
   </head>
@@ -25,6 +44,13 @@
         <a class="demo-brand" href="./index.html"><span class="demo-badge">꾸</span><span class="demo-brand-text"><strong>폰꾸</strong><span>font-kku</span></span></a>
         <nav class="demo-nav" aria-label="사이트" data-demo-nav><a href="./lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서</a></nav>
       </header>
+      <nav class="studio-routes" aria-label="작업실 관련 도구">
+        <small>지금 작업을 열어 둔 채 새 탭에서 시작해요 ↗</small>
+        <a href="./ai-font.html" target="_blank" rel="noopener" aria-label="AI 밑그림 가져오기 (새 탭)">AI 밑그림<span> 가져오기</span></a>
+        <a href="./lib/studio/font-mix.html" target="_blank" rel="noopener" aria-label="여러 서체 조합, 자모 조합실 (새 탭)"><span>여러 </span>서체 조합</a>
+        <a href="./lib/studio/reading.html" target="_blank" rel="noopener" aria-label="작은 글씨 읽기 시험, 가독성 검수실 (새 탭)"><span>작은 글씨 </span>읽기 시험</a>
+        <a href="./lib/studio/mixed-example.html" target="_blank" rel="noopener" aria-label="실험, 역할별 원천 섞기 예제 (새 탭)"><span>실험 · 역할별 원천 </span>섞기 예제</a>
+      </nav>
       <main>
         <div class="studio-load-status" data-studio-load-status role="status">글꼴 작업실을 여는 중입니다.</div>
         <div class="studio-host" data-studio-host></div>

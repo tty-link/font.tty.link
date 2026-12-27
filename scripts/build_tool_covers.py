@@ -9,24 +9,21 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/tool-covers"
 CSS = """
 body {margin:0; padding:0; width:1200px; height:630px; background:#faf8f2; overflow:hidden}
-.k-header, footer, #apps > :not(.k-apps, svg), .dir-share, .dir-studio, .dir-item h2, .dir-item p {display:none !important}
+.k-header, footer, #apps > :not(#covers, svg) {display:none !important}
 .k-brand {position:absolute; top:57px; left:64px; scale:1.55; transform-origin:left top}
 #apps {margin:0; padding:0; max-width:none}
-#apps .k-apps {position:absolute; inset:0 0 0 auto; margin:0; padding:0; display:grid; gap:0; width:600px;
-  grid-template: 100% / 100%; align-items:stretch}
-#apps .k-app-card {display:block; height:100%; background:none; margin:0; padding:0; border:none; box-shadow:none; transform:none}
-#apps .k-app-preview {height:100%; aspect-ratio:auto; border:none; border-radius:0}
-#apps .dir-ai-font {align-items:center}
-#apps .dir-ai-font > span {margin-top:30%}
-#apps .dir-ai-font i {margin-bottom:28%}
-#apps .dir-sign {background-size:9px 9px}
-#apps .dir-type {gap:3.3cqw}
-#apps .dir-type kbd {font-size:6cqw}
-body.all #apps .k-apps {grid-template:repeat(5,minmax(0,1fr)) / repeat(2,minmax(0,1fr))}
-body.all #apps .dir-ai-font > span {margin-top:8%}
-body.all #apps .dir-ai-font i {margin-bottom:7%}
-body.all #apps .dir-sign {background-size:5px 5px}
-article[hidden] {display:none !important}
+#covers {position:absolute; inset:0 0 0 auto; display:grid; width:600px; grid-template:100% / 100%}
+#covers .dir-item {display:block; min-height:0; padding:0; border:none; border-radius:0}
+#covers .k-app-preview {height:100%; min-height:0; border:none; border-radius:0}
+#covers .dir-ai-font > span {margin-top:30%}
+#covers .dir-ai-font i {margin-bottom:28%}
+#covers .dir-sign {background-size:9px 9px}
+#covers .dir-type kbd {font-size:7cqw}
+body.all #covers {grid-template:repeat(4,minmax(0,1fr)) / repeat(2,minmax(0,1fr))}
+body.all #covers .dir-sign {background-size:5px 5px}
+body.all #covers .dir-slip {width:68%; font-size:15cqw}
+body.all #covers .dir-cells {width:76%}
+#covers [hidden] {display:none !important}
 .copy {position:absolute; left:64px; top:125px; width:490px; height:380px; display:flex;
   flex-direction:column; justify-content:center; gap:25px; word-break:keep-all; text-wrap:balance; color:#1a2b24}
 .copy h1 {font:800 83px/1.1 var(--k-sans); letter-spacing:-.065em; margin:0}
@@ -43,23 +40,37 @@ PREPARE = """() => {
   web.className = "web";
   web.textContent = 'font.tty.link';
   document.body.append(box, web);
-  return Array.from(document.querySelectorAll('.dir-item [data-app]'), el=>el.dataset.app);
+  // Move the rendered illustrations only. The live directory has three groups,
+  // quick links and a converter. Only the eight primary cards go on its cover.
+  const covers = document.createElement("div");
+  covers.id = "covers";
+  document.getElementById("apps").append(covers);
+  return Array.from(document.querySelectorAll("#apps [data-app]"), link => {
+    const tile = document.createElement("div");
+    tile.className = "dir-item";
+    tile.dataset.id = link.dataset.app;
+    tile.toggleAttribute("data-primary", link.classList.contains("k-app-card"));
+    tile.append(link.querySelector(".k-app-preview"));
+    covers.append(tile);
+    return link.dataset.app;
+  });
 }"""
 RENDER = """async id => {
   const directory = id === 'apps';
   document.body.classList.toggle('all', directory);
-  for(const el of document.querySelectorAll('.dir-item')) {
-    el.hidden = !(directory || el.querySelector('[data-app]').dataset.app === id);
+  for (const el of document.querySelectorAll("#covers > div")) {
+    el.hidden = directory ? !el.hasAttribute("data-primary") : el.dataset.id !== id;
   }
   const text = part => document.getElementById(part + '-' + id).textContent;
   document.querySelector('.copy h1').textContent = directory ? '폰꾸 도구 모음' : text("open");
   document.querySelector('.copy p').textContent = directory
-    ? '나만의 한글 글꼴을 만들고, 글을 쓰고, 마음을 나눠요.' : text("info");
+    ? '한글 글꼴을 만들고, 글을 쓰고, 내 문장을 꾸며요.' : text("info");
   await document.fonts.ready;
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const box=document.querySelector('.copy');
+  const previews = document.querySelectorAll("#covers > div:not([hidden]) .k-app-preview");
   if (box.scrollHeight > box.clientHeight || box.scrollWidth > box.clientWidth ||
-      !document.querySelector('.dir-item:not([hidden]) .k-app-preview')?.offsetHeight) {
+      previews.length !== (directory ? 8 : 1) || [...previews].some(p => !p.offsetHeight)) {
     throw Error("Preview does not fit: " + id);
   }
 }"""

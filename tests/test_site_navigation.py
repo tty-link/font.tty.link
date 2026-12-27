@@ -42,9 +42,10 @@ def test_navigation_destinations_and_keyboard(page, server_url):
     click_nav(page, "showcase")
     expect(page).to_have_url(urljoin(server_url, "showcase.html"))
     expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "showcase")
-    click_nav(page, "create")
+    click_nav(page, "api-studio")
     expect(nav.locator("[data-nav-group=read]")).to_have_attribute("data-current", "")
-    expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "create")
+    expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "api-studio")
+    expect(page.locator("[data-demo-context-next]")).to_have_attribute("href", "./basic-text.html")
 
 
 @pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
@@ -130,7 +131,8 @@ def test_old_gallery_bookmarks_keep_the_query_and_back_button(page, server_url, 
     page.goto(start)
     page.goto(urljoin(server_url, f"showcase.html?from=bookmark#{anchor}"), wait_until="commit")
     expect(page).to_have_url(re.compile(rf"/{destination}\.html\?from=bookmark(?:#.*)?$"))
-    expect(page.locator("[data-demo-nav] [aria-current=page]")).to_have_attribute("data-demo-nav-link", destination)
+    current = "showcase" if destination in ("create", "remix") else destination
+    expect(page.locator("[data-demo-nav] [aria-current=page]")).to_have_attribute("data-demo-nav-link", current)
     if anchor == "like-prompt":
         expect(page.locator("#like-prompt")).to_be_in_viewport()
     page.go_back()
@@ -138,7 +140,7 @@ def test_old_gallery_bookmarks_keep_the_query_and_back_button(page, server_url, 
 
 
 @pytest.mark.parametrize("width", [360, 1280])
-def test_navigation_draw_opens_the_studio_editor(page, server_url, width):
+def test_navigation_draw_and_related_tools_keep_the_studio_editor(page, server_url, width):
     page.set_viewport_size({"width": width, "height": 800})
     page.goto(server_url + "#world=factory")
     nav = page.locator("[data-demo-nav]")
@@ -146,17 +148,45 @@ def test_navigation_draw_opens_the_studio_editor(page, server_url, width):
         nav.locator(".nav-toggle").click()
     else:
         nav.locator("[data-nav-group=intro] button").press("Enter")
-        for target in ("about", "worlds", "fonts"):
+        for target in ("about", "worlds", "fonts", "effects"):
             page.keyboard.press("Tab")
             expect(nav.locator(f"[data-demo-nav-link={target}]")).to_be_focused()
-        page.keyboard.press("Tab")
-        expect(nav.locator("[data-demo-nav-draw]")).to_be_focused()
-    draw = nav.get_by_role("link", name=re.compile("^내 글꼴 만들기"))
+    expect(nav.locator("a[href$='#draw'], a[href$='create.html'], a[href$='remix.html']")).to_have_count(0)
+    page.keyboard.press("Escape")
+    click_nav(page, "apps")
+    page.locator("[data-filter=make]").press("Enter")
+    draw = page.locator(".dir-studio")
     expect(draw).to_have_attribute("href", "./font-studio.html#draw")
     draw.press("Enter")
     expect(page).to_have_url(urljoin(server_url, "font-studio.html#draw"))
     expect(page.frame_locator("[data-studio-host] iframe").locator("[data-draw-canvas]")).to_be_visible()
     expect(nav.locator("[aria-current=page]")).to_have_attribute("data-demo-nav-link", "font-studio")
     # 이미 연 편집기가 사라지지 않게 그 안의 바로 가기는 새 탭을 쓴다.
-    expect(nav.locator("[data-demo-nav-draw]")).to_have_attribute("target", "_blank")
-    expect(nav.locator("[data-demo-nav-draw]")).to_have_attribute("rel", "noopener")
+    related = page.locator(".studio-routes a")
+    assert related.evaluate_all("links => links.map(a => a.getAttribute('href'))") == [
+        "./ai-font.html", "./lib/studio/font-mix.html", "./lib/studio/reading.html", "./lib/studio/mixed-example.html"
+    ]
+    for link in related.all():
+        expect(link).to_be_visible()
+        expect(link).to_have_attribute("target", "_blank")
+        expect(link).to_have_attribute("rel", "noopener")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_studio_opens_role_example_and_preserves_drawing_page(page, server_url):
+    page.goto(urljoin(server_url, "font-studio.html#draw"))
+    canvas = page.frame_locator("[data-studio-host] iframe").locator("[data-draw-canvas]")
+    expect(canvas).to_be_visible()
+    with page.expect_popup() as opening:
+        page.locator('.studio-routes a[href$="/mixed-example.html"]').click()
+    example = opening.value
+    try:
+        expect(example).to_have_url(urljoin(server_url, "lib/studio/mixed-example.html"))
+        example.locator("[data-example-text]").fill("봉선화 밭")
+        example.locator("[data-example-toggle-eo]").click()
+        example.locator("[data-example-roundtrip]").click()
+        expect(example.locator("[data-example-roundtrip-status]")).to_have_attribute("data-roundtrip-ok", "true")
+    finally:
+        example.close()
+    expect(canvas).to_be_visible()
+    expect(page).to_have_url(urljoin(server_url, "font-studio.html#draw"))

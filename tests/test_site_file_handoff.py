@@ -97,10 +97,10 @@ def test_file_handoff_skips_presets_and_partial_examples(page, server_url):
 def test_file_handoff_directory_distinguishes_handwriting_and_drawing(page, server_url):
     page.set_viewport_size({"width": 320, "height": 720})
     page.goto(urljoin(server_url, "apps.html#make"))
-    expect(page.locator("[data-app]")).to_have_count(10)
+    expect(page.locator(".dir-item [data-app]")).to_have_count(8)
     card = page.locator(".dir-item:has([data-app=handwriting])")
     expect(card.locator("[data-app]")).to_have_attribute("href", "./handwriting.html")
-    studio = card.locator(".dir-studio")
+    studio = page.locator("[data-category=make] .dir-studio")
     expect(studio).to_be_visible()
     expect(studio).to_have_attribute("href", "./font-studio.html#draw")
     page.click("[data-filter=write]")
