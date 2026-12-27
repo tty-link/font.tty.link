@@ -170,32 +170,53 @@
       }
       reading.clear();
     }
-    function finish() {
+    const idle = Boolean(window.requestIdleCallback && window.cancelIdleCallback);
+    let timer = 0;
+    function cancel() {
       if (frame) cancelAnimationFrame(frame);
-      frame = 0;
+      if (timer) {
+        if (idle) window.cancelIdleCallback(timer);
+        else clearTimeout(timer);
+      }
+      frame = timer = 0;
+    }
+    function finish() {
+      cancel();
       pending.forEach(paint);
       restoreReading();
     }
-    function step() {
+    function schedule() {
       frame = 0;
-      // 화면 밖도 한 줄 이상 진행한다. 13ms가 지나면 나머지를 다음 프레임으로 넘긴다.
-      const end = performance.now() + 13;
-      visible.forEach(paint);
+      timer = idle ? window.requestIdleCallback(batch, { timeout: 32 }) : setTimeout(batch, 0);
+    }
+    function batch() {
+      timer = 0;
+      // 줄 수와 작업 시간을 함께 제한한다. 한 줄이 오래 걸려도 다음 차례로 넘어간다.
+      const end = performance.now() + 20;
       let count = 0;
       for (const host of pending) {
         paint(host);
-        if (++count >= 4 || performance.now() >= end) break;
+        if (++count >= 7 || performance.now() >= end) break;
       }
-      if (pending.size) frame = requestAnimationFrame(step);
+      if (pending.size) schedule();
       else restoreReading();
     }
+    function step() {
+      frame = 0;
+      visible.forEach(paint);
+      // 유휴 시간 알림이 없으면 보이는 문장이 먼저 화면에 나간 뒤에 나머지를 시작한다.
+      if (!pending.size) restoreReading();
+      else if (idle) schedule();
+      else frame = requestAnimationFrame(schedule);
+    }
     function queue(changedText) {
+      cancel();
       for (const host of hosts) {
         pending.add(host);
         if (changedText && window.IntersectionObserver) announce(host);
       }
       if (!window.IntersectionObserver) finish();
-      else if (!frame) frame = requestAnimationFrame(step);
+      else frame = requestAnimationFrame(step);
     }
     if (window.IntersectionObserver) {
       const observer = new IntersectionObserver(entries => {

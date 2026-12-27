@@ -2,6 +2,12 @@
  * 자소판 표시, "내 글꼴 만들기" 카드. site.css의 토큰(--k-*)과 부품(.k-stage, .k-chips, .k-btn)을 쓴다.
  * 견본(<font-kku>)을 품은 자리의 규칙은 자식 결합자(>)로만 쓴다 — 자손 선택자는 런타임 안쪽 span까지 잡는다. */
 
+/* 한 줄을 고칠 때 주변 줄까지 다시 배치하는 비용을 줄인다.
+ * 화면에만 적용해 인쇄할 때는 긴 줄이 쪽 경계를 넘나들 수 있게 한다. */
+@media screen {
+  .k-fontrow { contain: layout style; }
+}
+
 /* 뒤쪽 글씨를 그리는 동안에만 낭독할 새 원문. 복사 범위에는 들어가지 않는다. */
 .fl-pending-source {
   position: absolute;

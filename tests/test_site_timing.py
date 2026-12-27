@@ -312,3 +312,36 @@ def test_web_samples_stay_inside_the_preview_after_resize(engine_page, server_ur
               });
             }""")
             assert min(gaps) >= 0, (path, width, gaps)
+
+
+def test_tester_replaces_a_partial_update_before_print(engine_page, server_url):
+    """맨 아래에서 문장을 바꾼 직후 다시 썼을 때 이전 입력이 뒤늦게 끼어들지 않는다."""
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html"))
+    page.locator(".k-fontrow-stage").last.scroll_into_view_if_needed()
+    result = page.evaluate("""async () => {
+      const tick = () => new Promise(requestAnimationFrame);
+      await tick(); await tick();
+      const field = document.querySelector("[data-tester] [name=text]");
+      const hosts = [...document.querySelectorAll(".k-fontrow-stage font-kku")];
+      const enter = value => {
+        field.value = value;
+        field.dispatchEvent(new Event("input", {bubbles:true}));
+      };
+      enter("바다 곁");
+      await tick();
+      const partial = hosts.at(-1).dataset.source === field.value &&
+        hosts.some(h => h.dataset.source !== field.value);
+      enter("산길 끝");
+      const reading = [...document.querySelectorAll(".fl-pending-source")];
+      const latest = reading.length === hosts.length && reading.every(node => node.textContent === field.value);
+      await tick();
+      const before = hosts.at(-1).dataset.source === field.value;
+      window.dispatchEvent(new Event("beforeprint"));
+      const complete = () => hosts.every(h => h.dataset.source === field.value && !h.hasAttribute("aria-hidden"))
+        && !document.querySelector(".fl-pending-source");
+      const printed = complete();
+      await tick(); await tick();
+      return {partial, latest, before, printed, after:complete()};
+    }""")
+    assert all(result.values()), result
