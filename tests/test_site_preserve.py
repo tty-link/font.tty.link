@@ -478,3 +478,48 @@ def test_poster_and_attendance_controls(engine_page, server_url):
     expect(page.locator("[data-stamped]")).to_have_count(0)
     assert days.all_text_contents() == labels
     expect(button).to_be_focused()
+
+
+def test_invitation_copies_the_edited_text_and_keeps_a_manual_selection(engine_page, server_url):
+    page = engine_page
+    page.add_init_script("""{
+      window.copies = [];
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => {
+        if (window.delay) return new Promise((_, reject) => window.rejectCopy = reject);
+        if (window.denied) throw new Error();
+        window.copies.push(text);
+      }}});
+      document.execCommand = () => false;
+    }""")
+    page.goto(urljoin(server_url, "examples/wedding-invitation.html"))
+    address = "비눗방울길 3층 꽃무늬홀"
+    set_text = "(el, text) => { el.textContent = text; }"
+    page.locator("[data-address]").evaluate(set_text, address)
+    copy = page.get_by_role("button", name="주소 복사")
+    copy.press("Enter")
+    rows = page.locator(".account")
+    expect(rows).to_have_count(4)
+    expected = [address]
+    for i, row in enumerate(rows.all(), 1):
+        row.locator("[data-account]").evaluate(set_text, "예시 계좌")
+        row.locator("[data-holder]").evaluate(set_text, f"햇살 {i}")
+        row.locator("button").click()
+        expected.append(f"예시 계좌 햇살 {i}")
+    assert page.evaluate("window.copies") == expected
+
+    # 먼저 누른 주소 복사가 늦게 거절돼도 뒤에 고른 줄을 바꾸지 않는다.
+    page.evaluate("window.delay = true")
+    copy.click()
+    page.evaluate("window.delay = false; window.denied = true")
+    rows.last.locator("button").press("Enter")
+    manual = page.locator("[data-copy-manual]")
+    expect(manual).to_have_value(expected[-1])
+    page.evaluate("window.rejectCopy()")
+    expect(manual).to_have_count(1)
+    expect(manual).to_be_focused()
+    selected = "el => el.value.slice(el.selectionStart, el.selectionEnd)"
+    assert manual.evaluate(selected) == expected[-1]
+    fits(page)
+    copy.click()
+    assert manual.evaluate(selected) == address
+    fits(page)
