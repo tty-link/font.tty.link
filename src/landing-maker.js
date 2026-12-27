@@ -766,7 +766,7 @@
   }
 
   function sendDrawing(cells, width, text) {
-    return site.sendDrawing(cells, width, text);
+    return site.sendDrawing(cells, width, text, undefined, state.cap);
   }
 
   function handoffToStudio(event) {

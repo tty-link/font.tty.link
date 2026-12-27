@@ -2,6 +2,7 @@
 
 import json
 import unicodedata
+from urllib.parse import urljoin
 
 import pytest
 from playwright.sync_api import expect
@@ -9,6 +10,35 @@ from playwright.sync_api import expect
 from playwright_smoke import ROOT_DIR, studio_content
 from test_site_font_files import ink
 from test_site_handwriting import sample, start
+from test_site_preserve import engine_page
+
+
+def test_landing_passes_drawn_cells_width_and_cap(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "about.html#maker"))
+    text = "글씨의 굵기와 끝"
+    page.fill("#maker-line", text)
+    page.locator("[data-maker-width]").fill("0.065")
+    target = page.locator("[data-maker-studio]")
+    for cap in ("round", "butt"):
+        page.click(f'[data-maker-cap="{cap}"]')
+        # 이동만 미뤄 소개에서 남긴 자료를 작업실이 읽기 전에 확인한다.
+        target.evaluate("a => a.addEventListener('click', event => event.preventDefault(), {once:true})")
+        target.click()
+        handoff = page.evaluate("JSON.parse(localStorage.getItem('font-kku:studio-handoff'))")
+        assert handoff.pop("at") > 0
+        assert handoff == {
+            "v": 1, "from": "landing", "width": "0.065em", "cap": cap,
+            "text": text, "cells": page.evaluate("FontKkuLanding.state().cells"),
+        }
+    page.goto(urljoin(page.url, target.get_attribute("href")))
+    studio = studio_content(page)
+    studio.wait_for_function("() => Object.keys(FontStudio.draw?.doc()?.cells || {}).length === 8")
+    expect(studio.locator("[data-studio-text]")).to_have_value(text)
+    assert page.evaluate("localStorage.getItem('font-kku:studio-handoff')") is None
+    # 공개판도 그림을 읽는다. 빈 작업실의 굵기·획 끝 인계는 설치판마다 다르다.
+    for key, cell in studio.evaluate("FontStudio.draw.doc().cells").items():
+        assert [path for part in cell["parts"] for path in part["shapes"]] == handoff["cells"][key]["shapes"]
 
 
 @pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
