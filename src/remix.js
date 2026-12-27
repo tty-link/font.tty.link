@@ -40,6 +40,7 @@
     return {
       cells: cells,
       width: /^0?\.\d+em$/.test(draft.width) ? draft.width : "0.13em",
+      cap: draft.cap === "butt" ? "butt" : "round",
       edited: Array.isArray(draft.edited) ? draft.edited.filter(function (key) { return ORDER.indexOf(key) >= 0; }) : [],
       from: draft.from
     };
@@ -59,7 +60,7 @@
     if (BUILTIN_SETS[id]) return { name: id };
     if (id === "draft") {
       var draft = readDraft();
-      return draft ? { cells: draft.cells, options: { frame: "box", cap: "round", join: "round" }, width: draft.width,
+      return draft ? { cells: draft.cells, options: { frame: "box", cap: draft.cap, join: draft.cap === "butt" ? "miter" : "round" }, width: draft.width,
         label: "8칸 그림 세트 — 소개의 8칸 만들기에서 내가 그린 칸. 나머지 자모와 11,172자는 폰꾸가 조립한다" } : null;
     }
     var set = S.byId(id);
@@ -72,8 +73,9 @@
     if (id === "draft") {
       var draft = readDraft();
       if (!draft) return "이 브라우저에 남은 칸이 없습니다.";
-      return "소개의 8칸 만들기에서 그려 이 브라우저에 남긴 칸입니다" +
-        (draft.edited.length ? " — 고친 칸: " + escapeHtml(draft.edited.join(" ")) : "") + ". 굵기 " + escapeHtml(draft.width) + ".";
+      return "소개에서 이 브라우저에 남긴 " + Object.keys(draft.cells).length + "칸입니다. 굵기 " +
+        escapeHtml(draft.width) + " · " + (draft.cap === "butt" ? "반듯한 끝" : "둥근 끝") +
+        (draft.edited.length ? " · 고친 칸 " + escapeHtml(draft.edited.join(" ")) : "");
     }
     if (BUILTIN_SETS[id]) {
       return "폰꾸에 든 " + escapeHtml(BUILTIN_SETS[id]) + " 세트입니다. <code>jamo-set=&quot;" + id + "&quot;</code>만 적으면 폰꾸가 자모 그림을 불러옵니다.";

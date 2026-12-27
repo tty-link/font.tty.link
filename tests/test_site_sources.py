@@ -86,6 +86,47 @@ def test_studio_links_open_sheet_and_pass_mode(page, server_url):
     expect(frame.locator("[data-studio]")).to_have_attribute("data-studio-mode", "precise")
 
 
+def test_remix_reuses_the_landing_pen_in_preview_and_download(engine_page, server_url, tmp_path):
+    page = engine_page
+    page.goto(urljoin(server_url, "about.html#maker-draw"))
+    page.locator("[data-maker-width]").fill("0.065")
+    page.click("[data-maker-cap=butt]")
+    page.goto(urljoin(server_url, "remix.html#remix=postmark"))
+    page.check("[data-remix-draft] input")
+    preview = page.frame_locator("[data-remix-preview]")
+    expect(page.locator("[data-remix-about]")).to_contain_text("반듯한 끝")
+    expect(preview.locator(".mark [part=vector]").first).to_have_css("stroke-linecap", "butt")
+    page.check("[data-remix-keep]")
+    preview.locator("#stamp-word").fill("봄 소식")
+    with page.expect_download() as saving:
+        page.click("[data-remix-download]")
+    out = tmp_path / "postmark.html"
+    saving.value.save_as(out)
+    # 다른 탭에서 예전 초안으로 바꿔도 ‘함께 저장’으로 고친 문구는 그대로다.
+    page.evaluate("""() => {
+      const key = "font-kku:landing-draft";
+      const draft = JSON.parse(localStorage.getItem(key));
+      delete draft.cap;
+      const other = document.createElement("iframe");
+      other.hidden = true;
+      document.body.append(other);
+      other.contentWindow.localStorage.setItem(key, JSON.stringify(draft));
+      other.remove();
+    }""")
+    expect(page.locator("[data-remix-about]")).to_contain_text("둥근 끝")
+    expect(preview.locator(".mark [part=vector]").first).to_have_css("stroke-linecap", "round")
+    expect(preview.locator("#stamp-word")).to_have_value("봄 소식")
+    intercept_package(page)
+    page.goto(out.as_uri())
+    expect(page.locator("#stamp-word")).to_have_value("봄 소식")
+    expect(page.locator(".mark")).to_have_count(2)
+    for mark in page.locator(".mark").all():
+        expect(mark).to_have_attribute("data-source", "봄 소식")
+        assert mark.evaluate("h=>getComputedStyle(h).getPropertyValue('--fy-element-width').trim()") == "0.065em"
+        expect(mark.locator("[part=vector]").first).to_have_css("stroke-linecap", "butt")
+        expect(mark.locator("[part=vector]").first).to_have_css("stroke-linejoin", "miter")
+
+
 def test_drawn_composition_paints_the_selected_group(engine_page, server_url, tmp_path):
     page = engine_page
     page.goto(urljoin(server_url, "about.html#drawn-composition"))
