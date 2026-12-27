@@ -4,6 +4,7 @@ from pathlib import Path
 from unicodedata import normalize
 from urllib.parse import urljoin
 
+import pytest
 from playwright.sync_api import expect
 
 from check_sample_cards import check_print
@@ -229,7 +230,13 @@ def test_ime_search_and_manual_original_copy_stay_in_the_gallery(page, server_ur
     expect(search).to_be_focused()
 
 
-def test_gallery_download_still_works_if_the_tab_cannot_store_an_edit(engine_page, server_url, tmp_path):
+@pytest.mark.parametrize("failure, explanation", [
+    pytest.param("QuotaExceededError", "저장할 공간", id="quota"),
+    pytest.param("SecurityError", "브라우저 설정", id="blocked"),
+])
+def test_gallery_download_still_works_if_the_tab_cannot_store_an_edit(
+    engine_page, server_url, tmp_path, failure, explanation,
+):
     page = engine_page
     page.set_viewport_size({"width": 320, "height": 760})
     url = urljoin(server_url, "showcase.html#case-craft-class")
@@ -239,12 +246,21 @@ def test_gallery_download_still_works_if_the_tab_cannot_store_an_edit(engine_pag
     frame.locator("#hoop-input").fill("달초롱")
     frame.locator("[name=name]").fill("나만 볼 이름")
     page.check("[data-carry-check]")
-    page.evaluate("""() => {
-      Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
-    }""")
+    page.evaluate("""failure => {
+      const fail = () => { throw new DOMException("Unavailable", failure); };
+      if (failure === "SecurityError") {
+        Object.defineProperty(window, "sessionStorage", { get: fail });
+      } else {
+        Storage.prototype.setItem = fail;
+      }
+    }""", failure)
     before = page.url
     page.click("[data-viewer-remix]")
-    expect(page.locator("[data-carry-error]")).to_contain_text("내 글 HTML 받기")
+    warning = page.locator("[data-carry-error]")
+    expect(warning).to_contain_text(explanation)
+    expect(warning).to_contain_text("내 글 HTML 받기")
+    expect(warning).to_be_visible()
+    assert page.locator("[data-viewer]").evaluate("node => node.scrollWidth <= node.clientWidth + 1")
     expect(page.locator("[data-viewer]")).to_be_visible()
     expect(frame.locator("#hoop-input")).to_have_value("달초롱")
     expect(page.locator("[data-carry-check]")).to_be_checked()
