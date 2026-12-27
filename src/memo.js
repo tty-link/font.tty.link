@@ -102,7 +102,7 @@
     }
 
     function setupActions(editor) {
-      const actions = W.actions({ editor, snapshot, edit: !editor });
+      const actions = W.actions({ editor, snapshot, edit: !editor, beforeSend: editor && save });
       const button = $("[data-memo-image]");
       button.addEventListener("click", async () => {
         if (editor) editor.ime.commit();
@@ -170,7 +170,7 @@
     }
 
     function save() {
-      if (saved !== null) return;
+      if (saved !== null && saved !== false) return true;
       clearTimeout(timer);
       if (tab) {
         const draft = { ...state };
@@ -185,6 +185,7 @@
         }
       }
       renderStatus();
+      return saved;
     }
 
     function queueSave() {

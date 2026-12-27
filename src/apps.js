@@ -124,14 +124,7 @@
     link.addEventListener("click", event => {
       if (!text.trim() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const max = KkuTools.textLimits[page];
-      if (text.length > max) {
-        notify(english ? "Shorten your text to " + max + " Korean characters first." :
-          "한글 " + max.toLocaleString("ko-KR") + "자까지 보낼 수 있어요. 문장을 줄여 주세요.");
-        return;
-      }
-      try { KkuTools.send(page, {text, layout}); }
-      catch (_) { notify(english ? "Copy the text first. Storage is unavailable." : "보관 공간이 없어요. 한글을 먼저 복사해 주세요."); }
+      KkuTools.sendText(page, {text, layout}, notify, english);
     });
   }
   addEventListener("hashchange", filter);

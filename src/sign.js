@@ -91,6 +91,12 @@
   }
 
   W.open(function start(data, source) {
+    if (source === "link") {
+      var returned = window.KkuTools.takeReturn();
+      if (typeof returned?.text === "string" && returned.text.length <= W.SIGN_LIMIT) {
+        data = Object.assign({}, returned, { pen: data.pen, layout: W.validLayout(returned.layout) });
+      }
+    }
     var state = signData(data);
     var work = document.querySelector("[data-sign-app]");
     if (!state || state.text.length > W.SIGN_LIMIT) {
@@ -110,11 +116,12 @@
     var hashTimer = 0;
     var actions;
     var storage = document.querySelector("[data-sign-storage]");
-    storage.textContent = source === "local"
+    var storageHelp = source === "local"
       ? tr("글과 설정은 주소에 자동으로 담아요. 받는 쪽에서 링크가 잘렸는지 확인할 수 있도록 아래 ‘결과 링크 복사’로 보내세요.",
         "The address updates as you edit. Use “Copy result link” below so the recipient can tell if the link was cut short.")
       : tr("가져온 글은 주소에 자동으로 담지 않아요. 공유하려면 아래에서 결과 링크를 복사하세요.",
         "Edits to imported text stay out of the address. Copy a result link below to share.");
+    storage.textContent = storageHelp;
 
     function activePen() {
       return state.font === W.PEN ? penId : "";
@@ -127,18 +134,27 @@
     }
 
     // 열어 둔 일반 전광판은 기존 #t= 주소를 유지한다. 전달받은 초안은 탭의 보관함만 갱신한다.
+    var saved = true;
     function save() {
-      if (!hashTimer) return;
+      if (!hashTimer && saved) return true;
       clearTimeout(hashTimer);
       hashTimer = 0;
       if (source === "local") {
-        if (!/^#(s1|from)=/.test(location.hash)) history.replaceState(null, "", hashFor(state));
+        if (/^#(s1|from)=/.test(location.hash)) return false;
+        try {
+          history.replaceState(null, "", hashFor(state));
+          saved = true;
+        } catch {
+          saved = false;
+        }
       } else if (source === "tab") {
         var draft = Object.assign({}, state);
         if (penId) draft.pen = W.penWithText(data.pen, state.text);
-        if (!W.updateTab(draft)) storage.textContent = tr("이 탭에 저장하지 못했어요. 원문을 파일로 받아 두세요.",
-          "Could not save in this tab. Download your text before leaving.");
+        saved = W.updateTab(draft);
       }
+      storage.textContent = saved ? storageHelp : tr("이 탭에 저장하지 못했어요. 원문을 파일로 받아 두세요.",
+        "Could not save in this tab. Download your text before leaving.");
+      return saved;
     }
 
     function writeHash() {
@@ -382,6 +398,9 @@
     actions = W.actions({
       editor: editor,
       snapshot: snapshot,
+      beforeSend: function () {
+        return source === "link" ? window.KkuTools.remember(state) : save();
+      },
       address: function (payload) {
         return payload.pen ? window.KkuTools.pack("s1", payload) : hashFor(payload, true);
       }

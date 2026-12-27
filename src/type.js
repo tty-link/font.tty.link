@@ -8,29 +8,11 @@
   const $ = selector => document.querySelector(selector);
   window.FontKkuDemo.renderNav("apps");
 
-  // 메모나 전광판으로 보낸 뒤 뒤로가기로 돌아올 때만 원래 줄바꿈과 배열을 되살린다.
-  // 방문 기록에는 임의 번호만 둔다. 같은 주소를 새로 연 사람에게는 빈 입력기가 열린다.
-  const RETURN_KEY = "font-kku:type-return:";
-  function takeReturn() {
-    const token = history.state?.typeReturn;
-    if (!token) return null;
-    try {
-      const draft = JSON.parse(sessionStorage.getItem(RETURN_KEY + token));
-      sessionStorage.removeItem(RETURN_KEY + token);
-      history.replaceState({ ...history.state, typeReturn: null }, "");
-      if (typeof draft?.text === "string" && draft.text.length <= W.LIMIT) {
-        return { text: draft.text, layout: W.validLayout(draft.layout) };
-      }
-    } catch { /* 탭 저장소가 비활성화되면 열려는 주소의 내용만 쓴다. */ }
-    return null;
-  }
-
   W.open((data, source) => {
-    const returned = takeReturn();
-    if (returned) data = { ...data, ...returned };
-    window.addEventListener("pageshow", event => {
-      if (event.persisted) takeReturn();
-    });
+    const returned = KkuTools.takeReturn();
+    if (typeof returned?.text === "string" && returned.text.length <= W.LIMIT) {
+      data = { ...data, text: returned.text, layout: W.validLayout(returned.layout) };
+    }
     const penId = W.register(data, "pen-type");
     const editor = Apps.createEditor($("[data-type-editor]"), {
       multiline: true,
@@ -58,18 +40,11 @@
       return current;
     }
     function remember() {
-      if (source === "tab") {
-        W.updateTab(snapshot());
-        return;
-      }
-      try {
-        const token = crypto.getRandomValues(new Uint32Array(3)).join("-");
-        const { text, layout } = snapshot();
-        sessionStorage.setItem(RETURN_KEY + token, JSON.stringify({ text, layout }));
-        history.replaceState({ ...history.state, typeReturn: token }, "");
-      } catch { /* 건넨 내용은 이미 다음 화면에서 열 수 있다. */ }
+      if (source === "tab") return W.updateTab(snapshot());
+      const { text, layout } = snapshot();
+      return KkuTools.remember({ text, layout });
     }
-    const actions = W.actions({ editor, snapshot, onSend: remember });
+    const actions = W.actions({ editor, snapshot, beforeSend: remember });
     W.clearButton(editor);
 
     function count(text) {
