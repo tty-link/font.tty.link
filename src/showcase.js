@@ -519,7 +519,7 @@
         try {
           KkuTools.send("remix.html", { file:file, values:values });
         } catch (_) {
-          error.textContent = "이 탭에 저장할 공간이 없어요. 입력한 글을 복사하고 선택을 풀면 원본에서 시작할 수 있어요.";
+          error.textContent = "이 탭에 글을 저장하지 못했어요. 먼저 ‘내 글 HTML 받기’로 글을 보관하세요. 선택을 풀면 원본에서 시작해요.";
           return;
         }
       }

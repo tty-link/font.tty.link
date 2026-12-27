@@ -229,6 +229,35 @@ def test_ime_search_and_manual_original_copy_stay_in_the_gallery(page, server_ur
     expect(search).to_be_focused()
 
 
+def test_gallery_download_still_works_if_the_tab_cannot_store_an_edit(engine_page, server_url, tmp_path):
+    page = engine_page
+    page.set_viewport_size({"width": 320, "height": 760})
+    url = urljoin(server_url, "showcase.html#case-craft-class")
+    page.goto(url)
+    page.click("#case-craft-class [data-view-case]")
+    frame = page.frame_locator("[data-viewer-frame]")
+    frame.locator("#hoop-input").fill("달초롱")
+    frame.locator("[name=name]").fill("나만 볼 이름")
+    page.check("[data-carry-check]")
+    page.evaluate("""() => {
+      Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
+    }""")
+    before = page.url
+    page.click("[data-viewer-remix]")
+    expect(page.locator("[data-carry-error]")).to_contain_text("내 글 HTML 받기")
+    expect(page.locator("[data-viewer]")).to_be_visible()
+    expect(frame.locator("#hoop-input")).to_have_value("달초롱")
+    expect(page.locator("[data-carry-check]")).to_be_checked()
+    assert page.url == before
+    copy = save(page, "[data-carry-save]", tmp_path)
+    expect(page.locator("[data-carry-error]")).to_be_empty()
+    assert "나만 볼 이름" not in copy.read_text()
+    intercept_package(page)
+    page.goto(copy.as_uri())
+    expect(page.locator("#hoop-input")).to_have_value("달초롱")
+    expect(page.locator("[name=name]")).to_have_value("")
+
+
 def test_save_error_keeps_input_and_opt_out_cancels_a_late_download(page, server_url):
     page.goto(urljoin(server_url, "showcase.html#case-craft-class"))
     page.click("#case-craft-class [data-view-case]")
