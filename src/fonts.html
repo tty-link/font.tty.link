@@ -14,7 +14,7 @@
     <script src="./landing-ai-sets.js"></script>
     <link rel="stylesheet" href="./site.css?v=20261228-2" />
     <link rel="stylesheet" href="./font-customizer.css" />
-    <link rel="stylesheet" href="./font-lab.css?v=20261228-2" />
+    <link rel="stylesheet" href="./font-lab.css?v=20261228-5" />
     <link rel="stylesheet" href="./font-themes.css" />
     <link rel="stylesheet" href="./font-picks.css?v=20261228-1" />
     <style>
@@ -131,6 +131,7 @@
             <a href="#make-fonts">내 글꼴 만들기</a>
           </nav>
         </div>
+        <p class="fl-print-note" data-print-note></p>
 
         <section class="fp" data-picks aria-label="내 문장으로 글꼴 비교">
           <div class="fp-tools">
@@ -349,6 +350,11 @@
             <a href="./docs.html#make-font-file">TTF 파일</a>에는 전체 한글이나 견본 문장에 쓰인 한글만 담을 수 있습니다.
             색·움직임·씨앗 변주는 웹에서만 보입니다. 전체 파일을 만들 때는 수십 초가 걸릴 수 있습니다.
           </p>
+          <div class="fl-print">
+            <button type="button" class="k-btn k-btn--small" data-print-prepare aria-describedby="fl-print-progress">인쇄용 글꼴 준비</button>
+            <span class="k-note" id="fl-print-progress" role="status" data-print-progress>시험대를 인쇄하려면 화면 밖의 글꼴과 그림까지 먼저 준비하세요.</span>
+            <span class="fl-print-sheets" data-print-sheets aria-hidden="true"></span>
+          </div>
         </div>
 
         <form class="k-tester" data-tester aria-label="글꼴 시험대 조작">
@@ -527,7 +533,7 @@
     <script src="./font-names.js?v=20261228-1"></script>
     <script src="lib/font-kku-fx.js"></script>
     <script src="./font-customizer.js?v=20261228-3"></script>
-    <script src="./font-lab.js?v=20261228-3"></script>
+    <script src="./font-lab.js?v=20261228-6"></script>
     <script src="./font-themes.js?v=20261228-3"></script>
     <script src="./tool-kit.js"></script>
     <script src="./device-letters.js?v=20261228-1"></script>

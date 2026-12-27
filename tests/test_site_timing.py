@@ -3,10 +3,142 @@
 from io import BytesIO
 from urllib.parse import urljoin
 
+import pytest
 from PIL import Image
 from playwright.sync_api import expect
 
+from playwright_smoke import ROOT_DIR
 from test_site_preserve import engine_page
+
+
+def test_tester_prepares_sheets_for_print_without_switching_the_comparison(engine_page, server_url):
+    page = engine_page
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.goto(urljoin(server_url, "fonts.html"))
+    button = page.locator("[data-print-prepare]")
+    status = page.locator("[data-print-progress]")
+    chalk = page.locator("#chalk .k-fontrow-stage")
+    rows = page.locator("[data-font-row] .k-fontrow-stage font-kku")
+    expect(rows.last).to_have_attribute("data-fy-upgraded", "true")
+    assert not any(url.endswith("/chalk.svg") for url in requests)
+    expect(page.locator("[data-print-sheets] img")).to_have_count(0)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    page.emulate_media(media="print")
+    expect(page.locator("[data-print-note]")).to_contain_text("원문")
+    expect(chalk).to_have_attribute("data-print-missing", "다람쥐 헌 쳇바퀴")
+    expect(chalk.locator("font-kku")).to_be_hidden()
+    page.emulate_media(media="screen")
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    expect(page.locator("[data-print-missing]")).to_have_count(0)
+    expect(chalk.locator("font-kku")).to_be_visible()
+
+    page.locator("[data-picks-text]").fill("위에서 고른 문장")
+    page.locator("[data-tester] [name=text]").fill("시험대에 쓴 문장")
+    pick = page.locator(".fp-sheet.is-picked").get_attribute("data-pick-id")
+    button.press("Enter")
+    assert rows.evaluate_all("hs => hs.map(h => h.getAttribute('font')).sort()") == page.evaluate(
+        "Object.keys(FontKkuThemes.fonts).sort()"
+    )
+    expect(status).to_contain_text(f"시험대 글꼴 {rows.count()}종을 준비했어요", timeout=30000)
+    expect(page.locator(".fp-sheet.is-picked")).to_have_attribute("data-pick-id", pick)
+    expect(page.locator("[data-picks-text]")).to_have_value("위에서 고른 문장")
+    expect(page.locator("[data-tester] [name=text]")).to_have_value("시험대에 쓴 문장")
+    assert rows.evaluate_all("hs => hs.every(h => FontKku.fontInfo(h)?.loaded)")
+    sheets = page.locator("[data-print-sheets] img")
+    count = rows.evaluate_all("hs => hs.filter(h => FontKku.fontInfo(h)?.material === 'sprite').length")
+    assert sheets.count() == count > 0
+    assert sheets.evaluate_all("imgs => imgs.every(i => i.complete && i.naturalWidth && i.naturalHeight)")
+    assert any(url.endswith("/chalk.svg") for url in requests)
+    page.evaluate("""() => {
+      const field = document.querySelector('[data-tester] [name=text]');
+      field.value = '인쇄 직전';
+      field.dispatchEvent(new Event('input'));
+      dispatchEvent(new Event('beforeprint'));
+    }""")
+    assert rows.evaluate_all("hs => hs.every(h => h.dataset.source === '인쇄 직전')")
+    expect(page.locator("[data-print-note]")).to_be_empty()
+    expect(page.locator("[data-print-missing]")).to_have_count(0)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.emulate_media(media="print")
+    expect(chalk).to_have_css("print-color-adjust", "exact")
+
+
+def test_tester_print_uses_the_same_sheet_for_local_folders_with_quotes_and_parentheses(engine_page, tmp_path):
+    page = engine_page
+    folder = tmp_path / "견본 (오늘) Kim's"
+    folder.symlink_to(ROOT_DIR, target_is_directory=True)
+    # 인용부호와 괄호를 그대로 둔 주소에서 실제 이미지·배경·마스크가 같은 그림을 가리켜야 한다.
+    url = (folder / "fonts.html").as_uri().replace("%27", "'").replace("%28", "(").replace("%29", ")")
+    page.goto(url)
+    page.locator("[data-print-prepare]").click()
+    expect(page.locator("[data-print-progress]")).to_contain_text("브라우저에서 인쇄하세요", timeout=30000)
+    assert page.locator("[data-print-sheets] img").evaluate_all("""images => {
+      const base = new URL("lib/profiles/", location.href).href;
+      return images.length > 0 && images.every(i => i.complete && i.naturalWidth && i.src.startsWith(base)
+        && i.style.backgroundImage.includes(i.src) && i.style.backgroundImage === i.style.maskImage);
+    }""")
+
+
+def test_tester_print_warns_before_sheet_check_even_after_showing_all_fonts(page, server_url):
+    page.goto(urljoin(server_url, "fonts.html"))
+    page.click("[data-picks-preset=all]")
+    page.wait_for_function("""() => [...document.querySelectorAll('[data-font-row] .k-fontrow-stage font-kku')]
+      .every(h => FontKku.fontInfo(h)?.loaded)""", timeout=30000)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    expect(page.locator("[data-print-missing]")).to_have_count(0)
+    expect(page.locator("[data-print-note]")).to_contain_text("그림 확인 전")
+
+
+def test_tester_print_while_loading_reports_missing_rows_and_reuses_decoded_sheets(page, server_url):
+    page.goto(urljoin(server_url, "fonts.html"))
+    held = []
+    url = "**/profiles/chalk.css"
+    page.route(url, lambda route: held.append(route), times=1)
+    with page.expect_request(url):
+        page.evaluate("""() => {
+          const button = document.querySelector('[data-print-prepare]');
+          button.click();
+          button.click();
+        }""")
+    button = page.locator("[data-print-prepare]")
+    expect(button).to_have_attribute("aria-disabled", "true")
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    expect(page.locator("#chalk .k-fontrow-stage")).to_have_attribute("data-print-missing", "다람쥐 헌 쳇바퀴")
+    expect(page.locator("[data-print-note]")).to_contain_text("원문")
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    assert len(held) == 1
+    held[0].continue_()
+    expect(page.locator("[data-print-progress]")).to_contain_text("브라우저에서 인쇄하세요", timeout=30000)
+    original = page.evaluate_handle("[...document.querySelectorAll('[data-print-sheets] img')]")
+    button.click()
+    expect(page.locator("[data-print-progress]")).to_contain_text("브라우저에서 인쇄하세요", timeout=30000)
+    assert original.evaluate("images => images.length > 0 && images.every(image => image.isConnected)")
+
+
+@pytest.mark.parametrize("suffix", ["css", "svg"])
+def test_tester_print_retries_missing_stylesheet_or_damaged_image(page, server_url, suffix):
+    page.goto(urljoin(server_url, "fonts.html"))
+    button = page.locator("[data-print-prepare]")
+    status = page.locator("[data-print-progress]")
+    url = "**/profiles/chalk." + suffix
+    if suffix == "css":
+        page.route(url, lambda route: route.abort())
+    else:
+        page.route(url, lambda route: route.fulfill(content_type="image/svg+xml", body="broken"))
+    button.click()
+    expect(status).to_contain_text("준비하지 못한 글꼴", timeout=30000)
+    expect(status).to_contain_text("분필")
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    expect(page.locator("#chalk .k-fontrow-stage")).to_have_attribute("data-print-missing", "다람쥐 헌 쳇바퀴")
+    expect(page.locator("[data-print-note]")).to_contain_text("다시 인쇄")
+    page.evaluate("dispatchEvent(new Event('afterprint'))")
+    page.unroute(url)
+    button.click()
+    expect(status).to_contain_text("브라우저에서 인쇄하세요", timeout=30000)
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    expect(page.locator("[data-print-missing]")).to_have_count(0)
+    expect(page.locator("[data-print-note]")).to_be_empty()
 
 
 def test_customizer_restores_pending_composition(engine_page, server_url):

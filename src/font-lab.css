@@ -20,6 +20,51 @@
   user-select: none;
 }
 
+.fl-print {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.fl-print > .k-note { flex: 1 1 22rem; margin: 0; }
+.fl-print > [aria-disabled="true"] { cursor: progress; }
+.fl-print-note { display: none; }
+/* 인쇄 매체에서 쓸 배경·마스크와 같은 주소를 화면에 있을 때부터 유지한다. */
+.fl-print-sheets,
+.fl-print-sheets > img {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+@media print {
+  .fl-print > button, .fl-print > .k-note { display: none; }
+  /* 배경 그래픽을 꺼도 밝은 분필 등이 흰 종이에 묻히지 않게 어두운 견본 칸만 보존한다. */
+  .k-fontrow:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) > .k-fontrow-stage:not([data-print-missing]),
+  .fp-stage:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .fl-print-note:not(:empty) {
+    display: block;
+    margin-block: 0.8rem;
+    padding-inline-start: 0.8rem;
+    border-inline-start: 4px solid;
+    font-weight: 700;
+  }
+  .k-fontrow-stage[data-print-missing] > font-kku { display: none; }
+  .k-fontrow-stage[data-print-missing]::after {
+    content: "글꼴 준비 전 · " attr(data-print-missing);
+    color: #222;
+    background: white;
+    font: 1rem/1.6 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ── 시험대 변주 ── */
 /* 변주 묶음과 글꼴 뽑기가 더해진 시험대 줄 — 넓은 화면에서 한 줄에 들도록 조금 좁힌다 */
 .k-tester-inner {
