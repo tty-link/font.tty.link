@@ -11,7 +11,7 @@
   }
 
   function entry(id) {
-    // 갤러리는 방문자가 한글로 검색할 때에만 이름표를 읽는다.
+    // 갤러리는 한글 검색과 대체 글꼴 안내에 이름표를 읽는다.
     var table = window.FontKkuThemes?.lineup?.entries;
     return table && Object.hasOwn(table, id) ? table[id] : null;
   }

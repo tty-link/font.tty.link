@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>다음 달에도 읽어요 · 독서 모임 책갈피</title>
+  <script src="../letter-input.js"></script>
+  <script src="../lib/font-kku.js" data-fonts="sebul chaekgalpi origi"></script>
+  <script>
+    if (window.FontKku) {
+      // 모서리를 둥글려 그린 여덟 칸. 자모를 조립할 때도, 글꼴 파일로 만들 때도 같은 그림을 쓴다.
+      FontKku.registerJamo("round-pencil", {
+        "ㄱ": { box:[9,13,88,90], shapes:["M9 16 Q42 11 78 14 Q89 15 88 26 Q85 68 75 90"] },
+        "ㄴ": { box:[12,9,91,86], shapes:["M14 9 Q10 40 13 74 Q14 86 26 86 L91 82"] },
+        "ㅁ": { box:[10,10,90,88], shapes:["M12 29 Q12 11 29 11 L74 10 Q90 10 89 28 L88 69 Q88 87 71 87 L26 88 Q11 88 11 73 L12 23"] },
+        "ㅅ": { box:[8,8,92,91], shapes:["M52 8 Q49 54 8 91","M47 38 Q65 77 92 87"] },
+        "ㅇ": { box:[9,10,91,90], shapes:["M52 10 C-3 10 -6 90 48 90 C103 90 106 10 52 10 Z"] },
+        "ㆍ": { box:[34,40,67,60], shapes:["M34 60 Q45 46 67 40"] },
+        "ㅡ": { box:[6,47,94,55], shapes:["M6 55 Q42 46 94 47"] },
+        "ㅣ": { box:[47,6,52,94], shapes:["M52 6 Q45 48 49 94"] }
+      }, {frame:"box", cap:"round", join:"round"});
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #eeebfa; color: #241951; font: 16px/1.55 system-ui, sans-serif;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    main { max-width: 1080px; margin: auto; padding: clamp(16px, 3vw, 36px); }
+    h1, h2, p { margin: 0; }
+    .intro { display: flex; align-items: center; gap: .8em; padding-bottom: 1.2em; }
+    h1 { font-size: clamp(22px, 4vw, 34px); letter-spacing: -.035em; line-height: 1.2; }
+    .intro svg { width: 50px; flex: none; }
+    .intro p { margin-top: .3em; font-size: 14px; }
+    .bench { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: clamp(18px, 3vw, 36px); }
+    .pair {
+      display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5%;
+      padding: 2rem 5% 2.6rem; border-radius: 18px; background-color: #c4b3eb;
+      background-image: repeating-linear-gradient(110deg,#f7ecff3b 0 1px, transparent 1px 12px);
+    }
+    .slip {
+      display: flex; flex-direction: column; text-align: center; position: relative; color: #fff2d8;
+      min-height: 505px; padding: 20px 14px 10px; background: #352463;
+      border: 1px solid #352463; box-shadow: 5px 7px 0 #30204b1f;
+    }
+    .slip::before { content: ""; width: 12px; height: 12px; margin: 0 auto 1.1rem; border-radius: 50%; background: #c4b3eb; }
+    .slip.alt { background: #ffda7a; color: #34205e; border-color: #664820; }
+    .slip strong { font: 600 12px ui-monospace, monospace; letter-spacing: .17em; }
+    .slip .font-kku { display: block; color: inherit; --fy-sprite-paint: mask; line-height: 1.28; }
+    .month { border-bottom: 1px solid; margin: .4rem 0 1rem; padding-bottom: 1rem; }
+    .club { margin-top: auto; border-top: 1px dashed; padding-block: 1rem .6rem; }
+    .owl { display: block; width: 94%; margin: 22px auto; }
+    @media screen and (prefers-reduced-motion: no-preference) {
+      #current-view[data-turned] { animation: turn-page .45s ease-out; }
+      @keyframes turn-page {
+        from { transform: translateY(-.4em); color: #ffda7a; }
+        to { transform: translateY(0); color: inherit; }
+      }
+    }
+    .controls, label { display: grid; gap: .9rem; min-width: 0; }
+    label { gap: .25rem; font-size: 14px; font-weight: 650; }
+    .controls h2 { font-size: 19px; }
+    .controls p { font-size: 14px; }
+    button, input {
+      min-height: 44px; font: 16px/1.4 system-ui, sans-serif; padding: .6em .75em; border: 1.4px solid #66579b;
+      color: inherit; background: #fff; border-radius: 8px;
+    }
+    input { min-width: 0; width: 100%; }
+    button { cursor: pointer; font-weight: 650; }
+    button:hover { border-color: currentColor; background: #f7f0ff; }
+    button:disabled { opacity: .55; cursor: default; }
+    .solid { background: #42287d; color: white; border-color: #42287d; }
+    .solid:hover { background: #311861; }
+    :focus-visible { outline: 3px solid #ac315b; outline-offset: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .actions button { flex: 1 1 auto; }
+    .coverage { background: #fffdf6; padding: 1em; border-radius: 10px; border-left: 5px solid #462780; }
+    .coverage p { margin-block: .35em; }
+    #missing { font-weight: 700; color: #8f1844; }
+    #proof { display: block; margin-block: 1rem .6rem; font-size: 26px; }
+    mark { background: #ffe1b5; color: #641530; text-decoration: underline; text-underline-offset: .2em; }
+    progress { width: 100%; accent-color: #462780; }
+    @media screen and (max-width: 820px) {
+      main { max-width: 550px; }
+      .bench { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media screen and (max-width: 470px) {
+      .pair { padding: 14px 10px 24px; gap: 10px; }
+      .slip { min-height: 380px; padding: 14px 7px 7px; }
+      .intro svg { width: 35px; }
+    }
+    @media print {
+      body, .pair { background: white; }
+      main { padding: 0; }
+      [data-controls] { display: none; }
+      .bench { display: block; }
+      .pair { padding: 0; grid-template-columns: repeat(2, 58mm); gap: 8mm; justify-content: center; }
+      .slip { min-height: 150mm; box-shadow: none; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .slip::before { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro" data-controls>
+      <svg viewBox="0 0 60 58" aria-hidden="true">
+        <path d="M30 12Q18 3 3 4V44Q16 43 30 53Q44 43 57 44V4Q42 3 30 12Z" fill="#412575"/>
+        <path d="M30 13V49M9 11Q19 12 25 17M51 11Q41 12 35 17" stroke="#ffda7a" stroke-width="3" fill="none"/>
+        <path d="M42 5V29L47 24L52 27V4Z" fill="#de5269"/>
+      </svg>
+      <div><h1>다음 달에도 읽어요</h1><p>책갈피 두 장과 우리 모임 글꼴 한 벌</p></div>
+    </header>
+    <div class="bench">
+      <section class="pair" aria-label="이번 달과 다음 달 책갈피">
+        <article class="slip">
+          <strong>BOOK 01</strong>
+          <h2 class="font-kku month" data-font="chaekgalpi" data-size="24" data-wrap-unit="glyph">이번 달</h2>
+          <span class="font-kku" data-font="sebul" data-jamo-set="round-pencil" data-size="30" data-wrap-unit="glyph" id="current-view">달을 읽는 밤</span>
+          <svg class="owl" viewBox="0 0 180 195" aria-hidden="true">
+            <path d="M97 12A23 23 0 1 0 121 45A26 26 0 0 1 97 12" fill="#ffda7a"/>
+            <path d="M32 41v16m-8-8h16m98-25v12m-6-6h12M55 14v8m-4-4h8" stroke="#fff5cb" stroke-width="2"/>
+            <path d="M23 60L57 80Q90 65 123 80L157 60L145 96Q171 168 90 181Q9 168 35 96Z" fill="#b9a0ed"/>
+            <g fill="#fff5cb"><circle cx="65" cy="111" r="26"/><circle cx="115" cy="111" r="26"/></g>
+            <g fill="#34215d"><circle cx="72" cy="117" r="11"/><circle cx="108" cy="117" r="11"/></g>
+            <path d="M81 130L90 144L99 130" fill="#ffae32"/>
+            <path d="M90 157Q55 139 16 142L24 175Q62 172 90 187Q118 172 156 175L164 142Q125 139 90 157Z" fill="#f67179"/>
+            <path d="M90 160V184" stroke="#5b1737" stroke-width="2"/>
+          </svg>
+          <span class="font-kku club" data-font="sebul" data-jamo-set="round-pencil" data-size="21" data-wrap-unit="glyph">보름 책방</span>
+        </article>
+        <article class="slip alt">
+          <strong>BOOK 02</strong>
+          <h2 class="font-kku month" data-font="origi" data-size="24" data-wrap-unit="glyph">다음 달</h2>
+          <span class="font-kku" data-font="sebul" data-jamo-set="round-pencil" data-size="30" data-wrap-unit="glyph" id="next-view">달과 별을 읽는 밤</span>
+          <svg class="owl" viewBox="0 0 180 195" aria-hidden="true">
+            <g fill="#503176">
+              <path d="M82 5L91 25L112 28L97 42L100 63L82 53L63 63L67 42L51 28L73 25Z"/>
+              <path d="M140 13L145 24L158 27L148 34L150 47L140 41L129 47L131 34L122 27L135 24Z"/>
+              <path d="M23 60L57 80Q90 65 123 80L157 60L145 96Q171 168 90 181Q9 168 35 96Z"/>
+            </g>
+            <g fill="#fff6df"><circle cx="65" cy="111" r="26"/><circle cx="115" cy="111" r="26"/></g>
+            <path d="M52 116Q65 125 78 116M102 116Q115 125 128 116" stroke="#352463" stroke-width="4" fill="none"/>
+            <path d="M81 130L90 144L99 130" fill="#ff9c28"/>
+            <rect x="16" y="161" width="148" height="23" rx="10" fill="#ce4158"/>
+            <path d="M164 168H30Q23 172 30 177H164" fill="none" stroke="#fff5cb" stroke-width="6"/>
+          </svg>
+          <span class="font-kku club" data-font="sebul" data-jamo-set="round-pencil" data-size="21" data-wrap-unit="glyph">보름 책방</span>
+        </article>
+      </section>
+      <section class="controls" data-controls aria-label="모임과 제목 고치기">
+        <label>독서 모임 이름<input id="club" value="보름 책방" data-max-letters="12"></label>
+        <label>이번 달 제목<input id="current" value="달을 읽는 밤" data-max-letters="18"></label>
+        <label>다음 달 제목<input id="next" value="달과 별을 읽는 밤" data-max-letters="18"></label>
+        <div class="actions">
+          <button id="advance">한 달 넘기기</button>
+          <button id="print">책갈피 인쇄</button>
+        </div>
+        <div class="coverage">
+          <h2>다음 달에도 쓸 수 있을까?</h2>
+          <p id="scope"></p>
+          <span id="proof"></span>
+          <p id="missing" role="status"></p>
+          <p>숫자와 영문, 문장 부호는 다른 글꼴이 필요합니다. 색과 그림은 웹과 인쇄에, 달을 넘길 때의 움직임은 웹에만 남습니다.</p>
+        </div>
+        <div class="actions">
+          <button class="solid" id="subset">문장판 TTF 받기</button>
+          <button id="full">전체판 TTF 받기</button>
+        </div>
+        <p id="basis">둥글게 그린 여덟 칸으로 모임 이름과 제목을 조립합니다. 전체판은 한글 11,172자와 낱자 51자를 담습니다.</p>
+        <progress hidden max="1" value="0" aria-label="글꼴 만들기"></progress>
+        <p id="status" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script data-export-src="../lib/font-kku-export.js">
+    const $ = id => document.getElementById(id);
+    // 갤러리의 미리보기와 인쇄에는 내보내기 도구가 필요 없다.
+    const exportURL = document.currentScript.dataset.exportSrc;
+    async function loadExport() {
+      if (window.FontKkuExport) return;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = exportURL;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+    }
+    const club = $("club"), current = $("current"), next = $("next");
+    const fields = [club, current, next];
+    const glyphs = text => Array.from(new Set(text.normalize("NFC").match(/[가-힣ㄱ-ㅣ]/gu) || []));
+    const letters = () => glyphs(club.value + " " + current.value);
+    // 이 그림을 기본 배치로 내보내면 ‘앓’의 아래 획이 파일의 세로 한계를 넘는다.
+    // 네 제목의 sebul 설정과 파일로 나갈 배치를 함께 바꾼다.
+    const set = $("current-view").dataset.jamoSet;
+    // 같은 모임의 두 문장판도 설치 목록에서 구별한다. 다음 달 미리보기는 이번에 담는 글자에 영향을 주지 않는다.
+    function fileSource(full) {
+      const name = club.value.trim().normalize("NFC") || "독서 모임";
+      const label = full ? "전체판" : "문장판";
+      const text = full ? undefined : letters().join("");
+      const font = $("current-view").dataset.font;
+      const key = JSON.stringify([name, label, font, set, text && [...text].sort().join("")]);
+      return {name, label, text, font, key};
+    }
+    function fileNames({name, label, text, key}) {
+      let hash = 2166136261;
+      for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+      const id = (hash >>> 0).toString(16).padStart(8, "0");
+      return {
+        familyName: name + " " + label + " " + id,
+        postscriptName: (text ? "Books-Subset-" : "Books-Full-") + id
+      };
+    }
+    let fontFile;
+    function showProof(covered) {
+      const missing = fontFile?.full ? [] : glyphs(next.value).filter(ch => !covered.has(ch));
+      const proof = $("proof");
+      proof.replaceChildren();
+      for (const part of KkuLetters.letters(next.value.normalize("NFC"))) {
+        if (missing.includes(part)) {
+          const mark = document.createElement("mark");
+          mark.textContent = part;
+          proof.append(mark);
+        } else proof.append(part);
+      }
+      $("missing").textContent = missing.length ? "빠지는 글자 " + missing.join(" · ") :
+        glyphs(next.value).length ? "다음 달 한글이 모두 들어갑니다." : "다음 달 제목에 한글을 써 보세요.";
+    }
+    function update() {
+      // 다음 달 제목만 바꿔도 받은 TTF의 실제 모양과 수록 범위로 계속 비교할 수 있게 한다.
+      if (fontFile && fontFile.key !== fileSource(fontFile.full).key) {
+        document.fonts.delete(fontFile.face);
+        fontFile = null;
+        $("proof").style.fontFamily = "";
+      }
+      if (!fontFile) $("status").textContent = "";
+      for (const view of document.querySelectorAll(".club, #current-view, #next-view")) {
+        const field = view.classList.contains("club") ? club : view.id === "current-view" ? current : next;
+        if (window.FontKku) FontKku.refresh(view, {text: field.value});
+        else view.textContent = field.value;
+      }
+      const unique = letters();
+      $("scope").textContent = "문장판에 넣을 모임 이름과 이번 달 제목의 한글 " + unique.length + "자";
+      showProof(new Set(unique));
+      $("advance").disabled = !next.value.trim();
+      $("subset").disabled = !unique.length;
+    }
+    fields.forEach(field => KkuLetters.bind(field, update));
+    const thisMonth = $("current-view");
+    function endTurn(event) {
+      if (event.animationName === "turn-page") thisMonth.removeAttribute("data-turned");
+    }
+    thisMonth.addEventListener("animationend", endTurn);
+    thisMonth.addEventListener("animationcancel", endTurn);
+    $("advance").onclick = () => {
+      current.value = next.value;
+      next.value = "";
+      current.dispatchEvent(new Event("input", {bubbles:true}));
+      if (matchMedia("screen and (prefers-reduced-motion: no-preference)").matches) thisMonth.setAttribute("data-turned", "");
+      next.focus();
+    };
+    $("print").onclick = () => window.print();
+    if (set !== "round-pencil") $("basis").textContent =
+      "지금 제목에 쓴 칸 그림을 파일에 넣습니다. 전체판은 한글 11,172자와 낱자 51자를 담습니다.";
+    async function save(full) {
+      const status = $("status"), progress = document.querySelector("progress");
+      if (!window.FontKku) {
+        status.textContent = "글꼴 도구를 읽지 못했어요. 연결을 확인한 뒤 다시 열어 주세요.";
+        return;
+      }
+      const source = fileSource(full);
+      const {font, text, label} = source;
+      const buttons = [$("advance"), $("subset"), $("full")];
+      buttons.forEach(button => { button.disabled = true; });
+      fields.forEach(field => { field.readOnly = true; });
+      status.textContent = label + "을 만들고 있어요.";
+      progress.hidden = false;
+      progress.value = 0;
+      try {
+        await loadExport();
+        const names = fileNames(source);
+        const {ttf, report} = await FontKkuExport.exportFont({
+          font, jamoSet: set, text, ...names,
+          onProgress(fraction) { progress.value = fraction; }
+        });
+        if (!report.jamoSet?.applied || report.partial.length || report.missing.length ||
+            report.glyphs !== (full ? 11223 : text.length)) {
+          status.textContent = "한글에 빠진 획이 있어 파일을 만들지 않았어요. 칸 그림을 확인해 주세요.";
+          return;
+        }
+        const test = await new FontFace("BookProof", ttf).load();
+        if (fontFile) document.fonts.delete(fontFile.face);
+        document.fonts.add(test);
+        fontFile = {face: test, full, key: source.key};
+        $("proof").style.fontFamily = "BookProof, system-ui, sans-serif";
+        showProof(new Set(text));
+        FontKkuExport.download(ttf, full ? "books-full.ttf" : "books-subset.ttf");
+        status.textContent = label + "에 " + report.glyphs.toLocaleString("ko") +
+          "자를 담았어요. 설치 이름은 ‘" + names.familyName + "’입니다. 위에서 다음 달 제목을 확인하세요.";
+        if (report.verticalOverflow) {
+          status.textContent += " 세로 범위를 넘는 글자 (" + report.verticalOverflow.examples.join(" ") +
+            ")가 잘리면 문서에서 줄 간격을 늘려 주세요.";
+        }
+      } catch (error) {
+        status.textContent = window.FontKkuExport ? "글꼴을 만들지 못했어요. 칸 그림을 고치거나 다시 시도해 주세요." :
+          "내보내기 도구를 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+      } finally {
+        progress.hidden = true;
+        buttons.forEach(button => { button.disabled = false; });
+        $("advance").disabled = !next.value.trim();
+        $("subset").disabled = !letters().length;
+        fields.forEach(field => { field.readOnly = false; });
+      }
+    }
+    $("subset").onclick = () => save(false);
+    $("full").onclick = () => save(true);
+    update();
+  </script>
+</body>
+</html>

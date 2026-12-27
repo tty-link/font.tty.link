@@ -217,6 +217,13 @@
       .stub { margin: 26px -26px 0; padding: 20px 26px 24px; }
       .lineup li { grid-template-columns: 50px 1fr; font-size: 15px; }
     }
+    @media print {
+      body { display: block; min-height: 0; padding: 0; background: white; }
+      .poster {
+        margin: 0 auto; box-shadow: none; break-inside: avoid;
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+      }
+    }
   </style>
 </head>
 <body>

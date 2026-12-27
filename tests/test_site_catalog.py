@@ -69,6 +69,49 @@ def test_catalog_latest_selection_and_search(page, server_url):
     assert page.url.endswith("#world=museum")
 
 
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_catalog_composition_end_searches_once_with_or_without_final_input(request, server_url, engine):
+    with request.getfixturevalue(engine).new_page(reduced_motion="reduce") as page:
+        for modal in (True, False):
+            page.goto(server_url + "#world=universe" if modal else server_url.replace("index.html", "worlds.html"))
+            if modal:
+                page.locator(".wh-all").click()
+            search = page.get_by_role("searchbox", name="세계 이름 또는 ID 찾기")
+            search.focus()
+            # 목록을 다시 만들면 같은 검색 결과라도 첫 카드가 새 노드로 바뀐다.
+            states = search.evaluate("""field => {
+                const list = document.querySelector(".wc-grid");
+                const ids = () => Array.from(list.children, item => item.dataset.worldId);
+                const type = isComposing => field.dispatchEvent(new InputEvent("input", { isComposing }));
+                const compose = event => field.dispatchEvent(new CompositionEvent(event));
+                const initial = ids();
+                compose("compositionstart");
+                field.value = "박물관".normalize("NFD");
+                type(true);
+                const pending = ids();
+                compose("compositionend");
+                const committed = ids();
+                const card = list.firstElementChild;
+                type(false);
+                const unchanged = list.firstElementChild === card;
+                compose("compositionstart");
+                field.value = "공ㅈ";
+                type(false);
+                const unflagged = list.firstElementChild === card;
+                field.value = "공장";
+                compose("compositionend");
+                return { initial, pending, committed, unchanged, unflagged, final:ids() };
+            }""")
+            assert len(states["initial"]) > 1
+            assert states["pending"] == states["initial"]
+            assert states["committed"] == ["museum"]
+            assert states["unchanged"] and states["unflagged"]
+            assert states["final"] == ["factory"]
+            expect(search).to_be_focused()
+            search.fill("없는 항목")
+            expect(page.locator(".wc-card")).to_have_count(0)
+
+
 def test_catalog_small_screen_and_storage(page, server_url):
     page.set_viewport_size({"width": 320, "height": 640})
     page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {

@@ -406,7 +406,7 @@
 
         <label class="slate-label" for="slate-input">한마디</label>
         <div class="slate-row">
-          <input id="slate-input" class="slate-input" type="text" maxlength="20" placeholder="예: 소금빵 두 개 남겨 주세요" autocomplete="off" enterkeyhint="done" aria-describedby="slate-count" />
+          <input id="slate-input" class="slate-input" type="text" data-max-letters="20" placeholder="예: 소금빵 두 개 남겨 주세요" autocomplete="off" enterkeyhint="done" aria-describedby="slate-count" />
           <button id="slate-clear" class="slate-clear" type="button">지우기</button>
         </div>
         <p id="slate-count" class="slate-count">0 / 20자</p>
@@ -434,6 +434,7 @@
   </script>
 
   <!-- 폰꾸 런타임: 첫 화면 글꼴 chalk·pilgi, 자모 움직임(assemble)용 확장 motion -->
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="chalk pilgi" data-addons="motion"></script>
 
   <script>
@@ -463,8 +464,8 @@
       function draw() {
         frame = 0;
         // 앞뒤 공백·겹친 공백은 줄바꿈이 되지 않게 정리한다.
-        var text = input.value.replace(/\s+/g, " ").trim().slice(0, MAX);
-        count.textContent = input.value.length + " / " + MAX + "자";
+        var text = input.value.replace(/\s+/g, " ").trim();
+        count.textContent = Array.from(KkuLetters.letters(input.value)).length + " / " + MAX + "자";
         if (!text) text = DEFAULT_TEXT;
         if (text === lastText) return;
         lastText = text;
@@ -475,9 +476,7 @@
         if (!frame) frame = window.requestAnimationFrame(draw);
       }
 
-      input.addEventListener("input", schedule);
-      // 한글 조합이 끝날 때도 한 번 더 맞춘다.
-      input.addEventListener("compositionend", schedule);
+      KkuLetters.bind(input, schedule);
 
       clear.addEventListener("click", function () {
         input.value = "";

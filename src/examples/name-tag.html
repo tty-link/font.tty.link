@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>한글 이름표 · My Hangul name tag</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="sprite-system"></script>
   <script src="../lib/font-kku-ime.js"></script>
   <style>
@@ -76,7 +77,7 @@
     <section data-controls aria-label="이름 고치기">
       <label for="guest-name">이름 <span lang="en">/ Name</span></label>
       <div class="line">
-        <input id="guest-name" value="한글" maxlength="32" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="none">
+        <input id="guest-name" value="한글" data-max-letters="32" aria-describedby="hint" autocomplete="off" spellcheck="false" autocapitalize="none">
         <button id="mode" aria-pressed="true" lang="en">Hangul keys</button>
       </div>
       <p class="help" id="hint" lang="en">Clear the box. With Hangul keys on, type <kbd>gksrmf</kbd> to write “Hangul” in Korean. Shift + Space changes the keyboard. You can also paste a name.</p>
@@ -124,7 +125,7 @@
         mode.hidden = true;
         document.getElementById("hint").textContent = "Keyboard unavailable. Paste a name or check your internet connection.";
       }
-      field.addEventListener("input", draw);
+      KkuLetters.bind(field, draw);
       document.addEventListener("DOMContentLoaded", draw);
       // 브라우저가 뒤로 가기 때 폼 값을 되돌린 다음 화면의 문구와 인쇄 조건을 맞춘다.
       window.addEventListener("pageshow", () => requestAnimationFrame(draw));

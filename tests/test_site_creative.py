@@ -255,6 +255,34 @@ def test_creative_ai_invalid_reply_and_copy_fallback(page, server_url):
     assert "SVG" in page.locator("#cr-manual").input_value()
 
 
+def test_creative_font_vertical_warning_survives_report_download(page, server_url):
+    open_tool(page, server_url, "font-file")
+    page.locator("#file-source").select_option("auto")
+    page.locator("#file-scope").select_option("text")
+    page.locator("#cr-text").fill("앓닳싫")
+    overflow = {"count": 3, "examples": list("앓닳싫"), "above": 0, "below": 17}
+    page.evaluate("""overflow => {
+      const original = FontKkuExport.exportFont;
+      FontKkuExport.exportFont = async options => {
+        const file = await original(options);
+        file.report.verticalOverflow = overflow;
+        FontKkuExport.exportFont = original;
+        return file;
+      };
+    }""", overflow)
+    _, data = download(page, "file-ttf", ".ttf")
+    assert data[:4] == b"\x00\x01\x00\x00"
+    expect(page.locator("#file-status")).to_contain_text("줄 간격")
+    expect(page.locator("#file-stats")).to_contain_text("3개 (앓 닳 싫)")
+    expect(page.locator("#file-stats")).to_contain_text("아래로 최대 17")
+    _, report = download(page, "file-report-save", ".json")
+    assert json.loads(report)["verticalOverflow"] == overflow
+    page.locator("#cr-text").fill("봄")
+    download(page, "file-ttf", ".ttf")
+    expect(page.locator("#file-status")).not_to_contain_text("줄 간격")
+    expect(page.locator("#file-stats")).not_to_contain_text("세로 범위")
+
+
 def test_creative_font_subset_report_settings_and_reload(page, server_url):
     open_tool(page, server_url, "font-file")
     page.locator("#file-source").select_option("vector-pixel")

@@ -579,6 +579,7 @@
   var segmenter = typeof Intl !== "undefined" && Intl.Segmenter && new Intl.Segmenter("ko", { granularity: "grapheme" });
   function previewText(value, limit) {
     if (limit === undefined) limit = 40;
+    if (window.KkuLetters) return KkuLetters.prefix(value, limit);
     if (value.length <= limit) return value;
     var end = 0;
     for (var item of segmenter ? segmenter.segment(value) : value) {

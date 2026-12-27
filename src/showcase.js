@@ -115,7 +115,7 @@
       .concat(fonts, terms, item.features || []).join(" "));
   }
 
-  // 한국어로 검색할 때만 글꼴 이름표를 읽는다. 기다리는 동안에도 제목·분류·설명·기능으로 바로 찾는다.
+  // 한국어로 검색하거나 바뀌는 글꼴을 살필 때 이름표를 읽는다.
   var loadingFonts;
   function loadFontNames() {
     if (window.FontKkuThemes || loadingFonts) return;
@@ -125,6 +125,8 @@
     script.onload = function () {
       loadingFonts = null;
       searchIndex.forEach(function (entry) { entry.text = searchable(byFile[entry.card.dataset.case]); });
+      var warning = $("[data-copy-fonts]");
+      if (warning) warning.textContent = catalog.copyNotice(byFile[warning.dataset.copyFonts]);
       applyFilter(activeKind);
     };
     script.onerror = function () { loadingFonts = null; };
@@ -207,6 +209,7 @@
   function detailsFor(item) {
     var href = "./examples/" + item.file;
     var made = madeOf(item);
+    var notice = catalog.copyNotice(item);
     var tags = (item.fonts || []).map(function (font) {
       if (font === "fixed") return '<li class="sc-fixed"><a href="./fonts.html#layout" title="글꼴 이름을 비워 기본 글꼴 모양(세벌식)으로 그린 글자">세벌식</a></li>';
       return '<li><a href="./fonts.html#' + escapeHtml(font) + '"><code>' + escapeHtml(font) + "</code></a></li>";
@@ -218,7 +221,7 @@
       madeBlock = '<details class="sc-made" data-made>' +
         "<summary>" + catalog.madeSummary + "</summary>" +
         '<p class="k-note">' + escapeHtml(catalog.madeMeta(made)) + (made.note ? ". " + escapeHtml(made.note) : "") +
-        ". 아래 글을 그대로 주고 받은 답을 실었습니다. 같은 글을 다시 줘도 답은 AI마다, 할 때마다 다릅니다.</p>" +
+        ". 아래 글로 받은 답입니다. 같은 글을 다시 줘도 답은 AI마다, 할 때마다 다릅니다.</p>" +
         '<pre class="sc-made-prompt">' + escapeHtml(made.prompt || "") + "</pre>" +
         '<button type="button" class="k-btn k-btn--small" data-copy-text="' + escapeHtml(made.prompt || "") + '">요청 글 복사</button>' +
         "</details>";
@@ -227,6 +230,7 @@
       "<p>" + escapeHtml(item.summary) + "</p>" +
       '<ul class="k-fontrow-tags sc-tags">' + tags + "</ul>" +
       '<h3>원본 HTML</h3>' +
+      (notice ? '<p class="k-note" data-copy-fonts="' + escapeHtml(item.file) + '">' + escapeHtml(notice) + '</p>' : "") +
       '<div class="k-showcase-actions">' +
       '<button type="button" data-template="' + href + '">HTML 복사</button>' +
       '<button type="button" data-template="' + href + '" data-template-download>내려받기</button>' +
@@ -274,6 +278,7 @@
       }
       var item = currentItem();
       details.innerHTML = detailsFor(item);
+      if (item.copyFonts) loadFontNames();
       details.scrollTop = 0;
       var source = $("[data-viewer-source]", details);
       source.addEventListener("toggle", function () {
@@ -313,6 +318,15 @@
       frame.addEventListener("load", function () {
         if (!viewer.open || !frame.isConnected || location.protocol === "file:" || !frame.contentDocument) return;
         if (!carry.hidden) check.disabled = false;
+        // Firefox에서 대화 상자 안의 첫 클릭이 틀에만 초점을 줄 때가 있다.
+        // 작품이 다른 곳으로 초점을 보냈다면 그대로 둔다.
+        frame.contentDocument.addEventListener("click", function (event) {
+          var target = event.target;
+          var doc = target.ownerDocument;
+          if (!event.defaultPrevented && target.matches("input:enabled, textarea:enabled") && doc.activeElement === doc.body) {
+            target.focus({ preventScroll: true });
+          }
+        });
         frame.contentDocument.addEventListener("keydown", function (event) {
           if (event.key === "Escape" && !event.defaultPrevented) close();
         });

@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="./font-customizer.css" />
     <link rel="stylesheet" href="./font-lab.css" />
     <link rel="stylesheet" href="./font-themes.css" />
-    <link rel="stylesheet" href="./font-picks.css" />
+    <link rel="stylesheet" href="./font-picks.css?v=20261227-4" />
     <style>
       /* 글꼴 = 글꼴 모양 × 재료 — 글꼴 견본 머리의 두 줄 풀이 */
       .ft-shape-mat {
@@ -172,14 +172,19 @@
           </div>
           <div class="fp-pair" data-picks-pair hidden>
             <div class="fp-pair-tools">
-              <label>비교할 짝 <select data-picks-duo><option value="">아래에서 직접 선택</option></select></label>
+              <label class="fp-named">비교할 짝 <select data-picks-duo><option value="">아래에서 직접 선택</option></select></label>
               <label>꾸밈 <select data-picks-look>
                 <option value="">각자 원래 꾸밈</option>
                 <option value="inju">둘 다 인주 한 색</option>
               </select></label>
-              <button type="button" data-picks-recommend>크기 맞추기</button>
+              <button type="button" class="fp-named" data-picks-recommend>크기 맞추기</button>
+              <button type="button" data-picks-larger>큰 권장 크기</button>
+              <label><input type="checkbox" autocomplete="off" data-picks-blind>이름 가리기</label>
+              <label><input type="checkbox" autocomplete="off" data-picks-line>한 줄씩 밀어 보기</label>
+              <label><input type="checkbox" autocomplete="off" data-picks-test>파도 모임도 보기</label>
             </div>
-            <p>첫 줄은 내 문장입니다. 아래 두 줄에서 ㅇ과 ㅁ이 없을 때와 많을 때를 비교하세요. 코드는 선택한 꾸밈과 내 문장만 담습니다.</p>
+            <p>첫 줄은 내 문장입니다. 아래 두 줄에서 ㅇ과 ㅁ이 없을 때와 많을 때를 비교하세요. ‘파도 모임’은 ㅍ도 함께 봅니다. 코드는 선택한 꾸밈과 내 문장만 담습니다.</p>
+            <p data-picks-hint hidden>각 견본은 글자를 줄이지 않고 가로로 움직입니다. 키보드로는 견본에 초점을 두고 좌우 화살표를 누르세요.</p>
           </div>
           <div class="fp-results" data-picks-results hidden>
             <span role="status" data-picks-status></span>
@@ -190,6 +195,7 @@
             <article class="fp-sheet">
               <div class="fp-sheet-head">
                 <label class="fp-label"></label>
+                <span class="fp-anonymous"></span>
                 <select></select>
               </div>
               <label class="fp-choice">
@@ -519,7 +525,7 @@
     <script src="./font-themes.js"></script>
     <script src="./tool-kit.js"></script>
     <script src="./device-letters.js"></script>
-    <script src="./font-picks.js"></script>
+    <script src="./font-picks.js?v=20261227-3"></script>
     <script>
       (function () {
         "use strict";
@@ -1004,6 +1010,27 @@
           if (error && error.message === "font-kku-export.js") return "내보내기 도구를 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.";
           return /origin|http/.test(error && error.message) ? "http 주소로 연 페이지에서만 됩니다" : "만들지 못했습니다";
         }
+        async function exportFullFont(Export, options, button) {
+          if (!/^https?:$/.test(location.protocol) || !Element.prototype.attachShadow) return Export.exportFont(options);
+          // 전체 한글을 나눠 그릴 때 시험대의 모든 글꼴 CSS를 매번 대조하지 않도록
+          // 이 작업에 필요한 스타일만 별도 트리에 불러온다.
+          var holder = document.createElement("div");
+          holder.setAttribute("aria-hidden", "true");
+          var root = holder.attachShadow({ mode: "open" });
+          document.body.appendChild(holder);
+          try {
+            return await Export.exportFont(Object.assign({}, options, { root: root }));
+          } catch (error) {
+            // 시트를 다시 받지 못했더라도 같은 견본이 준비돼 있으면 문서에서 한 번 더 잰다.
+            if (error?.code !== "EXPORT_FONT_NOT_LOADED") throw error;
+            var preview = button.closest(".k-fontrow")?.querySelector(".k-fontrow-stage font-kku");
+            if (!preview || preview.getAttribute("font") !== (options.font || null) ||
+                !window.FontKku?.fontInfo(preview)?.loaded) throw error;
+          } finally {
+            holder.remove();
+          }
+          return Export.exportFont(options);
+        }
         function fileReport(report, bytes) {
           var notes = ["다운로드 요청 · 한글 " + report.glyphs.toLocaleString("ko") + "자 · " + Math.ceil(bytes / 1024) + "KB"];
           if (report.missing.length) notes.push("빠진 글자 " + report.missing.length + "자 (" + report.missing.slice(0, 4).join(" ") + ")");
@@ -1015,6 +1042,9 @@
           }
           if (report.skipped.length) notes.push("한글 범위 밖 " + report.skipped.slice(0, 8).join(" ") + " 제외");
           if (report.unclipped) notes.push("잘림을 반영하지 못한 획 묶음 " + report.unclipped + "개");
+          var excess = report.verticalOverflow;
+          if (excess) notes.push("세로 범위를 넘는 글자 " + excess.count + "개 (" + excess.examples.join(" ") +
+            "). 입력 칸에서 획이 잘리면 줄 간격을 확인하세요.");
           return notes.join(" · ");
         }
 
@@ -1047,7 +1077,7 @@
               options.root = document.createElement("div");
               options.root.className = "fl-export-set";
               options.root.style.setProperty("--fl-pen-width", item.width);
-              document.body.appendChild(options.root);
+              options.root.setAttribute("aria-hidden", "true");
             }
           } else if (item.id) {
             options.font = item.id;
@@ -1059,7 +1089,8 @@
           status.textContent = sample ? "견본 문장의 한글을 담고 있습니다." : "전체 한글을 담고 있습니다. 수십 초 걸릴 수 있습니다.";
           try {
             var Export = await loadExporter();
-            var result = await Export.exportFont(options);
+            if (options.root) document.body.appendChild(options.root);
+            var result = sample || isSet ? await Export.exportFont(options) : await exportFullFont(Export, options, button);
             Export.download(result.ttf, "fontkku-" + fileId + ".ttf");
             button.dataset.exported = String(result.report.glyphs);
             status.textContent = fileReport(result.report, result.ttf.length);

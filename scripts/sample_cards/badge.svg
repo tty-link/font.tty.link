@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 600">
+  <defs>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#292559" opacity=".28"/>
+    </pattern>
+    <g id="key" stroke="#242159" stroke-width="6" stroke-linejoin="round">
+      <path fill="#242159" transform="translate(8 12)" d="M0 30 87 4 169 31v61L83 133 0 94Z"/>
+      <path fill="#a5a1ef" d="M0 44 85 9 169 45v44q0 9-7 12l-70 32q-8 4-17 0L7 101q-7-3-7-12Z"/>
+      <path fill="#7871ce" d="M86 81 168 44v48q0 5-6 9l-76 34Z"/>
+      <path fill="currentColor" d="M8 33 76 3q9-4 17 0l69 30q15 8 0 16L93 82q-8 4-17 0L8 49q-15-8 0-16Z"/>
+      <path d="m10 75 60 28M10 85l60 28" fill="none" stroke-width="3"/>
+    </g>
+    <path id="star" d="M0-24 6-6 24 0 6 6 0 24-6 6-24 0-6-6Z"/>
+  </defs>
+  <rect width="888" height="600" fill="#adf4db"/>
+  <path fill="url(#dots)" d="M525 110h310v356H525z"/>
+  <g fill="#242159">
+    <path d="M0 0h888v83H0zM0 500h888v100H0z"/>
+    <g fill="#adf4db">
+      <circle cx="60" cy="42" r="11"/><circle cx="97" cy="42" r="11"/><circle cx="134" cy="42" r="11"/>
+      <text x="832" y="52" font-size="28" text-anchor="end">CODE CLUB / VOL.07</text>
+      <text x="54" y="560" font-size="29">&lt;/&gt;  MEET &amp; MAKE</text>
+      <path d="M583 528h4v46h-4zm9 0h11v46h-11zm17 0h3v46h-3zm10 0h5v46h-5zm15 0h14v46h-14zm19 0h5v46h-5zm11 0h3v46h-3zm9 0h10v46h-10zm17 0h4v46h-4zm9 0h12v46h-12zm19 0h4v46h-4zm8 0h6v46h-6zm14 0h3v46h-3zm10 0h14v46h-14zm20 0h5v46h-5zm12 0h8v46h-8zm16 0h4v46h-4zm13 0h12v46h-12zm20 0h3v46h-3z"/>
+    </g>
+    <text x="57" y="148" font-size="28">&gt; HELLO, I AM<tspan fill="#6b4894">_</tspan></text>
+    <use href="#star" transform="translate(590 159) scale(.93)"/>
+    <use href="#star" transform="translate(811 218) scale(.7)"/>
+    <use href="#star" transform="translate(553 382) scale(.7)"/>
+    <g transform="translate(643 119) scale(.73)">
+      <use href="#key" color="#fffdf6"/>
+      <path d="M-22-30-7 30M7-30 22 30M-30-12H30M-30 12H30" transform="matrix(1 .46 -1 .46 84 42)" stroke="#242159" stroke-width="8" fill="none"/>
+    </g>
+    <g transform="translate(524 208) scale(.89)">
+      <use href="#key" color="#d6d3ff"/>
+      <path d="m67 26-28 14 31 13m33-27 28 14-30 13M76 64l19-46" fill="none" stroke="#242159" stroke-width="8"/>
+    </g>
+    <g transform="translate(640 278) scale(1.06)">
+      <use href="#key" color="#fbf47b"/>
+      <path d="M23-28V9H-33m19-19L-33 9l19 19" transform="matrix(1 .46 -1 .46 84 42)" fill="none" stroke="#242159" stroke-width="10" stroke-linejoin="round"/>
+    </g>
+    <path d="m586 406 68 31-32 8-12 29z" fill="#fffdf6" stroke="#242159" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>

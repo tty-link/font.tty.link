@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>별빛 축제 · 동네 길 안내</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="noseondo golmok"></script>
   <style>
     * { box-sizing: border-box; }
@@ -102,8 +103,8 @@
     </article>
     <section data-controls aria-label="이름을 바꿔 길 안내판 비교하기">
       <div class="fields">
-        <label>01 야시장 위치<input id="route-start" value="별길" maxlength="24" required aria-describedby="rows"></label>
-        <label>02 별 관측소 위치<input id="route-end" value="별빛도서관 앞" maxlength="24" required aria-describedby="rows"></label>
+        <label>01 야시장 위치<input id="route-start" value="별길" data-max-letters="24" required aria-describedby="rows"></label>
+        <label>02 별 관측소 위치<input id="route-end" value="별빛도서관 앞" data-max-letters="24" required aria-describedby="rows"></label>
       </div>
       <div class="tools">
         <button id="swap">장소 이름 맞바꾸기</button>
@@ -140,7 +141,7 @@
         draw(1);
         report();
       }
-      fields.forEach(input => input.addEventListener("input", update));
+      fields.forEach(input => KkuLetters.bind(input, update));
       document.getElementById("swap").onclick = () => {
         [fields[0].value, fields[1].value] = [fields[1].value, fields[0].value];
         update();

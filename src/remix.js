@@ -140,7 +140,9 @@
       "색 바탕 위 스티커처럼 글꼴이 제 색으로 읽히는 곳(" + keep.map(fontName).join("·") + ")은 처음에 그대로 둡니다. 눌러서 켜고 끕니다." :
       "누르면 그 글꼴로 그린 곳만 켜고 끕니다.";
     if ((item.fonts || []).indexOf(FIXED) >= 0) text += " 세벌식(글꼴 이름을 비운 곳)에는 그림 세트만 걸어 글꼴 모양을 그대로 둡니다.";
-    var html = (remix.empty ? "<strong>바꿀 글꼴을 하나 이상 켜세요.</strong> " : "") + escapeHtml(text);
+    var prompt = remix.empty ? "바꿀 글꼴을 하나 이상 켜세요." :
+      (remix.set && !remix.hosts && remix.values ? "원래 글꼴로 글만 저장합니다." : "");
+    var html = (prompt ? "<strong>" + prompt + "</strong> " : "") + escapeHtml(text);
     /* 읽어 주는 영역(aria-live)이라 글이 바뀔 때만 고쳐 쓴다 */
     if (html === fontsNoteHtml) return;
     fontsNoteHtml = html;
@@ -241,7 +243,7 @@
       if (!carry.hidden && frame.contentDocument) {
         keep.disabled = false;
         // 작품 안의 ‘다른 낱말’이나 ‘지우기’ 단추도 값을 바꾼다.
-        ["input", "change", "click"].forEach(function (name) {
+        ["input", "change", "click", "compositionend"].forEach(function (name) {
           frame.contentDocument.addEventListener(name, readEdits);
         });
         // 런타임보다 먼저 표시된 칸에서 이미 고친 글도 바뀐 줄과 사본에 반영한다.
@@ -284,14 +286,28 @@
 
   // 미리보기에서 타자 중에는 파일만 갱신하고, 줄 대조는 입력이 멎으면 한 번 한다.
   var diffTimer;
-  function readEdits() {
+  function readEdits(event) {
+    if (event && event.isComposing) return;
     if (!keep.checked || !remix.frame || !remix.ready) return;
     var values = catalog.inputs.read(remix.file, remix.frame.contentDocument, remix.values);
     if (!values || (remix.values && values.every(function (value, i) { return value === remix.values[i]; }))) return;
     remix.values = values;
     remix.out = catalog.inputs.apply(remix.base, remix.file, values);
+    syncExport();
     clearTimeout(diffTimer);
     if (!remix.empty) diffTimer = setTimeout(showDiff, 180);
+  }
+
+  function syncExport() {
+    // 바꿀 글꼴을 모두 꺼도 사용자가 고른 입력은 따로 파일에 담긴다.
+    remix.empty = Boolean(remix.set) && !remix.hosts && !remix.values;
+    renderFontsNote();
+    var warning = $("[data-remix-warning]");
+    var draft = remix.file === "weekly-menu.html" && remix.values &&
+      (!remix.values[0].trim() || !/^[1-9][0-9]{0,8}$/.test(remix.values[1]));
+    warning.hidden = !draft;
+    warning.textContent = draft ? "메뉴 초안으로 저장합니다. 인쇄 전에 빵 이름을 적고 가격은 쉼표 없이 1원부터 숫자로 입력하세요." : "";
+    copyButton.disabled = downloadButton.disabled = remix.empty;
   }
 
   function showDiff() {
@@ -321,20 +337,19 @@
       var result = R.remix(src, { set: remixSet(remix.set), seed: remix.seed, fonts: remix.fonts.slice() });
       remix.src = src;
       remix.base = result.html;
+      var notice = $("[data-copy-fonts]");
+      notice.textContent = catalog.copyNotice(byFile[file], result.html);
+      notice.hidden = !notice.textContent;
       remix.out = catalog.inputs.apply(result.html, file, remix.values);
       remix.hosts = result.hosts;
-      /* 세트를 골랐는데 켠 칩이 없어 바꾼 곳이 없으면 작품 그대로다 — 'HTML 복사'와 같은 글을 내보내지 않는다 */
-      remix.empty = Boolean(remix.set) && !result.hosts;
       remix.ready = true;
-      renderFontsNote();
+      syncExport();
       if (remix.empty) {
         diffTitle.textContent = "바뀐 줄 없음";
         diffOut.innerHTML = "<code>바꿀 글꼴을 하나 이상 켜세요. 켠 글꼴이 없어 작품 HTML 그대로입니다.</code>";
       } else {
         showDiff();
       }
-      copyButton.disabled = remix.empty;
-      downloadButton.disabled = remix.empty;
       showPreview(remix.out, file);
     }, function () {
       if (token !== remix.seq) return;
@@ -462,7 +477,7 @@
     downloadButton.addEventListener("click", function () {
       readEdits();
       if (!remix.ready || remix.empty) return;
-      var set = remixSet(remix.set);
+      var set = remix.hosts && remixSet(remix.set);
       var name = baseName(remix.file) + (set ? "-" + R.setName(set) : "") + ".html";
       site.download(name, site.toCdn(remix.out), downloadButton);
     });

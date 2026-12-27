@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 600">
+  <defs>
+    <g id="leaf" stroke="#173f2a" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 0Q-74-82 0-148 71-83 0 0Z" fill="currentColor"/>
+      <path d="M0 17v-131m0 41-22-21m22 42 24-28M0-29l-22-18" fill="none"/>
+    </g>
+    <g id="daisy">
+      <g fill="#ff784d">
+        <ellipse cy="-15" rx="9" ry="16"/><ellipse cy="15" rx="9" ry="16"/>
+        <ellipse cx="15" rx="16" ry="9"/><ellipse cx="-15" rx="16" ry="9"/>
+      </g>
+      <circle r="8" fill="#fff4c3"/>
+    </g>
+    <pattern id="fence" width="20" height="30" patternUnits="userSpaceOnUse">
+      <path stroke="#a2c06d" stroke-width="3" d="M0 0 15 30"/>
+    </pattern>
+  </defs>
+  <rect width="888" height="600" fill="#194835"/>
+  <rect x="24" y="24" width="840" height="552" rx="36" fill="#f4f2ce"/>
+  <g fill="#143e2a">
+    <rect x="62" y="68" width="389" height="60" rx="30" fill="#d1e49e"/>
+    <text x="88" y="108" font-size="26">THE WINDOW GARDEN</text>
+    <path d="M62 156h398M62 372h398M62 460h398" stroke="#143e2a" stroke-width="2.5" stroke-dasharray="4 6"/>
+    <text x="62" y="526" font-size="24">PLANT LOG</text>
+    <use href="#daisy" transform="translate(282 518) scale(.6)"/>
+    <rect x="327" y="504" width="127" height="28" fill="url(#fence)"/>
+    <path d="M493 529V216a168 168 0 1 1 336 0v313Z" fill="#d1e49e"/>
+    <path d="M494 518h338" stroke-width="5" stroke="#194835"/>
+  </g>
+  <g transform="translate(660 375)" fill="#d1e49e" stroke="#173f2a" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+    <path d="M-64-24Q-122-163-50-261M12-70Q-9-228 58-267M48-45Q77-180 137-164M-28-86Q-78-192-109-183" fill="none"/>
+    <use href="#leaf" color="#568534" transform="translate(-8 -201) rotate(28) scale(.83)"/>
+    <use href="#leaf" color="#8ab547" transform="translate(-49 -167) rotate(-27) scale(.96)"/>
+    <use href="#leaf" color="#387443" transform="translate(21 -163) rotate(55) scale(.9)"/>
+    <use href="#leaf" color="#60913c" transform="translate(-55 -134) rotate(-56) scale(.76)"/>
+    <path d="M71-53Q147-103 131-126" fill="none"/>
+    <use href="#daisy" stroke="none" transform="translate(128 -138) rotate(30) scale(.8)"/>
+    <path d="M109-40Q137-60 153-57C184-46 143-26 126-36" fill="#75a441"/>
+    <path d="M51 121Q174 138 145 66C131 31 112 86 140 91" fill="none" stroke-width="31"/>
+    <path d="M51 121Q174 138 145 66C131 31 112 86 140 91" fill="none" stroke="#efa936" stroke-width="20"/>
+    <path d="M-80-92-79-157Q-80-175-64-163L-26-135Q6-145 42-132L80-163Q91-169 91-154L88-87C111-52 94 2 11 2S-111-34-80-92Z" fill="#f4aa40"/>
+    <path fill="#ffcbaf" d="M-67-142-65-115-46-127ZM78-143 77-116 61-126Z" stroke-width="3"/>
+    <path fill="#fff2d8" stroke="none" d="M-71-28Q-65-66-40-65-23-65-14-87 5-126 24-89Q33-64 54-67 84-66 78-26L4-2Z"/>
+    <path d="M-37-82v4m82-4v4" stroke-width="10"/>
+    <path d="M-8-71H13L3-62Z" fill="#173f2a"/>
+    <path d="M-18-55Q-6-46 3-62Q11-47 24-55M-69-66-103-73M-72-54-107-47M78-65 111-71M76-53 116-44M-8-132l2 16M9-134v19M25-132l-5 15" fill="none" stroke-width="4"/>
+    <path d="M-107-12-80 138H81l26-150Z" fill="#d76637"/>
+    <path d="M-94 33H92L88 57H-90Z" fill="#a84926" stroke="none"/>
+    <rect x="-124" y="-22" width="248" height="51" rx="13" fill="#f38146"/>
+    <rect x="-79" y="-35" width="48" height="55" rx="21" fill="#fff3cd"/>
+    <rect x="36" y="-35" width="48" height="55" rx="21" fill="#fff3cd"/>
+    <path d="m-62 15-1-12m12 12V3m103 12V3m13 12V3" stroke-width="3"/>
+    <path d="M-77 82q18 24 36 0t36 0 36 0 36 0" fill="none" stroke="#ffe0a6" stroke-width="7"/>
+  </g>
+</svg>

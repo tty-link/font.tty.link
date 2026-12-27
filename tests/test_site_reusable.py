@@ -67,7 +67,10 @@ def test_no_prompt_on_print_and_long_names_fit_a4(page, server_url, case):
         input_box = page.locator("#" + name)
         input_box.fill("   ")
         expect(page.locator("#print")).to_be_disabled()
-        input_box.fill("별" * int(input_box.get_attribute("maxlength")))
+        limit = 32 if case == "name-tag" else 24
+        expect(input_box).to_have_attribute("data-max-letters", str(limit))
+        input_box.fill("별" * limit)
+        expect(input_box).to_have_value("별" * limit)
         expect(page.locator("#print")).to_be_enabled()
     page.emulate_media(media="print")
     expect(page.locator("[data-controls]")).to_be_hidden()

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>가을밤 낭독회 · 타자기로 찍는 입장권</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="sebul jikgyeol dunggeun"></script>
   <style>
     * { box-sizing: border-box; }
@@ -112,7 +113,7 @@
     <section data-controls aria-label="입장권과 글자 고치기">
       <div class="line">
         <label for="ticket-name">손님 이름</label>
-        <input id="ticket-name" value="김하늘" maxlength="24" required aria-describedby="ticket-hint" autocomplete="off">
+        <input id="ticket-name" value="김하늘" data-max-letters="24" required aria-describedby="ticket-hint" autocomplete="off">
         <button id="print">입장권 인쇄</button>
       </div>
       <span id="ticket-hint" role="status" hidden>손님 이름을 적어 주세요.</span>
@@ -143,7 +144,7 @@
         if (window.FontKku) FontKku.refresh(guest, { text });
         else guest.textContent = text;
       }
-      field.addEventListener("input", update);
+      KkuLetters.bind(field, update);
       // 브라우저가 뒤로 가기 때 폼 값을 되돌린 다음 화면의 문구와 인쇄 조건을 맞춘다.
       window.addEventListener("pageshow", () => requestAnimationFrame(update));
       window.addEventListener("beforeprint", update);

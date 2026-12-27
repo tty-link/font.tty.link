@@ -11,6 +11,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>자모 해커톤 2026 — 한글을 코드로 쪼개고 다시 짓는 24시간</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="glitch blueprint"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -281,7 +282,7 @@
           <font-kku id="glyph" font="blueprint" size="clamp(150px, 26vw, 210px)">꿈</font-kku>
           <div class="labels" id="labels" aria-hidden="true"></div>
         </div>
-        <label class="try">글자 하나 바꿔 보기 <input id="glyph-input" type="text" maxlength="1" value="꿈" autocomplete="off" spellcheck="false" aria-label="구조도에 그릴 글자" /></label>
+        <label class="try">글자 하나 바꿔 보기 <input id="glyph-input" type="text" data-max-letters="1" value="꿈" autocomplete="off" spellcheck="false" aria-label="구조도에 그릴 글자" /></label>
         <ul class="legend">
           <li style="--c: var(--bp-cho)">초성 흰 선</li>
           <li style="--c: var(--bp-jung)">중성 하늘 선</li>
@@ -460,12 +461,12 @@
       }
 
       function update() {
-        var ch = Array.from(input.value.trim())[0] || "꿈";
+        var ch = input.value.trim().normalize("NFC") || "꿈";
         FontKku.refresh(glyph, { text: ch });
       }
       // 런타임이 다시 그릴 때마다(글꼴 CSS 도착, 글자 바꿈) 지시선도 다시 긋는다
       glyph.addEventListener("font-kku:render", function () { requestAnimationFrame(annotate); });
-      input.addEventListener("input", update);
+      KkuLetters.bind(input, update);
       window.addEventListener("load", annotate);
       if ("ResizeObserver" in window) new ResizeObserver(function () { annotate(); }).observe(stage);
       annotate();

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 600">
+  <defs>
+    <pattern id="check" width="44" height="44" patternUnits="userSpaceOnUse" fill="#f86250">
+      <rect width="44" height="22" opacity=".32"/><rect width="22" height="44" opacity=".32"/>
+    </pattern>
+    <path id="gleam" d="M0-25Q3-2 21 0 3 3 0 25-3 3-21 0-3-2 0-25Z"/>
+    <path id="sprig" d="M0 0c-24-13-30-2-41-22C-22-24-11-19 0 0Zm-7 4c-23 1-30 14-45 1C-37-3-18-4-7 4Z"/>
+  </defs>
+  <rect width="888" height="600" fill="#fff0d7"/>
+  <rect width="888" height="600" fill="url(#check)"/>
+  <g fill="#fff9e7" stroke="#b1342a">
+    <path d="M105 40H783q0 61 62 61v398q-62 0-62 61H105q0-61-62-61V101q62 0 62-61Z" stroke-width="4"/>
+    <path d="M117 52H771q7 55 62 61v374q-55 6-62 61H117q-7-55-62-61V113q55-6 62-61Z" stroke-dasharray="5 7" stroke-width="2.5"/>
+  </g>
+  <g fill="#a93525">
+    <use href="#sprig" transform="translate(175 142)"/>
+    <use href="#sprig" transform="translate(405 142) scale(-1 1)"/>
+    <text x="290" y="149" text-anchor="middle" font-size="27">SWEET SHOP</text>
+    <rect x="107" y="384" width="364" height="66" rx="33"/>
+    <path fill="none" stroke="#c65239" stroke-width="2" d="M105 177h370M105 182h370"/>
+    <text x="290" y="505" text-anchor="middle" font-size="21">ONE LITTLE TREAT</text>
+    <use href="#gleam" transform="translate(531 139) scale(.8)"/>
+    <use href="#gleam" transform="translate(778 231)"/>
+    <use href="#gleam" transform="translate(791 194) scale(.5)"/>
+  </g>
+  <g transform="translate(653 334)" stroke="#7a3023" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="7" cy="107" rx="142" ry="33" fill="#efb68f" stroke="none"/>
+    <path d="M-155 56Q-145 133 0 129 144 132 155 56" fill="#f69679"/>
+    <ellipse cy="57" rx="155" ry="53" fill="#ffddcb"/>
+    <ellipse cy="59" rx="131" ry="39" fill="#cf5928" stroke-width="3"/>
+    <path d="M-90-86C-80-130 76-130 90-86L117 42C125 103-125 103-117 42Z" fill="#ffc449"/>
+    <path d="M-68-69Q-67-76-57-76L-66 47Q-73 62-94 45L-75-60Z" fill="#ffe890" stroke="none"/>
+    <path d="M83-60 103 39Q99 62 77 59L65-70Z" fill="#f29a26" stroke="none"/>
+    <path d="M-91-83Q-89-126 0-126 89-126 91-83L99-43Q99-22 83-25C61-26 74-64 54-59S51-30 32-32 28-55 8-54Q-33-47-48-62C-67-76-65-38-83-36Q-108-32-98-57Z" fill="#c64c18"/>
+    <ellipse cy="-94" rx="87" ry="31" fill="#e66a21"/>
+    <path d="M-69-94Q-55-109-13-111m66 6 9 5" stroke="#ffbd66" fill="none" stroke-width="8"/>
+    <path d="M-36-91Q-70-103-45-122C-56-142-34-151-20-154Q-23-177 14-190C10-158 56-171 47-140Q71-123 49-106Q24-85-36-91Z" fill="#fffdf1"/>
+    <path d="M-45-122Q-2-111 24-128M-20-154Q7-153 15-160" fill="none" stroke-width="3"/>
+    <path d="M22-166C-3-199 25-220 43-206 79-229 95-171 58-155Q36-148 22-166Z" fill="#ef3d3e"/>
+    <path d="M43-203Q51-238 86-243" stroke="#426435" fill="none" stroke-width="7"/>
+    <path d="M27-185Q27-193 34-194" stroke="white" stroke-width="7"/>
+    <path d="M-39-6V3M39-6V3" stroke-width="10"/>
+    <path d="M-13 5Q0 25 13 5" fill="none"/>
+    <g stroke="none" fill="#f28262"><ellipse cx="-62" cy="12" rx="15" ry="8"/><ellipse cx="62" cy="12" rx="15" ry="8"/></g>
+  </g>
+  <g fill="#df702a"><use href="#gleam" transform="translate(520 268)"/><use href="#gleam" transform="translate(763 482) scale(.9)"/></g>
+</svg>

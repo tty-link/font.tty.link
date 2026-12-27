@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>작은 인쇄소 · 폰꾸</title>
+<style>@@CORE_CSS@@</style>
+<style>@@CARDS_CSS@@</style>
+<script>globalThis.FontKkuConfig = { bootstrap: false, autoload: false };</script>
+<script data-autoload="false">@@CORE_JS@@</script>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#dd5431" d="M8 19 29 1l11 12-21 19z"/>
+      <path fill="#19483e" d="M2 15h44v23H2z"/>
+      <path d="M9 23h29M10 31h27v14H10z" stroke="#f9f7ed" fill="#19483e" stroke-width="3"/>
+      <circle cx="38" cy="19" r="1.6" fill="#fce781"/>
+    </svg>작은 인쇄소</h1>
+    <span>폰꾸 <b>×</b> 인쇄 카드</span>
+  </header>
+  <div id="types" role="group" aria-label="어떤 카드를 만들까요"></div>
+  <div class="studio">
+    <section class="desk" aria-labelledby="art-name">
+      <div class="caption"><h2 id="art-name" tabindex="-1"></h2><span>148 × 100 mm</span></div>
+      <div class="paper-area">
+        <div id="paper" aria-busy="true">
+          <div id="art" aria-hidden="true"></div>
+          <div class="title-box"><div id="ink"></div></div>
+          <div id="caption"></div>
+        </div>
+      </div>
+      <div class="guide"><span id="face"></span>
+        <button type="button" id="zoom" aria-pressed="false" aria-controls="detail">획 크게 보기</button>
+      </div>
+      <div id="detail" tabindex="0" role="region" aria-label="큰 글씨 견본. 가로로 밀어 보세요." hidden></div>
+      <p class="measure">인쇄 눈금 50 mm</p>
+    </section>
+    <section class="settings" aria-label="글과 글꼴 고치기">
+      <div class="heading"><h2>글 고치기</h2><button type="button" id="reset">이 카드 초기화</button></div>
+      <label for="title"><span id="primary"></span> <span class="count" id="limit-title"></span></label>
+      <input id="title" autocomplete="off" spellcheck="false" aria-describedby="limit-title">
+      <label for="line"><span id="secondary"></span> <span class="count" id="limit-line"></span></label>
+      <input id="line" autocomplete="off" spellcheck="false" aria-describedby="limit-line">
+      <label for="font">제목 글꼴</label>
+      <select id="font"></select>
+      <p id="hint"></p>
+      <div class="vary">
+        <button type="button" id="shuffle">기울기 바꾸기</button>
+        <span id="seed"></span>
+      </div>
+      <p role="status" id="message"></p>
+      <button type="button" id="show">고친 카드 보기 ↑</button>
+      <div class="actions">
+        <button type="button" id="save" disabled>HTML 사본 받기</button>
+        <button type="button" id="print" disabled>인쇄</button>
+      </div>
+      <p id="help">지금 고른 카드의 내용만 사본에 담아요. A4 용지에 100%로 인쇄하고 50 mm 눈금을 자로 확인하세요.</p>
+    </section>
+  </div>
+  <noscript>편집과 미리보기에는 자바스크립트가 필요합니다.</noscript>
+  <footer>
+    <span>글과 글꼴은 이 창에만 남아요. 닫기 전에 사본을 받아 두세요.</span>
+    <details><summary>사용한 글꼴과 이용 조건</summary>
+      <p>개발판 폰꾸와 글꼴 12종을 담은 오프라인 예시입니다. 숫자·영문과 아래 설명은 기기 글꼴로 보입니다.</p>
+      <pre>@@NOTICES@@</pre>
+    </details>
+  </footer>
+</main>
+@@ARTWORK@@
+<script type="application/json" id="bank">@@DATA@@</script>
+<script type="application/json" id="saved">null</script>
+<script>@@CARDS_JS@@</script>
+</body>
+</html>

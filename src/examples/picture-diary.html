@@ -11,6 +11,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>그림일기 — 한글박물관에 간 날</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="crayon dojang"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -260,7 +261,10 @@
     @media print {
       body { background: #fff; padding: 0; }
       .layout { display: block; }
-      .diary { box-shadow: none; }
+      .diary { box-shadow: none; max-width: 157mm; margin-inline: auto; padding: 3mm; }
+      .teacher { margin-top: 8px; padding-top: 8px; break-inside: avoid; }
+      .manuscript { margin-top: 7px; break-after: avoid; }
+      .cell { break-inside: avoid; }
       .diary::before, .tools { display: none; }
       .picture[data-drawing="true"] { outline: none; }
     }
@@ -366,10 +370,10 @@
       <section>
         <h2>일기 쓰기</h2>
         <label for="title-input">제목</label>
-        <input id="title-input" type="text" maxlength="14" value="한글박물관에 간 날" autocomplete="off" />
+        <input id="title-input" type="text" data-max-letters="14" value="한글박물관에 간 날" autocomplete="off" />
         <label for="text-input">일기 (원고지에 한 칸씩)</label>
-        <textarea id="text-input" maxlength="96">오늘은 한글날이라서 가족과 함께 한글박물관에 갔다. 옛날 글자들이 정말 신기했다. 자음과 모음을 모아서 내 이름도 만들어 보았다. 다음에 또 가고 싶다.</textarea>
-        <p class="count" id="count"></p>
+        <textarea id="text-input" data-max-letters="96">오늘은 한글날이라서 가족과 함께 한글박물관에 갔다. 옛날 글자들이 정말 신기했다. 자음과 모음을 모아서 내 이름도 만들어 보았다. 다음에 또 가고 싶다.</textarea>
+        <p class="count" id="count" role="status"></p>
       </section>
 
       <section>
@@ -428,7 +432,7 @@
       // ── 제목 ──
       var titleView = document.getElementById("title-view");
       var titleInput = document.getElementById("title-input");
-      titleInput.addEventListener("input", function () {
+      KkuLetters.bind(titleInput, function () {
         FontKku.refresh(titleView, { text: titleInput.value.trim() || "오늘의 일기" });
       });
 
@@ -459,15 +463,13 @@
       // 마침표와 쉼표 다음에는 칸을 비우지 않는다(물음표·느낌표 다음은 한 칸 띈다)
       function layout(text) {
         var out = [];
-        text.split(/\n+/).forEach(function (paragraph) {
-          paragraph = paragraph.trim();
-          if (!paragraph) return;
+        text.normalize("NFC").split("\n").forEach(function (paragraph) {
           while (out.length % cols) out.push("");
           out.push("");
-          Array.from(paragraph).forEach(function (ch) {
-            if (ch === " " && (out.length % cols === 0 || /[.,]/.test(out[out.length - 1]))) return;
+          for (const ch of KkuLetters.letters(paragraph)) {
+            if (ch === " " && (out.length % cols === 0 || /[.,]/.test(out[out.length - 1]))) continue;
             out.push(ch === " " ? "" : ch);
-          });
+          }
         });
         return out;
       }
@@ -477,39 +479,48 @@
         if (next === cols) return;
         cols = next;
         sheet.style.setProperty("--cols", cols);
-        var rows = Math.ceil(CAPACITY / cols);
-        sheet.innerHTML = "";
-        cells = [];
-        for (var i = 0; i < rows * cols; i += 1) {
+        write();
+      }
+
+      function fitPaper(length) {
+        // 줄바꿈이 많을 때는 글이 빠지지 않도록 필요한 만큼만 줄을 보탠다.
+        var total = Math.ceil(Math.max(CAPACITY, length) / cols) * cols;
+        if (cells.length === total) return;
+        while (cells.length > total) cells.pop().cell.remove();
+        for (var i = cells.length; i < total; i += 1) {
           var cell = document.createElement("span");
           cell.className = "cell";
           var host = document.createElement("span");
-          host.className = "font-kku";
           followTitle(host);
           host.setAttribute("data-size", "74cqi");
           cell.appendChild(host);
           sheet.appendChild(cell);
           cells.push({ cell: cell, host: host, text: "" });
         }
-        FontKku.upgradeAll(sheet);
         paintRainbow();
-        write();
       }
 
       function write() {
         var chars = layout(textInput.value);
+        fitPaper(chars.length);
+        var fresh = false;
         cells.forEach(function (item, i) {
           var ch = chars[i] || "";
           if (ch === item.text) return;
           item.text = ch;
-          FontKku.refresh(item.host, { text: ch });
+          if (item.host.classList.contains("font-kku")) {
+            FontKku.refresh(item.host, { text: ch });
+          } else {
+            item.host.textContent = ch;
+            item.host.className = "font-kku";
+            fresh = true;
+          }
         });
-        // 칸이 모자라면 말없이 버리지 않고 몇 자가 안 들어갔는지 알린다
-        var left = chars.slice(cells.length).filter(Boolean).length;
-        count.toggleAttribute("data-full", left > 0);
-        count.textContent = left > 0
-          ? "원고지가 다 찼어요. 뒤의 " + left + "자는 들어가지 않아요."
-          : Array.from(textInput.value).length + " / 96자";
+        if (fresh) FontKku.upgradeAll(sheet);
+        const extra = chars.length > Math.ceil(CAPACITY / cols) * cols;
+        count.toggleAttribute("data-full", extra);
+        count.textContent = Array.from(KkuLetters.letters(textInput.value)).length + " / 96자" +
+          (extra ? " · 원고지를 늘렸어요. 인쇄할 때 장수를 확인하세요." : "");
         srText.textContent = textInput.value;
       }
 
@@ -605,7 +616,9 @@
         canvas.addEventListener(type, function () { last = null; });
       });
 
-      textInput.addEventListener("input", write);
+      KkuLetters.bind(textInput, write);
+      window.addEventListener("beforeprint", build);
+      window.addEventListener("afterprint", build);
       applyColors();
       build();
       if ("ResizeObserver" in window) {

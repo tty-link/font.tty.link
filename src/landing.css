@@ -1450,6 +1450,11 @@
     gap: 0.3rem;
   }
 
+  .k-tile-stage--row:has(.k-cho-paint) {
+    flex-wrap: wrap;
+    padding-inline: .3rem;
+  }
+
   .k-jamomap-grid {
     grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   }

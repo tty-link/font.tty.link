@@ -11,7 +11,12 @@
     ["weekly-menu.html", ["빵 이름·가격", ["#bread-name", 24], ["#bread-price", 9]]],
     ["name-tag.html", ["이름표 글", ["#guest-name", 32]]],
     ["poetry-ticket.html", ["손님 이름", ["#ticket-name", 24]]],
-    ["festival-route.html", ["야시장·별 관측소 위치", ["#route-start", 24], ["#route-end", 24]]]
+    ["festival-route.html", ["야시장·별 관측소 위치", ["#route-start", 24], ["#route-end", 24]]],
+    ["exhibit-labels.html", ["작품 정보·글꼴 선택", ["#piece", 24], ["#artist", 18], ["#material", 24],
+      ["#description", 80], ["#face", ["0", "1", "2"]]]],
+    ["book-club.html", ["모임 이름·이번 달과 다음 달 제목", ["#club", 12], ["#current", 18], ["#next", 18]]],
+    ["caption-proof.html", ["두 자막·화면 비율·보는 장면", ["#before", 36], ["#correction", 36],
+      ["#format", ["landscape", "portrait"]], ["#phase", ["before", "correction"]]]]
   ]);
 
   function label(file) {
@@ -21,7 +26,8 @@
   function valid(file, values) {
     const fields = specs.get(file)?.slice(1);
     return Boolean(fields && Array.isArray(values) && values.length === fields.length &&
-      fields.every(([, max], i) => typeof values[i] === "string" && values[i].length <= max));
+      fields.every(([, max], i) => typeof values[i] === "string" &&
+        (Array.isArray(max) ? max.includes(values[i]) : KkuLetters.prefix(values[i], max) === values[i])));
   }
 
   function read(file, doc, previous) {

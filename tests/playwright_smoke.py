@@ -117,7 +117,7 @@ class PreviewServer(ThreadingHTTPServer):
 @contextlib.contextmanager
 def static_server():
     handler = partial(SimpleHTTPRequestHandler, directory=str(ROOT_DIR))
-    server = PreviewServer(("127.0.0.1", 0), handler)
+    server = PreviewServer(("127.0.0.1", int(os.environ.get("FONT_KKU_SITE_TEST_PORT", "0"))), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#aaa2fa"/><stop offset=".56" stop-color="#ffd4cc"/><stop offset=".82" stop-color="#ff9956"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff49d"/><stop offset="1" stop-color="#ff684c"/>
+    </linearGradient>
+    <g id="groove" fill="none" stroke="#aaa2fa" stroke-width="2">
+      <circle r="180"/><circle r="173"/><circle r="166"/><circle r="159"/>
+      <circle r="146"/><circle r="139"/><circle r="132"/><circle r="125"/>
+      <circle r="114"/><circle r="107"/><circle r="100"/><circle r="93"/>
+    </g>
+    <path id="spark" d="M0-25Q1 0 20 0 1 1 0 25-1 1-20 0-1-1 0-25Z"/>
+    <path id="tide" d="M-10 428Q112 358 219 408T467 401Q589 347 708 396T900 385"/>
+  </defs>
+  <rect width="888" height="600" fill="url(#sky)"/>
+  <g fill="#21184f">
+    <circle cx="76" cy="65" r="24"/>
+    <circle cx="76" cy="65" r="9" fill="#aea6fe"/>
+    <text x="118" y="75" font-size="27">AT DUSK / 01</text>
+    <use href="#spark" transform="translate(420 93)"/>
+    <use href="#spark" transform="translate(459 108) scale(.47)"/>
+    <use href="#spark" transform="translate(545 50) scale(.6)"/>
+    <g transform="translate(731 255) rotate(-31)">
+      <circle r="198"/>
+      <use href="#groove" opacity=".52"/>
+      <path d="M0 0h-192a192 192 0 0 1 46-125L0 0h192a192 192 0 0 1-46 125Z" fill="#d0bafa" opacity=".23"/>
+      <circle r="81" fill="url(#sun)"/>
+      <circle r="68" stroke="#21184f" stroke-width="2" fill="none"/>
+      <circle r="11"/>
+      <path d="M-45 21h90m-81 9h72m-60 9h48" stroke="#21184f" stroke-width="4"/>
+    </g>
+    <use href="#spark" transform="translate(569 194) scale(1.6)" fill="#fff9d7"/>
+    <use href="#spark" transform="translate(595 236) scale(.7)" fill="#fff9d7"/>
+    <path d="M0 399H888v201H0z" fill="#6056ac"/>
+    <path d="M-10 428Q112 358 219 408T467 401Q589 347 708 396T900 385V600H0Z" fill="#3e3686"/>
+    <g fill="none" stroke-width="3">
+      <use href="#tide" stroke="#fff0b8"/>
+      <use href="#tide" transform="translate(0 18)" stroke="#ffac79"/>
+      <use href="#tide" transform="translate(0 33)" stroke="#ffac79"/>
+    </g>
+    <path d="M-10 460Q122 532 271 473T550 477 906 439V601H-10Z"/>
+    <path d="M0 459Q122 531 271 472T550 476 906 438" fill="none" stroke="#b7aaff" stroke-width="5"/>
+    <g fill="#ffdbb8">
+      <text x="54" y="563" font-size="24">STEREO   45 RPM</text>
+      <text x="835" y="563" text-anchor="end" font-size="24">SIDE A</text>
+      <path d="M315 550H547" stroke="#ffdbb8" stroke-width="2"/>
+      <circle r="7" cx="549" cy="550"/>
+    </g>
+  </g>
+</svg>

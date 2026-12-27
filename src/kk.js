@@ -84,7 +84,18 @@
    * CDN 주소로 바꾼다 — 가져간 HTML 한 장이 저장소 밖에서도 열리게. 런타임 `font-kku.js`만 RUNTIME으로 —
    * 직접 적은 CSS·확장은 이름 그대로 둔다(런타임이 받는 `.min`과 겹쳐 받지 않게). */
   function toCdn(html) {
-    return String(html).replace(
+    html = String(html);
+    // 후보 꾸러미와 공개 꾸러미가 같은 번호일 때만 빌드가 이 표를 넣는다.
+    // 스크립트의 입력값·본문·그림 이름까지 바꾸지 않고 글꼴 속성만 고친다.
+    var tag = /<meta name="font-kku-copy-fonts" content="([a-z: -]+)">/.exec(html);
+    if (tag) {
+      var fonts = new Map(tag[1].split(" ").map(function (pair) { return pair.split(":"); }));
+      html = html.replace(tag[0], "").replace(/ (data-fonts?|data-demo-font|font)="([a-z0-9 -]+)"/g, function (_, attr, value) {
+        var list = value.split(" ").map(function (name) { return fonts.get(name) || name; });
+        return " " + attr + '="' + Array.from(new Set(list)).join(" ") + '"';
+      });
+    }
+    return html.replace(
       /((?:src|href)=["'])(?:\.\.\/)+(?:lib\/)?((?:font-kku(?:-fx|-ime|-export)?\.m?js)|(?:font-kku(?:-looks|-motion)?\.css)|(?:profiles\/[a-z0-9-]+\.(?:css|svg|jamo\.js)))(["'])/g,
       function (match, attr, file, quote) {
         return attr + (file === "font-kku.js" ? RUNTIME : CDN + file) + quote;

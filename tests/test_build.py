@@ -1,6 +1,7 @@
 """Offline build and output protection contracts; no installed package is needed."""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import base64
 import importlib.util
@@ -464,6 +465,42 @@ class PackageUpgrade(unittest.TestCase):
         (self.root / "package.json").write_text(json.dumps({"dependencies": {V.PACKAGE: "^0.1.4"}}))
         with self.assertRaisesRegex(ValueError, "pin an exact"):
             V.check_version(self.root)
+
+
+class StandaloneCards(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("sample_cards", ROOT / "scripts/build_sample_cards.py")
+        self.builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.builder)
+        self.fonts = "ascii bracket prompt sigil puding kongkong pungseon saesun cheoma nyang dujul neoul".split()
+        self.files = {
+            "spec/themes.json": json.dumps({"fonts": {key: {"name": key} for key in self.fonts}}).encode(),
+            "font-kku.js": b"// core", "font-kku.css": b"/* core */",
+            "LICENSE": b"rights & notice", "THIRD_PARTY_NOTICES.md": b"<credits>",
+        }
+        for key in self.fonts:
+            self.files[f"profiles/{key}.css"] = f'--fy-sprite-url: url("./{key}.svg");'.encode()
+            self.files[f"profiles/{key}.svg"] = f'<svg id="{key}"/>'.encode()
+
+    def test_offline_copy_includes_every_selected_sprite_once(self):
+        text = self.builder.card_html(self.files)
+        self.assertIn("rights &amp; notice", text)
+        self.assertIn("&lt;credits&gt;", text)
+        self.assertNotRegex(text, r'@@[A-Z_]+@@|<script[^>]* src=')
+        data = json.loads(re.search(r'<script type="application/json" id="bank">(.*?)</script>', text)[1])
+        self.assertEqual(list(data["cards"]), ["badge", "snack", "garden", "record"])
+        self.assertEqual([font for card in data["cards"].values() for font in card["fonts"]], self.fonts)
+        for key in self.fonts:
+            part = data["fonts"][key]
+            self.assertEqual(part["css"].encode(), self.files[f"profiles/{key}.css"])
+            self.assertEqual(gzip.decompress(base64.b64decode(part["svg"])), self.files[f"profiles/{key}.svg"])
+
+    def test_incomplete_or_external_profiles_cannot_be_built_as_offline_cards(self):
+        with self.assertRaisesRegex(ValueError, "ascii"):
+            self.builder.card_html({})
+        self.files["profiles/nyang.css"] = b'--fy-sprite-url: url("https://example.org/font.svg");'
+        with self.assertRaisesRegex(ValueError, "nyang"):
+            self.builder.card_html(self.files)
 
 
 if __name__ == "__main__":

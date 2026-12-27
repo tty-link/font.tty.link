@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>봄밤의 마당 · 전시 설명표</title>
+  <script src="../letter-input.js"></script>
+  <script>globalThis.FontKkuConfig = {bootstrap:false};</script>
+  <script src="../lib/font-kku.js" data-fonts="bareun munjang madang"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #eeece4; color: #163c34; word-break: keep-all; overflow-wrap: anywhere;
+      font: 16px/1.55 system-ui, sans-serif;
+    }
+    main { width: min(100%, 1110px); margin: auto; padding: clamp(16px, 4vw, 56px); }
+    h1, h2, figure, p { margin: 0; }
+    header, .tools, .caption, .ruler { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; }
+    header { padding-bottom: .75rem; border-bottom: 2px solid; letter-spacing: .04em; }
+    header strong { display: flex; gap: .6em; align-items: center; font-size: 18px; }
+    header b { font: 600 13px ui-monospace, monospace; }
+    .logo { display: flex; align-items: end; gap: 3px; transform: skewX(-12deg); }
+    .logo i { width: 7px; height: 23px; background: currentColor; }
+    .logo i:nth-child(2) { height: 15px; }
+    .logo i:last-child { height: 9px; background: #c3391d; }
+    .work { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: clamp(24px,5vw,68px); align-items: center; margin: 2rem 0; }
+    .art { padding: 5%; background: #fffdf7; border: 6px solid #1c2927; box-shadow: 3px 6px 0 #093a3021, 8px 14px 19px #36271326; }
+    .art svg { display: block; width: 100%; }
+    h1 { font-size: clamp(1.55rem, 3vw, 2.3rem); letter-spacing: -.04em; line-height: 1.2; }
+    .edit { display: grid; gap: .8rem; }
+    .meta { display: grid; grid-template-columns: 1fr 1.2fr; gap: .65rem; }
+    .edit > *, label { min-width: 0; }
+    label { display: grid; gap: .3rem; font-size: 14px; font-weight: 650; }
+    input, textarea, select, button {
+      width: 100%; min-width: 0; min-height: 44px; padding: .52em .6em; font: 16px/1.4 system-ui, sans-serif;
+      color: inherit; background: #fffdf8; border: 1px solid #8a9589; border-radius: 2px;
+    }
+    textarea { resize: vertical; }
+    select, button { cursor: pointer; }
+    button { width: auto; border-color: currentColor; font-weight: 650; }
+    button:hover { background: #dfeadd; }
+    button:disabled { opacity: .58; cursor: default; }
+    :focus-visible { outline: 3px solid #a9381f; outline-offset: 3px; }
+    .tools { gap: .8em 1.2em; padding-block: 1.15em; border-block: 1px solid #8a9589; }
+    .tools label { flex: 1 1 14rem; display: flex; align-items: center; gap: .7em; white-space: nowrap; }
+    #print { background: #123b31; color: #fff; border-color: #123b31; padding-inline: 1.25rem; }
+    #print:hover { background: #276253; }
+    #measure { font-size: 14px; margin-top: .85rem; font-variant-numeric: tabular-nums; }
+    .proof { display: grid; grid-template-columns: 109mm 63mm; align-items: start; justify-content: space-evenly; gap: 9mm; margin: 1.1rem auto; }
+    .caption { margin-bottom: .55em; font-weight: 650; }
+    .caption b { font: 14px ui-monospace, monospace; }
+    .card {
+      width: 100%; min-height: 60mm; padding: 6mm; background: #fffefa; position: relative;
+      color: #122f28; box-shadow: 1px 4px 9px #162d2615; font-size: 12px;
+    }
+    .card .number { color: #43665b; letter-spacing: .075em; font-weight: 700; }
+    .card .number::before { content: ""; display: inline-block; width: 7mm; margin-right: 2mm; border-bottom: 2px solid #bb431f; vertical-align: middle; }
+    .card h2 { display: flex; align-items: center; min-height: 25mm; font-weight: 400; line-height: 1.35; }
+    .card .font-kku { display: block; width: 100%; color: inherit; --fy-sprite-paint: mask; }
+    .byline { display: flex; flex-wrap: wrap; gap: .4em 1em; font-weight: 700; }
+    .note { margin-top: .7em; border-top: 1px solid #95a49a; padding-top: .65em; white-space: pre-line; }
+    .ruler { border-top: 1px solid #8a9589; padding-top: .75rem; font-size: 13px; }
+    .ruler svg { display: block; width: 50mm; height: 6mm; }
+    .ruler b { display: block; text-align: right; margin-top: 2px; font: 12px ui-monospace, monospace; }
+    @media screen and (max-width: 780px) {
+      .work { grid-template-columns: minmax(0, 1fr); }
+      .art { justify-self: center; width: min(100%, 430px); }
+      .proof { grid-template-columns: minmax(0, 109mm); }
+      .narrow { width: min(100%, 63mm); }
+    }
+    @media screen and (max-width: 380px) {
+      .tools button { flex: 1 1 auto; }
+      .meta { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      header, [data-controls], #measure { display: none; }
+      .proof { margin-block: 6mm 9mm; gap: 8mm; justify-content: center; }
+      .proof > *, .card { break-inside: avoid; }
+      .caption { font-size: 10pt; margin-bottom: 4mm; }
+      .card { background: white; box-shadow: none; }
+      .crop::before, .crop::after {
+        content: ""; position: absolute; box-sizing: border-box; width: 3mm; height: 3mm; border: solid; border-width: 0 .2mm .2mm 0;
+      }
+      .crop::before { left: -3mm; }
+      .crop::after { right: -3mm; transform: scaleX(-1); }
+      .crop.top::before, .crop.top::after { top: -3mm; }
+      .crop.bottom::before, .crop.bottom::after { bottom: -3mm; border-width: .2mm .2mm 0 0; }
+      .ruler { font-size: 9pt; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <strong><span aria-hidden="true" class="logo"><i></i><i></i><i></i></span>여백 미술관</strong>
+      <b lang="en">GALLERY 02 &nbsp; / &nbsp; 07</b>
+    </header>
+    <section class="work" data-controls aria-label="전시 내용 고치기">
+      <figure class="art">
+        <svg viewBox="0 0 420 340" role="img" aria-label="남색 하늘의 둥근 달 아래 기와지붕과 등불이 보이는 마당">
+          <defs>
+            <pattern id="brick" width="42" height="20" patternUnits="userSpaceOnUse" stroke="#9a481e" stroke-width="1.8">
+              <rect width="42" height="20" fill="#bc5638" stroke="none"/>
+              <path d="M0 0H42M0 10H42M11 0v10m21 0v10"/>
+            </pattern>
+            <pattern id="tile" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+              <rect width="10" height="10" fill="#163631"/><path d="M1 0V10" stroke="#507c6a" stroke-width="2"/>
+            </pattern>
+          </defs>
+          <rect width="420" height="340" fill="#193f53"/>
+          <circle cx="276" cy="99" r="57" fill="#f6da9f"/>
+          <path d="M0 162Q53 94 126 124T265 149T420 128V340H0" fill="#548875"/>
+          <path d="M0 183Q110 127 188 174T420 155V340H0" fill="#225050"/>
+          <path d="M0 245L420 202V340H0" fill="#e7b87a"/>
+          <path d="M0 278L420 235V340H238L198 321Z" fill="#ca633d"/>
+          <path d="M87 167L332 158V255L87 280Z" fill="#f3d3a1"/>
+          <path d="M168 189L281 179V260L168 271Z" fill="#903b27"/>
+          <path d="M174 195L275 187V230L174 240Z" fill="#ffad42"/>
+          <path d="M195 192v42m30-44v43m29-45v43M173 218l104-9" stroke="#903b27" stroke-width="5"/>
+          <path d="M34 177Q95 146 112 112Q212 128 310 101Q324 128 380 149Q235 195 34 177" fill="url(#tile)"/>
+          <path d="M34 177Q235 195 380 149L357 167Q262 201 60 191Z" fill="#0c2c2a"/>
+          <path d="M0 215L113 229V340H0M310 212L420 191V294L310 281Z" fill="url(#brick)"/>
+          <path d="M0 214L118 229M304 211L420 189" stroke="#152b28" stroke-width="9"/>
+          <path d="M40 265Q55 175 52 0M49 151Q89 92 141 89M52 85L12 43M409 200L414 27" stroke="#112b2c" fill="none" stroke-width="7"/>
+          <g fill="#0e2c2d">
+            <ellipse cx="35" cy="12" rx="111" ry="59"/><ellipse cx="15" cy="75" rx="77" ry="33"/>
+            <ellipse cx="125" cy="67" rx="69" ry="31"/><ellipse cx="414" cy="28" rx="65" ry="96"/>
+          </g>
+          <g fill="#f3b499"><circle cx="106" cy="54" r="5"/><circle cx="131" cy="77" r="4"/><circle cx="82" cy="89" r="5"/>
+            <circle cx="381" cy="53" r="4"/><circle cx="362" cy="72" r="5"/><circle cx="39" cy="15" r="6"/></g>
+          <path d="M192 284l58-6 27 8-65 9ZM251 310l73-7 38 9-90 12Z" fill="#efc189"/>
+        </svg>
+      </figure>
+      <div class="edit">
+        <h1>같은 제목, 다른 두 폭</h1>
+        <label>작품 이름<input id="piece" value="봄밤의 마당" data-max-letters="24" required></label>
+        <div class="meta">
+          <label>작가<input id="artist" value="윤해솔" data-max-letters="18"></label>
+          <label>연도와 재료<input id="material" value="2026 · 종이에 잉크" data-max-letters="24"></label>
+        </div>
+        <label>작품 설명<textarea id="description" rows="2" data-max-letters="80">낮은 담 너머 등불이 켜집니다.
+마지막에 남은 색을 찾아보세요.</textarea></label>
+      </div>
+    </section>
+    <div class="tools" data-controls>
+      <label>제목 글꼴<select id="face">
+        <option value="0">첫째</option><option value="1">둘째</option><option value="2">셋째</option>
+      </select></label>
+      <button id="sample">긴 제목으로 보기</button>
+      <button id="print">두 장 인쇄</button>
+    </div>
+    <p id="measure" role="status"></p>
+    <p id="same-face" data-controls hidden>같은 칸 그림을 입힌 제목은 모양이 같습니다. 고쳐 쓰기에서 글꼴 하나만 바꾸면 다른 두 글꼴과 견줄 수 있어요.</p>
+    <section class="proof" aria-label="벽면과 진열장 설명표"></section>
+    <footer class="ruler">
+      <p>인쇄할 때 배율을 100%로 맞추고 모서리 표시를 따라 자르세요.<br>아래 눈금이 50mm인지 자로 확인하세요.</p>
+      <div>
+        <svg viewBox="0 0 500 60" aria-hidden="true"><path id="scale" stroke="currentColor" stroke-width="2"/></svg>
+        <b>50 mm</b>
+      </div>
+    </footer>
+  </main>
+  <template id="typefaces">
+    <span class="font-kku" data-font="bareun" data-size="36" data-wrap-unit="glyph"></span>
+    <span class="font-kku" data-font="munjang" data-size="36" data-wrap-unit="glyph"></span>
+    <span class="font-kku" data-font="madang" data-size="36" data-wrap-unit="glyph"></span>
+  </template>
+  <template id="proof">
+    <figure>
+      <figcaption class="caption"><span></span><b></b></figcaption>
+      <article class="card">
+        <i class="crop top" aria-hidden="true"></i>
+        <p class="number">전시실 02 &nbsp; · &nbsp; 작품 07</p>
+        <h2></h2>
+        <p class="byline"><span></span><span></span></p>
+        <p class="note"></p>
+        <i class="crop bottom" aria-hidden="true"></i>
+      </article>
+    </figure>
+  </template>
+  <script>
+    (() => {
+      const get = id => document.getElementById(id);
+      const face = get("face");
+      const piece = get("piece");
+      const samples = get("typefaces").content.children;
+      const names = {bareun:"바른 고딕", munjang:"문장 부리", madang:"너른 마당", gothic:"네모 고딕", pilgi:"기운 손글씨", sebul:"포스터 세벌"};
+      const target = document.querySelector(".proof");
+      const cards = ["벽면", "진열장"].map((type, i) => {
+        const card = get("proof").content.firstElementChild.cloneNode(true);
+        if (i) card.className = "narrow";
+        card.querySelector(".caption span").textContent = type;
+        card.querySelector(".caption b").textContent = i ? "63 mm" : "109 mm";
+        target.append(card);
+        return card;
+      });
+      Array.from(face.options).forEach((opt, i) => {
+        const host = samples[i];
+        opt.textContent = host.dataset.jamoSet ? "새 그림 " + (i + 1) : names[host.dataset.font];
+      });
+      get("same-face").hidden = Array.from(samples).filter(host => host.dataset.jamoSet).length < 2;
+      get("scale").setAttribute("d", "M0 59H500" + Array.from({length:51}, (_, i) =>
+        "M" + i*10 + " 60V" + (i%10 === 0 ? 3 : i%5 === 0 ? 24 : 37)).join(""));
+      const longTitle = "돌담 너머 마지막 등불이 꺼지는 시간";
+      let current, next, savedTitle = piece.defaultValue;
+      function measure() {
+        cancelAnimationFrame(next);
+        next = requestAnimationFrame(() => {
+          const counts = cards.map(card => new Set(Array.from(card.querySelectorAll('[part~="glyph"]'),
+            glyph => Math.round(glyph.getBoundingClientRect().top))).size);
+          get("measure").textContent = !piece.value.trim() ? "작품 이름을 적어 주세요." :
+            counts.every(Boolean) ? "화면에서 벽면 " + counts[0] + "줄 · 진열장 " + counts[1] +
+              "줄. 인쇄하면 두 제목 모두 27pt입니다." : "글꼴을 불러오는 중입니다.";
+        });
+      }
+      function update() {
+        const title = piece.value.trim();
+        cards.forEach(card => {
+          const heading = card.querySelector("h2");
+          if (current !== face.value) {
+            const host = samples[face.selectedIndex].cloneNode(true);
+            host.textContent = title;
+            heading.replaceChildren(host);
+          } else {
+            const host = heading.firstElementChild;
+            if (host.dataset.source !== title) {
+              if (window.FontKku) FontKku.refresh(host, {text:title});
+              else host.textContent = title;
+            }
+          }
+          const [artist, material] = card.querySelectorAll(".byline span");
+          artist.textContent = get("artist").value;
+          material.textContent = get("material").value;
+          card.querySelector(".note").textContent = get("description").value;
+        });
+        // 세 선택지 중 고른 제목만 두 곳에 놓은 뒤 묶어서 그린다.
+        if (current !== face.value && window.FontKku) FontKku.upgradeAll(target);
+        current = face.value;
+        document.title = title + " · 전시 설명표";
+        get("print").disabled = !title;
+        get("sample").textContent = piece.value === longTitle ? "이전 제목으로 보기" : "긴 제목으로 보기";
+        measure();
+      }
+      for (const field of document.querySelectorAll("[data-max-letters]")) KkuLetters.bind(field, update);
+      face.addEventListener("input", update);
+      get("sample").onclick = () => {
+        if (piece.value === longTitle) piece.value = savedTitle;
+        else { savedTitle = piece.value; piece.value = longTitle; }
+        piece.dispatchEvent(new Event("input", {bubbles:true}));
+      };
+      get("print").onclick = () => { update(); if (piece.value.trim()) window.print(); };
+      window.addEventListener("pageshow", update);
+      window.addEventListener("beforeprint", update);
+      window.addEventListener("resize", measure);
+      target.addEventListener("font-kku:render", measure, true);
+      update();
+    })();
+  </script>
+</body>
+</html>

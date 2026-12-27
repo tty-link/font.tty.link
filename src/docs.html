@@ -1861,6 +1861,7 @@ cp -R skills/font-kku-use ~/.claude/skills/</code></pre>
           <li><code>exportFont</code>의 <code>font</code>를 비우거나 <code>"auto"</code>를 주면 기본 세벌식으로 만듭니다. <code>jamoSet</code>에는 등록한 그림 세트 이름을, <code>design</code>에는 등록한 디자인 이름을 넣습니다.</li>
           <li><code>text</code>를 주면 그 글자만 넣습니다. NFC로 맞춘 뒤 한글 음절·호환 자모만 쓰고, 그 밖의 문자는 공백을 제외하고 <code>report.skipped</code>에 적습니다. <code>report.unclipped</code>는 반영하지 못한 잘림의 개수입니다. <code>woff</code>는 브라우저에 따라 <code>null</code>일 수 있습니다.</li>
           <li>칸 그림이 모두 비어 파일에서 빠진 글자는 <code>report.missing</code>에 나옵니다. 일부 자모만 빠진 글자는 파일에 남고 <code>report.partial</code>에 글자(<code>char</code>)와 해당 칸(<code>cells</code>)이 표시됩니다. 작업실에서도 어느 칸을 고칠지 알려 줍니다.</li>
+          <li>손그림이 칸 아래로 길게 내려가면 내려받은 글꼴로 ‘앓닳싫’을 입력해 보세요. 획이 잘리면 그림을 칸 안으로 옮기거나 문서의 줄 간격을 조정합니다. 개발판에서 <code>report.verticalOverflow</code>가 있으면 파일의 세로 범위를 넘는 글자 수(<code>count</code>)와 예시(<code>examples</code>)를 확인할 수 있습니다. 0.1.7에는 이 항목이 없습니다.</li>
           <li>글꼴 CSS가 아직 없으면 런타임이 받는 동안 기다립니다. 그래도 넣을 글자가 하나도 없으면 빈 글꼴 파일 대신 <code>code</code>가 달린 오류로 거절합니다.</li>
         </ul>
         <div class="k-table-scroll">
@@ -2092,7 +2093,7 @@ FontKku.designs();                <span class="d-out">// 등록된 이름들</sp
               <tr><td><code>refresh(target, options?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement</code></td><td data-label="하는 일"><code>render</code>와 같습니다. <code>options.text</code>로 원문을 바꿉니다.</td></tr>
               <tr><td><code>upgrade(target)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement | null</code></td><td data-label="하는 일">아직 관리하지 않는 요소 하나를 그립니다(중복 안전). 요소가 아니면 <code>null</code>.</td></tr>
               <tr><td><code>upgradeAll(root?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일"><code>root</code> <strong>자손</strong>의 <code>font-kku, .font-kku</code>를 한꺼번에 그립니다. <code>root</code> 자신은 빼므로 <code>root</code>가 바탕 요소면 <code>upgrade(root)</code>.</td></tr>
-              <tr><td><code>bootstrap(root?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일"><code>define()</code> + <code>upgradeAll(root || document)</code>. 자동으로 돌므로 자동 시작을 끈 경우에만 부릅니다.</td></tr>
+              <tr><td><code>bootstrap(root?)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일">문서 전체에 전용 태그를 등록한 뒤 지정한 영역의 자손을 그립니다. <a href="#api-config">일부만 시작</a>하려면 <code>upgradeAll(root)</code>을 씁니다.</td></tr>
               <tr><td><code>define()</code></td><td data-label="돌려줌" class="d-sig"><code>void</code></td><td data-label="하는 일">전용 태그 <code>font-kku</code>를 등록합니다.</td></tr>
               <tr><td><code>refreshAll(root?, { materialCSS? })</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement[]</code></td><td data-label="하는 일">현재 스타일로 글꼴 메타데이터를 다시 해석합니다. 구조가 바뀌면 다시 만들고, 벡터 자소의 행만 바뀌면 해당 SVG를 교체하며 자모 트리는 유지합니다. shadow root 안도 포함하고, 메타데이터·구조·벡터 칠이 바뀐 바탕 요소를 돌려줍니다. <code>materialCSS: true</code>는 구조화 글꼴 잎의 CSS 글자 재료 선택(<code>--fy-glyph-text</code>·<code>--fy-glyph-candidate</code>)을 다시 읽고, <code>false</code>는 풉니다(생략하면 마지막 선택 그대로).</td></tr>
               <tr><td><code>retryFont(host)</code></td><td data-label="돌려줌" class="d-sig"><code>HTMLElement | null</code></td><td data-label="하는 일">현재 URL의 글꼴·자모 세트 자동 로딩을 다시 시도합니다. 연결된 진행 중 요청은 공유합니다. 관리 중인 바탕 요소와 자동 로딩 기준 주소가 있으면 그 요소, 없으면 <code>null</code>을 돌려줍니다.</td></tr>
@@ -2266,15 +2267,26 @@ FontKku.refreshAll();</code></pre>
 
         <h3 id="api-config">자동 시작 끄기</h3>
         <p>
-          모델·평문 API만 쓰거나 DOM을 바꿀 시점을 직접 정하려면 런타임을 불러오기 <strong>전에</strong> 자동 시작을 끄고, 필요한
-          곳에만 <code>bootstrap(root)</code>을 부릅니다.
+          모델·평문 API만 쓰거나 포스터 하나만 먼저 그리려면 런타임을 <strong>처음 불러오기 전에</strong> 자동 시작을 끕니다.
+          포스터 안의 전용 태그와 클래스 바탕 요소를 지금 그릴 때는 <code>upgradeAll</code>을 씁니다. 필요한 글꼴 CSS를 먼저 불러오세요.
         </p>
         <div class="k-code">
           <div class="k-code-bar"><span>JavaScript</span><button type="button" data-copy="#c-config">복사</button></div>
           <pre id="c-config"><code>globalThis.FontKkuConfig = { bootstrap: false };
 const { default: FontKku } = await import("@tty.link/font-kku");
-FontKku.bootstrap(document.querySelector("#poster"));</code></pre>
+const poster = document.querySelector("#poster");
+if (poster) FontKku.upgradeAll(poster);</code></pre>
         </div>
+        <p>
+          <code>upgradeAll(poster)</code>는 지금 있는 자손을 그립니다. 포스터 자체가 바탕 요소라면 <code>upgrade(poster)</code>를 씁니다.
+          뒤에 추가한 요소도 직접 <code>upgrade</code>하거나 새로 채운 영역에 <code>upgradeAll</code>을 부르세요.
+          대상이 없을 때 <code>upgradeAll(null)</code>을 부르면 문서 전체를 찾으므로 예제처럼 먼저 확인합니다.
+        </p>
+        <p>
+          <code>bootstrap(poster)</code>는 처음에 <code>define()</code>을 불러 문서 전체에 <code>&lt;font-kku&gt;</code>를 등록합니다.
+          포스터 밖에 이미 있거나 나중에 추가하는 전용 태그도 연결될 때 그려집니다. 이 등록은 <code>.font-kku</code> 클래스에는 적용되지 않습니다.
+          한 번 등록한 뒤에는 자동 시작 설정을 바꿔도 등록이 풀리지 않습니다.
+        </p>
 
         <h3 id="api-layout">글꼴 모양 확인 — <code>layoutStability</code></h3>
         <p>

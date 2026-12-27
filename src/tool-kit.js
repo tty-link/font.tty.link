@@ -7,7 +7,7 @@
   const sessionLimit = 4 * 1024 * 1024;
   const maxBytes = 300000;
   const limit = 8192;
-  // 문자 수는 받는 화면의 maxlength와 같은 단위다.
+  // 제목은 KkuLetters로 세고, 나머지는 받는 입력 칸의 maxlength와 같은 단위다.
   const textLimits = Object.freeze({ "type.html": 5000, "memo.html": 5000, "sign.html": 200, "title.html": 80 });
   const encoder = new TextEncoder();
   const sizeError = () => new RangeError("내용이 너무 길어요. 잘라 보내지 않고 파일로 저장해 주세요.");

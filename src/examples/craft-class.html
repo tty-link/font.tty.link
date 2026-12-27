@@ -12,6 +12,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>실과 바늘 공방 — 한글 이름 자수 원데이 클래스</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="jasu riso"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -72,7 +73,7 @@
     .hero .lead b { color: var(--ink); }
 
     /* 수틀 — 나무 테 안의 천에 자수 글자 */
-    .hoop-wrap { display: grid; justify-items: center; gap: 14px; }
+    .hoop-wrap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; }
     .hoop {
       position: relative;
       display: grid;
@@ -123,8 +124,9 @@
       font: inherit;
       font-size: 16px;
     }
+    .hoop-tools input[type="range"] { min-width: 0; width: 100%; margin: 0; }
     .hoop-tools output { min-width: 48px; font-variant-numeric: tabular-nums; text-align: right; }
-    .threads { display: flex; gap: 8px; }
+    .threads { display: flex; flex-wrap: wrap; gap: 8px; }
     .threads button {
       width: 28px;
       height: 28px;
@@ -248,7 +250,7 @@
     .foot { margin-top: 36px; font-size: 13px; color: var(--muted); text-align: center; }
 
     @media (max-width: 880px) {
-      .hero { grid-template-columns: 1fr; padding-top: 30px; }
+      .hero { grid-template-columns: minmax(0, 1fr); padding-top: 30px; }
       .apply form { grid-template-columns: 1fr 1fr; }
       .apply button { grid-column: 1 / -1; }
     }
@@ -258,7 +260,7 @@
       .notes, .grid-2 { grid-template-columns: 1fr; }
       .section { padding: 22px 18px; }
       .apply form { grid-template-columns: 1fr; }
-      .hoop-tools label { grid-template-columns: 56px 1fr auto; }
+      .hoop-tools label { grid-template-columns: 56px minmax(0, 1fr) auto; }
     }
   </style>
 </head>
@@ -285,7 +287,7 @@
             <font-kku id="hoop-text" font="jasu" size="120">다온</font-kku>
           </div>
           <div class="hoop-tools">
-            <label>수놓을 글 <input id="hoop-input" type="text" maxlength="4" value="다온" autocomplete="off" aria-label="수틀에 수놓을 글" /><span></span></label>
+            <label>수놓을 글 <input id="hoop-input" type="text" data-max-letters="4" value="다온" autocomplete="off" aria-label="수틀에 수놓을 글" /><span></span></label>
             <label>크기 <input id="hoop-size" type="range" min="48" max="240" step="4" value="120" aria-label="자수 글자 크기" /><output id="hoop-size-out">120px</output></label>
             <label>실 색
               <span class="threads" role="group" aria-label="실 색">
@@ -413,7 +415,7 @@
       // 글줄은 (n × 크기) × 크기 상자이므로, 원 지름 D에서 크기 ≤ D / √(n² + 1)이다.
       // 슬라이더 끝은 늘 '수틀에 들어가는 가장 큰 크기'이고, 고른 크기(wanted)는 기억해 둔다.
       function fit() {
-        var n = Math.max(1, Array.from(input.value.trim() || "이름").length);
+        var n = Math.max(1, Array.from(KkuLetters.letters(input.value.trim() || "이름")).length);
         var room = Math.floor(hoop.clientWidth * 0.94 / Math.sqrt(n * n + 1));
         size.max = String(Math.max(Number(size.min), Math.min(SIZE_MAX, room)));
         size.value = String(Math.min(wanted, room));
@@ -421,7 +423,7 @@
         sizeOut.value = size.value + "px";
       }
 
-      input.addEventListener("input", function () {
+      KkuLetters.bind(input, function () {
         FontKku.refresh(hoopText, { text: input.value.trim() || "이름" });
         fit();
       });

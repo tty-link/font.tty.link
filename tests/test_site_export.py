@@ -35,6 +35,100 @@ def same_ink(preview, exported):
     return best
 
 
+def test_gallery_full_export_isolates_styles_per_download(page, server_url):
+    page.goto(urljoin(server_url, "fonts.html"))
+    page.add_script_tag(url=urljoin(server_url, "lib/font-kku-export.js"))
+    # 두 요청을 겹치고 한쪽만 실패시킨다. 성공하는 쪽은 시간을 줄이려 같은 글자만
+    # 두 번 그린다. 전체 11,223자를 실제로 받는 검사는 server-public-pages가 맡는다.
+    page.evaluate("""() => {
+        const exportFont = FontKkuExport.exportFont;
+        window.jobs = {};
+        FontKkuExport.exportFont = async options => {
+            if (options.text != null) {
+                window.sampleRoot = !!options.root;
+                return exportFont(options);
+            }
+            const job = jobs[options.font] = {root: options.root};
+            await new Promise((resolve, reject) => Object.assign(job, {resolve, reject}));
+            const input = {...options, text: "값의 봄 ㄱ"};
+            const separate = await exportFont(input);
+            delete input.root;
+            const direct = await exportFont(input);
+            job.same = separate.ttf.length === direct.ttf.length &&
+                separate.ttf.every((v, i) => v === direct.ttf[i]) &&
+                JSON.stringify(separate.report) === JSON.stringify(direct.report);
+            return separate;
+        };
+    }""")
+    pixel = page.locator("[data-download-font=pixel]")
+    other = page.locator("[data-download-font=chalk]")
+    field = page.locator("[data-font-row=pixel] [data-file-range]")
+    pixel.click()
+    other.click()
+    expect(pixel).to_be_disabled()
+    expect(field).to_be_disabled()
+    assert page.evaluate("""() => jobs.pixel.root !== jobs.chalk.root &&
+        Object.values(jobs).every(({root}) => root instanceof ShadowRoot && root.isConnected)""")
+    page.evaluate("() => jobs.chalk.reject(new Error('intended'))")
+    expect(other).to_have_attribute("data-export-error", "intended")
+    assert page.evaluate("() => !jobs.chalk.root.isConnected && jobs.pixel.root.isConnected")
+    with page.expect_download() as downloaded:
+        page.evaluate("() => jobs.pixel.resolve()")
+    assert downloaded.value.suggested_filename == "fontkku-pixel.ttf"
+    expect(pixel).to_have_attribute("data-exported", "4")
+    assert page.evaluate("() => jobs.pixel.same && !jobs.pixel.root.isConnected")
+    expect(field).to_be_enabled()
+    page.locator("[data-font-row=chalk] [data-file-range]").select_option("sample")
+    with page.expect_download() as sample:
+        other.click()
+    assert sample.value.suggested_filename == "fontkku-chalk-sample.ttf"
+    assert page.evaluate("() => window.sampleRoot === false")
+
+
+def test_gallery_full_export_recovers_only_with_matching_preview(page, server_url):
+    page.goto(urljoin(server_url, "fonts.html"))
+    page.add_script_tag(url=urljoin(server_url, "lib/font-kku-export.js"))
+    # CSS가 캐시에 남아 있으면 통신을 끊어도 실패하지 않는다. 이 경계에서는
+    # 첫 시도의 실패만 주고, 문서에 남은 글꼴로 실제 파일을 만들게 한다.
+    page.evaluate("""() => {
+        const exportFont = FontKkuExport.exportFont;
+        window.attempts = [];
+        window.failureCode = "EXPORT_FONT_NOT_LOADED";
+        FontKkuExport.exportFont = async options => {
+            attempts.push([options.font || "", !!options.root]);
+            if (options.root) {
+                window.measure = options.root;
+                throw Object.assign(new Error(), {code: failureCode});
+            }
+            if (measure.isConnected) throw new Error("measurement still attached");
+            return exportFont({...options, text: "가을"});
+        };
+    }""")
+    for key, file_id in [("", "sebeolsik"), ("pixel", "pixel")]:
+        button = page.locator(f"[data-download-font='{key}']")
+        button.scroll_into_view_if_needed()
+        page.wait_for_function("""key => FontKku.fontInfo(document.querySelector(
+            `[data-download-font="${key}"]`).closest('.k-fontrow').querySelector('font-kku'))?.loaded""", arg=key)
+        with page.expect_download() as download:
+            button.click()
+        assert download.value.suggested_filename == f"fontkku-{file_id}.ttf"
+        expect(button).to_have_attribute("data-exported", "2")
+        assert page.evaluate("() => attempts.splice(0)") == [[key, True], [key, False]]
+    pixel = page.locator("[data-download-font=pixel]")
+    page.evaluate("() => { failureCode = 'EXPORT_SOURCE_CHANGED'; }")
+    pixel.click()
+    expect(pixel).to_have_attribute("data-export-error", "EXPORT_SOURCE_CHANGED")
+    assert page.evaluate("() => attempts.splice(0)") == [["pixel", True]]
+    page.evaluate("""() => {
+        failureCode = 'EXPORT_FONT_NOT_LOADED';
+        document.querySelector('[data-font-row=pixel] .k-fontrow-stage font-kku').setAttribute('font', 'gothic');
+    }""")
+    pixel.click()
+    expect(pixel).to_have_attribute("data-export-error", "EXPORT_FONT_NOT_LOADED")
+    assert page.evaluate("() => attempts.splice(0)") == [["pixel", True]]
+    assert page.evaluate("() => !measure.isConnected")
+
+
 def test_export_displayed_sets_to_real_fonts(page, browser, server_url):
     page.emulate_media(reduced_motion="reduce")
     page.goto(urljoin(server_url, "fonts.html"))

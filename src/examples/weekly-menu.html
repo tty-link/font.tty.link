@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>이번 주 빵집 메뉴 · 숲길 제과점</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="chalk sebul"></script>
   <style>
     * { box-sizing: border-box; }
@@ -88,7 +89,7 @@
         <span class="hint">‘빵’ 글자만 살구색으로 칠합니다.</span>
       </div>
       <div class="row">
-        <label>추천 빵 이름<input id="bread-name" maxlength="24" value="밤식빵"></label>
+        <label>추천 빵 이름<input id="bread-name" data-max-letters="24" value="밤식빵"></label>
         <label>가격 (원)<input id="bread-price" inputmode="numeric" maxlength="9" value="3800"></label>
       </div>
       <div class="row">
@@ -103,7 +104,8 @@
     (() => {
       // 런타임이 글자를 그리기 전의 서식을 보관한다. 고쳐 쓴 그림 세트와 색 규칙도 함께 남는다.
       const source = document.documentElement.cloneNode(true);
-      source.querySelectorAll("base, head link").forEach(node => node.remove());
+      // 글꼴을 읽는 동안의 임시 가림막을 저장하면 다음 파일의 글자도 계속 숨는다.
+      source.querySelectorAll("base, head link, head style[data-font-kku-loader]").forEach(node => node.remove());
       source.querySelector("script[data-fonts]").src = 'https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js';
 
       const name = document.getElementById("bread-name");
@@ -125,6 +127,8 @@
         }
         amount.textContent = valid ? Number(price.value).toLocaleString("ko-KR") + "원" : "가격 미정";
         note.textContent = !title ? "빵 이름을 적어 주세요." : valid ? "" : "가격은 쉼표 없이 1원부터 숫자로 적어 주세요.";
+        name.setAttribute("aria-invalid", String(!title));
+        price.setAttribute("aria-invalid", String(!valid));
         printMenu.disabled = save.disabled = !title || !valid;
         for (const [id, bread, cost] of weeks) {
           document.getElementById(id).setAttribute("aria-pressed", String(title === bread && price.value === cost));
@@ -133,7 +137,7 @@
       for (const [id, bread, cost] of weeks) {
         document.getElementById(id).onclick = () => { name.value = bread; price.value = cost; update(); };
       }
-      name.addEventListener("input", update);
+      KkuLetters.bind(name, update);
       price.addEventListener("input", update);
       printMenu.onclick = () => { update(); if (!printMenu.disabled) window.print(); };
       save.onclick = () => {

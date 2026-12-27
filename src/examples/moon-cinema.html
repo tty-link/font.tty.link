@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>달빛 극장 · 옥상 상영회</title>
+  <script src="../letter-input.js"></script>
   <script src="../lib/font-kku.js" data-fonts="butgeul pixel"></script>
   <style>
     :root { --paper: #fdf0cf; --night: #10253d; --light: #ffbc5c; }
@@ -134,7 +135,7 @@
       </div>
     </article>
     <form aria-label="전광판 고치기">
-      <label class="title">상영작 <input name="title" maxlength="18" value="밤을 걷는 고양이" placeholder="밤을 걷는 고양이"></label>
+      <label class="title">상영작 <input name="title" data-max-letters="18" value="밤을 걷는 고양이" placeholder="밤을 걷는 고양이"></label>
       <label>시작 시각 <input type="time" name="start" value="19:30"></label>
       <button type="button">인쇄하기</button>
     </form>
@@ -144,7 +145,7 @@
     const movie = form.elements.title;
     const clock = form.elements.start;
     form.addEventListener("submit", event => event.preventDefault());
-    movie.addEventListener("input", () => {
+    KkuLetters.bind(movie, () => {
       FontKku.refresh(document.querySelector("#movie"), { text: movie.value.trim() || movie.defaultValue });
     });
     clock.addEventListener("input", () => {

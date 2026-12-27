@@ -316,6 +316,42 @@ def site_markdown(name: str, data: bytes, package: dict[str, bytes]) -> bytes:
     return "".join(lines).encode()
 
 
+def prepare_examples(files: dict[str, bytes], package: dict[str, bytes]) -> None:
+    """Keep the preview, the catalog and HTML saved outside the site usable with their own packages."""
+    index = json.loads(files["examples/index.json"])
+    version = json.loads(package["package.json"])["version"]
+    # 0.1.7 후보의 글꼴 21종은 같은 번호의 공개 CDN에 없다. 원본에서는 갖춘 쪽을,
+    # CDN에서 여는 사본에서는 공개판에 있는 대체 글꼴을 쓴다.
+    alternatives = {
+        "festival-route.html": {"noseondo": "gothic", "golmok": "pilgi"},
+        "exhibit-labels.html": {"bareun": "gothic", "munjang": "pilgi", "madang": "sebul"},
+        "book-club.html": {"chaekgalpi": "butgeul", "origi": "dunggeun"},
+        "caption-proof.html": {"danmalgi": "pixel", "hoero": "gothic"},
+    }
+    helper = '<script src="../letter-input.js"></script>'
+    for item in index["examples"]:
+        name = "examples/" + item["file"]
+        text = files[name].decode()
+        if helper in text:
+            text = text.replace(helper, "<script>\n" + files["letter-input.js"].decode() + "</script>")
+        options = alternatives.get(item["file"])
+        if options:
+            if not all(f"profiles/{key}.css" in package for key in options):
+                item["fonts"] = [options.get(font, font) for font in item["fonts"]]
+                def replace_fonts(match):
+                    values = dict.fromkeys(options.get(name, name) for name in match[2].split())
+                    return f' {match[1]}="{" ".join(values)}"'
+
+                text = re.sub(r' (data-fonts?|data-demo-font|font)="([a-z0-9 -]+)"', replace_fonts, text)
+            elif version == "0.1.7":
+                item["copyFonts"] = options
+                mapping = " ".join(f"{key}:{value}" for key, value in options.items())
+                tag = f'<meta name="font-kku-copy-fonts" content="{mapping}">'
+                text = text.replace("</head>", "  " + tag + "\n</head>")
+        files[name] = text.encode()
+    files["examples/index.json"] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
+
+
 def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_verified: bool = False) -> dict[str, bytes]:
     files = {}
     for name, data in package.items():
@@ -353,14 +389,7 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
         files[name] = ("window.FontKkuTitleAssets=" + json.dumps(assets, ensure_ascii=False) + ";\n").encode()
     # file://에서 fetch가 막히는 브라우저용 사본. 웹에서는 기존 JSON과 개별 HTML만 읽는다.
     if "examples/index.json" in files:
-        # 글꼴 두 종이 빠진 설치판에서도 미리보기, 고쳐 쓰기와 복사본에 같은 이름을 넣는다.
-        route = "examples/festival-route.html"
-        if route in files and not all(f"profiles/{name}.css" in package for name in ("noseondo", "golmok")):
-            index = json.loads(files["examples/index.json"])
-            item = next(item for item in index["examples"] if item["file"] == "festival-route.html")
-            item["fonts"] = ["gothic", "pilgi"]
-            files["examples/index.json"] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
-            files[route] = files[route].replace(b"noseondo", b"gothic").replace(b"golmok", b"pilgi")
+        prepare_examples(files, package)
         sources = {"./" + name: data.decode() for name, data in files.items()
                    if re.fullmatch(r"examples/[a-z0-9-]+\.html", name)}
         for key, data in (("Index", json.loads(files["examples/index.json"])), ("Sources", sources)):

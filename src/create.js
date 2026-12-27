@@ -75,7 +75,9 @@
   }
 
   function renderPrompt() {
-    builderOut.textContent = buildPrompt(builderOptions());
+    var opts = builderOptions();
+    builderOut.textContent = buildPrompt(opts);
+    if (makeReady) makeReady(opts);
   }
 
   /* 고르기를 opts(buildPrompt와 같은 모양)로 되돌린다 — 사례의 made.builder를 '이 설정 불러오기'로 */
@@ -114,7 +116,10 @@
     });
     fontSelect.addEventListener("change", function () { builder.querySelector("input[name='font'][value='pick']").checked = true; });
     feelInput.addEventListener("focus", function () { builder.querySelector("input[name='font'][value='draw']").checked = true; renderPrompt(); });
-    builder.addEventListener("input", renderPrompt);
+    [builder.elements.what, feelInput].forEach(function (field) { KkuLetters.bind(field, renderPrompt); });
+    builder.addEventListener("input", function (event) {
+      if (event.target !== builder.elements.what && event.target !== feelInput) renderPrompt();
+    });
     builder.addEventListener("change", renderPrompt);
     builder.addEventListener("submit", function (event) { event.preventDefault(); });
     renderPrompt();
@@ -122,6 +127,7 @@
 
   // ── 빈 페이지에서 ────────────────────────────────────────────
   var STARTER_SET = "claude-marker-1";
+  var makeReady;
   var starterCode = $("[data-start-code]");
   if (starterCode && S && R) {
     var starter = S.read(S.byId(STARTER_SET));
@@ -138,6 +144,69 @@
     $("[data-start-about]").innerHTML = "파일을 내려받아 브라우저에서 열어 보세요. 제목은 " +
       '<a href="./about.html#ai-answers">AI 마커 답</a>' + (starterSet.edited ? "을 손본 것" : "을 고치지 않고 옮긴 것") +
       "으로, 기본 세벌식에 입혔습니다. 등록 코드의 여덟 칸을 바꾸면 내 글씨로 쓸 수 있습니다.";
+
+    var copyReady = $("[data-ready-copy]"), downloadReady = $("[data-ready-download]");
+    var codeReady = $("[data-ready-html]"), noteReady = $("[data-ready-note]");
+    makeReady = function (opts) {
+      var drawing = opts.font === "draw";
+      var id = drawing || opts.font === "auto" ? "sebul" : opts.font;
+      var themes = window.FontKkuThemes;
+      var font = themes.fonts[id] || themes.looks[id];
+      // 공개판 0.1.7과 같은 번호의 후보판은 새 글꼴을 요청 글에만 쓸 수 있다.
+      var unavailable = site.CDN.endsWith("@0.1.7/") && themes.lineup?.groups?.new?.includes(id);
+      copyReady.disabled = downloadReady.disabled = Boolean(unavailable);
+      $("[data-ready-code]").hidden = Boolean(unavailable);
+      if (unavailable) {
+        noteReady.textContent = "이 글꼴은 HTML이 불러올 공개판에 없습니다. 요청 글에는 남겨 두고, 코드가 필요하면 다른 글꼴을 고르세요.";
+        codeReady.textContent = "";
+        return;
+      }
+      var tone = themes.tones[font?.tone] || themes.tones.light;
+      var title = escapeHtml(opts.what);
+      var features = [opts.seed && "씨앗", opts.assemble && "자모 모으기", opts.input && "입력 칸"].filter(Boolean);
+      noteReady.textContent = (drawing ? "새 그림의 느낌은 AI 요청에만 들어갑니다. 코드에는 예제의 마커 여덟 칸을 씁니다." :
+        opts.font === "auto" ? "코드에는 포스터 세벌을 씁니다." : fontName(id) + " 글꼴을 씁니다.") +
+        (features.length ? " 더한 기능은 " + features.join(" · ") + "입니다." : "") +
+        " 열 때 인터넷 연결이 필요합니다.";
+      var attrs = drawing ? 'jamo-set="my-font" style="--fy-element-width: ' + (starter.width || "0.13em") + '"' :
+        'font="' + escapeHtml(id) + '"';
+      if (opts.seed) attrs += ' seed="auto" jamo-seeds';
+      if (opts.assemble) attrs += ' animate="assemble"';
+      var lines = [
+        '<!doctype html>', '<html lang="ko">', '<head>', '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<title>' + title + '</title>',
+        '<script src="' + site.RUNTIME + '" data-fonts="' + escapeHtml(id) + '"' +
+          (opts.assemble ? ' data-addons="motion"' : "") + '></' + 'script>',
+        drawing && register,
+        '<style>',
+        '  body { margin: 8vw; color: ' + tone.ink + '; background: ' + tone.background + '; font: 1rem/1.6 system-ui, sans-serif; }',
+        '  h1 { font-weight: normal; line-height: 1.45; overflow-wrap: anywhere; }',
+        opts.seed && R.HAND_RULE,
+        opts.input && '  input { width: min(100%, 36rem); padding: .5em; box-sizing: border-box; display: block; font: inherit; }',
+        '</style>', '</head>', '<body>',
+        '<h1><font-kku id="title" size="clamp(32px, 9vw, 64px)" wrap-unit="glyph" ' + attrs + '>' + title + '</font-kku></h1>',
+        '<p>여기에 본문을 넣으세요.</p>'
+      ];
+      if (opts.input) lines.push(
+        '<label>제목 고치기<input id="words" value="' + title + '"></label>',
+        '<script>',
+        '  const field = document.getElementById("words");',
+        '  const host = document.getElementById("title");',
+        '  function update(event) {',
+        '    if (event.isComposing) return;',
+        '    if (window.FontKku) FontKku.refresh(host, {text: field.value});',
+        '    else host.textContent = field.value;',
+        '  }',
+        '  field.addEventListener("input", update);',
+        '  field.addEventListener("compositionend", update);',
+        '</' + 'script>'
+      );
+      codeReady.textContent = lines.filter(Boolean).concat(["</body>", "</html>"]).join("\n");
+    };
+    copyReady.addEventListener("click", function () { site.copyText(codeReady.textContent, copyReady); });
+    downloadReady.addEventListener("click", function () { site.download("my-page.html", codeReady.textContent, downloadReady); });
+    makeReady(builderOptions());
   }
 
   function withSkill(prompt) {

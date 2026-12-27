@@ -41,6 +41,8 @@
     var selected;
     var phrase;
     var pair = find("pair"), duo = find("duo"), look = find("look"), recommend = find("recommend");
+    var blind = find("blind"), line = find("line"), test = find("test"), larger = find("larger");
+    var previousSize, pairSize;
     var pairs = [
       ["bracket", "prompt"], ["kongkong", "nyang"], ["nyang", "puding"], ["danmalgi", "nyang"],
       ["sprite-system", "dojang"], ["riso", "saekdong"], ["geumbak", "glitch"], ["neon", "sticker"],
@@ -63,6 +65,43 @@
       duo.value = named ? named.join(",") : "";
       var px = selected.font.sampleSize;
       recommend.textContent = px ? "선택한 글꼴 권장 크기 · " + px + "px" : "제목 크기 · 64px";
+      var max = Math.max(...sheets.map(function (sheet) { return sheet.font.sampleSize || 0; }));
+      larger.value = String(max || 64);
+      larger.textContent = previousSize ? "이전 크기 · " + previousSize + "px" :
+        max ? "둘 중 큰 권장 크기 · " + max + "px" : "같은 크기 · 64px";
+      larger.hidden = !previousSize && (!max || (max === px && !blind.checked));
+      if (previousSize && size.value !== larger.value) {
+        size.value = larger.value;
+        resizeSamples();
+      }
+      updateProof();
+    }
+
+    function updateProof() {
+      var anonymous = !pair.hidden && blind.checked;
+      var oneLine = !pair.hidden && line.checked;
+      root.toggleAttribute("data-blind", anonymous);
+      root.toggleAttribute("data-line", oneLine);
+      find("hint").hidden = !oneLine;
+      if (pair.hidden) return;
+      sheets.forEach(function (sheet, i) {
+        var name = "견본 " + (i + 1);
+        sheet.node.querySelector(".fp-anonymous").textContent = name;
+        sheet.radio.setAttribute("aria-label", name + (anonymous ? "" : " " + sheet.font.displayName) + " 선택");
+        if (anonymous) sheet.radio.removeAttribute("aria-describedby");
+        else sheet.radio.setAttribute("aria-describedby", "fp-note-" + i);
+        var stage = sheet.node.querySelector(".fp-stage");
+        if (oneLine) {
+          stage.tabIndex = 0;
+          stage.setAttribute("role", "region");
+          stage.setAttribute("aria-label", name + " 좌우로 보기");
+        } else {
+          stage.removeAttribute("tabindex");
+          stage.removeAttribute("role");
+          stage.removeAttribute("aria-label");
+          stage.scrollLeft = 0;
+        }
+      });
     }
 
     function readText() { return input.value.trim() ? input.value : input.defaultValue; }
@@ -198,7 +237,10 @@
       }
       sheet.host = sample(window.FontKkuDemo.previewText(phrase));
       sheet.samples = [sheet.host];
-      if (!pair.hidden) sheet.samples.push(sample("꽃길 산책"), sample("엄마 마음"));
+      if (!pair.hidden) {
+        sheet.samples.push(sample("꽃길 산책"), sample("엄마 마음"));
+        if (test.checked) sheet.samples.push(sample("파도 모임"));
+      }
       stage.replaceChildren(...sheet.samples);
     }
 
@@ -260,10 +302,18 @@
       var query = normalized(search.value);
       cancelAnimationFrame(frame);
       waiting = [];
-      pair.hidden = Boolean(query) || preset !== "pair";
+      var browsing = Boolean(query) || preset !== "pair";
+      if (browsing && !pair.hidden) pairSize = previousSize || size.value;
+      if (browsing) previousSize = undefined;
+      pair.hidden = browsing;
       if (!pair.hidden) matchPair(preferred);
+      if (pair.hidden) updateProof();
       size.min = pair.hidden ? "24" : "16";
       size.max = pair.hidden ? "80" : "112";
+      if (!browsing && pairSize) {
+        size.value = pairSize;
+        pairSize = undefined;
+      }
       updateSize();
       var ids = query ? matches(query) : presets[preset];
       var manual = !pair.hidden || (!query && (preset === "shapes" || preset === "strokes"));
@@ -413,6 +463,22 @@
     }
     mono.addEventListener("change", repaint);
     look.addEventListener("change", repaint);
+    blind.addEventListener("change", describePair);
+    line.addEventListener("change", updateProof);
+    test.addEventListener("change", repaint);
+    list.addEventListener("keydown", function (event) {
+      // WebKit에서 가로 스크롤 영역에 초점을 둬도 방향키가 문서를 움직일 수 있다.
+      var stage = event.target;
+      if (!root.hasAttribute("data-line") || !stage.matches(".fp-stage") || event.altKey ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+      var step = Number(size.value);
+      if (event.key === "ArrowLeft") stage.scrollLeft -= step;
+      else if (event.key === "ArrowRight") stage.scrollLeft += step;
+      else if (event.key === "Home") stage.scrollLeft = 0;
+      else if (event.key === "End") stage.scrollLeft = stage.scrollWidth;
+      else return;
+      event.preventDefault();
+    });
     duo.addEventListener("change", function () {
       if (!duo.value) {
         sheets[0].select.focus();
@@ -427,16 +493,30 @@
       size.dispatchEvent(new Event("input"));
       rememberChoice();
     });
+    larger.addEventListener("click", function () {
+      var current = size.value;
+      size.value = previousSize || larger.value;
+      previousSize = previousSize ? undefined : current;
+      resizeSamples();
+      describePair();
+      rememberChoice();
+    });
     function updateSize() {
       var cssSize = size.value + "px";
       find("output").value = cssSize;
       list.style.setProperty("--fp-size", cssSize);
     }
-    size.addEventListener("input", function () {
+    function resizeSamples() {
       updateSize();
       sheets.forEach(function (sheet) {
         sheet.samples.forEach(function (host) { host.dataset.size = size.value; });
       });
+    }
+    size.addEventListener("input", function () {
+      previousSize = undefined;
+      pairSize = undefined;
+      resizeSamples();
+      describePair();
     });
     size.addEventListener("change", rememberChoice);
     find("copy").addEventListener("click", function () {

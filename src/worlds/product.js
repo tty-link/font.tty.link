@@ -114,7 +114,7 @@
       prev.hidden = next.hidden = !expanded || (!start && !more);
       prev.disabled = start === 0;
       next.disabled = !more;
-      const n = Math.max(2, Math.min(10, Array.from(short).length));
+      const n = Math.max(2, Math.min(10, Array.from(KkuLetters.letters(short)).length));
       host.style.setProperty("--sample", Math.min(34, 84/n) + "cqw");
       host.dataset.target = rule.target;
       if (lastTarget !== rule.target) {
@@ -203,7 +203,7 @@
         return;
       }
       const max = KkuTools.textLimits["title.html"];
-      if (value.length > max) {
+      if (KkuLetters.prefix(value, max) !== value) {
         reason.textContent = "제목은 " + max + "자까지예요. 문장을 줄이거나 ‘원문 복사’로 모두 가져가세요.";
         return;
       }
@@ -500,6 +500,7 @@
     }
 
     function onPhrase(value, userEdit) {
+      if (userEdit && value === latestPhrase && rule.mode === "custom") return;
       latestPhrase = value;
       rule.custom = value;
       if (userEdit) {

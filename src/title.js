@@ -244,7 +244,7 @@
   }
   el("title-scale").addEventListener("input", e => { current().scale = Number(e.target.value); preview(); });
   el("title-color").addEventListener("input", e => { current().color = e.target.value; controls(); });
-  text.addEventListener("input", preview);
+  KkuLetters.bind(text, preview);
   host.addEventListener("font-kku:render", count);
   reduced.addEventListener("change", motionStatus);
   let beatFrame = 0;
@@ -266,7 +266,8 @@
   action("title-reset", () => { paused = false; design = sample(); controls(); });
 
   function restore(data) {
-    const value = string(data.text, 80);
+    const value = data.text;
+    check(typeof value === "string" && KkuLetters.prefix(value, KkuTools.textLimits["title.html"]) === value);
     design = normalize(data.design);
     text.value = value;
     paused = false;
