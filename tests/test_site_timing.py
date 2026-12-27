@@ -21,6 +21,12 @@ def test_tester_prepares_sheets_for_print_without_switching_the_comparison(engin
     chalk = page.locator("#chalk .k-fontrow-stage")
     rows = page.locator("[data-font-row] .k-fontrow-stage font-kku")
     expect(rows.last).to_have_attribute("data-fy-upgraded", "true")
+    row_count = page.locator("[data-fontgroups] .k-fontrow").count()
+    actions = page.locator("[data-fontgroups] .k-fontrow-actions:visible")
+    notes = page.locator("[data-fontgroups] .k-fontrow-meta > :is(h3, p, .k-fontrow-tags):visible")
+    before = notes.all_text_contents()
+    assert len(before) == row_count * 3
+    expect(actions).to_have_count(row_count)
     assert not any(url.endswith("/chalk.svg") for url in requests)
     expect(page.locator("[data-print-sheets] img")).to_have_count(0)
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
@@ -28,10 +34,14 @@ def test_tester_prepares_sheets_for_print_without_switching_the_comparison(engin
     expect(page.locator("[data-print-note]")).to_contain_text("원문")
     expect(chalk).to_have_attribute("data-print-missing", "다람쥐 헌 쳇바퀴")
     expect(chalk.locator("font-kku")).to_be_hidden()
+    expect(actions).to_have_count(0)
+    assert notes.all_text_contents() == before
+    expect(page.locator("[data-picks-preset=all]")).to_be_visible()
     page.emulate_media(media="screen")
     page.evaluate("dispatchEvent(new Event('afterprint'))")
     expect(page.locator("[data-print-missing]")).to_have_count(0)
     expect(chalk.locator("font-kku")).to_be_visible()
+    expect(actions).to_have_count(row_count)
 
     page.locator("[data-picks-text]").fill("위에서 고른 문장")
     page.locator("[data-tester] [name=text]").fill("시험대에 쓴 문장")

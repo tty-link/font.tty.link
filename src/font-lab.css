@@ -41,7 +41,13 @@
   opacity: 0;
 }
 @media print {
-  .fl-print > button, .fl-print > .k-note { display: none; }
+  .fl-print > button, .fl-print > .k-note,
+  [data-fontgroups] .k-fontrow-actions { display: none; }
+  /* 글꼴 이름과 설명, 어울리는 곳까지 견본과 같은 쪽에 둔다. */
+  [data-fontgroups] .k-fontrow {
+    padding-block: 1rem;
+    break-inside: avoid;
+  }
   /* 배경 그래픽을 꺼도 밝은 분필 등이 흰 종이에 묻히지 않게 어두운 견본 칸만 보존한다. */
   .k-fontrow:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) > .k-fontrow-stage:not([data-print-missing]),
   .fp-stage:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) {
