@@ -328,6 +328,8 @@ def prepare_examples(files: dict[str, bytes], package: dict[str, bytes]) -> None
         "exhibit-labels.html": {"bareun": "gothic", "munjang": "pilgi", "madang": "sebul"},
         "book-club.html": {"chaekgalpi": "butgeul", "origi": "dunggeun"},
         "caption-proof.html": {"danmalgi": "pixel", "hoero": "gothic"},
+        "postmark.html": {"saesun": "dunggeun", "neoul": "dojang"},
+        "final-sound.html": {"nyang": "malang"},
     }
     helper = '<script src="../letter-input.js"></script>'
     for item in index["examples"]:

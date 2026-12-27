@@ -1,6 +1,7 @@
 /* 작품별로 사용자가 옮길 수 있는 칸만 읽는다. 신청서·연락처, 그림판, 다른 페이지는 읽지 않는다. */
 (function () {
   "use strict";
+  const editions = Array.from({length: 12}, (_, i) => String(i + 1).padStart(2, "0"));
   const specs = new Map([
     ["moon-cinema.html", ["상영작·시작 시각", ['input[name="title"]', 18], ['input[name="start"]', 12]]],
     ["bakery-board.html", ["칠판 한마디", ["#slate-input", 20]]],
@@ -16,7 +17,10 @@
       ["#description", 80], ["#face", ["0", "1", "2"]]]],
     ["book-club.html", ["모임 이름·이번 달과 다음 달 제목", ["#club", 12], ["#current", 18], ["#next", 18]]],
     ["caption-proof.html", ["두 자막·화면 비율·보는 장면", ["#before", 36], ["#correction", 36],
-      ["#format", ["landscape", "portrait"]], ["#phase", ["before", "correction"]]]]
+      ["#format", ["landscape", "portrait"]], ["#phase", ["before", "correction"]]]],
+    ["postmark.html", ["도장 글씨·한마디·두 판 번호", ["#stamp-word", 4], ["#message", 18],
+      ["#left", editions], ["#right", editions]]],
+    ["final-sound.html", ["문장·찾을 글자 조건", ["#sentence", 18], ["#mission", ["any", "pair", "none"]]]]
   ]);
 
   function label(file) {

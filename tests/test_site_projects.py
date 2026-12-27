@@ -1,4 +1,4 @@
-"""설명표·책갈피·자막의 원본, 넘긴 입력과 저장한 HTML을 같은 내용으로 확인한다."""
+"""글을 고친 작품의 원본, 넘긴 입력과 저장한 HTML을 같은 내용으로 확인한다."""
 
 import re
 from struct import unpack_from
@@ -17,6 +17,8 @@ PROOFS = {
                        "description": "조각, 불빛\n돌담 너머 마지막 봄", "face": "2"},
     "book-club": {"club": "모레 책방", "current": "우리의 오늘", "next": "봄날의 마음"},
     "caption-proof": {"before": "잠깐 뒤 시작", "correction": "잠깐 멈춥니다", "format": "portrait", "phase": "before"},
+    "postmark": {"stamp-word": "섬의별", "message": "밤 </script> 봄", "left": "05", "right": "12"},
+    "final-sound": {"sentence": "우린 같이 읽어요", "mission": "none"},
 }
 
 
@@ -52,7 +54,7 @@ def test_transfer_redraw_download_and_edit(engine_page, server_url, slug, tmp_pa
     edits = PROOFS[slug]
     for name, value in edits.items():
         field = view.locator("#" + name)
-        if name in ("face", "format", "phase"):
+        if field.evaluate("el => el.tagName") == "SELECT":
             field.select_option(value)
         else:
             field.click()
@@ -96,10 +98,27 @@ def test_transfer_redraw_download_and_edit(engine_page, server_url, slug, tmp_pa
         with page.expect_download() as font:
             page.click("#subset")
         assert font.value.path().read_bytes()[:4] == b"\x00\x01\x00\x00"
-    else:
+    elif slug == "caption-proof":
         expect(page.locator(".screen")).to_have_attribute("data-format", "portrait")
         page.select_option("#phase", "correction")
         expect(page.locator("#live")).to_have_attribute("data-source", edits["correction"])
+    elif slug == "postmark":
+        expect(page.locator(".number")).to_have_text(["제05판", "제12판"])
+        expect(page.locator(".message").first).to_have_text(edits["message"])
+        expect(page.locator(".mark").last).to_have_attribute("data-jamo-set", "pilgi-box")
+        page.click("#match")
+        expect(page.locator("#right")).to_have_value("05")
+        page.fill("#stamp-word", "별무리")
+        expect(page.locator(".mark").last).to_have_attribute("data-source", "별무리")
+        expect(page.locator(".mark").last).to_have_attribute("data-jamo-set", "pilgi-box")
+    elif slug == "final-sound":
+        expect(page.locator("#matches")).to_have_text("1번 우 · 4번 이 · 6번 어 · 7번 요")
+        expect(page.locator(".letter").first).to_have_attribute("data-jamo-set", "pilgi-box")
+        page.fill("#sentence", "앉아")
+        expect(page.locator("#matches")).to_have_text("2번 아")
+        expect(page.locator(".letter").last).to_have_attribute("data-jamo-set", "pilgi-box")
+    else:
+        pytest.fail("사본에서 다시 고칠 칸을 확인하세요.")
     fits(page)
 
 
@@ -194,6 +213,12 @@ def test_book_club_missing_and_included_ttf_glyphs(engine_page, server_url):
     page.goto(urljoin(server_url, "examples/book-club.html"))
     assert page.evaluate("typeof window.FontKkuExport") == "undefined"
     expect(page.locator("#proof mark")).to_have_text(["과", "별"])
+    for field, size in [("club", 12), ("current", 18), ("next", 18)]:
+        value = normalize("NFD", "뷁" * size)
+        page.fill("#" + field, value)
+        expect(page.locator("#" + field)).to_have_value(value)
+    expect(page.locator("#proof")).to_have_text("뷁" * 18)
+    fits(page)
     page.fill("#club", normalize("NFD", "달빛"))
     page.fill("#current", "달빛 책")
     page.fill("#next", "책과 별")
@@ -321,3 +346,124 @@ def test_caption_last_word_fits_and_can_copy(engine_page, server_url):
     assert resized
     page.locator("#correction").dispatch_event("input")
     assert marks.evaluate_all(coordinates) == resized
+
+
+def test_postmark_edition_repeats_the_same_jamo_angles(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "examples/postmark.html"))
+    marks = page.locator(".mark")
+    rotation = """nodes => nodes.map(el => [...el.querySelectorAll('[part~=jamo]')].map(j =>
+        getComputedStyle(j).getPropertyValue('--fy-rotate').trim()))"""
+    first, other = marks.evaluate_all(rotation)
+    assert len(first) > 4 and all("18deg" in value for value in first) and first != other
+    assert all(item >= 44 for item in page.locator("input,button,select").evaluate_all("all => all.map(el=>el.offsetHeight)"))
+    page.locator("#match").press("Enter")
+    assert marks.evaluate_all(rotation) == [first, first]
+    expect(page.locator("#comparison")).to_contain_text("같은 판")
+    page.locator("#advance").press("Space")
+    assert marks.evaluate_all(rotation) == [first, other]
+    page.select_option("#right", "12")
+    page.click("#advance")
+    expect(page.locator("#right")).to_have_value("01")
+    word = normalize("NFD", "한글편지")
+    page.fill("#stamp-word", word + "끝")
+    expect(page.locator("#stamp-word")).to_have_value(word)
+    page.fill("#message", "기" * 18)
+    expect(page.locator(".message")).to_have_text(["기" * 18] * 2)
+    page.click("#match")
+    pair = marks.evaluate_all(rotation)
+    assert len(pair[0]) > 4 and pair[0] == pair[1]
+    for width in (320, 960):
+        page.set_viewport_size({"width": width, "height": 840})
+        assert marks.evaluate_all(rotation) == pair
+        assert marks.evaluate_all("nodes => nodes.every(m => m.offsetWidth < m.parentElement.clientWidth)")
+        fits(page)
+    page.fill("#stamp-word", "A & B")
+    expect(page.locator("#angle")).to_contain_text("한글을 넣으면")
+    page.fill("#stamp-word", "파도편지")
+    assert marks.evaluate_all(rotation) == [first, first]
+
+
+def test_final_sound_keyboard_and_distinct_endings(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "examples/final-sound.html"))
+    sentence = page.locator("#sentence")
+    mission = page.locator("#mission")
+    answers = page.locator("#answers")
+    tiles = page.locator(".tile")
+    assert mission.evaluate("el => el.offsetHeight >= 44")
+    expect(tiles).to_have_count(9)
+    expect(answers).to_be_hidden()
+    expect(page.locator("#matches")).to_have_text("1번 닭 · 3번 앉 · 7번 읽")
+    page.click("#check")
+    expect(page.locator("#report")).to_contain_text("더 찾을 글자 3개")
+    tiles.first.focus()
+    for key in ("Space", "ArrowRight", "Enter"):
+        page.keyboard.press(key)
+    expect(tiles.nth(1)).to_be_focused()
+    page.click("#check")
+    expect(page.locator("#report")).to_contain_text("다시 볼 글자 2번 이")
+    page.click("#reset")
+    expect(tiles.first).to_be_focused()
+    page.keyboard.press("End")
+    expect(tiles.last).to_be_focused()
+    page.keyboard.press("Home")
+    expect(tiles.first).to_be_focused()
+    for index in (0, 2, 6):
+        tiles.nth(index).press("Enter")
+    page.click("#check")
+    expect(answers).to_be_visible()
+    expect(page.locator("#report")).to_have_text("모두 찾았어요!")
+    expect(page.locator("#key li").first).to_contain_text("ㄺ (ㄹ+ㄱ)")
+    expect(tiles.first.locator("[part~=jongseong]").first).to_have_css("color", "rgb(174, 56, 24)")
+    page.click("#solve")
+    expect(answers).to_be_hidden()
+    # 쌍받침 둘·겹받침 열한 가지·한글 이외의 글자를 섞는다.
+    text = normalize("NFD", "밖있넋앉많닭삶밟곬핥읊싫값 나🙂")
+    sentence.fill(text)
+    expect(sentence).to_have_value(text)
+    expect(page.locator(".tile[aria-pressed=true]")).to_have_count(0)
+    expect(tiles).to_have_count(14)
+    expect(page.locator("#key .target")).to_have_count(11)
+    mission.select_option("any")
+    expect(page.locator("#key .target")).to_have_count(13)
+    mission.select_option("none")
+    expect(page.locator("#matches")).to_have_text("14번 나")
+    sentence.fill("ㄱ 123 👩‍🚀")
+    expect(tiles).to_have_count(0)
+    expect(page.locator("#check")).to_be_disabled()
+    expect(page.locator("#report")).to_contain_text("한글 음절")
+    sentence.fill("닭닭")
+    page.click("#check")
+    expect(page.locator("#report")).to_contain_text("해당하는 글자가 없어요")
+    page.click("#sample")
+    expect(answers).to_be_hidden()
+    expect(tiles).to_have_count(9)
+    fits(page)
+
+
+@pytest.mark.parametrize("slug", ["postmark", "final-sound"])
+def test_activity_pages_print_question_and_key_on_one_sheet(page, server_url, slug):
+    page.goto(urljoin(server_url, "examples/" + slug + ".html"))
+    if slug == "postmark":
+        page.fill("#stamp-word", "앉" * 4)
+        page.fill("#message", "출" * 18)
+    else:
+        page.fill("#sentence", "앉" * 18)
+        page.locator(".tile").first.click()
+        expect(page.locator("#answers")).to_be_hidden()
+    page.emulate_media(media="print")
+    expect(page.locator("input").first).to_be_hidden()
+    if slug == "postmark":
+        assert page.locator(".slip").evaluate_all(
+            "all => all.length===2 && all.every(el => Math.abs(el.offsetWidth * 25.4/96 - 76)<0.3)"
+        )
+        expect(page.locator(".scale")).to_be_visible()
+    else:
+        expect(page.locator("#answers")).to_be_visible()
+        expect(page.locator("#key .target")).to_have_count(18)
+        assert page.locator(".tile").first.evaluate(
+            "el => getComputedStyle(el, '::after').content === getComputedStyle(el.nextElementSibling, '::after').content"
+        )
+    pdf = page.pdf(prefer_css_page_size=True, print_background=True)
+    assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1

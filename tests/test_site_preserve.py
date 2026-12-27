@@ -82,6 +82,13 @@ def test_syllables_and_clusters_survive_edit(engine_page, server_url):
     expect(page.locator("#count")).to_contain_text("7 / 96자")
     chars = """() => [...document.querySelectorAll('#manuscript .font-kku')].map(el=>el.dataset.source).filter(Boolean)"""
     assert page.evaluate(chars) == ["한", "글", "값", "👩‍🚀", "é"]
+    # 열 수가 바뀌어도 같은 글을 그리며 원고지의 크기 관찰이 다시 레이아웃을 바꾸지 않아야 한다.
+    for width, total in [(610, 108), (320, 110)]:
+        page.set_viewport_size({"width": width, "height": 800})
+        expect(page.locator("#manuscript .cell")).to_have_count(total)
+        assert page.evaluate(chars) == ["한", "글", "값", "👩‍🚀", "é"]
+        expect(page.locator("#text-input")).to_have_value(text)
+        fits(page)
     last = normalize("NFD", "값")
     page.fill("#text-input", "\n"*95 + last + "끝")
     expect(page.locator("#text-input")).to_have_value("\n"*95 + last)

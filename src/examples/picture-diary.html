@@ -622,7 +622,10 @@
       applyColors();
       build();
       if ("ResizeObserver" in window) {
-        new ResizeObserver(build).observe(sheet);
+        // 열 수를 바꾸면 원고지의 높이도 바뀐다. 너비를 읽는 동안 같은 상자의 크기를 다시 바꾸지 않는다.
+        new ResizeObserver(function () {
+          requestAnimationFrame(build);
+        }).observe(sheet);
       }
     })();
   </script>
