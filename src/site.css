@@ -484,6 +484,13 @@ code {
   transition: background-color 220ms var(--k-ease);
 }
 
+/* 한 열에서 여러 열로 옮길 때 WebKit이 이전 줄 수의 높이를 유지하면 받침이 잘린다.
+   글자 크기와 줄바꿈을 함께 바꾸는 견본은 지금 내용으로 높이를 정한다. */
+.k-stage--wrap {
+  align-self: start;
+  block-size: max-content;
+}
+
 [data-tone] > .k-stage,
 .k-stage[data-tone] {
   border-color: transparent;

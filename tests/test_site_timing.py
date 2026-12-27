@@ -276,3 +276,39 @@ def test_card_texture_stems_webkit(webkit, server_url):
                 return max(abs(a - b) for a, b in zip(shot.getpixel((x, y)), bg)) > 24
             longest = max(sum(ink(x, y) for y in range(top, bottom)) for x in range(left, right))
             assert longest / (bottom - top) >= .4, (i, longest, rect)
+
+
+def test_web_samples_stay_inside_the_preview_after_resize(engine_page, server_url):
+    """한 열에서 여러 열로 바뀌면 글이 새 너비에 맞춰 다시 꺾인 만큼 바탕도 늘어나야 한다."""
+    page = engine_page
+    phrase = "뛴값" * 20
+    cases = (
+        ("about.html", "[data-web-host], [data-answer-host], [data-answer-host-2]", [390, 768, 1280, 960, 1024]),
+        ("fonts.html", "[data-layout-sample]", [390, 768, 380, 1500]),
+    )
+    for path, selector, widths in cases:
+        page.goto(urljoin(server_url, path))
+        hosts = page.locator(selector)
+        if path == "about.html":
+            page.fill("#maker-line", phrase)
+            expect(page.locator("[data-web-host]")).to_have_attribute("data-source", phrase)
+            expect(page.locator("[data-answer-host]")).to_have_attribute("data-source", phrase)
+        expect(hosts).to_have_count(3)
+        for width in widths:
+            page.set_viewport_size({"width": width, "height": 720})
+            gaps = hosts.evaluate_all("""async hosts => {
+              const frame = () => new Promise(requestAnimationFrame);
+              await document.fonts.ready;
+              await frame(); await frame(); await frame();
+              return hosts.map(host => {
+                const fig = host.parentElement.getBoundingClientRect();
+                const glyphs = [...host.querySelectorAll('[part="glyph"]')];
+                if (!glyphs.length) return -Infinity;
+                return Math.min(...glyphs.map(glyph => {
+                  const rect = glyph.getBoundingClientRect();
+                  return Math.min(rect.top - fig.top, fig.bottom - rect.bottom,
+                    rect.left - fig.left, fig.right - rect.right);
+                }));
+              });
+            }""")
+            assert min(gaps) >= 0, (path, width, gaps)
