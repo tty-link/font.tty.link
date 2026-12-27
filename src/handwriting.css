@@ -392,6 +392,8 @@
 }
 /* 휴대폰을 눕혔을 때는 선택한 칸의 뜻과 그릴 곳을 나란히 둔다. */
 @media (min-width: 34rem) and (max-height: 31rem) {
+  /* 가로 화면에서 고정 메뉴 아래에 칸과 다음 단추가 모두 들어갈 자리를 둔다. */
+  html { scroll-padding-top: 4.25rem; }
   .hw { --hw-square:clamp(148px,47svh,220px); }
   .hw-workspace { grid-template-areas:"pad" "preview" "tips"; grid-template-columns:100%; grid-template-rows:auto; gap:.6rem; }
   #hw-pad {
