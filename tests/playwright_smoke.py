@@ -527,8 +527,10 @@ def assert_public_pages(page, url: str, label: str) -> None:
     # 목록은 작품을 고르는 곳이다. 제작법·복사·내려받기는 작품을 연 뒤 검사한다.
     assert not cards.locator("[data-template], [data-copy-text], [data-made], [data-remix-pick], .sc-tags").count()
     assert not page.locator("[data-remix], [data-builder], #apps, #bot").count()
-    assert not page.locator('script[src$="/showcase-remix.js"], script[src$="/landing-ai-sets.js"], '
-                            'script[src$="/remix.js"], script[src$="/create.js"]').count()
+    scripts = page.locator("script[src]").evaluate_all(
+        "nodes => nodes.map(node => new URL(node.src).pathname.split('/').pop())"
+    )
+    assert not {"showcase-remix.js", "landing-ai-sets.js", "remix.js", "create.js"}.intersection(scripts)
 
     open_public("remix.html", "showcase")
     page.wait_for_function(REMIX_PREVIEW_READY_JS, timeout=20000)
@@ -690,7 +692,7 @@ def assert_public_pages(page, url: str, label: str) -> None:
     )
     if missing:
         raise AssertionError(f"{label}: docs sidebar links to missing sections {missing!r}")
-    for section in ("start", "hosts", "wrap", "customize", "motion", "text", "ai", "api", "terms", "dev-tools"):
+    for section in ("start", "hosts", "wrap", "customize", "motion", "text", "ai", "api", "terms", "reuse-examples", "dev-tools"):
         if page.locator(f"#{section}").count() != 1:
             raise AssertionError(f"{label}: docs is missing the #{section} section")
     # 제목은 글꼴을 밝히지 않아 기본 세벌식으로 그리고, 글꼴 표는 기본(비움) → 직결식 → 네모꼴 sebul 차례로 시작한다

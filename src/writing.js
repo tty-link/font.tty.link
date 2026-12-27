@@ -280,7 +280,7 @@
 
   const asLine = text => text.replace(/\n+/g, " ");
 
-  // 편집기의 실제 선택을 읽는다. 글 복사, 파일, 저장, 다른 도구로 보내기는 늘 원문 전체를 쓴다.
+  // 지정한 화면에 문구를 보낼 때만 선택을 쓴다. 복사와 파일 저장은 원문 전체를 쓴다.
   function passage(editor, changed) {
     const target = $("[data-send-part]");
     if (!editor || !target) return null;
@@ -367,22 +367,7 @@
       render();
     });
     render();
-    return {
-      page,
-      read(text) {
-        if (!partial()) return text;
-        // 글자소 중간을 가리키는 선택은 넓히거나 잘라서 보내지 않는다.
-        let cursor = 0;
-        const { selectionStart: a, selectionEnd: b } = field;
-        for (const letter of window.KkuLetters.letters(text)) {
-          const end = cursor + letter.length;
-          if ((cursor < a && a < end) || (cursor < b && b < end)) return null;
-          if (end === b) return text.slice(a, b);
-          cursor = end;
-        }
-        return null;
-      }
-    };
+    return { page, read: text => KkuLetters.selected(text, field) };
   }
 
   /* snapshot()은 표시 중인 글과 옵션만 반환한다. pen은 선택된 손글씨가 있을 때에만 담는다.
