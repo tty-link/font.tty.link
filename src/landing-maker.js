@@ -960,6 +960,34 @@
       { id:"whole", label:"겹모음 통째로", groups:["ㅎ", "ㅘ"], parts:["choseong", "jungseong"], pick:[0, 1, 1] },
       { id:"jamo", label:"자모로", groups:["ㅎ", "ㅗ", "ㅏ"], parts:["choseong", "jungseong-base", "jungseong-tail"], pick:[0, 1, 2] }
     ];
+    var messages = [
+      "ㅎ만 칠하려면 겹모음을 통째로 묶거나 자모로 지으세요. 음절로 지으면 ‘호’가 함께 칠해져요.",
+      "ㅗ만 칠하려면 자모로 지으세요. 다른 두 방식에서는 ‘호’나 ‘ㅘ’가 함께 칠해져요.",
+      "ㅏ만 칠하려면 음절이나 자모로 지으세요. 겹모음을 통째로 묶으면 ‘ㅘ’가 함께 칠해져요."
+    ];
+    // 이 함수는 받은 HTML에서도 쓴다. 색을 옮길 때는 세 글자를 다시 그리지 않는다.
+    function colorHwa(root, modes, messages) {
+      var choice = root.querySelector('input[name="hwa"]:checked').value;
+      var pick = ["ㅎ", "ㅗ", "ㅏ"].indexOf(choice);
+      var figures = root.querySelectorAll("[data-hwa-grid] figure");
+      if (!figures.length) return;
+      figures.forEach(function (figure, i) {
+        var mode = modes[i];
+        var index = mode.pick[pick];
+        figure.dataset.ink = mode.parts[index];
+        var line = figure.querySelector("figcaption > span");
+        line.replaceChildren();
+        mode.groups.forEach(function (group, j) {
+          if (j) line.append(" + ");
+          if (j === index) {
+            var marked = document.createElement("b");
+            marked.textContent = group;
+            line.append(marked);
+          } else line.append(group);
+        });
+      });
+      root.querySelector("[data-hwa-reading]").textContent = messages[pick];
+    }
     var grid = $("[data-hwa-grid]", panel);
     var reading = $("[data-hwa-reading]", panel);
     var controls = $("[data-hwa-controls]", panel);
@@ -972,45 +1000,46 @@
         reading.textContent = "‘화’를 지을 " + missing.join(" · ") + " 칸이 비어 있어요. 먼저 칸을 채우거나 다른 글씨를 골라 주세요.";
         return;
       }
-      var pick = ["ㅎ", "ㅗ", "ㅏ"].indexOf($("input:checked", panel).value);
       var width = Math.min(0.075, parseFloat(current.width)) + "em";
       var label = current.mode === "draw" ? "직접 그린 글씨" : tabLabel(current.set);
-      var rules = [];
       var rows = modes.map(function (mode) {
-        var index = mode.pick[pick];
-        var part = mode.parts[index];
-        var groups = mode.groups.slice();
-        groups[index] = "<b>" + groups[index] + "</b>";
-        rules.push('.' + mode.id + ' [part~="' + part + '"] { color: #b42332; }');
-        return '<figure data-ink="' + part + '">\n' +
+        return '<figure>\n' +
           '  <font-kku class="' + mode.id + '" jamo-set="' + (save ? "my-font" : current.set) + '" size="84"' +
           ' style="--fy-composition: ' + mode.id + '; --fy-element-width: ' + width + '">화</font-kku>\n' +
-          '  <figcaption><span>' + groups.join(" + ") + '</span><span>' + mode.label + '</span><code>' + mode.id + '</code></figcaption>\n</figure>';
+          '  <figcaption><span>' + mode.groups.join(" + ") + '</span><span>' + mode.label + '</span><code>' + mode.id + '</code></figcaption>\n</figure>';
       }).join("\n");
-      var message = [
-        "ㅎ만 칠하려면 겹모음을 통째로 묶거나 자모로 지으세요. 음절로 지으면 ‘호’가 함께 칠해져요.",
-        "ㅗ만 칠하려면 자모로 지으세요. 다른 두 방식에서는 ‘호’나 ‘ㅘ’가 함께 칠해져요.",
-        "ㅏ만 칠하려면 음절이나 자모로 지으세요. 겹모음을 통째로 묶으면 ‘ㅘ’가 함께 칠해져요."
-      ][pick];
       if (!save) {
         grid.innerHTML = rows;
-        reading.textContent = message;
+        colorHwa(panel, modes, messages);
         $("[data-hwa-label]", panel).textContent = label;
         $("[data-hwa-width]", panel).textContent = width;
         return;
       }
+      var rules = Array.from(new Set(modes.flatMap(function (mode) { return mode.parts; }))).map(function (part) {
+        return '[data-ink="' + part + '"] [part~="' + part + '"] { color: #b42332; }';
+      });
+      var selected = $("input:checked", panel).value;
+      var choices = ["ㅎ", "ㅗ", "ㅏ"].map(function (letter) {
+        return '<label><input type="radio" name="hwa" value="' + letter + '"' + (letter === selected ? ' checked' : '') + '> ' + letter + '</label>';
+      }).join("\n");
       var html = '<!doctype html>\n<html lang="ko">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
         '<title>화 한 글자, 세 가지 짓는 방식</title>\n' + registerCode(current, false) +
         '\n<style>\nbody { margin: 2rem 1rem; text-align:center; font: 1rem/1.65 system-ui,sans-serif; background:#fff; color:#24221f; }\n' +
-        'h1 { font-size: 1.5rem; }\nfigure { display:inline-grid; margin:1rem; justify-items:center; gap:1rem; }\n' +
+        'h1 { font-size: 1.5rem; }\nfieldset { border:0; margin:1.5rem auto 0; padding:0; }\n' +
+        'label { display:inline-flex; align-items:center; min-height:44px; padding:0 .75rem; border:1px solid #ccc; border-radius:8px; cursor:pointer; }\n' +
+        'label:has(:checked) { border-color:#b42332; color:#b42332; }\ninput { accent-color:#b42332; }\n' +
+        'figure { display:inline-grid; margin:1rem; justify-items:center; gap:1rem; }\n' +
         'figcaption { display:grid; }\nb { color:#b42332; text-decoration:underline; text-underline-offset:.2em; }\n' +
-        rules.join("\n") + '\n</style>\n<h1>화 한 글자, 세 가지 짓는 방식</h1>\n<p>' +
-        escapeHtml(message) + '</p>\n' + rows + '\n<p>' + escapeHtml(label) + ' · ' + width + '</p>\n</html>\n';
+        rules.join("\n") + '\n</style>\n<body>\n<main>\n<h1>화 한 글자, 세 가지 짓는 방식</h1>\n' +
+        '<fieldset>\n<legend>칠할 자모</legend>\n' + choices + '\n</fieldset>\n<p role="status" data-hwa-reading></p>\n' +
+        '<div data-hwa-grid>\n' + rows + '\n</div>\n<p>' + escapeHtml(label) + ' · ' + width + '</p>\n</main>\n' +
+        '<script>\n' + colorHwa.toString() + '\nfunction paint() { colorHwa(document, ' + JSON.stringify(modes) + ', ' + JSON.stringify(messages) + '); }\n' +
+        'document.querySelector("fieldset").addEventListener("change", paint);\npaint();\n</' + 'script>\n</body>\n</html>\n';
       site.download("hwa.html", html, $("[data-hwa-save]", panel));
     }
     function refresh() { draw(info(), false); }
     panel.addEventListener("toggle", refresh);
-    panel.addEventListener("change", refresh);
+    panel.addEventListener("change", function () { colorHwa(panel, modes, messages); });
     $("[data-hwa-save]", panel).addEventListener("click", function () { draw(info(), true); });
     window.FontKkuLanding.on(function (current) { draw(current, false); });
   }

@@ -109,8 +109,10 @@ def test_drawn_composition_paints_the_selected_group(engine_page, server_url, tm
                          for mode, label, value in zip(("syllable", "whole", "jamo"), selected, colors)]
 
     check_rows("#drawn-composition", "호ㅘㅗ", "호ᅪᅩ", "claude-marker-1", "0.075em")
+    panel.evaluate("node => window.hwaGlyphs = [...node.querySelectorAll('figure font-kku')]")
     panel.locator("[value='ㅗ']").press("ArrowRight")
     check_rows("#drawn-composition", "ㅏㅘㅏ", "ᅡᅪᅡ", "claude-marker-1", "0.075em")
+    assert page.evaluate("hwaGlyphs.length === 3 && hwaGlyphs.every(host => host.isConnected)")
     panel.locator("[value='ㅎ']").check()
     check_rows("#drawn-composition", "호ㅎㅎ", "호ᄒᄒ", "claude-marker-1", "0.075em")
     page.click('[data-maker-set="claude-pen-1"]')
@@ -134,3 +136,10 @@ def test_drawn_composition_paints_the_selected_group(engine_page, server_url, tm
     check_rows("body", "호ㅎㅎ", "호ᄒᄒ", "my-font", "0.05em")
     assert "font-kku.js" in files
     expect(page.locator("[part=vector]").first).to_have_css("stroke-linecap", "butt")
+    expect(page.locator("[value='ㅎ']")).to_be_checked()
+    page.locator("[value='ㅎ']").press("ArrowRight")
+    check_rows("body", "호ㅘㅗ", "호ᅪᅩ", "my-font", "0.05em")
+    expect(page.get_by_role("status")).to_contain_text("ㅗ만 칠하려면")
+    page.locator("[value='ㅏ']").check()
+    check_rows("body", "ㅏㅘㅏ", "ᅡᅪᅡ", "my-font", "0.05em")
+    fits(page)
