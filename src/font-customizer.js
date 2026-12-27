@@ -1044,6 +1044,7 @@
     opener = trigger || document.activeElement;
     syncControls();
     if (!dialog.open) {
+      if (config.beforeOpen) config.beforeOpen();
       hashBefore = /^#kku=/.test(location.hash) ? "" : location.hash;
       dialog.showModal();
       document.documentElement.classList.add("kku-open");
@@ -1056,6 +1057,7 @@
   function init(options) {
     config = {
       fonts: options.fonts,
+      beforeOpen: options.beforeOpen,
       text: options.text || function () { return ""; },
       skillUrl: options.skillUrl,
       copyText: options.copyText

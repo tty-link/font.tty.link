@@ -175,10 +175,9 @@
       var phone = Math.min(width, 430);
       if (frame) {
         frame.style.width = phone + "px";
-        frame.style.height = "720px";
+        frame.style.height = "";
       }
       caption.textContent = "휴대폰 폭(" + phone + "px)으로 표시합니다. 미리보기 안에서 스크롤하고 눌러 볼 수 있습니다.";
-      frameBox.style.height = "720px";
       frameBox.setAttribute("data-mode", "phone");
     } else if (width >= 560) {
       var scale = width / DESK.width;
@@ -188,7 +187,6 @@
         frame.style.transform = "scale(" + scale + ")";
       }
       caption.textContent = "1280px 화면을 " + (Math.round(scale * 100) / 100) + "배로 줄여 보입니다. 미리보기 안에서 스크롤하고 눌러 볼 수 있습니다.";
-      frameBox.style.height = Math.round(DESK.height * scale) + "px";
       frameBox.setAttribute("data-mode", "desk");
     } else {
       if (frame) {
@@ -196,7 +194,6 @@
         frame.style.height = "";
       }
       caption.textContent = "미리보기 안에서 스크롤하고 눌러 볼 수 있습니다.";
-      frameBox.style.height = "";
       frameBox.setAttribute("data-mode", "narrow");
     }
   }

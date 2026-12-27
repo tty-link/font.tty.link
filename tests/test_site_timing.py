@@ -1,0 +1,115 @@
+"""페이지가 늦게 오거나 다른 곳을 바로 열어도 미리보기와 주소를 지킨다."""
+
+from io import BytesIO
+from urllib.parse import urljoin
+
+from PIL import Image
+from playwright.sync_api import expect
+
+from test_site_preserve import engine_page
+
+
+def test_customizer_restores_pending_composition(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "fonts.html#compose=font=sebul&text=old"))
+    host = page.locator("[data-compose-host]")
+    expect(host).to_have_attribute("data-source", "old")
+    for edit in ("font", "sentence", "both"):
+        # 모두 같은 이벤트 안에서 실행해 지연 시간을 기다리기 전에 창을 연다.
+        target = page.evaluate("""edit => {
+          function input(selector, text) {
+            const field = document.querySelector(selector);
+            field.value = text;
+            field.dispatchEvent(new Event("input", {bubbles:true}));
+          }
+          if (edit === "font") document.querySelector('[data-compose] [name=font][value=gothic]').click();
+          else input("[data-compose-text]", edit === "both" ? "새 조합" : "고친 글");
+          if (edit === "both") input("[data-theme-text]", "갤러리 견본");
+          const result = {hash: "#compose=" + FontKkuThemesPage.encode(), text: FontKkuThemesPage.state().text};
+          FontKkuCustomizer.open("sebul");
+          return result;
+        }""", edit)
+        expect(host).to_have_attribute("data-source", target["text"])
+        page.wait_for_function("location.hash.startsWith('#kku=')")
+        page.click("[data-kku-close]")
+        page.wait_for_function("hash => location.hash === hash", arg=target["hash"])
+    page.reload()
+    expect(host).to_have_attribute("data-source", "새 조합")
+    expect(host).to_have_attribute("font", "gothic")
+    # 조합 주소를 쓰기 직전에 직접 다른 절로 가는 경우도 따로 확인한다.
+    page.evaluate("""() => {
+      FontKkuThemesPage.setState({font:"pilgi", text:"다음 문장"});
+      location.hash = "#layout";
+    }""")
+    expect(host).to_have_attribute("data-source", "다음 문장")
+    page.evaluate("FontKkuCustomizer.open('sebul')")
+    page.wait_for_function("location.hash.startsWith('#kku=')")
+    page.click("[data-kku-close]")
+    page.wait_for_function("location.hash === '#layout'")
+
+
+def test_remix_reserves_the_preview_before_the_catalog(engine_page, server_url):
+    page = engine_page
+    page.add_init_script("""{
+      const get = window.fetch;
+      const pending = new Promise(resolve => { window.releaseCatalog = resolve; });
+      window.fetch = async (...args) => {
+        if (String(args[0]).endsWith("/examples/index.json")) await pending;
+        return get(...args);
+      };
+    }""")
+    url = urljoin(server_url, "remix.html")
+    frame = page.locator("[data-remix-frame]")
+    for width, mode in ((1280, "phone"), (360, "narrow")):
+        page.set_viewport_size({"width": width, "height": 800})
+        page.goto(url + "#remix=wedding-invitation")
+        expect(page.locator("[data-remix-wait]")).to_be_visible()
+        height = frame.bounding_box()["height"]
+        page.evaluate("releaseCatalog()")
+        expect(frame).to_have_attribute("data-loaded", "true")
+        expect(frame).to_have_attribute("data-mode", mode)
+        assert abs(height - frame.bounding_box()["height"]) <= 1
+        page.select_option("[data-remix-template]", "moon-cinema.html")
+        expect(frame).to_have_attribute("data-loaded", "true")
+        expect(frame).to_have_attribute("data-mode", "desk" if width > 360 else mode)
+        assert abs(height - frame.bounding_box()["height"]) <= 1
+        page.goto("about:blank")
+
+
+def test_card_texture_stems_webkit(webkit, server_url):
+    """같은 40px 글자를 실제 미리보기 틀 안에 두고 ㅓ의 세로 잉크를 잰다."""
+    with webkit.new_page(viewport={"width": 1100, "height": 750}, device_scale_factor=1) as page:
+        html = """<!doctype html><html lang="ko"><meta charset="utf-8">
+          <style>[part~=jamo]:not([part~=jungseong]) { visibility:hidden!important }
+            body { margin: 0 } div { padding:30px 42px; line-height:1; background:white }
+          </style><script src="../lib/font-kku.js" data-fonts="chalk crayon dojang"></script>
+          <div style="background:#24392f"><font-kku font="chalk" size="40">어</font-kku></div>
+          <div><font-kku font="crayon" size="40">어</font-kku></div>
+          <div><font-kku font="dojang" size="40">어</font-kku></div></html>"""
+        page.route("**/examples/bakery-board.html", lambda r: r.fulfill(body=html, content_type="text/html"))
+        page.goto(urljoin(server_url, "showcase.html#case-bakery-board"))
+        page.locator("[data-showcase-search]").fill("bakery-board.html")
+        card = page.locator("#case-bakery-board")
+        card.scroll_into_view_if_needed()
+        frame = card.locator("iframe")
+        expect(frame).to_have_class("is-ready")
+        inside = frame.element_handle().content_frame()
+        expect(inside.locator("[part~=glyph]")).to_have_count(3)
+        inside.evaluate("""async () => {
+          await Promise.all(["chalk","crayon","dojang"].map(name => {
+            const image = new Image();
+            image.src = "../lib/profiles/" + name + ".svg";
+            return image.decode();
+          }));
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }""")
+        shot = Image.open(BytesIO(page.screenshot())).convert("RGB")
+        for i, bg in enumerate(((36, 57, 47), (255, 255, 255), (255, 255, 255))):
+            rect = inside.locator("[part~=glyph]").nth(i).bounding_box()
+            top, left = int(rect["y"]), int(rect["x"])
+            bottom, right = round(rect["y"] + rect["height"]), round(rect["x"] + rect["width"])
+            assert 0 <= left < right <= shot.width and 0 <= top < bottom <= shot.height
+            def ink(x, y):
+                return max(abs(a - b) for a, b in zip(shot.getpixel((x, y)), bg)) > 24
+            longest = max(sum(ink(x, y) for y in range(top, bottom)) for x in range(left, right))
+            assert longest / (bottom - top) >= .4, (i, longest, rect)

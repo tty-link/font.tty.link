@@ -525,9 +525,9 @@
     <script src="./lib/authoring/themes-data.js"></script>
     <script src="./font-names.js?v=20261228-1"></script>
     <script src="lib/font-kku-fx.js"></script>
-    <script src="./font-customizer.js?v=20261228-1"></script>
+    <script src="./font-customizer.js?v=20261228-2"></script>
     <script src="./font-lab.js"></script>
-    <script src="./font-themes.js?v=20261228-1"></script>
+    <script src="./font-themes.js?v=20261228-2"></script>
     <script src="./tool-kit.js"></script>
     <script src="./device-letters.js"></script>
     <script src="./font-sheet.js"></script>
@@ -1135,6 +1135,7 @@
         // 꾸미기 — 글꼴마다 그 글꼴을 기반으로 꾸밈(페이지 CSS 클래스)을 만든다
         window.FontKkuCustomizer.init({
           fonts: FONTS.concat(LEGACY),
+          beforeOpen: THEMES.finishCompose,
           text: testerText,
           skillUrl: window.FontKkuSite.SKILL_URL,
           copyText: window.FontKkuSite.copyText

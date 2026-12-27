@@ -61,6 +61,7 @@
   var composeStage = null;
   var controller = null;
   var hashTimer = 0;
+  var composeTimer = 0;
   var galleryTimer = 0;
   var interacted = false;
   var galleryFilter = "all";
@@ -713,6 +714,8 @@
   }
 
   function renderCompose(options) {
+    clearTimeout(composeTimer);
+    composeTimer = 0;
     var s = compose;
     var recipe = recipeOf(s);
     var text = s.text.trim() || DEFAULT_TEXT;
@@ -787,13 +790,21 @@
     });
   }
 
+  // 꾸미기 창이 주소를 빌리기 전에 글과 조합 주소를 함께 확정한다.
+  // 다른 절로 직접 이동했다면 앞의 입력이 새 주소를 덮어쓰지 않게 한다.
+  function finishCompose(keepAddress) {
+    if (!hashTimer && !composeTimer) return;
+    clearTimeout(hashTimer);
+    hashTimer = 0;
+    if (composeTimer) renderCompose({ hash: false });
+    if (keepAddress || /^#kku=/.test(location.hash)) return;
+    history.replaceState(null, "", location.pathname + location.search + "#compose=" + encodeState(compose));
+  }
+
   function writeHash() {
     if (!interacted) return;
     clearTimeout(hashTimer);
-    hashTimer = setTimeout(function () {
-      if (/^#kku=/.test(location.hash)) return;
-      history.replaceState(null, "", location.pathname + location.search + "#compose=" + encodeState(compose));
-    }, 200);
+    hashTimer = setTimeout(finishCompose, 200);
   }
 
   function shareUrl() {
@@ -870,7 +881,7 @@
       var original = !card.querySelector("[data-original]");
       showOriginal(card, original);
       var anchor = original ? T.themes[card.dataset.themeCard].shortcut : card.id;
-      clearTimeout(hashTimer);
+      finishCompose(true);
       history.replaceState(history.state, "", "#" + anchor);
       return;
     }
@@ -978,8 +989,10 @@
     $("[data-compose-text]").addEventListener("input", function () {
       interacted = true;
       compose.text = this.value.slice(0, 40);
-      clearTimeout(galleryTimer);
-      galleryTimer = setTimeout(function () { renderCompose(); }, 160);
+      clearTimeout(hashTimer);
+      hashTimer = 0;
+      clearTimeout(composeTimer);
+      composeTimer = setTimeout(function () { renderCompose(); }, 160);
     });
     $("[data-compose-theme]").addEventListener("change", function () {
       if (!this.value) return;
@@ -999,7 +1012,7 @@
     if (!restoreFromHash()) renderCompose({ hash: false });
     revealHashTarget();
     window.addEventListener("hashchange", function () {
-      clearTimeout(hashTimer);
+      finishCompose(true);
       restoreFromHash();
       revealHashTarget();
     });
@@ -1007,6 +1020,7 @@
 
   window.FontKkuThemesPage = {
     init: init,
+    finishCompose: finishCompose,
     recipeOf: recipeOf,
     themeState: themeState,
     snippet: function (recipe, text, shortcut) { return snippet(recipe, text, shortcut || ""); },
