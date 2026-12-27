@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="./landing.css" />
     <link rel="preload" as="script" href="./worlds/registry.js" />
     <link rel="stylesheet" href="./worlds/preview.css" />
-    <link rel="stylesheet" href="./about.css?v=20261228-1" />
+    <link rel="stylesheet" href="./about.css?v=20261228-2" />
     <link rel="stylesheet" href="./handwriting-principles.css" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
@@ -379,7 +379,7 @@
               </div>
               <strong>짓는 방식</strong>
               <span>글자를 몇 덩이로 지을지 CSS 한 줄로 고릅니다. 고르지 않아도 됩니다.</span>
-              <a href="./docs.html#fonts-composition">짓는 방식 →</a>
+              <span class="k-tile-links"><a href="#drawn-composition">내 그림으로 칠하기 →</a><a href="./docs.html#fonts-composition">짓는 방식 →</a></span>
             </li>
             <li class="k-tile k-tile--dark">
               <div class="k-tile-stage" data-tile-replay><font-kku class="kku-look-neon" animate="flicker" size="clamp(34px, 3vw, 42px)">네온 간판</font-kku></div>
@@ -412,6 +412,24 @@
               <a href="#font-files">글꼴 파일 받기 ↓</a>
             </li>
           </ul>
+          <details class="ab-hwa" id="drawn-composition">
+            <summary>지금 그린 ‘화’에서 ㅗ만 칠하려면?</summary>
+            <p>위에서 고른 글씨로 ‘화’를 세 번 지었어요. 자모를 하나 고르고, 어느 부분까지 함께 칠해지는지 보세요.</p>
+            <fieldset>
+              <legend>칠할 자모</legend>
+              <label><input type="radio" name="hwa" value="ㅎ" /> ㅎ</label>
+              <label><input type="radio" name="hwa" value="ㅗ" checked /> ㅗ</label>
+              <label><input type="radio" name="hwa" value="ㅏ" /> ㅏ</label>
+            </fieldset>
+            <div class="ab-hwa-grid" data-hwa-grid></div>
+            <p class="ab-hwa-reading" data-hwa-reading role="status"></p>
+            <div data-hwa-controls>
+              <p class="k-note"><strong data-hwa-label></strong> · 비교표의 획 굵기는 <span data-hwa-width></span>예요. 굵은 선은 이 표에서만 0.075em까지 가늘게 그려요.</p>
+              <button type="button" class="k-btn k-btn--small" data-hwa-save>이 비교표 HTML 받기 ↓</button>
+              <span class="k-note">그린 칸과 칠한 규칙을 담아요. 열 때 인터넷이 필요해요.</span>
+            </div>
+            <a href="./docs.html#fonts-composition">짓는 방식을 고르는 CSS와 여섯 가지 설정 →</a>
+          </details>
         </div>
       </section>
 
@@ -513,6 +531,7 @@
           <div class="ab-finish">
             <h3>이제 내 글씨로 만들어 보세요.</h3>
             <p>그린 칸과 문장을 작업실로 가져가세요. 공개판 0.1.7의 작업실에서는 이 화면에서 고른 굵기와 획 끝을 읽지 않아 선이 다르게 보일 수 있어요. 지금 모양을 보관하려면 위에서 페이지 코드를 복사하세요.</p>
+            <p>작업실과 굵기를 비교할 때는 <a href="#maker-line">내 문장으로 보기</a>에 같은 글을 넣으세요. 여덟 단추의 작은 그림은 칸마다 크기를 맞추고, 맨 위 제목은 획이 뭉치지 않도록 최대 굵기를 제한해요.</p>
             <div>
               <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-about-studio>작업실에서 이어 그리기 ↗</a>
               <a class="k-btn" href="./showcase.html">갤러리 둘러보기</a>
@@ -584,7 +603,7 @@
     <script src="./worlds/catalog.js"></script>
     <script src="./font-files.js"></script>
     <script src="./handwriting-principles.js"></script>
-    <script src="./landing-maker.js?v=20261228-1"></script>
+    <script src="./landing-maker.js?v=20261228-2"></script>
     <script src="./landing-sections.js?v=20261228-1"></script>
     <script src="./about.js"></script>
   </body>

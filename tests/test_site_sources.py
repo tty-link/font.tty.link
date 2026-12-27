@@ -6,7 +6,7 @@ from playwright.sync_api import expect
 
 from playwright_smoke import ROOT_DIR, studio_content
 from test_site_preserve import engine_page
-from test_site_reusable import fits
+from test_site_reusable import fits, intercept_package
 
 
 def test_mixed_sources_keep_request_after_fallback(engine_page, server_url):
@@ -84,3 +84,53 @@ def test_studio_links_open_sheet_and_pass_mode(page, server_url):
     frame = studio_content(page)
     expect(frame.locator("[data-studio]")).to_have_attribute("data-page", "sheet")
     expect(frame.locator("[data-studio]")).to_have_attribute("data-studio-mode", "precise")
+
+
+def test_drawn_composition_paints_the_selected_group(engine_page, server_url, tmp_path):
+    page = engine_page
+    page.goto(urljoin(server_url, "about.html#drawn-composition"))
+    panel = page.locator("#drawn-composition")
+    expect(panel.locator("figure")).to_have_count(3)
+    fits(page)
+
+    def check_rows(where, selected, colors, source, width):
+        rows = page.locator(where + " figure font-kku")
+        expect(rows.last).to_have_attribute("data-fy-face", "svg")
+        state = rows.evaluate_all("""hosts => hosts.map(host => {
+          const used = FontKku.traceOf(host).nodes.every(node => node.requests.every(req =>
+            req.source === host.getAttribute("jamo-set") && !["primitive","none"].includes(req.result)));
+          const colored = Array.from(host.querySelectorAll('[part~="jamo"]'))
+            .filter(jamo => getComputedStyle(jamo).color === "rgb(180, 35, 50)").map(jamo => jamo.dataset.jamo);
+          return [host.dataset.fyComposition,host.dataset.fyCompositionStatus || "",host.getAttribute("jamo-set"),
+            used,getComputedStyle(host).getPropertyValue("--fy-element-width").trim(),
+            host.closest("figure").querySelector("b").textContent,colored];
+        })""")
+        assert state == [[mode, "", source, True, width, label, [value]]
+                         for mode, label, value in zip(("syllable", "whole", "jamo"), selected, colors)]
+
+    check_rows("#drawn-composition", "호ㅘㅗ", "호ᅪᅩ", "claude-marker-1", "0.075em")
+    panel.locator("[value='ㅗ']").press("ArrowRight")
+    check_rows("#drawn-composition", "ㅏㅘㅏ", "ᅡᅪᅡ", "claude-marker-1", "0.075em")
+    panel.locator("[value='ㅎ']").check()
+    check_rows("#drawn-composition", "호ㅎㅎ", "호ᄒᄒ", "claude-marker-1", "0.075em")
+    page.click('[data-maker-set="claude-pen-1"]')
+    page.click('[data-maker-cap="butt"]')
+    page.fill("#maker-line", "비교표에서 빼는 글")
+    check_rows("#drawn-composition", "호ㅎㅎ", "호ᄒᄒ", "claude-pen-1", "0.05em")
+    expect(panel.locator("[part=vector]").first).to_have_css("stroke-linecap", "butt")
+    with page.expect_download() as download:
+        panel.locator("[data-hwa-save]").click()
+    html = tmp_path / "hwa.html"
+    download.value.save_as(html)
+    assert "비교표에서 빼는 글" not in html.read_text()
+    page.click('[data-maker-cell="ㅇ"]')
+    page.click("[data-maker-clear]")
+    expect(panel.locator("figure")).to_have_count(0)
+    expect(panel.locator("[data-hwa-reading]")).to_contain_text("ㅇ")
+    expect(panel.locator("[data-hwa-save]")).to_be_hidden()
+
+    files = intercept_package(page)
+    page.goto(html.as_uri())
+    check_rows("body", "호ㅎㅎ", "호ᄒᄒ", "my-font", "0.05em")
+    assert "font-kku.js" in files
+    expect(page.locator("[part=vector]").first).to_have_css("stroke-linecap", "butt")

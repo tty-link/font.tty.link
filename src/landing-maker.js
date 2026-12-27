@@ -719,9 +719,9 @@
   }
 
   /* 등록 코드 — 스크립트 두 줄(런타임 · registerJamo). 끝 모양은 히어로에서 고른 것 */
-  function registerCode(info) {
+  function registerCode(info, vary = state.vary) {
     var options = registerOptions();
-    return '<script src="' + runtimeUrl() + '" data-fonts="sebul"' + (state.vary ? ' data-addons="looks"' : "") + '></' + "script>\n" +
+    return '<script src="' + runtimeUrl() + '" data-fonts="sebul"' + (vary ? ' data-addons="looks"' : "") + '></' + "script>\n" +
       "<script>\n" +
       '  FontKku.registerJamo("my-font", {\n' + cellsCode(info.cells) + "\n" +
       '  }, { frame: "box", cap: "' + options.cap + '", join: "' + options.join + '" });\n' +
@@ -913,6 +913,70 @@
     cellsOf: cellsOf,
     ORDER: ORDER
   };
+
+  // ‘ㅗ’는 음절로 지은 머리의 일부도, 통째로 지은 ㅘ의 일부도, 그 자체로도 칠할 수 있다.
+  // 가로획이 붙는 굵은 펜에서도 차이가 보이도록 이 비교표에서만 최대 0.075em로 맞춘다.
+  function initHwa(panel) {
+    var modes = [
+      { id:"syllable", label:"음절로", groups:["호", "ㅏ"], parts:["head", "jungseong-tail"], pick:[0, 0, 1] },
+      { id:"whole", label:"겹모음 통째로", groups:["ㅎ", "ㅘ"], parts:["choseong", "jungseong"], pick:[0, 1, 1] },
+      { id:"jamo", label:"자모로", groups:["ㅎ", "ㅗ", "ㅏ"], parts:["choseong", "jungseong-base", "jungseong-tail"], pick:[0, 1, 2] }
+    ];
+    var grid = $("[data-hwa-grid]", panel);
+    var reading = $("[data-hwa-reading]", panel);
+    var controls = $("[data-hwa-controls]", panel);
+    function draw(current, save) {
+      if (!panel.open) return;
+      var missing = ["ㅇ", "ㆍ", "ㅡ", "ㅣ"].filter(function (letter) { return !current.cells[letter]; });
+      controls.hidden = $("fieldset", panel).disabled = missing.length > 0;
+      if (missing.length) {
+        grid.replaceChildren();
+        reading.textContent = "‘화’를 지을 " + missing.join(" · ") + " 칸이 비어 있어요. 먼저 칸을 채우거나 다른 글씨를 골라 주세요.";
+        return;
+      }
+      var pick = ["ㅎ", "ㅗ", "ㅏ"].indexOf($("input:checked", panel).value);
+      var width = Math.min(0.075, parseFloat(current.width)) + "em";
+      var label = current.mode === "draw" ? "직접 그린 글씨" : tabLabel(current.set);
+      var rules = [];
+      var rows = modes.map(function (mode) {
+        var index = mode.pick[pick];
+        var part = mode.parts[index];
+        var groups = mode.groups.slice();
+        groups[index] = "<b>" + groups[index] + "</b>";
+        rules.push('.' + mode.id + ' [part~="' + part + '"] { color: #b42332; }');
+        return '<figure data-ink="' + part + '">\n' +
+          '  <font-kku class="' + mode.id + '" jamo-set="' + (save ? "my-font" : current.set) + '" size="84"' +
+          ' style="--fy-composition: ' + mode.id + '; --fy-element-width: ' + width + '">화</font-kku>\n' +
+          '  <figcaption><span>' + groups.join(" + ") + '</span><span>' + mode.label + '</span><code>' + mode.id + '</code></figcaption>\n</figure>';
+      }).join("\n");
+      var message = [
+        "ㅎ만 칠하려면 겹모음을 통째로 묶거나 자모로 지으세요. 음절로 지으면 ‘호’가 함께 칠해져요.",
+        "ㅗ만 칠하려면 자모로 지으세요. 다른 두 방식에서는 ‘호’나 ‘ㅘ’가 함께 칠해져요.",
+        "ㅏ만 칠하려면 음절이나 자모로 지으세요. 겹모음을 통째로 묶으면 ‘ㅘ’가 함께 칠해져요."
+      ][pick];
+      if (!save) {
+        grid.innerHTML = rows;
+        reading.textContent = message;
+        $("[data-hwa-label]", panel).textContent = label;
+        $("[data-hwa-width]", panel).textContent = width;
+        return;
+      }
+      var html = '<!doctype html>\n<html lang="ko">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+        '<title>화 한 글자, 세 가지 짓는 방식</title>\n' + registerCode(current, false) +
+        '\n<style>\nbody { margin: 2rem 1rem; text-align:center; font: 1rem/1.65 system-ui,sans-serif; background:#fff; color:#24221f; }\n' +
+        'h1 { font-size: 1.5rem; }\nfigure { display:inline-grid; margin:1rem; justify-items:center; gap:1rem; }\n' +
+        'figcaption { display:grid; }\nb { color:#b42332; text-decoration:underline; text-underline-offset:.2em; }\n' +
+        rules.join("\n") + '\n</style>\n<h1>화 한 글자, 세 가지 짓는 방식</h1>\n<p>' +
+        escapeHtml(message) + '</p>\n' + rows + '\n<p>' + escapeHtml(label) + ' · ' + width + '</p>\n</html>\n';
+      site.download("hwa.html", html, $("[data-hwa-save]", panel));
+    }
+    function refresh() { draw(info(), false); }
+    panel.addEventListener("toggle", refresh);
+    panel.addEventListener("change", refresh);
+    $("[data-hwa-save]", panel).addEventListener("click", function () { draw(info(), true); });
+    window.FontKkuLanding.on(function (current) { draw(current, false); });
+  }
+  if ($("#drawn-composition")) initHwa($("#drawn-composition"));
 
   // ── 다른 페이지에서 그리러 온 길: about.html#maker-draw ───────────────────
   /* 사례·글꼴 페이지의 '8칸 그리러 가기'가 여기로 온다. 데모로 옮기고 '✎ 직접 그리기'(남겨 둔 그림이 있으면 '이어 그리기')를

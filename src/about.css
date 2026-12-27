@@ -110,6 +110,45 @@ html {scroll-behavior:auto}
 .ab-finish .k-btn {color:var(--world-ink); border-color:currentColor; background:var(--world-paper)}
 .ab-finish .k-btn--red {background:var(--world-ink); color:var(--world-paper); border-color:var(--world-ink)}
 .ab-finish .k-btn:hover {text-decoration:underline}
+
+/* '화'에서 고른 자모와 같은 덩이로 그린 부분을 글자 아래에도 밝힌다. */
+.ab-hwa {
+  margin-top:1.2rem;
+  border:1px solid var(--k-line);
+  border-radius:var(--k-radius);
+  padding:0 clamp(.8rem, 3vw, 2rem);
+  background:var(--k-paper);
+  color:var(--k-ink);
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.ab-hwa summary {padding-block:1.2rem; font-weight:750; cursor:pointer}
+.ab-hwa fieldset {display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; padding:0; border:none; margin:1rem 0}
+.ab-hwa legend {float:left; font-weight:700; padding:0; margin-right:.4rem}
+.ab-hwa label {display:flex; align-items:center; gap:.3rem; min-height:44px; padding:0 .7rem; border:1px solid var(--k-line); border-radius:9px; cursor:pointer}
+.ab-hwa label:has(:checked) {border-color:currentColor; color:#b42332; font-weight:800}
+.ab-hwa input {accent-color:#b42332; margin:0; width:1rem; height:1rem}
+.ab-hwa-grid {display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.7rem}
+.ab-hwa-grid figure {margin:0; display:grid; justify-items:center; align-content:center; gap:.5rem; color:#24221f; background:#fff; padding:1.5rem .8rem; border:1px solid var(--k-line); border-radius:12px}
+.ab-hwa-grid figcaption {display:grid; text-align:center; gap:.2rem}
+.ab-hwa-grid code {font-size:.875rem; color:var(--k-muted)}
+.ab-hwa-grid b {color:#b42332; text-decoration:underline; text-underline-offset:.2em}
+.k-maker[data-cap="butt"] .ab-hwa-grid [part="vector"] {stroke-linecap:butt; stroke-linejoin:miter}
+.ab-hwa-grid [data-ink="head"] [part~="head"],
+.ab-hwa-grid [data-ink="choseong"] [part~="choseong"],
+.ab-hwa-grid [data-ink="jungseong"] [part~="jungseong"],
+.ab-hwa-grid [data-ink="jungseong-base"] [part~="jungseong-base"],
+.ab-hwa-grid [data-ink="jungseong-tail"] [part~="jungseong-tail"] {color:#b42332}
+.ab-hwa-reading {font-weight:700; margin-top:1rem}
+.ab-hwa [data-hwa-controls]:not([hidden]) {display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1rem; margin-top:.9rem}
+.ab-hwa [data-hwa-controls] p {flex-basis:100%; margin:0}
+.ab-hwa > a {display:inline-block; margin:1rem 0 1.3rem; font-weight:650}
+@media (max-width:640px) {
+  .ab-hwa legend {float:none; margin-bottom:.4rem}
+  .ab-hwa-grid {grid-template-columns:minmax(0,1fr)}
+  .ab-hwa-grid figure {grid-template-columns:2fr 3fr; padding:.75rem .35rem; align-items:center}
+}
+
 .k-maker .k-english {padding-block:1rem}
 .k-english > summary {color:var(--k-ink-2)}
 .k-english[open] > summary {margin-block-end:1rem}
