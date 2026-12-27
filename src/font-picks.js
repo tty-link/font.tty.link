@@ -593,13 +593,20 @@
     letters.options(base);
     for (const [value, [name]] of Object.entries(letters.layouts)) layout.add(new Option(name, value));
     let active = false;
-    let long = field.value.length > title.maxLength;
-    if (field.value && field.value !== field.defaultValue && !long) title.value = field.value;
+    let separate = Boolean(letters.titleIssue(field.value));
+    if (field.value && field.value !== field.defaultValue && !separate) title.value = field.value;
     function item() {
       return { ...letters.create(title.value), family:base.value, layout:layout.value };
     }
     function show() {
       active = true;
+      const issue = letters.titleIssue(title.value);
+      title.setCustomValidity(issue);
+      title.setAttribute("aria-invalid", String(Boolean(issue)));
+      if (issue) {
+        status.textContent = issue + " 고치면 다시 비교하고 제목을 넘길 수 있어요.";
+        return;
+      }
       const model = item();
       model.text = FontKkuDemo.previewText(model.text, 12);
       root.style.setProperty("--df-length", Math.max(5.2, Array.from(model.text).length * 1.2));
@@ -607,23 +614,28 @@
       normal.textContent = model.text;
       normal.style.fontFamily = letters.stack(model.family);
       letters.paint(fitted, model);
-      const note = long ? "위 문장이 길어 비교용 제목을 따로 쓰세요. " :
+      const note = separate ? "위 문장을 다 넘길 수 없어요. 비교할 제목을 따로 쓰세요. " :
         model.text !== title.value ? "앞 12자만 보여요. " : "";
       status.textContent = note + "기기에서 첫 서체를 쓸 수 없으면 다른 글꼴로 보일 수 있어요. 이름이 달라도 같은 모양일 수 있어요.";
     }
-    field.addEventListener("input", event => {
+    function trackField(event) {
       if (event.isComposing) return;
-      long = field.value.length > title.maxLength;
-      if (!long) title.value = field.value;
+      separate = Boolean(letters.titleIssue(field.value));
+      if (!separate) title.value = field.value;
       if (active) show();
-    });
-    title.addEventListener("input", event => {
-      if (!event.isComposing) { long = false; show(); }
-    });
-    title.addEventListener("compositionend", () => { long = false; show(); });
+    }
+    function trackTitle(event) {
+      if (!event.isComposing) { separate = false; show(); }
+    }
+    for (const type of ["input", "compositionend"]) {
+      field.addEventListener(type, trackField);
+      title.addEventListener(type, trackTitle);
+    }
     for (const select of [base, layout]) select.addEventListener("change", show);
     get("transfer").onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !title.value.trim()) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (!title.reportValidity()) return event.preventDefault();
+      if (!title.value.trim()) return;
       event.preventDefault();
       try { KkuTools.send("device-font.html", item()); }
       catch (_) {

@@ -226,7 +226,7 @@
           <div>
             <h2 id="device-comparison-title">기기 글꼴로 다시 짜면?</h2>
             <p>서체를 고른 다음 배치를 바꿔 보세요. 같은 배치에 다른 서체도 써 볼까요?</p>
-            <label>내 제목 <input type="text" value="봄밤" maxlength="80" autocomplete="off" data-device-text /></label>
+            <label>내 제목 <input type="text" value="봄밤" aria-describedby="device-note" autocomplete="off" data-device-text /></label>
             <label>바탕 서체 <select data-device-base></select></label>
             <label>자모 배치 <select data-device-layout></select></label>
             <a href="./device-font.html" data-device-transfer>이 설정으로 웹 제목 만들기 →</a>
@@ -234,7 +234,7 @@
           <div class="fp-device-proof">
             <div><span>원문</span><span data-device-normal>봄밤</span></div>
             <div><span data-device-name>세벌식</span><span data-device-fitted>봄밤</span></div>
-            <p role="status" data-device-status></p>
+            <p role="status" id="device-note" data-device-status></p>
           </div>
         </section>
         <details class="fp-guide">
@@ -261,7 +261,7 @@
           </header>
           <div class="ft-toolbar">
             <div class="k-chips" role="group" aria-label="테마 거르기" data-theme-filters></div>
-            <label class="ft-text-field">견본 문장 <input class="k-input" type="text" maxlength="40" placeholder="비우면 테마 이름" autocomplete="off" data-theme-text /></label>
+            <label class="ft-text-field">견본 문장 <input class="k-input" type="text" data-max-letters="40" placeholder="비우면 테마 이름" autocomplete="off" data-theme-text /></label>
             <span class="ft-count" data-theme-count aria-live="polite"></span>
           </div>
           <div class="ft-grid" id="themes-grid" data-theme-grid></div>
@@ -286,7 +286,7 @@
             <div class="ft-side">
               <div class="ft-preview">
                 <div class="ft-preview-top">
-                  <label class="ft-text-field">문장 <input class="k-input" type="text" maxlength="40" placeholder="한글 꾸미기" autocomplete="off" data-compose-text /></label>
+                  <label class="ft-text-field">문장 <input class="k-input" type="text" data-max-letters="40" placeholder="한글 꾸미기" autocomplete="off" data-compose-text /></label>
                   <button type="button" class="k-btn k-btn--small" data-compose-replay hidden>다시 재생</button>
                   <button type="button" class="k-btn k-btn--small" data-compose-redraw hidden>다시 그리기</button>
                 </div>
@@ -353,7 +353,7 @@
 
         <form class="k-tester" data-tester aria-label="글꼴 시험대 조작">
           <div class="k-wrap k-tester-inner">
-            <input class="k-input" name="text" type="text" maxlength="40" value="다람쥐 헌 쳇바퀴" autocomplete="off" aria-label="견본 문장" />
+            <input class="k-input" name="text" type="text" data-max-letters="40" value="다람쥐 헌 쳇바퀴" autocomplete="off" aria-label="견본 문장" />
             <label class="k-tester-size">크기 <input name="size" type="range" min="24" max="112" step="4" value="56" aria-label="견본 크기" /><output name="sizeOut">56px</output></label>
             <div class="k-chips" role="group" aria-label="바탕">
               <button type="button" data-bg="auto" aria-pressed="true">권장 바탕</button>
@@ -520,18 +520,19 @@
       </div>
     </footer>
 
+    <script src="./letter-input.js"></script>
     <script src="./demo.js?v=20261227-2"></script>
     <script src="./kk.js"></script>
     <script src="./lib/authoring/themes-data.js"></script>
     <script src="./font-names.js?v=20261228-1"></script>
     <script src="lib/font-kku-fx.js"></script>
-    <script src="./font-customizer.js?v=20261228-2"></script>
+    <script src="./font-customizer.js?v=20261228-3"></script>
     <script src="./font-lab.js"></script>
-    <script src="./font-themes.js?v=20261228-2"></script>
+    <script src="./font-themes.js?v=20261228-3"></script>
     <script src="./tool-kit.js"></script>
-    <script src="./device-letters.js"></script>
+    <script src="./device-letters.js?v=20261228-1"></script>
     <script src="./font-sheet.js"></script>
-    <script src="./font-picks.js?v=20261228-1"></script>
+    <script src="./font-picks.js?v=20261228-2"></script>
     <script>
       (function () {
         "use strict";
@@ -968,7 +969,7 @@
         }
 
         form.addEventListener("submit", function (event) { event.preventDefault(); });
-        textInput.addEventListener("input", applyText);
+        KkuLetters.bind(textInput, applyText);
         sizeInput.addEventListener("input", applySize);
         form.addEventListener("click", function (event) {
           var button = event.target.closest("[data-bg]");

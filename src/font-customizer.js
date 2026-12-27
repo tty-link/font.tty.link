@@ -375,8 +375,12 @@
     return s.bg !== "auto" && themes && themes.inkFor ? themes.inkFor(font.id, toneFor(s) || "light") : null;
   }
 
+  function countLetters(text) {
+    return Array.from(KkuLetters.letters(text.replace(/\s+/g, ""))).length;
+  }
+
   function buildHtml(s, css) {
-    var size = s.t.replace(/\s+/g, "").length <= 6 ? 96 : 64;
+    var size = countLetters(s.t) <= 6 ? 96 : 64;
     var bg = { dark: "#12121c", pink: "#ffd6e5", paper: "#f7f0e1", board: "#24392f", blueprint: "#0f3d7a", linen: "#efe6d4" }[toneFor(s)] || "#ffffff";
     // 미리보기가 바탕에 맞춰 칠했으면 내보내는 태그에도 같은 칠 — 그래야 받은 페이지가 미리보기처럼 읽힌다
     var ink = forcedInk(s);
@@ -560,7 +564,7 @@
       '<div class="kku-main">' +
       '<section class="kku-preview" aria-label="미리보기">' +
       '<div class="kku-preview-tools">' +
-      '<input class="k-input" type="text" maxlength="40" autocomplete="off" data-kku-text aria-label="미리볼 문장" />' +
+      '<input class="k-input" type="text" data-max-letters="40" autocomplete="off" data-kku-text aria-label="미리볼 문장" />' +
       '<div class="k-chips" role="group" aria-label="미리보기 바탕">' +
       '<button type="button" data-kku-bg="auto" aria-pressed="true">권장 바탕</button>' +
       '<button type="button" data-kku-bg="light" aria-pressed="false">흰 바탕</button>' +
@@ -601,6 +605,11 @@
     styleNode.setAttribute("data-kku-style", "");
     document.head.appendChild(styleNode);
 
+    var sentence = $("[data-kku-text]");
+    KkuLetters.bind(sentence, function () {
+      state.t = sentence.value.trim() || font.displayName;
+      render();
+    });
     dialog.addEventListener("input", onInput);
     dialog.addEventListener("change", onInput);
     dialog.addEventListener("click", onClick);
@@ -709,7 +718,7 @@
   }
 
   function sizeFor(text, base) {
-    var glyphs = text.replace(/\s+/g, "").length;
+    var glyphs = countLetters(text);
     var px = glyphs <= 3 ? 104 : glyphs <= 6 ? 84 : glyphs <= 10 ? 60 : 44;
     if (base) px = Math.round(px * 0.5);
     return "min(" + px + "px, " + (base ? 5 : 9) + "vw)";
@@ -774,9 +783,7 @@
   function onInput(event) {
     var target = event.target;
     var key = target.getAttribute("data-kku");
-    if (target.hasAttribute("data-kku-text")) {
-      state.t = target.value.trim() || font.displayName;
-    } else if (key === "n") {
+    if (key === "n") {
       if (event.type !== "change" && !target.value) return;
       state.n = slug(target.value, font.id);
       if (event.type === "change") target.value = state.n.replace(/^kku-/, "");

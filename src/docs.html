@@ -1383,7 +1383,7 @@ FontKku.refresh(host, { seed: "poster-v1" });</code></pre>
         <div class="k-terminal" data-text-demo>
           <div class="k-terminal-bar">
             <label for="text-input">FontKku.renderText(</label>
-            <input id="text-input" type="text" value="배포 완료" maxlength="40" autocomplete="off" data-text-input />
+            <input id="text-input" type="text" value="배포 완료" data-max-letters="40" autocomplete="off" data-text-input />
             <span aria-hidden="true">)</span>
             <button type="button" data-copy="#text-out">복사</button>
           </div>
@@ -2266,7 +2266,7 @@ FontKku.refreshAll();</code></pre>
           <div class="k-stage"><font-kku font="sebul" size="56" data-api-host>광화문</font-kku></div>
           <div class="d-controls">
             <label for="api-text">글</label>
-            <input id="api-text" class="k-input" type="text" value="광화문" maxlength="16" autocomplete="off" data-api-text />
+            <input id="api-text" class="k-input" type="text" value="광화문" data-max-letters="16" autocomplete="off" data-api-text />
             <div class="k-chips" role="group" aria-label="font 속성">
               <button type="button" data-api-font="sebul" aria-pressed="true">sebul</button>
               <button type="button" data-api-font="gothic" aria-pressed="false">gothic</button>
@@ -2874,6 +2874,7 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
   </main>
 
   <footer class="k-footer"><div class="k-wrap k-footer-inner"><span>폰꾸 font-kku · 코드는 MIT</span><nav><a href="lib/README.md">README</a><a href="https://www.npmjs.com/package/@tty.link/font-kku">npm</a><a href="lib/skill/SKILL.md">AI 설명서</a><a href="lib/docs/GLOSSARY.md">용어집</a><a href="./docs.html#dev-tools">개발 도구</a></nav></div></footer>
+  <script src="./letter-input.js"></script>
   <script src="./demo.js"></script>
   <script src="./kk.js"></script>
   <script>window.FontKkuDemo.renderNav("docs");</script>
@@ -3108,7 +3109,7 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
         textOut.textContent = value.trim() ? FK.renderText(value).join("\n") : "";
       }
       if (textInput) {
-        textInput.addEventListener("input", syncText);
+        KkuLetters.bind(textInput, syncText);
         syncText();
       }
 
@@ -3135,7 +3136,7 @@ FontKku.hashSeed("poster-v1");  <span class="d-out">// 0~1 사이의 같은 값<
         });
       }
       if (apiHost && apiText) {
-        apiText.addEventListener("input", function () {
+        KkuLetters.bind(apiText, function () {
           FK.refresh(apiHost, { text: apiText.value || " " });
         });
       }

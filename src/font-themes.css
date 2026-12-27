@@ -191,12 +191,21 @@
 
 .ft-text-field {
   display: inline-flex;
+  flex-wrap: wrap;
   flex: 1 1 14rem;
   align-items: center;
   gap: 0.5rem;
   max-inline-size: 24rem;
   font-size: 0.9rem;
   font-weight: 650;
+}
+
+.ft-text-field small {
+  flex-basis: 100%;
+}
+
+.ft-text-field small:empty {
+  display: none;
 }
 
 .ft-text-field .k-input {

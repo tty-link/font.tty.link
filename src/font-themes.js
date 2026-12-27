@@ -167,7 +167,7 @@
     if (has(T.motions, raw.motion)) s.motion = raw.motion;
     if (has(T.interactions, raw.fx)) s.fx = raw.fx;
     if (has(T.tones, raw.tone)) s.tone = raw.tone;
-    if (typeof raw.text === "string") s.text = raw.text.slice(0, 40);
+    if (typeof raw.text === "string") s.text = window.FontKkuDemo.previewText(raw.text);
     return s;
   }
 
@@ -986,9 +986,10 @@
     form.addEventListener("input", function (event) {
       if (event.target.name === "seedValue") onComposeChange(event);
     });
-    $("[data-compose-text]").addEventListener("input", function () {
+    var sentence = $("[data-compose-text]");
+    KkuLetters.bind(sentence, function () {
       interacted = true;
-      compose.text = this.value.slice(0, 40);
+      compose.text = sentence.value;
       clearTimeout(hashTimer);
       hashTimer = 0;
       clearTimeout(composeTimer);
@@ -1003,7 +1004,7 @@
     });
     var galleryInput = $("[data-theme-text]");
     if (galleryInput) {
-      galleryInput.addEventListener("input", function () {
+      KkuLetters.bind(galleryInput, function () {
         clearTimeout(galleryTimer);
         galleryTimer = setTimeout(rerenderCards, 220);
       });

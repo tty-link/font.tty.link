@@ -23,6 +23,12 @@
     finalM: ["받침 ㅁ", "jongseong", "\u11b7", "마음 봄밤"]
   };
   const limit = 80;
+  // 작업 파일 판 1의 단위는 코드 포인트다. UTF-16 두 칸을 쓰는 글자도 하나로 센다.
+  function titleIssue(text) {
+    if (/[\u0000-\u001f\u007f\ud800-\udfff]/u.test(text)) return "제목의 제어 문자를 지워 주세요.";
+    if (Array.from(text).length > limit) return "제목을 " + limit + "자 이내로 줄여 주세요. 분해한 한글은 자모마다 한 자로 세요.";
+    return "";
+  }
   function create(text = "봄밤") {
     const edits = Object.fromEntries(Object.keys(roles).map(key => [key, 1]));
     return {v:1, text, family:"system", layout:"auto", edits};
@@ -31,8 +37,7 @@
     function require(condition) {
       if (!condition) throw new TypeError("기기 글꼴 도구에서 만든 링크나 작업 파일인지 확인해 주세요.");
     }
-    require(value && value.v === 1 && typeof value.text === "string" && Array.from(value.text).length <= limit &&
-      !/[\u0000-\u001f\u007f\ud800-\udfff]/u.test(value.text));
+    require(value && value.v === 1 && typeof value.text === "string" && !titleIssue(value.text));
     require(typeof value.family === "string" && Object.hasOwn(bases, value.family) &&
       typeof value.layout === "string" && Object.hasOwn(layouts, value.layout));
     const item = create(value.text);
@@ -98,5 +103,5 @@
     for (const family of Object.keys(bases)) select.add(new Option(label({family}), family));
   }
 
-  window.DeviceLetters = Object.freeze({bases, layouts, roles, limit, create, read, selector, stack, paint, label, options});
+  window.DeviceLetters = Object.freeze({bases, layouts, roles, limit, titleIssue, create, read, selector, stack, paint, label, options});
 })();
