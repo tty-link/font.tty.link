@@ -376,9 +376,9 @@
     restore, resume:data => restore(data, "return"),
     receive:data => data.effect ? restore({ text:data.text, effect:data.effect, speed:"medium" }, "r2")
       : restore({ text:data.text, design:fromRule(data.rule) }, "r1"),
-    scope:() => english ? "The result link includes your title and motion settings."
-      : effect ? "제목 원문과 고른 효과, 빠르기를 보냅니다. 견본 효과를 지원하는 새 버전에서 열어 주세요."
-      : "제목 원문과 글꼴, 각 자모의 색과 움직임을 보냅니다. 미리보기의 일시 정지 상태는 포함하지 않아요."
+    scope:() => english ? "The result link includes the entire title and motion settings."
+      : effect ? "제목 전체와 고른 효과, 빠르기를 보냅니다. 견본 효과를 지원하는 새 버전에서 열어 주세요."
+      : "제목 전체와 글꼴, 각 자모의 색과 움직임을 보냅니다. 미리보기의 일시 정지 상태는 포함하지 않아요."
   });
   if (english) {
     document.documentElement.lang = "en";

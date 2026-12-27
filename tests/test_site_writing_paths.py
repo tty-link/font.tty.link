@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 import pytest
 from playwright.sync_api import expect
 
-from test_site_writing import PEN, download, preserved, received, seed
+from test_site_writing import PEN, download, preserved, received, result_link, seed
 
 
 def select(field, start, end):
@@ -39,6 +39,7 @@ def test_writing_selection_keeps_handwriting_only_on_the_sign(request, engine, s
         expect(page.locator("[data-write-status]")).to_contain_text("200")
         select(note, len(intro), len(intro) + 6)
         expect(page.locator("[data-pick-hint]")).to_contain_text("5 / 200")
+        expect(page.locator("[data-pick-hint]")).to_contain_text("full text")
         expect(send).to_contain_text("selection")
         send.click()
         preview = page.locator("[data-sign-preview]")
@@ -71,6 +72,7 @@ def test_writing_selection_keeps_handwriting_only_on_the_sign(request, engine, s
         sign.focus()
         page.keyboard.press("Shift+ArrowLeft")
         page.keyboard.press("Shift+ArrowLeft")
+        expect(page.locator("[data-pick-hint]")).to_contain_text("full text")
         expect(send).to_contain_text("selected text")
         expect(page.locator("[data-pick-hint]")).to_contain_text("2 / 80")
         send.click()
@@ -191,6 +193,39 @@ def test_writing_shared_sign_back_keeps_the_edit_private(request, engine, server
         page.reload()
         expect(sign).to_have_value("가각")
         preserved(page)
+
+
+def test_writing_selection_is_only_for_transfer_and_result_links_open_full_text(page, server_url):
+    seed(page, server_url)
+    page.goto(urljoin(server_url, "memo.html?hangul-font=device"))
+    original = "준비물\n가을 소풍\n한글 모임\n뒷정리"
+    page.evaluate("text => KkuTools.send('memo.html', { text })", original)
+    field = page.locator("[data-memo-paper] textarea")
+    expect(field).to_have_value(original)
+    select(field, original.index("가을"), original.index("뒷정리") - 1)
+    expect(page.locator("[data-pick-hint]")).to_contain_text("글 전체")
+    link = result_link(page)
+    expect(page.locator("[data-writing-share]")).to_contain_text("메모 전체")
+    tool = result_link(page, tool_only=True)
+    assert not urlsplit(tool).fragment
+    with page.context.browser.new_page() as other:
+        other.goto(tool)
+        expect(other.locator("[data-memo-paper] textarea")).to_have_value("")
+        other.goto(link)
+        expect(other.locator("[data-memo-read] font-kku")).to_have_count(4)
+        assert other.evaluate("FontKkuMemo.state().text") == original
+        page.click("[data-send-part]")
+        page.click("[data-confirm-line]")
+        sign = page.locator("[data-sign-editor] input")
+        expect(sign).to_have_value("가을 소풍 한글 모임")
+        select(sign, 0, 5)
+        other.goto(result_link(page))
+        expect(page.locator("[data-writing-share]")).to_contain_text("문구 전체")
+        expect(other.locator("[data-sign-editor] input")).to_have_value("가을 소풍 한글 모임")
+        page.click("[data-send-part]")
+        expect(page.locator("#cr-text")).to_have_value("가을 소풍")
+        expect(page.locator("#cr-share-scope")).to_contain_text("제목 전체")
+    preserved(page)
 
 
 def test_writing_send_keeps_unsaved_original_and_removes_temporary_copy(page, server_url):

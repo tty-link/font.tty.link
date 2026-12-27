@@ -254,8 +254,8 @@
     const box = $("[data-writing-share]");
     box.innerHTML = `
       <summary></summary>
-      <p>${prefix === "m1" ? tr("받는 사람은 먼저 읽기 전용 메모를 보고 사본을 편집할 수 있어요.", "The note opens in reading mode. Recipients can edit a copy.") :
-        prefix === "s1" ? tr("받는 사람의 전광판에 이 글과 표시 설정이 열려요.", "The sign opens with this text and your display settings.") :
+      <p>${prefix === "m1" ? tr("결과 링크에는 메모 전체가 들어가요. 받는 사람은 먼저 읽고 사본을 고칠 수 있어요.", "The result link includes the entire note. Recipients can read it and edit a copy.") :
+        prefix === "s1" ? tr("결과 링크에는 전광판 문구 전체와 표시 설정이 들어가요.", "The result link includes the entire message and your display settings.") :
         tr("받는 사람의 입력기에 이 글이 열려요.", "The keyboard opens with your text.")}</p>
       <p>${tr("글은 서버에 저장하지 않아요. 링크를 가진 사람은 글을 읽고 복사할 수 있어요.", "Text stays out of server storage. Anyone with the link can read and copy the text.")}</p>
       <div class="writing-consent" data-share-options hidden>
@@ -305,7 +305,8 @@
       const limit = Tools.textLimits[page];
       const label = page === "sign.html" ? tr("전광판 한 줄", "LED sign") : tr("제목 문구만", "Title text only");
       return label + " · " + count + " / " + limit + tr("자", " characters") +
-        (count > limit ? tr(" · 선택을 줄여 주세요.", " · Select less text.") : "");
+        (count > limit ? tr(" · 선택을 줄여 주세요.", " · Select less text.") : "") +
+        tr(" · 복사와 파일, 결과 링크에는 글 전체가 들어가요.", " · Copies, files and result links include the full text.");
     }
 
     function render() {
