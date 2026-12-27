@@ -227,6 +227,33 @@ class WorldRegistry(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reserved"):
             self.build()
 
+    def test_offline_font_sheets_keep_one_profile_and_its_own_sprite(self):
+        files = {"fonts.html": b"<button data-picks-save></button>"}
+        package = {name: name.encode() for name in (
+            "LICENSE", "THIRD_PARTY_NOTICES.md", "font-kku.js", "font-kku.css", "font-kku-looks.css",
+            "profiles/sebul.css", "profiles/gothic.css", "profiles/jikgyeol.css"
+        )}
+        package["profiles/soon.css"] = b'body { --fy-sprite-url: url("./soon.svg"); }'
+        package["profiles/soon.svg"] = "<svg>봄</svg>".encode()
+        package["profiles/other.css"] = b"body { color: green; }"
+        package["profiles/default.css"] = b'@import "./sebul.css";'
+        B.prepare_offline_titles(files, package)
+        self.assertEqual(set(files), {
+            "fonts.html", "device-runtime.local.js", "font-sheets/soon.js", "font-sheets/other.js"
+        })
+        for name in ("soon", "other"):
+            script = files[f"font-sheets/{name}.js"]
+            data = json.loads(gzip.decompress(base64.b64decode(script.split(b'"')[1])))
+            expected = {"id": name, "css": package[f"profiles/{name}.css"].decode()}
+            if name == "soon":
+                expected["svg"] = package["profiles/soon.svg"].decode()
+            self.assertEqual(data, expected)
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            B.prepare_offline_titles({"fonts.html": files["fonts.html"], "font-sheets/soon.js": b"old"}, package)
+        package["profiles/soon.css"] = b'body { --fy-sprite-url: url("./outside.svg"); }'
+        with self.assertRaisesRegex(ValueError, "unexpected asset"):
+            B.prepare_offline_titles({"fonts.html": files["fonts.html"]}, package)
+
     def registry(self, files):
         script = files["worlds/registry.js"].decode()
         self.assertTrue(script.startswith("window.FontKkuWorlds = ") and script.endswith(";\n"))

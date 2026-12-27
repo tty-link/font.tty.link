@@ -157,6 +157,9 @@
       find("studio").textContent = making ? "자소판에서 열기 ↗" : "작업실에서 열기 ↗";
       find("about").href = "#" + (sheet.font.id || "sebeolsik");
       find("name").textContent = sheet.font.displayName;
+      find("format").textContent = names.localOnly(sheet.id) ?
+        "복사 코드에는 개발판 lib 폴더가 필요해요. 한 파일로 받으면 그대로 열려요." :
+        "복사 코드는 공개판을 불러와요. 한 파일로 받으면 이 판을 담아요.";
     }
 
     function pointsToFont(hash) {
@@ -519,8 +522,17 @@
       describePair();
     });
     size.addEventListener("change", rememberChoice);
+    function sampleCode(embedded) {
+      return snippet(selected.font, phrase, selected.ink, selected.host.dataset.size,
+        selected.tone, selected.mono, selected.look, embedded);
+    }
     find("copy").addEventListener("click", function () {
-      window.FontKkuSite.copyText(snippet(selected.font, phrase, selected.ink, selected.host.dataset.size, selected.tone, selected.mono, selected.look), this);
+      window.FontKkuSite.copyText(sampleCode(false), this);
+    });
+    window.FontKkuSheet.bind(find("save"), find("progress"), function () {
+      if (!selected || root.hasAttribute("data-blind")) return null;
+      return { id: selected.font.id || "sebul", name: selected.font.displayName,
+        color: getComputedStyle(selected.host.parentElement).color, look: selected.look, content: sampleCode(true) };
     });
     if (window.matchMedia("(max-width: 720px)").matches) size.value = "32";
     updateSize();

@@ -40,7 +40,7 @@
  * 기반 글꼴 가운데 id ""는 글꼴을 비운 기본 세벌식이다 — 태그에 font를 적지 않고, 한 줄 설치에는 sebul을 적는다
  * (기본 세벌식도 sebul 글꼴 CSS 위에 짓는다). 견본 행의 단추는 [data-customize-default]다.
  *
- * 쓰는 법: FontKkuCustomizer.init({ fonts, text, cdn, skillUrl, copyText }); 행 버튼이 open(id),
+ * 쓰는 법: FontKkuCustomizer.init({ fonts, text, skillUrl, copyText }); 행 버튼이 open(id),
  * draw(seed?)가 글꼴 뽑기. 상태는 주소 해시(#kku=…)에 담겨 링크로 나누고, 열 때 해시가 있으면
  * 복원한다(변주 묶음 이전의 링크도 열린다). */
 (function () {
@@ -386,7 +386,7 @@
     return "<!doctype html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"utf-8\" />\n" +
       "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n" +
       "  <title>" + escapeHtml(s.n) + " — 폰꾸 꾸밈</title>\n" +
-      "  <script src=\"" + config.runtime + "\" data-fonts=\"" + (s.f || "sebul") + "\"></" + "script>\n" +
+      "  " + window.FontKkuFontNames.install(s.f) + "\n" +
       "  <style>\n    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: " + bg + ";" + bodyInk + " }\n" +
       css.trim().split("\n").map(function (line) { return "    " + line; }).join("\n") +
       "\n  </style>\n</head>\n<body>\n  " + usageTag(s).replace("<font-kku", "<font-kku size=\"" + size + "\"" + paint) + "\n</body>\n</html>\n";
@@ -575,6 +575,7 @@
       '<section class="kku-output" aria-label="결과">' +
       '<div class="k-code"><div class="k-code-bar"><span data-kku-file>kku.css</span><button type="button" data-kku-action="css">CSS 복사</button></div>' +
       '<pre class="kku-code"><code data-kku-css></code></pre></div>' +
+      '<p class="kku-hint" data-kku-local hidden>이 글꼴은 공개판에 없습니다. 복사한 HTML 옆에 같은 개발판의 lib 폴더를 두세요.</p>' +
       '<div class="kku-actions">' +
       '<button type="button" class="k-btn k-btn--small k-btn--primary" data-kku-action="html">HTML 복사</button>' +
       '<button type="button" class="k-btn k-btn--small" data-kku-action="download">CSS 내려받기</button>' +
@@ -620,6 +621,7 @@
     var sprite = isSprite(font);
     $("[data-kku-base-id]").innerHTML = font.id ? "<code>" + escapeHtml(font.id) + "</code>" : escapeHtml(font.displayName) + " (<code>auto</code>)";
     $("[data-kku-title]").textContent = font.displayName + " 꾸미기";
+    $("[data-kku-local]").hidden = !window.FontKkuFontNames.localOnly(font.id);
     $("[data-kku-text]").value = state.t;
     $('[data-kku="n"]').value = state.n.replace(/^kku-/, "");
     $('[data-kku="p"]').value = state.p;
@@ -1055,8 +1057,6 @@
     config = {
       fonts: options.fonts,
       text: options.text || function () { return ""; },
-      cdn: options.cdn,
-      runtime: options.runtime || options.cdn + "font-kku.js",
       skillUrl: options.skillUrl,
       copyText: options.copyText
     };

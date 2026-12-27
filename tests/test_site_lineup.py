@@ -33,10 +33,15 @@ def clipboard(page):
     });""")
 
 
-def load_copy(page, server_url, code, runtime):
-    """가져간 HTML 그대로 실행하되 jsDelivr 파일만 빌드에 든 같은 판의 원본으로 대신한다."""
-    assert runtime.endswith("/font-kku.min.js") and runtime in code
-    html = code.replace(runtime, server_url.replace("index.html", "lib/font-kku.js"))
+def load_copy(page, server_url, code, runtime, *, local=False):
+    """공개판에 없는 글꼴은 코드가 직접 같은 개발판 lib를 찾는지 확인한다."""
+    if local:
+        assert 'src="./lib/font-kku.js"' in code and "개발판의 lib 폴더" in code
+        assert runtime not in code and "cdn.jsdelivr.net" not in code
+        html = code
+    else:
+        assert runtime.endswith("/font-kku.min.js") and runtime in code
+        html = code.replace(runtime, server_url.replace("index.html", "lib/font-kku.js"))
     address = server_url.replace("index.html", "lineup-copy.html")
     page.route(address, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=html), times=1)
     page.goto(address)
@@ -380,7 +385,8 @@ def test_intro_studio_and_copy(page, server_url):
         frame = studio_content(page)
         assert parse_qs(urlsplit(page.url).query) == {"page": ["sheet" if font in MAKING else "edit"], "font": [font]}
         assert frame.locator("[data-studio-preview-root] [data-studio-host]").evaluate(RENDER) == expected
-        assert load_copy(page, server_url, code, runtime).evaluate(RENDER) == expected
+        local = "@0.1.7/" in runtime and font in new
+        assert load_copy(page, server_url, code, runtime, local=local).evaluate(RENDER) == expected
         # 같은 탭에서 다음 글꼴로 넘어가기 전에 이전 작업실과 SVG 문서를 수거할 기회를 준다.
         # 저장 상태와 이동 기록은 유지하고, 실제 수거 여부를 통과 조건으로 쓰지 않는다.
         page.request_gc()

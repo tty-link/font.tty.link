@@ -20,7 +20,7 @@
  * 첫 값인 기본 세벌식은 선택기·견본·코드와 주소에 auto로 적는다. 예전 주소에서 글꼴을 비워도 같은 모양이다.
  * 한 줄 설치에는 sebul을 적는다 — 기본 세벌식도 sebul 글꼴 CSS 위에 짓는다(setup.md).
  *
- * 쓰는 법: FontKkuThemesPage.init({ cdn, copyText, onFont }) — onFont(id)는 글꼴 견본 행으로. */
+ * 쓰는 법: FontKkuThemesPage.init({ copyText, onFont }) — onFont(id)는 글꼴 견본 행으로. */
 (function () {
   "use strict";
 
@@ -251,7 +251,7 @@
     return out;
   }
 
-  /* 가져가서 그대로 여는 HTML 한 장. shortcut이면 같은 칠을 내는 꾸러미 글꼴 한 장으로(꾸러미는 기기 글꼴 재료 — ADR-024 §7). */
+  /* 공개판에 없는 글꼴에는 같은 개발판 lib 폴더를 안내한다. shortcut은 기기 글꼴 재료로 같은 칠을 낸다(ADR-024 §7). */
   function snippet(recipe, text, shortcut) {
     var words = esc(text || DEFAULT_TEXT);
     var tone = T.tones[recipe.tone] || T.tones.light;
@@ -259,8 +259,7 @@
     var lines = [
       "<!doctype html>",
       '<meta charset="utf-8">',
-      '<script src="' + config.runtime + '" data-fonts="' + esc(fonts) + '"' +
-        (!shortcut && recipe.addons.length ? ' data-addons="' + recipe.addons.join(" ") + '"' : "") + "></" + "script>"
+      window.FontKkuFontNames.install(esc(fonts), shortcut ? [] : recipe.addons)
     ];
     if (recipe.tone && recipe.tone !== "light") {
       lines.push("<style>body { background: " + tone.background + "; color: " + tone.ink + "; }</style>");
@@ -738,6 +737,8 @@
     var theme = themeMatching(s);
     $("[data-compose-badges]").innerHTML = badges(recipe, s);
     $("[data-compose-code]").textContent = snippet(recipe, text, "");
+    $("[data-compose-format]").textContent = window.FontKkuFontNames.localOnly(recipe.font) ?
+      "HTML + 개발판 lib 폴더" : "HTML 한 장";
     var themeSelect = $("[data-compose-theme]");
     themeSelect.value = theme;
     var named = $("[data-compose-named]");
@@ -951,8 +952,6 @@
   function init(options) {
     if (!T) return;
     config = {
-      cdn: options.cdn,
-      runtime: options.runtime || options.cdn + "font-kku.js",
       copyText: options.copyText
     };
     // 고정 머리 높이 — 조합기 견본이 그 아래에 붙는다

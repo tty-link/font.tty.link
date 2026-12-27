@@ -264,7 +264,12 @@
   margin-inline-start: .6rem;
 }
 .fp-picked a { text-decoration: underline; text-underline-offset: .25rem; }
-.fp-actions { gap: .6rem; }
+.fp-format, .fp-progress { margin: .15rem 0 0; font-size: .8rem; color: var(--fp-muted); word-break: keep-all; }
+.fp-progress { color: var(--fp-ink); }
+.fp-progress:empty { display: none; }
+.fp-actions { gap: .6rem; flex-wrap: wrap; }
+.fp-current { flex: 1 0 15rem; }
+.fp-picked { flex-wrap: wrap; row-gap: .3rem; }
 .fp-actions [hidden] { display: none; }
 .fp-actions .k-btn { justify-content: center; border-radius: 5px; padding: .6rem 1.2rem; }
 .fp-actions .k-btn--red { background-color: var(--fp-red); border-color: var(--fp-red); }
@@ -322,6 +327,9 @@
 }
 @media (max-width: 560px) {
   .fp-list, .fp-list[data-count] { grid-template-columns: minmax(0, 1fr); }
+  .fp-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-actions [hidden] + .k-btn { grid-column: 1 / -1; }
+  .fp-format, .fp-progress { font-size: .75rem; }
 }
 @media (max-width: 365px) {
   .fp-links a { font-size: .73rem; }

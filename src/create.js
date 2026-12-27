@@ -153,7 +153,7 @@
       var themes = window.FontKkuThemes;
       var font = themes.fonts[id] || themes.looks[id];
       // 공개판 0.1.7과 같은 번호의 후보판은 새 글꼴을 요청 글에만 쓸 수 있다.
-      var unavailable = site.CDN.endsWith("@0.1.7/") && themes.lineup?.groups?.new?.includes(id);
+      var unavailable = window.FontKkuFontNames.localOnly(id);
       copyReady.disabled = downloadReady.disabled = Boolean(unavailable);
       $("[data-ready-code]").hidden = Boolean(unavailable);
       if (unavailable) {

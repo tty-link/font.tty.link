@@ -41,7 +41,30 @@
     return !!fonts && Object.hasOwn(fonts, id) && ["system", "sprite", "texture"].includes(fonts[id].group);
   }
 
-  window.FontKkuFontNames = { canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont };
+  // 같은 0.1.7로 작업 중인 글꼴도 있다. '새 글꼴' 같은 전시 묶음은 공개 여부를 보장하지 않는다.
+  // 공개 꾸러미에 있는 이름만 CDN에서 불러온다. auto는 sebul.css를 읽는다.
+  var public017 = new Set([
+    "auto", "sebul", "jikgyeol", "gothic", "malang", "pilgi", "dunggeun", "butgeul", "pixel",
+    "dojang", "chalk", "crayon", "jasu", "sprite-example", "sprite-system",
+    "neon", "sticker", "geumbak", "glitch", "retro", "saekdong", "riso", "blueprint"
+  ]);
+
+  function localOnly(id) {
+    return window.FontKkuSite.CDN.endsWith("@0.1.7/") && !public017.has(canonical(id));
+  }
+
+  function install(id, addons) {
+    var local = localOnly(id);
+    var runtime = local ? "./lib/font-kku.js" : window.FontKkuSite.RUNTIME;
+    return (local ? "<!-- 공개판에 없는 글꼴입니다. 이 HTML 옆에 같은 개발판의 lib 폴더를 두세요. -->\n" : "") +
+      '<script src="' + runtime + '" data-fonts="' + (id || "sebul") + '"' +
+      (addons?.length ? ' data-addons="' + addons.join(" ") + '"' : "") + "></script>";
+  }
+
+  window.FontKkuFontNames = {
+    canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont,
+    localOnly: localOnly, install: install
+  };
 
   // 전광판과 메모장의 영문 대체 이름, 놀이터의 글꼴 값과 그림 세트 이름은 보존한다.
   document.querySelectorAll("[data-lineup-name]").forEach(function (node) {
