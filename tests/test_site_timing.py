@@ -74,6 +74,26 @@ def test_tester_prepares_sheets_for_print_without_switching_the_comparison(engin
     expect(chalk).to_have_css("print-color-adjust", "exact")
 
 
+def test_tester_print_wraps_an_unbroken_sentence_at_maximum_size(engine_page, server_url):
+    page = engine_page
+    page.set_viewport_size({"width": 794, "height": 1123})
+    page.goto(urljoin(server_url, "fonts.html?font=pixel"))
+    expect(page.locator("#pixel .k-fontrow-stage font-kku")).to_have_attribute("data-fy-material", "sprite")
+    page.locator("[data-tester] input[name=text]").fill("한글" * 20)
+    page.locator("[data-tester] input[name=size]").press("End")
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    page.emulate_media(media="print")
+    for selector in ("#sebeolsik", "#pixel"):
+        host = page.locator(selector + " .k-fontrow-stage font-kku")
+        expect(host).to_have_attribute("size", "112")
+        assert host.evaluate("""el => {
+          const stage = el.parentElement.getBoundingClientRect();
+          const glyphs = [...el.querySelectorAll('[part="glyph"]')].map(g => g.getBoundingClientRect());
+          return glyphs.length === 40 && glyphs[0].top < glyphs[39].top && glyphs.every(g =>
+            g.left >= stage.left && g.right <= stage.right && g.top >= stage.top && g.bottom <= stage.bottom);
+        }"""), selector
+
+
 def test_tester_print_uses_the_same_sheet_for_local_folders_with_quotes_and_parentheses(engine_page, tmp_path):
     page = engine_page
     folder = tmp_path / "견본 (오늘) Kim's"
