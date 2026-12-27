@@ -55,7 +55,7 @@ body { background: var(--k-paper-2); }
   border-color: #c8c3ba;
 }
 .tool-controls .k-chips button:hover { border-color: var(--k-ink); }
-.tool-page :is(input, a, button):focus-visible {
+.tool-page :is(input, textarea, select, a, button):focus-visible {
   outline: 3px solid var(--k-red);
   outline-offset: 3px;
 }
@@ -138,8 +138,15 @@ body { background: var(--k-paper-2); }
 .tool-result .tool-link { padding-inline: .5rem; background: var(--k-paper); }
 
 /* 평문 미리보기와 복사 */
+.banner-maker textarea {
+  inline-size: 100%;
+  resize: vertical;
+  line-height: 1.52;
+}
+.banner-maker .tool-controls small { color: var(--k-muted); }
 .banner-maker .k-terminal {
   grid-area: 1 / 2 / 4;
+  align-self: start;
   background: var(--k-code-bg);
   border-radius: var(--k-radius-sm);
 }
@@ -153,6 +160,7 @@ body { background: var(--k-paper-2); }
   font-size: .8rem;
 }
 .banner-author strong { font-size: 1rem; color: var(--k-code-ink); }
+.banner-author output { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
 .banner-author > span {
   display: grid;
   place-items: center;
@@ -162,6 +170,34 @@ body { background: var(--k-paper-2); }
   background: var(--k-red);
   color: white;
 }
+.banner-picker:not([hidden]) {
+  display: grid;
+  grid-template-columns: 2.65rem minmax(0, 1fr) 2.65rem;
+  gap: .5rem;
+  padding: 1rem 1.3rem 0;
+}
+.banner-picker :is(button, select) {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 2.65rem;
+  border: 1px solid #777584;
+  border-radius: 5px;
+  color-scheme: dark;
+  background: var(--k-code-bg);
+  color: var(--k-code-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.banner-picker button { padding: 0; font-size: 1.25rem; }
+.banner-picker button:hover { background: #393840; }
+.banner-picker select { padding-inline: .6rem; text-overflow: ellipsis; }
+.banner-keys {
+  margin: -.3rem 1.3rem 1.3rem;
+  font-size: .89rem;
+  color: var(--k-code-muted);
+}
+.banner-maker .banner-picker :focus-visible,
+.tool-page #banner-output:focus-visible { outline-color: var(--k-yellow); }
 #banner-output {
   margin: 1rem 1.3rem 1.3rem;
   padding: .85rem;
@@ -171,11 +207,18 @@ body { background: var(--k-paper-2); }
   line-height: 1.2;
   min-block-size: calc(2.4em + 1.7rem);
 }
-.banner-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.banner-actions button { justify-content: center; }
-.banner-actions button:first-child { min-inline-size: 7rem; }
-.banner-actions button:last-child { min-inline-size: 9rem; }
+.banner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.banner-actions button { justify-content: center; padding-inline: .6rem; }
 .banner-actions button:disabled { cursor: default; opacity: .5; transform: none; }
+.banner-manual:not([hidden]) { display: grid; gap: .55rem; margin-block-start: 1rem; }
+.banner-manual textarea {
+  min-inline-size: 0;
+  padding: .75rem;
+  border-radius: 5px;
+  white-space: pre;
+  font: 1rem/1.4 var(--k-mono);
+}
+.banner-maker [data-banner-error]:empty { display: none; }
 
 .tool-section .k-stack { grid-template-columns: minmax(0, 1fr); }
 .tool-section .k-code {
@@ -205,13 +248,16 @@ body { background: var(--k-paper-2); }
   .tool-grid { grid-template-columns: minmax(0, 1fr); }
   .banner-maker .k-terminal { grid-area: auto; }
   #banner-output { font-size: clamp(1rem, 5.4vw, 1.65rem); }
-  .banner-actions button { flex: 1; padding-inline: .7rem; }
 }
 
 @media (max-width: 480px) {
+  .banner-maker .tool-controls .k-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .banner-actions button { font-size: .93rem; }
   .tool-controls .k-chips button { flex: auto; font-size: .83rem; padding-inline: .45rem; }
   .tool-page .k-app-card p { font-size: .94rem; }
   .banner-maker .k-terminal-bar { padding: .55rem 1rem; }
   .banner-author { padding: .85rem 1rem 0; }
+  .banner-picker:not([hidden]) { padding: .85rem 1rem 0; }
+  .banner-keys { margin: 0 1rem 1rem; }
   #banner-output { margin: .75rem 1rem 1rem; }
 }
