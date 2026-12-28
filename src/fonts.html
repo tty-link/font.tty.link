@@ -20,11 +20,11 @@
     <script src="lib/font-kku.js" data-fonts="sebul" data-addons="looks motion" data-jamo-sets="sprite-system"></script>
     <!-- 소개의 AI 8칸 답(claude-*) — 런타임 바로 뒤에 실어야 그 세트를 쓰는 견본이 처음부터 그 그림으로 그려진다 -->
     <script src="./landing-ai-sets.js"></script>
-    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./site.css?v=20261228-3" />
     <link rel="stylesheet" href="./font-customizer.css" />
-    <link rel="stylesheet" href="./font-lab.css" />
+    <link rel="stylesheet" href="./font-lab.css?v=20261228-9" />
     <link rel="stylesheet" href="./font-themes.css" />
-    <link rel="stylesheet" href="./font-picks.css?v=20261228-6" />
+    <link rel="stylesheet" href="./font-picks.css?v=20261228-7" />
     <style>
       /* 글꼴 = 글꼴 모양 × 재료 — 글꼴 견본 머리의 두 줄 풀이 */
       .ft-shape-mat {
@@ -137,6 +137,7 @@
             <a href="#make-fonts">내 글꼴 만들기</a>
           </nav>
         </div>
+        <p class="fl-print-note" data-print-note></p>
 
         <section class="fp" data-picks aria-label="내 문장으로 글꼴 비교">
           <div class="fp-tools">
@@ -220,12 +221,17 @@
               </article>
             </template>
             <div class="fp-foot" data-picks-foot>
-              <div class="fp-picked">
-                <span aria-live="polite">선택한 글꼴 <strong data-picks-name></strong></span>
-                <a data-picks-about href="#fonts">자세히 보기</a>
+              <div class="fp-current">
+                <div class="fp-picked">
+                  <span aria-live="polite">선택한 글꼴 <strong data-picks-name></strong></span>
+                  <a data-picks-about href="#fonts">자세히 보기</a>
+                </div>
+                <p class="fp-format" id="fp-format" data-picks-format></p>
+                <p class="fp-progress" role="status" data-picks-progress></p>
               </div>
               <div class="fp-actions">
-                <button class="k-btn" type="button" data-picks-copy aria-live="polite">코드 복사</button>
+                <button class="k-btn" type="button" data-picks-copy aria-describedby="fp-format" aria-live="polite">코드 복사</button>
+                <button class="k-btn" type="button" data-picks-save aria-describedby="fp-format">HTML 한 파일</button>
                 <a class="k-btn" data-picks-file href="./font-file.html" title="선택한 글꼴을 TTF·WOFF로 받기" hidden>글꼴 받기</a>
                 <button class="k-btn" type="button" data-picks-create aria-describedby="fp-page-scope" hidden>새 페이지 만들기</button>
                 <a class="k-btn k-btn--red" data-picks-studio href="./font-studio.html">작업실에서 열기 ↗</a>
@@ -238,7 +244,7 @@
           <div>
             <h2 id="device-comparison-title">기기 글꼴로 다시 짜면?</h2>
             <p>서체를 고른 다음 배치를 바꿔 보세요. 같은 배치에 다른 서체도 써 볼까요?</p>
-            <label>내 제목 <input type="text" value="봄밤" maxlength="80" autocomplete="off" data-device-text /></label>
+            <label>내 제목 <input type="text" value="봄밤" aria-describedby="device-note" autocomplete="off" data-device-text /></label>
             <label>바탕 서체 <select data-device-base></select></label>
             <label>자모 배치 <select data-device-layout></select></label>
             <a href="./device-font.html" data-device-transfer>이 설정으로 웹 제목 만들기 →</a>
@@ -246,7 +252,7 @@
           <div class="fp-device-proof">
             <div><span>원문</span><span data-device-normal>봄밤</span></div>
             <div><span data-device-name>세벌식</span><span data-device-fitted>봄밤</span></div>
-            <p role="status" data-device-status></p>
+            <p role="status" id="device-note" data-device-status></p>
           </div>
         </section>
         <details class="fp-guide">
@@ -361,6 +367,11 @@
             <a href="./docs.html#make-font-file">TTF 파일</a>에는 전체 한글이나 견본 문장에 쓰인 한글만 담을 수 있습니다.
             색·움직임·씨앗 변주는 웹에서만 보입니다. 전체 파일을 만들 때는 수십 초가 걸릴 수 있습니다.
           </p>
+          <div class="fl-print">
+            <button type="button" class="k-btn k-btn--small" data-print-prepare aria-describedby="fl-print-progress">인쇄용 글꼴 준비</button>
+            <span class="k-note" id="fl-print-progress" role="status" data-print-progress>시험대를 인쇄하려면 화면 밖의 글꼴과 그림까지 먼저 준비하세요.</span>
+            <span class="fl-print-sheets" data-print-sheets aria-hidden="true"></span>
+          </div>
         </div>
 
         <form class="k-tester" data-tester aria-label="글꼴 시험대 조작">
@@ -406,19 +417,19 @@
             <div class="k-vs k-vs--three">
               <figure class="k-vs-side">
                 <figcaption>기본 세벌식 — <code>font="auto"</code> 또는 생략</figcaption>
-                <div class="k-stage ft-layout-stage"><font-kku size="clamp(40px, 6vw, 56px)" data-layout-sample="cases">가 고 과 각 곽</font-kku></div>
+                <div class="k-stage k-stage--wrap ft-layout-stage"><font-kku size="clamp(40px, 6vw, 56px)" data-layout-sample="cases">가 고 과 각 곽</font-kku></div>
                 <pre class="ft-layout-code"><code>&lt;font-kku&gt;가 고 과 각 곽&lt;/font-kku&gt;</code></pre>
                 <p class="k-note" data-layout-readout="cases"></p>
               </figure>
               <figure class="k-vs-side">
                 <figcaption>직결식 — <code>font="jikgyeol"</code></figcaption>
-                <div class="k-stage ft-layout-stage"><font-kku font="jikgyeol" size="clamp(40px, 6vw, 56px)" data-layout-sample="fixed">가 고 과 각 곽</font-kku></div>
+                <div class="k-stage k-stage--wrap ft-layout-stage"><font-kku font="jikgyeol" size="clamp(40px, 6vw, 56px)" data-layout-sample="fixed">가 고 과 각 곽</font-kku></div>
                 <pre class="ft-layout-code"><code>&lt;font-kku font="jikgyeol"&gt;가 고 과 각 곽&lt;/font-kku&gt;</code></pre>
                 <p class="k-note" data-layout-readout="fixed"></p>
               </figure>
               <figure class="k-vs-side">
                 <figcaption>네모꼴 — <code>font="sebul"</code></figcaption>
-                <div class="k-stage ft-layout-stage"><font-kku font="sebul" size="clamp(40px, 6vw, 56px)" data-layout-sample="context">가 고 과 각 곽</font-kku></div>
+                <div class="k-stage k-stage--wrap ft-layout-stage"><font-kku font="sebul" size="clamp(40px, 6vw, 56px)" data-layout-sample="context">가 고 과 각 곽</font-kku></div>
                 <pre class="ft-layout-code"><code>&lt;font-kku font="sebul"&gt;가 고 과 각 곽&lt;/font-kku&gt;</code></pre>
                 <p class="k-note" data-layout-readout="context"></p>
               </figure>
@@ -534,17 +545,18 @@
 
     <script src="./letter-input.js?v=20261228-1"></script>
     <script src="./demo.js?v=20261228-1"></script>
-    <script src="./kk.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-2"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js?v=20261228-1"></script>
+    <script src="./font-names.js?v=20261228-2"></script>
     <script src="lib/font-kku-fx.js"></script>
-    <script src="./font-customizer.js?v=20261228-1"></script>
-    <script src="./font-lab.js"></script>
-    <script src="./font-themes.js?v=20261228-1"></script>
+    <script src="./font-customizer.js?v=20261228-4"></script>
+    <script src="./font-lab.js?v=20261228-6"></script>
+    <script src="./font-themes.js?v=20261228-4"></script>
     <script src="./tool-kit.js?v=20261228-1"></script>
-    <script src="./showcase-catalog.js"></script>
-    <script src="./device-letters.js"></script>
-    <script src="./font-picks.js?v=20261228-8"></script>
+    <script src="./showcase-catalog.js?v=20261227-3"></script>
+    <script src="./device-letters.js?v=20261228-1"></script>
+    <script src="./font-sheet.js"></script>
+    <script src="./font-picks.js?v=20261228-9"></script>
     <script>
       (function () {
         "use strict";
@@ -709,7 +721,7 @@
           return id ? ' font="' + id + '"' : "";
         }
 
-        function snippet(font, text, ink, previewSize, tone, mono, look) {
+        function snippet(font, text, ink, previewSize, tone, mono, look, embedded) {
           // 비교 견본은 글자마다 줄을 바꾸고 선택한 바탕과 한 색까지 보낸다. 시험대의 씨앗과는 독립이다.
           var attrs = previewSize ? ' wrap-unit="glyph"' : window.FontKkuLab.attrs(font);
           var style = ink ? ' style="color: ' + escapeHtml(ink) + '; --fy-sprite-paint: mask"' : "";
@@ -723,10 +735,9 @@
           }
           if (look) attrs += ' class="kku-look-' + look + '"';
           // 복사본을 파일로 바로 열 때도 런타임의 한글 문자 범위를 UTF-8로 읽는다.
-          return '<meta charset="utf-8">\n' +
-            window.FontKkuFontNames.install(font.id, look ? ["looks"] : []) + "\n" +
+          return (embedded ? "" : '<meta charset="utf-8">\n' + window.FontKkuFontNames.install(font.id, look ? ["looks"] : []) + "\n") +
             (css ? "<style>" + css + "</style>\n" : "") +
-            "<font-kku" + fontAttr(font.id || "auto") + ' size="' + (previewSize || 64) + '"' + style + attrs + ">" + escapeHtml(text) + "</font-kku>";
+            "<font-kku" + fontAttr(font.id || "auto") + ' size="' + (previewSize || sizeInput.value) + '"' + style + attrs + ">" + escapeHtml(text) + "</font-kku>";
         }
 
         /* 그림 세트의 코드 — 런타임 한 줄, (AI 세트면) 받은 답의 등록 코드(이름만 세트 id로), 바탕 요소. 그대로 여는 HTML 한 장이다.
@@ -746,7 +757,7 @@
             body = body.replace(/registerJamo\(\s*"[^"]*"/, 'registerJamo("' + item.id + '"').replace(/\s+$/, "");
             lines.push("<script>" + body, "</" + "script>");
           }
-          lines.push("", setTag(item, "64") + escapeHtml(text) + "</font-kku>");
+          lines.push("", setTag(item, sizeInput.value) + escapeHtml(text) + "</font-kku>");
           return lines.join("\n") + "\n";
         }
 
@@ -793,8 +804,8 @@
             "<p>" + escapeHtml(font.desc) + "</p>" +
             '<ul class="k-fontrow-tags">' + meta.map(function (m) { return "<li>" + m + "</li>"; }).join("") +
             (font.use && !starter ? "<li>어울리는 곳: " + escapeHtml(font.use) + "</li>" : "") +
-            (window.FontKkuFontNames.localOnly(font.id) ? "<li>복사 코드에 개발판 lib 폴더 필요</li>" : "") +
             (font.seed ? '<li class="fl-seed-tag" title="seed·jamo-seeds 속성을 주면 자모마다 다르게 흔들립니다">씨앗 반응</li>' : "") +
+            (window.FontKkuFontNames.localOnly(font.id) ? "<li>복사 코드에 개발판 lib 폴더 필요</li>" : "") +
             (font.id === "sebul" || !font.id ? '<li><a href="#layout">세벌식·직결식·네모꼴 견주기</a></li>' : "") +
             "</ul>" +
             '<div class="k-fontrow-actions">' +
@@ -930,20 +941,6 @@
         }
         var hostList = function () { return Array.prototype.slice.call(hosts()); };
 
-        function applyText() {
-          var text = testerText();
-          Array.prototype.forEach.call(hosts(), function (host) {
-            window.FontKku.refresh(host, { text: text });
-          });
-        }
-
-        function applySize() {
-          form.elements.sizeOut.value = sizeInput.value + "px";
-          Array.prototype.forEach.call(hosts(), function (host) {
-            host.setAttribute("size", sizeInput.value);
-          });
-        }
-
         /* 권장과 반대 밝기의 바탕을 고르면 제 색을 가진 글꼴(검은 자소판·먹색 마스크 칠·흰 분필)은 묻힌다 — 조합기와
          * 같은 규칙(FontKkuThemesPage.inkFor)으로 그 바탕의 글자색을 칠하고 자소판은 마스크 칠로 받는다. 권장 바탕이면 뗀다. */
         function setInk(host, ink) {
@@ -982,8 +979,6 @@
         }
 
         form.addEventListener("submit", function (event) { event.preventDefault(); });
-        KkuLetters.bind(textInput, applyText);
-        sizeInput.addEventListener("input", applySize);
         form.addEventListener("click", function (event) {
           var button = event.target.closest("[data-bg]");
           if (!button) return;
@@ -1129,7 +1124,7 @@
           if (!font) return;
           var host = document.querySelector((font.id ? '[data-font-row="' + font.id + '"]' : "[data-default-row]") + " .k-fontrow-stage font-kku");
           var ink = host && host.getAttribute("data-fl-ink");
-          window.FontKkuSite.copyText(snippet(font, textInput.value.trim() || font.displayName, ink || null), button);
+          window.FontKkuSite.copyText(snippet(font, testerText(), ink || null), button);
         });
         document.addEventListener("click", function (event) {
           var button = event.target.closest("[data-copy-set]");
@@ -1149,6 +1144,7 @@
         // 꾸미기 — 글꼴마다 그 글꼴을 기반으로 꾸밈(페이지 CSS 클래스)을 만든다
         window.FontKkuCustomizer.init({
           fonts: FONTS.concat(LEGACY),
+          beforeOpen: THEMES.finishCompose,
           text: testerText,
           skillUrl: window.FontKkuSite.SKILL_URL,
           copyText: window.FontKkuSite.copyText
@@ -1159,6 +1155,7 @@
           fonts: FONTS.concat(LEGACY),
           form: form,
           hosts: hostList,
+          text: testerText,
           cdn: CDN,
           skillUrl: window.FontKkuSite.SKILL_URL,
           copyText: window.FontKkuSite.copyText

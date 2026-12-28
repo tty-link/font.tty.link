@@ -14,7 +14,7 @@
  * 카드 단추는 행 단추와 다른 속성(data-lab-*)을 쓴다 — 행의 [data-customize-font]·[data-download-font]는
  * 글꼴마다 하나씩이라는 약속(브라우저 smoke)이 있다.
  *
- * 쓰는 법: FontKkuLab.init({ fonts, form, hosts, cdn, skillUrl, copyText }); 코드 복사는 attrs(font)로
+ * 쓰는 법: FontKkuLab.init({ fonts, form, hosts, text, cdn, skillUrl, copyText }); 코드 복사는 attrs(font)로
  * 변주 속성을 붙인다. */
 (function () {
   "use strict";
@@ -131,6 +131,215 @@
     }
     // 폭이 좁아져 시험대가 붙지 않게 되는 때(크기는 같고 position만 바뀜)
     window.addEventListener("resize", measureTester);
+  }
+
+  // 긴 시험대는 화면 안의 행부터 그린다. 아직 그리지 않은 행에는 항상 마지막 입력만 반영한다.
+  function bindRows(readText) {
+    const fields = config.form.elements;
+    const hosts = config.hosts();
+    const visible = new Set();
+    const pending = new Set();
+    const reading = new Map();
+    let text = readText(), size = fields.size.value, frame = 0;
+
+    // 화면 낭독기는 스크롤 없이도 뒤쪽 줄을 읽는다. 그림이 바뀌기 전에는
+    // 이전 문장 대신 새 원문을 읽게 한다. 런타임이 관리하는 노드는 고치지 않는다.
+    function announce(host) {
+      let source = reading.get(host);
+      if (!source) {
+        source = document.createElement("span");
+        source.className = "fl-pending-source";
+        host.setAttribute("aria-hidden", "true");
+        host.after(source);
+        reading.set(host, source);
+      }
+      source.textContent = text;
+    }
+    function paint(host) {
+      if (!pending.delete(host)) return;
+      if (host.isConnected) {
+        setAttr(host, "size", size);
+        if (host.dataset.source !== text) window.FontKku.refresh(host, { text });
+      }
+    }
+    // 매 줄마다 낭독할 대상을 교체하면 다음 글꼴을 그리기 전 배치를 다시 읽게 된다.
+    function restoreReading() {
+      for (const [host, source] of reading) {
+        source.remove();
+        host.removeAttribute("aria-hidden");
+      }
+      reading.clear();
+    }
+    const idle = Boolean(window.requestIdleCallback && window.cancelIdleCallback);
+    let timer = 0;
+    function cancel() {
+      if (frame) cancelAnimationFrame(frame);
+      if (timer) {
+        if (idle) window.cancelIdleCallback(timer);
+        else clearTimeout(timer);
+      }
+      frame = timer = 0;
+    }
+    function finish() {
+      cancel();
+      pending.forEach(paint);
+      restoreReading();
+    }
+    function schedule() {
+      frame = 0;
+      timer = idle ? window.requestIdleCallback(batch, { timeout: 32 }) : setTimeout(batch, 0);
+    }
+    function batch() {
+      timer = 0;
+      // 줄 수와 작업 시간을 함께 제한한다. 한 줄이 오래 걸려도 다음 차례로 넘어간다.
+      const end = performance.now() + 20;
+      let count = 0;
+      for (const host of pending) {
+        paint(host);
+        if (++count >= 7 || performance.now() >= end) break;
+      }
+      if (pending.size) schedule();
+      else restoreReading();
+    }
+    function step() {
+      frame = 0;
+      visible.forEach(paint);
+      // 유휴 시간 알림이 없으면 보이는 문장이 먼저 화면에 나간 뒤에 나머지를 시작한다.
+      if (!pending.size) restoreReading();
+      else if (idle) schedule();
+      else frame = requestAnimationFrame(schedule);
+    }
+    function queue(changedText) {
+      cancel();
+      for (const host of hosts) {
+        pending.add(host);
+        if (changedText && window.IntersectionObserver) announce(host);
+      }
+      if (!window.IntersectionObserver) finish();
+      else frame = requestAnimationFrame(step);
+    }
+    if (window.IntersectionObserver) {
+      const observer = new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+          if (isIntersecting) {
+            visible.add(target);
+            paint(target);
+          } else visible.delete(target);
+        }
+      });
+      hosts.forEach(host => observer.observe(host));
+    }
+    KkuLetters.bind(fields.text, () => {
+      const next = readText();
+      if (next !== text) { text = next; queue(true); }
+    });
+    fields.size.addEventListener("input", () => {
+      fields.sizeOut.value = fields.size.value + "px";
+      if (fields.size.value !== size) { size = fields.size.value; queue(); }
+    });
+    // 빠르게 건너뛴 행도 복사·내려받기·키보드 조작에 앞서 맞춘다.
+    const groups = $("[data-fontgroups]");
+    for (const type of ["focusin", "pointerdown", "click"]) {
+      groups.addEventListener(type, event => {
+        const row = event.target.closest?.(".k-fontrow");
+        if (row) paint($(".k-fontrow-stage font-kku", row));
+      }, true);
+    }
+    window.addEventListener("beforeprint", finish);
+    bindPrint();
+  }
+
+  // 화면의 작은 자소 칸과 달리 인쇄에서는 자소판 전체를 다시 쓴다. 인쇄 이벤트는
+  // 다운로드를 기다리지 않으므로 사용자가 요청할 때만 시험대의 모든 글꼴을 준비한다.
+  function bindPrint() {
+    const button = $("[data-print-prepare]");
+    const progress = $("[data-print-progress]");
+    const note = $("[data-print-note]");
+    const cache = $("[data-print-sheets]");
+    const samples = $$("[data-font-row] .k-fontrow-stage font-kku");
+    const images = new Map();
+    const unprepared = new Set();
+    let preparing = false, ready = false;
+
+    async function prepare(host) {
+      const id = host.getAttribute("font");
+      const href = new URL("lib/profiles/" + id + ".css", location.href);
+      if (!window.FontKku.fontInfo(host)?.loaded) await window.FontKku.loadFont(href.href);
+      let info = window.FontKku.fontInfo(host);
+      // WebKit이 로컬 파일 여러 개를 읽으면 CSS 완료 알림이 실제 적용보다 앞설 수 있다.
+      if (!info?.loaded) {
+        await new Promise(requestAnimationFrame);
+        if (!window.FontKku.fontInfo(host)?.loaded) window.FontKku.refresh(host);
+        info = window.FontKku.fontInfo(host);
+      }
+      if (!info?.loaded || info.id !== id) throw new Error(id);
+      if (info.material !== "sprite") return;
+      // scripts/build.py의 prepare_offline_titles가 같은 폴더와 같은 이름의 SVG를 확인한다.
+      const src = new URL(id + ".svg", href).href;
+      const previous = images.get(host);
+      if (previous?.src === src && previous.complete && previous.naturalWidth) return;
+      previous?.remove();
+      images.delete(host);
+      const image = new Image();
+      image.alt = "";
+      image.src = src;
+      // 이미지 디코딩만 마쳐도 인쇄 시 배경과 마스크가 따로 다시 요청될 수 있다.
+      image.style.backgroundImage = image.style.maskImage = 'url("' + src + '")';
+      cache.append(image);
+      try {
+        await image.decode();
+        images.set(host, image);
+      } catch (error) {
+        image.remove();
+        throw error;
+      }
+    }
+
+    button.addEventListener("click", async () => {
+      if (preparing) return;
+      preparing = true;
+      ready = false;
+      button.setAttribute("aria-disabled", "true");
+      progress.textContent = "시험대의 글꼴과 자소판 그림을 확인하고 있어요.";
+      // 확인 도중 인쇄해도 기다리는 줄과 실패한 줄을 구별 없이 원문으로 표시한다.
+      await Promise.allSettled(samples.map(async host => {
+        unprepared.add(host);
+        await prepare(host);
+        unprepared.delete(host);
+      }));
+      preparing = false;
+      ready = !unprepared.size;
+      button.removeAttribute("aria-disabled");
+      if (ready) {
+        progress.textContent = "시험대 글꼴 " + samples.length + "종을 준비했어요. 브라우저에서 인쇄하세요.";
+      } else {
+        const names = Array.from(unprepared).slice(0, 3).map(host => {
+          const id = host.getAttribute("font");
+          return fontById(id)?.displayName || id;
+        });
+        progress.textContent = "준비하지 못한 글꼴 " + unprepared.size + "종(" + names.join("·") +
+          (unprepared.size > names.length ? " 등" : "") + ")이 있어요. 다시 눌러 주세요.";
+      }
+    });
+
+    window.addEventListener("beforeprint", () => {
+      let missing = 0;
+      for (const host of samples) {
+        const stage = host.parentElement;
+        if (!window.FontKku.fontInfo(host)?.loaded || unprepared.has(host)) {
+          stage.setAttribute("data-print-missing", host.dataset.source ?? host.textContent);
+          missing++;
+        } else stage.removeAttribute("data-print-missing");
+      }
+      const action = "‘글꼴 견본’에서 ‘인쇄용 글꼴 준비’를 누른 뒤 다시 인쇄하세요.";
+      note.textContent = missing
+        ? "아직 준비되지 않은 글꼴 " + missing + "종은 원문으로 표시합니다. " + action
+        : ready ? "" : "시험대 그림 확인 전입니다. " + action;
+    });
+    window.addEventListener("afterprint", () => {
+      note.textContent = "";
+      samples.forEach(host => host.parentElement.removeAttribute("data-print-missing"));
+    });
   }
 
   // ── 뽑기 미리보기(기능 모음 카드) ──────────────────────
@@ -266,6 +475,7 @@
     config.form.addEventListener("change", onInput);
     applyVariation();
     watchTester();
+    bindRows(options.text);
     renderDrawPreview(null);
   }
 

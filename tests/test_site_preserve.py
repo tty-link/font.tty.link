@@ -82,13 +82,31 @@ def test_syllables_and_clusters_survive_edit(engine_page, server_url):
     expect(page.locator("#count")).to_contain_text("7 / 96자")
     chars = """() => [...document.querySelectorAll('#manuscript .font-kku')].map(el=>el.dataset.source).filter(Boolean)"""
     assert page.evaluate(chars) == ["한", "글", "값", "👩‍🚀", "é"]
+    # 열 수가 바뀌어도 같은 글을 그리며 원고지의 크기 관찰이 다시 레이아웃을 바꾸지 않아야 한다.
+    for width, total in [(610, 108), (320, 110)]:
+        page.set_viewport_size({"width": width, "height": 800})
+        expect(page.locator("#manuscript .cell")).to_have_count(total)
+        assert page.evaluate(chars) == ["한", "글", "값", "👩‍🚀", "é"]
+        expect(page.locator("#text-input")).to_have_value(text)
+        fits(page)
     last = normalize("NFD", "값")
     page.fill("#text-input", "\n"*95 + last + "끝")
     expect(page.locator("#text-input")).to_have_value("\n"*95 + last)
     expect(page.locator("#count")).to_contain_text("96 / 96자")
     assert page.evaluate(chars) == ["값"]
     assert page.locator("#manuscript .cell").count() >= 960
+    # 화면 열 칸으로 열 줄인 문장은 종이 열두 칸으로도 열 줄이다. 아홉 줄이 넘으면 미리 알려 준다.
+    lines = "\n".join(["별"] * 10)
+    page.fill("#text-input", lines)
+    expect(page.locator("#count")).to_contain_text("장수를 확인")
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    expect(page.locator("#manuscript .cell")).to_have_count(120)
+    assert page.evaluate(chars) == ["별"] * 10
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    expect(page.locator("#manuscript .cell")).to_have_count(110)
+    expect(page.locator("#text-input")).to_have_value(lines)
     page.fill("#text-input", "글")
+    expect(page.locator("#count")).not_to_contain_text("장수를 확인")
     assert page.locator("#manuscript .cell").count() <= 110
     fits(page)
 
@@ -308,6 +326,44 @@ def test_print_a4_without_trailing_pages(page, server_url, slug, field, text):
         assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1, (slug, fill)
 
 
+def test_diary_title_wraps_without_losing_the_last_letter(engine_page, server_url):
+    """띄어쓰기가 없는 열네 글자 제목도 종이 폭에서 휴대폰 폭으로 돌아올 때 잘리지 않는다."""
+    page = engine_page
+    page.set_viewport_size({"width": 320, "height": 780})
+    page.goto(urljoin(server_url, "examples/picture-diary.html"))
+    title = page.locator("#title-view")
+    for text in ("그림일기로기억하는첫눈오는날", normalize("NFD", "뷁" * 14)):
+        page.fill("#title-input", text)
+        expect(title.locator('[part="glyph"]')).to_have_count(14)
+        for width in (320, 390, 768, 320):
+            page.set_viewport_size({"width": width, "height": 780})
+            fits(page)
+            assert title.evaluate("""el => {
+              const bounds = el.parentElement.getBoundingClientRect();
+              return [...el.querySelectorAll('[part="glyph"]')].every(glyph => {
+                const r = glyph.getBoundingClientRect();
+                return r.width > 0 && r.left >= bounds.left && r.right <= bounds.right;
+              });
+            }""")
+        expect(page.locator("#title-input")).to_have_value(text)
+        assert normalize("NFC", title.get_attribute("data-source")) == normalize("NFC", text)
+
+
+def test_diary_prints_a_full_paper_from_a_narrow_screen(page, server_url):
+    page.set_viewport_size({"width": 320, "height": 780})
+    page.goto(urljoin(server_url, "examples/picture-diary.html"))
+    page.fill("#title-input", "한" * 14)
+    text = normalize("NFD", "꿈" * 96)
+    page.fill("#text-input", text)
+    cells = page.locator("#manuscript .cell")
+    expect(cells).to_have_count(110)
+    pdf = page.pdf(format="A4", margin={side: "10mm" for side in ("top", "bottom", "left", "right")})
+    assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+    expect(cells).to_have_count(110)
+    expect(page.locator("#text-input")).to_have_value(text)
+    expect(page.locator('#manuscript .font-kku[data-source="꿈"]')).to_have_count(96)
+
+
 def test_new_page_uses_choices_and_keeps_original(engine_page, server_url):
     page = engine_page
     intercept_package(page)
@@ -400,3 +456,119 @@ def test_same_size_anonymous_swatches_keyboard_and_original(engine_page, server_
     expect(page.locator("[data-picks-text]")).to_have_value(phrase)
     page.uncheck("[data-picks-test]")
     expect(page.locator(".fp-stage > .font-kku")).to_have_count(6)
+
+
+def test_blog_keyboard_links_keep_the_preview(engine_page, server_url):
+    from playwright_smoke import ROOT_DIR
+
+    page = engine_page
+    page.goto(urljoin(server_url, "examples/blog-post.html"))
+    links = page.locator('a[href^="#"]')
+    assert links.count() == 14
+    for link in links.all():
+        target = link.get_attribute("href")
+        assert target != "#"
+        dest = page.locator(target)
+        expect(dest).to_have_count(1)
+        link.press("Enter")
+        expect(dest).to_be_focused()
+        expect(dest).to_be_in_viewport()
+    fits(page)
+
+    # 그림·글꼴을 받기 전에도 차례를 누르면 편집 중인 화면 안에서 이동한다.
+    article = (ROOT_DIR / "examples/blog-post.html").read_text(encoding="utf-8")
+    article = article.replace("</body>", '<script src="./late.js"></script></body>')
+    page.route("**/examples/blog-post.html", lambda r: r.fulfill(body=article, content_type="text/html; charset=utf-8"))
+    held = []
+    page.route("**/examples/late.js", lambda route: held.append(route), times=1)
+    with page.expect_request("**/examples/late.js"):
+        page.goto(urljoin(server_url, "remix.html#remix=blog-post"), wait_until="domcontentloaded")
+    frame = page.frame_locator("[data-remix-preview]")
+    try:
+        for name in ("route", "jeonju", "neighbors"):
+            frame.locator(f'a[href="#{name}"]').first.press("Enter")
+            expect(frame.locator("#" + name)).to_be_focused()
+            assert frame.locator("body").evaluate("() => location.href") == "about:srcdoc"
+    finally:
+        held[0].fulfill(body="", content_type="text/javascript")
+    frame.locator('a[href="#morning"]').first.press("Enter")
+    expect(frame.locator("#morning")).to_be_focused()
+    assert page.url.endswith("#remix=blog-post")
+
+
+def test_poster_and_attendance_controls(engine_page, server_url):
+    page = engine_page
+    page.goto(urljoin(server_url, "examples/dev-meetup-poster.html"))
+    summary = page.locator("#apply summary")
+    info = page.locator("#apply p").last
+    expect(info).to_be_hidden()
+    summary.press("Enter")
+    expect(info).to_be_visible()
+    expect(info).to_contain_text("실제 참가 신청은 받지 않습니다")
+    fits(page)
+    summary.press("Space")
+    expect(info).to_be_hidden()
+
+    page.goto(urljoin(server_url, "examples/game-notice.html"))
+    button = page.get_by_role("button", name="출석 도장 찍기")
+    days = page.locator(".rewards .day")
+    labels = days.all_text_contents()
+    rewards = page.locator(".rewards b").all_text_contents()
+    assert len(rewards) == 7
+    result = page.locator("#stamp-result")
+    for i, reward in enumerate(rewards, 1):
+        button.press("Space" if i % 2 else "Enter")
+        expect(result).to_have_text(f"도장 {i} / 7개 · {reward}")
+        expect(page.locator("[data-stamped]")).to_have_count(i)
+        assert days.nth(i - 1).text_content().startswith("✓ ")
+    fits(page)
+    page.get_by_role("button", name="처음부터 다시").press("Enter")
+    expect(result).to_have_text("도장 0 / 7개")
+    expect(page.locator("[data-stamped]")).to_have_count(0)
+    assert days.all_text_contents() == labels
+    expect(button).to_be_focused()
+
+
+def test_invitation_copies_the_edited_text_and_keeps_a_manual_selection(engine_page, server_url):
+    page = engine_page
+    page.add_init_script("""{
+      window.copies = [];
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => {
+        if (window.delay) return new Promise((_, reject) => window.rejectCopy = reject);
+        if (window.denied) throw new Error();
+        window.copies.push(text);
+      }}});
+      document.execCommand = () => false;
+    }""")
+    page.goto(urljoin(server_url, "examples/wedding-invitation.html"))
+    address = "비눗방울길 3층 꽃무늬홀"
+    set_text = "(el, text) => { el.textContent = text; }"
+    page.locator("[data-address]").evaluate(set_text, address)
+    copy = page.get_by_role("button", name="주소 복사")
+    copy.press("Enter")
+    rows = page.locator(".account")
+    expect(rows).to_have_count(4)
+    expected = [address]
+    for i, row in enumerate(rows.all(), 1):
+        row.locator("[data-account]").evaluate(set_text, "예시 계좌")
+        row.locator("[data-holder]").evaluate(set_text, f"햇살 {i}")
+        row.locator("button").click()
+        expected.append(f"예시 계좌 햇살 {i}")
+    assert page.evaluate("window.copies") == expected
+
+    # 먼저 누른 주소 복사가 늦게 거절돼도 뒤에 고른 줄을 바꾸지 않는다.
+    page.evaluate("window.delay = true")
+    copy.click()
+    page.evaluate("window.delay = false; window.denied = true")
+    rows.last.locator("button").press("Enter")
+    manual = page.locator("[data-copy-manual]")
+    expect(manual).to_have_value(expected[-1])
+    page.evaluate("window.rejectCopy()")
+    expect(manual).to_have_count(1)
+    expect(manual).to_be_focused()
+    selected = "el => el.value.slice(el.selectionStart, el.selectionEnd)"
+    assert manual.evaluate(selected) == expected[-1]
+    fits(page)
+    copy.click()
+    assert manual.evaluate(selected) == address
+    fits(page)

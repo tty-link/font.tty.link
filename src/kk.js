@@ -224,11 +224,12 @@
   });
 
   // 작업실에서 한 번만 읽는다. 소개 페이지의 기존 요청에는 손글씨 설정을 넣지 않는다.
-  function sendDrawing(cells, width, text, pen) {
+  function sendDrawing(cells, width, text, pen, cap) {
     try {
       window.localStorage.setItem("font-kku:studio-handoff", JSON.stringify({
         v: 1, from: pen ? "handwriting" : "landing", width: width, text: text, cells: cells, at: Date.now(),
-        name: pen && pen.name, stroke: pen && pen.stroke
+        name: pen && pen.name, stroke: pen && pen.stroke,
+        cap: !pen && (cap === "butt" || cap === "round") ? cap : undefined
       }));
       return true;
     } catch (_) {

@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import gzip
 import hashlib
 import html
 import json
@@ -384,6 +385,8 @@ def prepare_examples(files: dict[str, bytes], package: dict[str, bytes]) -> None
         "exhibit-labels.html": {"bareun": "gothic", "munjang": "pilgi", "madang": "sebul"},
         "book-club.html": {"chaekgalpi": "butgeul", "origi": "dunggeun"},
         "caption-proof.html": {"danmalgi": "pixel", "hoero": "gothic"},
+        "postmark.html": {"saesun": "dunggeun", "neoul": "dojang"},
+        "final-sound.html": {"nyang": "malang"},
     }
     helper = '<script src="../letter-input.js"></script>'
     for item in index["examples"]:
@@ -407,6 +410,47 @@ def prepare_examples(files: dict[str, bytes], package: dict[str, bytes]) -> None
                 text = text.replace("</head>", "  " + tag + "\n</head>")
         files[name] = text.encode()
     files["examples/index.json"] = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
+
+
+def prepare_offline_titles(files: dict[str, bytes], package: dict[str, bytes]) -> None:
+    """The two title tools share a runtime. Load each optional sheet only on an explicit request."""
+    samples = b"data-picks-save" in files.get("fonts.html", b"")
+    if not samples and b'id="df-save-offline"' not in files.get("device-font.html", b""):
+        return
+    name = "device-runtime.local.js"
+    if name in files:
+        raise ValueError(f"src/{name} is reserved for offline titles")
+    assets = {"LICENSE": package["LICENSE"].decode()}
+    paths = ["font-kku.js", "font-kku.css", "profiles/sebul.css", "profiles/gothic.css", "profiles/jikgyeol.css"]
+    if samples:
+        assets["THIRD_PARTY_NOTICES.md"] = package["THIRD_PARTY_NOTICES.md"].decode()
+        paths.append("font-kku-looks.css")
+    for path in paths:
+        mime = "text/javascript" if path.endswith(".js") else "text/css"
+        assets[path] = f"data:{mime};charset=utf-8;base64," + base64.b64encode(package[path]).decode("ascii")
+    files[name] = ("window.FontKkuTitleAssets=" + json.dumps(assets, ensure_ascii=False) + ";\n").encode()
+    if not samples:
+        return
+    # file://에서도 같은 패키지의 한 글꼴만 읽는다. 다른 글꼴을 미리 읽거나 다시 내보내지 않는다.
+    for path, data in package.items():
+        match = re.fullmatch(r"profiles/([a-z0-9-]+)\.css", path)
+        if not match or path in paths or match[1] in {"default", "classic", "gothic2"}:
+            continue
+        font = match[1]
+        name = f"font-sheets/{font}.js"
+        if name in files:
+            raise ValueError(f"src/{name} is reserved for offline titles")
+        css = data.decode()
+        rules = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        sprite = f'url("./{font}.svg")'
+        if re.search(r"@import|url\s*\(", rules.replace(sprite, ""), re.I):
+            raise ValueError(f"{path}: unexpected asset in offline title")
+        sheet = {"id": font, "css": css}
+        if sprite in rules:
+            sheet["svg"] = package[f"profiles/{font}.svg"].decode()
+        payload = json.dumps(sheet, ensure_ascii=False, separators=(",", ":")).encode()
+        packed = base64.b64encode(gzip.compress(payload, compresslevel=6, mtime=0))
+        files[name] = b'document.currentScript.fontKkuSheet="' + packed + b'";\n'
 
 
 def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_verified: bool = False) -> dict[str, bytes]:
@@ -433,17 +477,7 @@ def build_files(package: dict[str, bytes], site_url: str = SITE_URL, published_v
                 text = text.replace("{{DEVICE_STUDIO}}", "yes" if supported else "no")
             data = text.encode()
         files[name] = data
-    # file://에서도 사용자가 한 장짜리 HTML을 요청할 때만 읽는다. 설치된 판과 다른
-    # 공개 CDN을 거치거나 브라우저에서 로컬 파일을 fetch할 필요가 없다.
-    if b'id="df-save-offline"' in files.get("device-font.html", b""):
-        name = "device-runtime.local.js"
-        if name in files:
-            raise ValueError(f"src/{name} is reserved for offline titles")
-        assets = {"LICENSE": package["LICENSE"].decode()}
-        for path in ("font-kku.js", "font-kku.css", "profiles/sebul.css", "profiles/gothic.css", "profiles/jikgyeol.css"):
-            mime = "text/javascript" if path.endswith(".js") else "text/css"
-            assets[path] = f"data:{mime};charset=utf-8;base64," + base64.b64encode(package[path]).decode("ascii")
-        files[name] = ("window.FontKkuTitleAssets=" + json.dumps(assets, ensure_ascii=False) + ";\n").encode()
+    prepare_offline_titles(files, package)
     # file://에서 fetch가 막히는 브라우저용 사본. 웹에서는 기존 JSON과 개별 HTML만 읽는다.
     if "examples/index.json" in files:
         prepare_examples(files, package)

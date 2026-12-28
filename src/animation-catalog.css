@@ -59,7 +59,7 @@
 }
 
 /* Standalone grid heading (matches .demo-panel h2 typography). */
-.demo-shell > h2 {
+.demo-shell > main > h2 {
   margin: 1.5rem 0 0.8rem;
   font-family: var(--demo-serif);
   font-weight: 500;

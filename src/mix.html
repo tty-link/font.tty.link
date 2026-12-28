@@ -16,7 +16,7 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
-    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./site.css?v=20261228-3" />
     <link rel="stylesheet" href="./tool-page.css?v=20261228-1" />
     <link rel="stylesheet" href="./creative.css?v=20261228-1" />
   </head>
@@ -67,7 +67,7 @@
             </div>
           <details class="cr-source" id="cr-code">
             <summary>내 웹페이지에 쓰기</summary>
-            <p class="cr-note">이 파일을 브라우저로 열면 폰꾸를 불러와 같은 모습으로 그려요. 인터넷 연결이 필요해요.</p>
+            <p class="cr-note">파일을 열면 인터넷에서 공개판 폰꾸를 불러와 고른 규칙대로 그려요. 이 화면에서 쓴 판과 다르면 자모의 자리가 조금 달라질 수 있어요.</p>
             <div class="cr-actions">
               <button type="button" id="cr-save-code">HTML 받기 ↓</button>
               <button type="button" id="cr-copy-code">코드 복사</button>
@@ -126,6 +126,10 @@
               <input id="mix-input" type="file" hidden accept=".json,application/json" aria-label="섞기 원본 파일" />
             </div>
           </details>
+          <details class="cr-sub cr-block">
+            <summary>기기 글꼴과 내 그림도 섞을 수 있나요?</summary>
+            <p class="cr-note">이 도구에서는 그림 세트를 섞어요. 자모마다 기기 글꼴과 직접 그린 모음, 기본 획을 함께 쓰는 방법은 <a href="lib/studio/mixed-example.html">역할별 원천 섞기 실험</a>에서 볼 수 있어요. 실험의 혼합 디자인은 웹에서만 쓰고 이 도구의 ‘섞기 원본 JSON’으로 열 수 없어요.</p>
+          </details>
         </section>
       </div>
       <details id="cr-share" class="cr-share cr-card">
@@ -160,14 +164,14 @@
 
     <script src="./demo.js?v=20261228-1"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js?v=20261228-1"></script>
-    <script src="./kk.js?v=20261228-1"></script>
+    <script src="./font-names.js?v=20261228-2"></script>
+    <script src="./kk.js?v=20261228-2"></script>
     <script src="./tool-kit.js?v=20261228-1"></script>
     <script src="./creative.js?v=20261228-1"></script>
     <script src="./lib/profiles/pilgi-box.jamo.js"></script>
     <script src="./lib/profiles/dunggeun-box.jamo.js"></script>
     <script src="./lib/profiles/butgeul-box.jamo.js"></script>
-    <script src="./creative-mix.js"></script>
-    <script src="./mix.js"></script>
+    <script src="./creative-mix.js?v=20261228"></script>
+    <script src="./mix.js?v=20261228"></script>
   </body>
 </html>

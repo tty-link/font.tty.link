@@ -190,3 +190,32 @@ def test_studio_opens_role_example_and_preserves_drawing_page(page, server_url):
         example.close()
     expect(canvas).to_be_visible()
     expect(page).to_have_url(urljoin(server_url, "font-studio.html#draw"))
+
+
+@pytest.mark.parametrize("engine", ["browser", "webkit", "firefox"])
+def test_demo_skip_link_focuses_the_visible_heading(request, engine, server_url):
+    """목록과 이전·다음 링크를 건너뛴 뒤에도 고정 메뉴가 본문 제목을 가리지 않는다."""
+    browser = request.getfixturevalue(engine)
+    with browser.new_page(reduced_motion="reduce", viewport={"width": 320, "height": 720}) as page:
+        for slug in ["animation-catalog", "api-studio", "basic-text", "faces",
+                     "layout-modes", "shape-comparison", "sprite-demo"]:
+            page.goto(urljoin(server_url, slug + ".html"))
+            main = page.get_by_role("main")
+            expect(main).to_have_count(1)
+            heading = main.get_by_role("heading", level=1)
+            skip = page.get_by_role("link", name="본문으로 건너뛰기")
+            page.keyboard.press("Tab")
+            if engine == "webkit" and not skip.evaluate("el => el === document.activeElement"):
+                # 키보드 탐색 설정에 따라 Tab으로 링크를 건너뛰는 WebKit도 있다.
+                page.goto(urljoin(server_url, slug + ".html"))
+                page.keyboard.press("Alt+Tab")
+            expect(skip).to_be_focused()
+            expect(skip).to_be_in_viewport(ratio=1)
+            skip.press("Enter")
+            expect(heading).to_be_focused()
+            expect(heading).to_be_in_viewport(ratio=1)
+            assert heading.evaluate("""target => target.getBoundingClientRect().top >=
+                document.querySelector(".demo-topbar").getBoundingClientRect().bottom""")
+            if slug == "api-studio":
+                page.keyboard.press("Tab")
+                assert main.evaluate("root => root.contains(document.activeElement)")

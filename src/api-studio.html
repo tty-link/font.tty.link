@@ -10,9 +10,10 @@
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <link rel="stylesheet" href="lib/profiles/gothic.css" />
     <link rel="stylesheet" href="lib/profiles/jikgyeol.css" />
-    <link rel="stylesheet" href="./demo.css?v=20261227-1" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -25,9 +26,10 @@
         <nav class="demo-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서</a></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
       <section class="demo-hero">
         <span class="demo-kicker">놀이터</span>
-        <h1 class="demo-title">놀이터 — DOM·평문·모델을 <em>한 화면</em>에서 같이 본다</h1>
+        <h1 class="demo-title" id="demo-title" tabindex="-1">놀이터 — DOM·평문·모델을 <em>한 화면</em>에서 같이 본다</h1>
         <p class="demo-copy">
           선언형 마크업 대신 <code>window.FontKku.render()</code>, <code>renderText()</code>, <code>createTextModel()</code>을
           직접 제어하면서 DOM 그리기, 2줄 평문 출력, 구조 요약, TextModel JSON을 나란히 확인한다.
@@ -213,13 +215,14 @@ printf "안녕하세요 반갑습니다\n" | node ./bin/font-kku-text.js</pre>
           </div>
         </article>
       </section>
+      </main>
     </div>
 
     <script src="lib/font-kku.js"></script>
     <script src="./demo.js?v=20261228-1"></script>
     <script src="./demo-scroll.js"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js?v=20261228-1"></script>
+    <script src="./font-names.js?v=20261228-2"></script>
     <script>
       window.FontKkuDemo.renderNav("api-studio");
       window.FontKkuDemo.setupTextModeStudio();

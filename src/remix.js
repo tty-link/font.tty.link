@@ -40,6 +40,7 @@
     return {
       cells: cells,
       width: /^0?\.\d+em$/.test(draft.width) ? draft.width : "0.13em",
+      cap: draft.cap === "butt" ? "butt" : "round",
       edited: Array.isArray(draft.edited) ? draft.edited.filter(function (key) { return ORDER.indexOf(key) >= 0; }) : [],
       from: draft.from
     };
@@ -59,7 +60,7 @@
     if (BUILTIN_SETS[id]) return { name: id };
     if (id === "draft") {
       var draft = readDraft();
-      return draft ? { cells: draft.cells, options: { frame: "box", cap: "round", join: "round" }, width: draft.width,
+      return draft ? { cells: draft.cells, options: { frame: "box", cap: draft.cap, join: draft.cap === "butt" ? "miter" : "round" }, width: draft.width,
         label: "8칸 그림 세트 — 소개의 8칸 만들기에서 내가 그린 칸. 나머지 자모와 11,172자는 폰꾸가 조립한다" } : null;
     }
     var set = S.byId(id);
@@ -72,8 +73,9 @@
     if (id === "draft") {
       var draft = readDraft();
       if (!draft) return "이 브라우저에 남은 칸이 없습니다.";
-      return "소개의 8칸 만들기에서 그려 이 브라우저에 남긴 칸입니다" +
-        (draft.edited.length ? " — 고친 칸: " + escapeHtml(draft.edited.join(" ")) : "") + ". 굵기 " + escapeHtml(draft.width) + ".";
+      return "소개에서 이 브라우저에 남긴 " + Object.keys(draft.cells).length + "칸입니다. 굵기 " +
+        escapeHtml(draft.width) + " · " + (draft.cap === "butt" ? "반듯한 끝" : "둥근 끝") +
+        (draft.edited.length ? " · 고친 칸 " + escapeHtml(draft.edited.join(" ")) : "");
     }
     if (BUILTIN_SETS[id]) {
       return "폰꾸에 든 " + escapeHtml(BUILTIN_SETS[id]) + " 세트입니다. <code>jamo-set=&quot;" + id + "&quot;</code>만 적으면 폰꾸가 자모 그림을 불러옵니다.";
@@ -175,10 +177,9 @@
       var phone = Math.min(width, 430);
       if (frame) {
         frame.style.width = phone + "px";
-        frame.style.height = "720px";
+        frame.style.height = "";
       }
       caption.textContent = "휴대폰 폭(" + phone + "px)으로 표시합니다. 미리보기 안에서 스크롤하고 눌러 볼 수 있습니다.";
-      frameBox.style.height = "720px";
       frameBox.setAttribute("data-mode", "phone");
     } else if (width >= 560) {
       var scale = width / DESK.width;
@@ -188,7 +189,6 @@
         frame.style.transform = "scale(" + scale + ")";
       }
       caption.textContent = "1280px 화면을 " + (Math.round(scale * 100) / 100) + "배로 줄여 보입니다. 미리보기 안에서 스크롤하고 눌러 볼 수 있습니다.";
-      frameBox.style.height = Math.round(DESK.height * scale) + "px";
       frameBox.setAttribute("data-mode", "desk");
     } else {
       if (frame) {
@@ -196,7 +196,6 @@
         frame.style.height = "";
       }
       caption.textContent = "미리보기 안에서 스크롤하고 눌러 볼 수 있습니다.";
-      frameBox.style.height = "";
       frameBox.setAttribute("data-mode", "narrow");
     }
   }
@@ -214,6 +213,8 @@
   function previewDoc(html, file) {
     var base = new URL("./examples/" + file, location.href).href;
     var tag = '<base href="' + escapeHtml(base) + '">';
+    // 본문 링크는 글꼴과 그림이 다 오기 전부터 누를 수 있다. 이 알림은 저장한 작품에는 남기지 않는다.
+    tag += '<script>frameElement.dispatchEvent(new Event("kku:remix-document"));document.currentScript.remove();</script>';
     return /<head\b[^>]*>/i.test(html) ? html.replace(/<head\b[^>]*>/i, function (head) { return head + "\n" + tag; }) : tag + html;
   }
 
@@ -227,7 +228,9 @@
       event.preventDefault();
       var id = decodeURIComponent(link.getAttribute("href").slice(1));
       var target = id ? doc.getElementById(id) : doc.documentElement;
-      if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      if (!target) return;
+      if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
   }
 
@@ -237,9 +240,9 @@
     frame.className = "sc-remix-iframe";
     frame.title = byFile[file].title + " 미리보기";
     frame.setAttribute("data-remix-preview", "");
+    frame.addEventListener("kku:remix-document", function () { keepAnchors(frame); }, { once: true });
     frame.addEventListener("load", function () {
       if (remix.frame !== frame) return;
-      keepAnchors(frame);
       if (!carry.hidden && frame.contentDocument) {
         keep.disabled = false;
         // 작품 안의 ‘다른 낱말’이나 ‘지우기’ 단추도 값을 바꾼다.

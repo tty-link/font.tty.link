@@ -382,7 +382,7 @@
         }
         var html = catalog.inputs.apply(site.toCdn(source), item.file, values);
         site.download(baseName(item.file) + "-edited.html", html);
-        note.textContent = "내 글을 담았어요." + online;
+        note.textContent = "내 글을 담았어요. 건네기 전에 내용을 확인하세요." + online;
       } catch (_) {
         if (request !== revision || !viewer.open) return;
         note.textContent = ready;

@@ -141,19 +141,15 @@
     write(value);
   }
   function write(value, edited = false) {
-    const chars = Array.from(value);
     // 조합 중에는 자르지 않는다. 너무 길면 아직 원문을 남겨 사용자가 직접 줄인다.
-    const tooLong = chars.length > device.limit;
-    const invalid = /[\u0000-\u001f\u007f\ud800-\udfff]/u.test(value);
-    text.setCustomValidity(tooLong ? "제목을 80자 이내로 줄여 주세요." :
-      invalid ? "제목에 지원하지 않는 문자가 있습니다." : "");
-    text.setAttribute("aria-invalid", String(tooLong || invalid));
-    if (tooLong || invalid) {
+    const issue = device.titleIssue(value);
+    text.setCustomValidity(issue);
+    text.setAttribute("aria-invalid", String(Boolean(issue)));
+    if (issue) {
       version++;
       get("restore").hidden = true;
-      get("length").textContent = chars.length + " / 80자";
-      warn(invalid ? "제목의 제어 문자를 지우면 미리보기와 저장에 반영됩니다." :
-        "80자까지 쓸 수 있어요. 글을 줄이면 미리보기와 저장에 반영됩니다.");
+      get("length").textContent = Array.from(value).length + " / " + device.limit + "자";
+      warn(issue + " 고치면 미리보기와 저장에 반영됩니다.");
       return;
     }
     warn("");

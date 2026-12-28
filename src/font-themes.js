@@ -61,12 +61,12 @@
   var composeStage = null;
   var controller = null;
   var hashTimer = 0;
+  var composeTimer = 0;
   var galleryTimer = 0;
   var interacted = false;
   // 비교에서 불러온 개인 문장은 명시적으로 링크를 복사할 때만 주소에 포함한다.
   var privateGallery = false;
   var privateCompose = false;
-  var composeTimer = 0;
   var galleryFilter = "all";
   var galleryOpen = false;
 
@@ -255,7 +255,7 @@
     return out;
   }
 
-  /* 가져가서 그대로 여는 HTML 한 장. shortcut이면 같은 칠을 내는 꾸러미 글꼴 한 장으로(꾸러미는 기기 글꼴 재료 — ADR-024 §7). */
+  /* 공개판에 없는 글꼴에는 같은 개발판 lib 폴더를 안내한다. shortcut은 기기 글꼴 재료로 같은 칠을 낸다(ADR-024 §7). */
   function snippet(recipe, text, shortcut) {
     var words = esc(text || DEFAULT_TEXT);
     var tone = T.tones[recipe.tone] || T.tones.light;
@@ -744,7 +744,7 @@
     $("[data-compose-badges]").innerHTML = badges(recipe, s);
     $("[data-compose-code]").textContent = snippet(recipe, text, "");
     $("[data-compose-format]").textContent = window.FontKkuFontNames.localOnly(recipe.font) ?
-      "HTML과 개발판 lib 폴더 필요" : "HTML 한 장";
+      "HTML + 개발판 lib 폴더" : "HTML 한 장";
     var themeSelect = $("[data-compose-theme]");
     themeSelect.value = theme;
     var named = $("[data-compose-named]");
@@ -793,14 +793,22 @@
     });
   }
 
+  // 꾸미기 창이 주소를 빌리기 전에 글과 조합 주소를 함께 확정한다.
+  // 다른 절로 직접 이동했다면 앞의 입력이 새 주소를 덮어쓰지 않게 한다.
+  function finishCompose(keepAddress) {
+    if (!hashTimer && !composeTimer) return;
+    clearTimeout(hashTimer);
+    hashTimer = 0;
+    if (composeTimer) renderCompose({ hash: false });
+    if (keepAddress || /^#kku=/.test(location.hash)) return;
+    const state = privateCompose ? { ...compose, text:"" } : compose;
+    history.replaceState(history.state, "", location.pathname + location.search + "#compose=" + encodeState(state));
+  }
+
   function writeHash() {
     if (!interacted) return;
     clearTimeout(hashTimer);
-    hashTimer = setTimeout(function () {
-      if (/^#kku=/.test(location.hash)) return;
-      const state = privateCompose ? { ...compose, text:"" } : compose;
-      history.replaceState(history.state, "", location.pathname + location.search + "#compose=" + encodeState(state));
-    }, 200);
+    hashTimer = setTimeout(finishCompose, 200);
   }
 
   function shareUrl() {
@@ -878,7 +886,7 @@
       var original = !card.querySelector("[data-original]");
       showOriginal(card, original);
       var anchor = original ? T.themes[card.dataset.themeCard].shortcut : card.id;
-      clearTimeout(hashTimer);
+      finishCompose(true);
       history.replaceState(history.state, "", "#" + anchor);
       return;
     }
@@ -1017,7 +1025,7 @@
     if (!restoreFromHash()) renderCompose({ hash: false });
     revealHashTarget();
     window.addEventListener("hashchange", function () {
-      clearTimeout(hashTimer);
+      finishCompose(true);
       restoreFromHash();
       revealHashTarget();
     });
@@ -1025,6 +1033,7 @@
 
   window.FontKkuThemesPage = {
     init: init,
+    finishCompose: finishCompose,
     useComparison: function (destination, text, choice) {
       if (destination === "themes") {
         privateGallery = true;

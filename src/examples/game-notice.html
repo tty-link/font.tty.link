@@ -189,15 +189,20 @@
     .rewards b { font-size: 14px; }
     .rewards small { font-size: 12px; color: var(--muted); }
     .rewards .legend { grid-column: 1 / -1; background: #fff6cf; border-color: #c48a00; box-shadow: inset 0 0 0 3px var(--gold); }
-    .rewards .legend .day { background: #c48a00; }
+    .rewards .legend .day { background: #865a00; }
+    .rewards [data-stamped] { border-color: #126452; background: #d9f7df; }
+    .rewards [data-stamped] .day { background: #126452; }
+    .practice { margin-top: 30px; text-align: center; }
+    .practice p { margin: 0; line-height: 1.6; font-size: 14px; }
+    .practice output { display: block; margin-top: 16px; line-height: 1.6; color: var(--purple); font-weight: 800; }
 
     .cta {
       display: block;
       width: fit-content;
-      margin: 30px auto 0;
+      margin: 16px auto 0;
       padding: 14px 26px;
       border: 0;
-      background: var(--red);
+      background: #bc3038;
       color: #fff;
       font: inherit;
       font-size: 17px;
@@ -206,10 +211,11 @@
       text-decoration: none;
       box-shadow:
         0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink),
-        inset 0 -6px 0 0 #c73a3a;
+        inset 0 -6px 0 0 #921928;
       cursor: pointer;
     }
-    .cta:active { transform: translateY(3px); box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), inset 0 -2px 0 0 #c73a3a; }
+    .cta:active { transform: translateY(3px); box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), inset 0 -2px 0 0 #921928; }
+    .cta:focus-visible { outline: 3px solid var(--purple); outline-offset: 8px; }
 
     .notes { margin: 0; padding: 14px 16px 14px 34px; background: #f3efe4; font-size: 14px; line-height: 1.8; color: #45425a; }
 
@@ -238,7 +244,7 @@
     </div>
   </header>
 
-  <div class="wrap">
+  <main class="wrap">
     <article class="pixel-box">
       <div class="win-bar"><span>공지사항 › 이벤트</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
       <div class="win-body">
@@ -279,7 +285,11 @@
           </ul>
         </section>
 
-        <a class="cta" href="#">출석 도장 찍으러 가기 ▶</a>
+        <div class="practice">
+          <p id="practice-note">한 번에 하루씩 도장을 찍어 보세요. 연습용이라 실제 보상은 없습니다.</p>
+          <button type="button" class="cta" aria-describedby="practice-note">출석 도장 찍기</button>
+          <output id="stamp-result">도장 0 / 7개</output>
+        </div>
 
         <section class="block">
           <h2>유의 사항</h2>
@@ -293,9 +303,37 @@
       </div>
     </article>
     <p class="foot">© 2026 별빛마을 운영팀 · 문의는 게임 안 고객센터로 보내 주세요.</p>
-  </div>
+  </main>
 
   <script>
+    // 새로 열면 처음부터 연습한다. 보상 이름은 카드의 글을 그대로 읽는다.
+    var rewards = document.querySelectorAll(".rewards li");
+    var stampButton = document.querySelector(".cta");
+    var result = document.getElementById("stamp-result");
+    var stamped = 0;
+    stampButton.addEventListener("click", function () {
+      if (stamped === rewards.length) {
+        rewards.forEach(function (card) {
+          card.removeAttribute("data-stamped");
+          card.querySelector(".day span").remove();
+        });
+        stamped = 0;
+        stampButton.textContent = "출석 도장 찍기";
+        result.textContent = "도장 0 / " + rewards.length + "개";
+        return;
+      }
+      var card = rewards[stamped++];
+      card.setAttribute("data-stamped", "");
+      var day = card.querySelector(".day");
+      var mark = document.createElement("span");
+      mark.textContent = "✓ ";
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", "출석한 날");
+      day.prepend(mark);
+      result.textContent = "도장 " + stamped + " / " + rewards.length + "개 · " + card.querySelector("b").textContent;
+      if (stamped === rewards.length) stampButton.textContent = "처음부터 다시";
+    });
+
     // 8×8 도트 아이콘 — 글자 한 칸이 픽셀 하나
     var PALETTE = {
       k: "#1b1b2f", y: "#ffd23f", Y: "#fff3a0", o: "#e09b00",

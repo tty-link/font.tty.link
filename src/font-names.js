@@ -41,7 +41,8 @@
     return !!fonts && Object.hasOwn(fonts, id) && ["system", "sprite", "texture"].includes(fonts[id].group);
   }
 
-  // 개발용 꾸러미도 공개판과 같은 0.1.7이다. 판 번호나 전시 묶음만으로는 CDN의 글꼴을 알 수 없다.
+  // 같은 0.1.7로 작업 중인 글꼴도 있다. '새 글꼴' 같은 전시 묶음은 공개 여부를 보장하지 않는다.
+  // 공개 꾸러미에 있는 이름만 CDN에서 불러온다. auto는 sebul.css를 읽는다.
   var public017 = new Set([
     "auto", "sebul", "jikgyeol", "gothic", "malang", "pilgi", "dunggeun", "butgeul", "pixel",
     "dojang", "chalk", "crayon", "jasu", "sprite-example", "sprite-system",
@@ -60,7 +61,10 @@
       (addons?.length ? ' data-addons="' + addons.join(" ") + '"' : "") + "></script>";
   }
 
-  window.FontKkuFontNames = { canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont, localOnly: localOnly, install: install };
+  window.FontKkuFontNames = {
+    canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont,
+    localOnly: localOnly, install: install
+  };
 
   // 전광판과 메모장의 영문 대체 이름, 놀이터의 글꼴 값과 그림 세트 이름은 보존한다.
   document.querySelectorAll("[data-lineup-name]").forEach(function (node) {

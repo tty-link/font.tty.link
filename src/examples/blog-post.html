@@ -18,9 +18,9 @@
     :root {
       --ink: #23212b;
       --body: #3b3946;
-      --muted: #8a8696;
+      --muted: #676372;
       --line: #ece9f1;
-      --accent: #d9534f;
+      --accent: #b63d3b;
       --leaf: #3f7d4e;
     }
 
@@ -34,6 +34,10 @@
     }
 
     a { color: inherit; }
+    a:hover { text-underline-offset: 4px; }
+    :focus-visible { outline: 2px solid var(--leaf); outline-offset: 4px; }
+    [tabindex="-1"] { scroll-margin-block-start: 20px; }
+    [tabindex="-1"]:target { outline: 2px solid var(--leaf); outline-offset: 4px; }
 
     /* 블로그 머리 */
     .site-bar {
@@ -64,9 +68,9 @@
       border-radius: 50% 50% 50% 4px;
       background: linear-gradient(135deg, #f6a04d, var(--accent));
     }
-    .site-nav { display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
-    .site-nav a { text-decoration: none; }
-    .site-nav a[aria-current] { color: var(--ink); font-weight: 700; }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+    .site-nav a { padding-block: 6px; text-decoration: none; }
+    .site-nav a:hover, .tags a:hover, .more a:hover { color: var(--ink); text-decoration: underline; }
 
     /* 본문 읽기 폭 */
     .post {
@@ -227,10 +231,15 @@
     .more a small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
     .more a:last-child { text-align: right; }
 
+    .neighbor { max-width: 640px; margin: 0 auto 48px; padding: 24px 20px; border-top: 1px solid var(--line); }
+    .neighbor h2 { margin: 0; font-size: 21px; line-height: 1.55; color: var(--ink); }
+    .neighbor p { font-size: 16px; line-height: 1.8; }
+    .neighbor a { font-size: 14px; color: var(--leaf); text-underline-offset: 4px; }
+
     .site-foot { padding: 28px 20px 40px; text-align: center; font-size: 13px; color: var(--muted); background: #faf9fc; }
 
     @media (max-width: 560px) {
-      .site-nav a:not([aria-current]) { display: none; }
+      .site-bar .inner { align-items: start; flex-direction: column; gap: 8px; }
       .post { padding-top: 32px; }
       /* 좁은 화면에서는 제목을 "경주에서 보낸 / 느린 하루" 두 줄로 끊는다(글을 바꾸면 폭도 조정) */
       .post-title { max-width: 5.7em; }
@@ -244,12 +253,12 @@
 <body>
   <header class="site-bar">
     <div class="inner">
-      <a class="logo" href="#"><i aria-hidden="true"></i>느린 여행자의 기록</a>
-      <nav class="site-nav" aria-label="블로그 메뉴">
-        <a href="#" aria-current="page">여행</a>
-        <a href="#">음식</a>
-        <a href="#">책</a>
-        <a href="#">소개</a>
+      <a class="logo" href="#post"><i aria-hidden="true"></i>느린 여행자의 기록</a>
+      <nav class="site-nav" aria-label="경주 여행 차례">
+        <a href="#morning">아침</a>
+        <a href="#lunch">점심</a>
+        <a href="#sunset">저녁</a>
+        <a href="#route">하루 동선</a>
       </nav>
     </div>
   </header>
@@ -257,7 +266,7 @@
   <main>
     <article class="post">
       <div class="crumb">국내 여행 · 경상북도</div>
-      <h1 class="font-kku post-title" data-font="sebul" data-size="clamp(38px, 11vw, 56px)">경주에서 보낸 느린 하루</h1>
+      <h1 id="post" tabindex="-1" class="font-kku post-title" data-font="sebul" data-size="clamp(38px, 11vw, 56px)">경주에서 보낸 느린 하루</h1>
 
       <div class="byline">
         <span class="avatar" aria-hidden="true">소</span>
@@ -269,20 +278,20 @@
         <figcaption>해 질 무렵의 대릉원. 봉긋한 능선이 하늘과 맞닿는다.</figcaption>
       </figure>
 
-      <p>한글날 연휴 첫날, 알람 없이 눈을 떴다. 계획표도 맛집 목록도 없이 KTX 표 한 장만 끊어 경주로 향했다. 이번 여행의 규칙은 하나였다. 서두르지 않기. 한 곳에서 오래 머물고, 걷다가 마음에 드는 골목이 보이면 그냥 들어가 보기로 했다.</p>
+      <p id="solo" tabindex="-1">한글날 연휴 첫날, 알람 없이 눈을 떴다. 계획표도 맛집 목록도 없이 KTX 표 한 장만 끊어 경주로 향했다. 이번 여행의 규칙은 하나였다. 서두르지 않기. 한 곳에서 오래 머물고, 걷다가 마음에 드는 골목이 보이면 그냥 들어가 보기로 했다.</p>
 
-      <h2 class="font-kku section-title" data-font="gothic" data-size="30">아침, 대릉원 돌담길</h2>
+      <h2 id="morning" tabindex="-1" class="font-kku section-title" data-font="gothic" data-size="30">아침, 대릉원 돌담길</h2>
       <p>숙소에서 나와 대릉원 돌담길을 따라 걸었다. 아직 관광객이 많지 않은 시간이라 발소리와 새소리만 들렸다. 담장 너머로 둥근 능이 하나둘 모습을 드러낼 때마다 걸음이 저절로 느려졌다. 천 년도 더 된 무덤 곁에서 아침 산책을 한다는 게 새삼 신기했다.</p>
       <p>돌담 끝 작은 빵집에서 찰보리빵과 따뜻한 보리차를 샀다. 벤치에 앉아 빵을 반으로 갈라 먹으며, 오늘 하루는 정말 아무것도 하지 않아도 괜찮다고 스스로에게 말해 주었다.</p>
 
-      <h2 class="font-kku section-title" data-font="gothic" data-size="30">점심은 황리단길 국숫집</h2>
+      <h2 id="lunch" tabindex="-1" class="font-kku section-title" data-font="gothic" data-size="30">점심은 황리단길 국숫집</h2>
       <p>황리단길은 생각보다 붐볐지만, 골목 하나만 안쪽으로 들어가면 조용한 가게들이 숨어 있다. 간판도 작은 국숫집에서 잔치국수를 시켰다. 멸치 육수에 애호박과 달걀지단이 소복이 올라간, 엄마가 해 주던 맛이었다.</p>
       <blockquote>
         "여기는 다들 천천히 드시다 가요. 바쁜 사람은 안 와요."
         <cite>— 국숫집 사장님</cite>
       </blockquote>
 
-      <h2 class="font-kku section-title" data-font="gothic" data-size="30">해 질 녘 월정교</h2>
+      <h2 id="sunset" tabindex="-1" class="font-kku section-title" data-font="gothic" data-size="30">해 질 녘 월정교</h2>
       <p>오후에는 교촌마을을 지나 월정교까지 걸었다. 해가 기울자 강물이 금빛으로 물들고, 다리 지붕 아래 등이 하나씩 켜지기 시작했다. 사진을 찍으려고 휴대폰을 들었다가, 그냥 내려놓고 한참을 바라보았다.</p>
 
       <aside class="tip" aria-label="여행 꿀팁">
@@ -290,7 +299,7 @@
         <p>월정교는 해가 지고 20분쯤 뒤, 조명이 모두 켜질 때가 가장 예뻐요. 다리 남쪽 징검다리에서 보면 물에 비친 모습까지 한 장에 담을 수 있어요.</p>
       </aside>
 
-      <h2 class="font-kku section-title" data-font="gothic" data-size="30">이렇게 걸었어요</h2>
+      <h2 id="route" tabindex="-1" class="font-kku section-title" data-font="gothic" data-size="30">이렇게 걸었어요</h2>
       <ol class="route">
         <li><time>09:00</time><span>대릉원 돌담길 산책, 찰보리빵 아침</span></li>
         <li><time>12:30</time><span>황리단길 골목 국숫집에서 잔치국수</span></li>
@@ -300,17 +309,28 @@
       <p>다음에는 봄에 다시 오고 싶다. 벚꽃이 핀 보문호수 길을 자전거로 달려 보고, 이번에 못 간 불국사도 새벽에 가 볼 생각이다. 느린 여행이 이렇게 개운할 줄 알았다면, 진작 이렇게 다닐 걸 그랬다.</p>
 
       <ul class="tags" aria-label="태그">
-        <li><a href="#">#경주</a></li>
-        <li><a href="#">#대릉원</a></li>
-        <li><a href="#">#월정교</a></li>
-        <li><a href="#">#혼자여행</a></li>
-        <li><a href="#">#느린여행</a></li>
+        <li><a href="#post">#경주</a></li>
+        <li><a href="#morning">#대릉원</a></li>
+        <li><a href="#sunset">#월정교</a></li>
+        <li><a href="#solo">#혼자여행</a></li>
+        <li><a href="#route">#느린여행</a></li>
       </ul>
 
-      <nav class="more" aria-label="다른 글">
-        <a href="#"><small>이전 글</small>통영 시장에서 굴 한 접시</a>
-        <a href="#"><small>다음 글</small>전주 한옥마을의 비 오는 오후</a>
+      <nav class="more" id="neighbors" tabindex="-1" aria-label="다른 글">
+        <a href="#tongyeong"><small>이전 글</small>통영 시장에서 굴 한 접시</a>
+        <a href="#jeonju"><small>다음 글</small>전주 한옥마을의 비 오는 오후</a>
       </nav>
+    </article>
+
+    <article class="neighbor">
+      <h2 id="tongyeong" tabindex="-1">통영 시장에서 굴 한 접시</h2>
+      <p>혼자라서 반 접시만 되느냐고 물었다. 아주머니가 접시 하나에 자리를 내어 굴전 두 장을 얹어 주셨다. 시장을 한 바퀴 도는 동안에도 손끝에 들기름 냄새가 남아 있었다.</p>
+      <a href="#neighbors">경주 여행 글의 다른 글 목록으로</a>
+    </article>
+    <article class="neighbor">
+      <h2 id="jeonju" tabindex="-1">전주 한옥마을의 비 오는 오후</h2>
+      <p>우산을 사러 들어간 문구점에서 엽서를 세 장 골랐다. 처마 아래 평상에 앉아 한 장씩 쓰고 나니 비가 그쳐 있었다. 우산을 두고 나왔다 싶어 돌아섰다가, 아예 사지 않았다는 걸 깨닫고 웃었다.</p>
+      <a href="#neighbors">경주 여행 글의 다른 글 목록으로</a>
     </article>
   </main>
 

@@ -151,6 +151,10 @@
   var answersMount = $("[data-ai-answers]");
   var answerHosts = $$("[data-answer-host], [data-answer-host-2]");
   var answerMeta = $("[data-answer-meta]");
+  var answerEdit = $("[data-answer-edit]");
+  function editAddress(set) {
+    return "./ai-font.html?answer=" + encodeURIComponent(set.id);
+  }
   $$("[data-ai-count]").forEach(function (node) { if (S) node.textContent = String(S.sets.length); });
 
   function promptFor(index) {
@@ -175,6 +179,7 @@
     }).join("");
     var first = answersFor(feel)[0];
     if (first) {
+      if (answerEdit) answerEdit.setAttribute("href", editAddress(first));
       var read = S.read(first);
       answerHosts.forEach(function (host) {
         host.style.setProperty("--fy-element-width", read.width || "0.13em");
@@ -202,7 +207,8 @@
       return '<article class="k-answer" data-answer="' + set.id + '" data-feel="' + escapeHtml(set.feel) + '">' +
         '<div class="k-answer-head"><strong>' + escapeHtml(set.feel) + "</strong>" +
         "<span>" + escapeHtml(set.attempt) + " · " + (set.edited ? "고침" : "고치지 않음") + " · 굵기 " + escapeHtml(read.width) + "</span>" +
-        (set.followup ? '<span class="k-answer-followup">이어서 한 부탁: “' + escapeHtml(set.followup) + "”</span>" : "") + "</div>" +
+        (set.followup ? '<span class="k-answer-followup">이어서 한 부탁: “' + escapeHtml(set.followup) + "”</span>" : "") +
+        '<a href="' + editAddress(set) + '" aria-label="' + escapeHtml(set.feel + " " + set.attempt) + ' 여덟 칸 고치기">여덟 칸 고치기 →</a></div>' +
         /* 답이 적은 글꼴(S.ANSWERED_FONT — 답을 받은 프롬프트가 적게 한 sebul) 그대로 그린다 */
         '<div class="k-stage"><font-kku font="' + S.ANSWERED_FONT + '" jamo-set="' + set.id + '" size="clamp(26px, 3.6vw, 44px)" style="--fy-element-width: ' + read.width + '">다람쥐 헌 쳇바퀴에 타고파</font-kku></div>' +
         '<details><summary>답 원문(HTML) · ' + kb(bytes) + " — 칸 " + Object.keys(read.cells).length + "개, 경로 " + shapes + "개, 칸 자료 " + kb(cells) + "</summary>" +
