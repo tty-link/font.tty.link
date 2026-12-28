@@ -5,13 +5,14 @@
  * wiggle·drift — font-kku.css, 글자 단위)과 같은 animate 속성이다:
  *   <font-kku font="sebul" animate="wave">물결</font-kku>
  *   <h1 class="font-kku" data-font="gothic" data-animate="assemble">조립</h1>
- * 이 파일의 움직임은 글자가 아니라 자모 노드([part~="jamo"])를 움직인다.
+ * 이 파일의 움직임은 글자가 아니라 자모 노드([part~="jamo"])를 움직인다. 자모로 나뉘지 않는 글자(숫자·영문·부호·이모지와 ㅋㅋ 같은
+ * 낱자)는 글자 노드([part="content"])가 초성처럼 한 덩이로 함께 움직인다.
  *
  *   assemble         자모 조립 — 초성·중성·받침이 다른 쪽에서 날아와 맞물린다(한 번)
  *   drop             받침 톡 — 받침만 위에서 떨어져 두 번 튀고 자리 잡는다(한 번)
  *   wave             물결 — 글자마다, 같은 글자 안에서도 역할마다 다른 박자로 출렁인다
- *   flicker          깜빡임 — 단어 둘째 글자(뒤로 세 글자마다)의 받침 관 하나가 끊어질 듯
- *                    깜빡인다. 받침이 없으면 중성
+ *   flicker          깜빡임 — 단어 둘째 글자(뒤로 세 글자마다, 한 글자 단어는 그 글자)의 받침 관
+ *                    하나가 끊어질 듯 깜빡인다. 받침이 없으면 중성
  *   cycle            색 순환 — 오방색이 초성 → 중성 → 받침으로 시차를 두고 돈다
  *   shine            반짝 — 자모마다 빛줄기가 지나간다(글자 색 위에 밝은 띠)
  *   scroll-assemble  스크롤 조립 — 화면을 내릴수록 흩어진 자모가 모인다(스크롤이 진행도)
@@ -31,25 +32,30 @@
  *   자소판 모양에 글자 색을 칠한다 — 자소판 고유의 색(인주·실 빛)은 그동안 글자 색이 된다.
  *   움직임 줄이기에서는 켜지 않아 정지 렌더와 같다.
  *   이동·투명도 움직임은 재료와 무관하다.
- * - 조절 손잡이(페이지 CSS에서 바탕 요소에): --kku-motion-duration(한 바퀴 길이),
- *   --kku-motion-stagger(글자 사이 시차), --kku-cycle-1~4(cycle 색),
+ * - 조절 손잡이(페이지 CSS에서 바탕 요소에): --kku-motion-duration(한 바퀴 길이 — draw와 scroll-assemble 빼고),
+ *   --kku-motion-stagger(글자 사이 시차 — assemble·drop·shine만), --kku-cycle-1~4(cycle 색),
  *   --kku-shine-color(shine 빛 색 — 글꼴·꾸밈이 --kku-shine-tone으로 제 기본 빛 색을 줄 수 있다), --kku-draw-stroke(draw 획 하나 긋는 시간),
  *   --kku-draw-gap(draw 획 사이 시차).
  * - 조상(또는 바탕 요소)에 data-kku-paused를 두면 움직임이 그 자리에 선다 — 스크롤 조립은
  *   스크롤이 진행도라 서지 않는다. 사용자가 움직임 줄이기를 켜면 모두 끈다.
  * - 모든 규칙은 cascade layer font-kku.motion 안에 있어 레이어 밖 페이지 CSS가 언제나 이긴다.
  *   레이어 순서 문은 글꼴 CSS·꾸밈 확장과 같은 순서를 되풀이해 불러온 순서와 무관하게 한다. */
+/* clean-css ignore:start */
 @layer font-kku.font, font-kku.jamo, font-kku.context, font-kku.look, font-kku.motion;
+/* clean-css ignore:end */
 
 /* shine 빛줄기 자리(자모 상자 축 위 비율 -0.4 → 1.4). 수라서 길이로도 퍼센트로도 곱한다.
  * 0.1.2의 --kku-shine(퍼센트)과 이름을 달리해 두 판의 등록이 부딪히지 않는다. */
+/* clean-css ignore:start */
 @property --kku-shine-at {
   syntax: "<number>";
   inherits: false;
   initial-value: -0.4;
 }
+/* clean-css ignore:end */
 
 /* scroll-assemble 스크롤 값(0 → 1). 타임라인이 서지 않으면 1(조립). */
+/* clean-css ignore:start */
 @property --kku-gather-view {
   syntax: "<number>";
   inherits: false;
@@ -65,15 +71,16 @@
   inherits: false;
   initial-value: 1;
 }
+/* clean-css ignore:end */
 
 @layer font-kku.motion {
   /* ── 역할 단계 ─────────────────────────────────────── */
-  :where(font-kku, .font-kku)[data-fy-animate] :where([part~="jamo"]) { --kku-step: 0; }
+  :where(font-kku, .font-kku)[data-fy-animate] :where([part~="jamo"], [part="content"]) { --kku-step: 0; }
   :where(font-kku, .font-kku)[data-fy-animate] :where([part~="jungseong"]) { --kku-step: 1; }
   :where(font-kku, .font-kku)[data-fy-animate] :where([part~="jongseong"]) { --kku-step: 2; }
 
   /* ── assemble: 자모 조립 ────────────────────────────── */
-  :where(font-kku, .font-kku)[data-fy-animate="assemble"] :where([part~="jamo"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="assemble"] :where([part~="jamo"], [part="content"]) {
     --kku-from: 0em -0.45em;
     --kku-turn: 0deg;
     animation: kku-assemble var(--kku-motion-duration, 820ms) cubic-bezier(0.16, 0.84, 0.32, 1) backwards;
@@ -94,26 +101,28 @@
 
   /* ── drop: 받침 톡 ──────────────────────────────────── */
   :where(font-kku, .font-kku)[data-fy-animate="drop"] :where([part~="jongseong"]) {
-    animation: kku-drop var(--kku-motion-duration, 1100ms) backwards;
+    /* 자리는 자모의 제 자리(kku-vary-bob)에 더한다. add를 모르는 브라우저에서는 끝에 제 자리로 옮겨 앉는다 */
+    animation: kku-drop var(--kku-motion-duration, 1100ms) backwards, kku-drop-in var(--kku-motion-duration, 1100ms) backwards; /* 두 움직임의 길이가 같아야 페이지가 길이나 횟수를 바꿔도 함께 간다 */
+    animation-composition: add, replace;
     animation-delay: calc(var(--fy-glyph-index, 0) * var(--kku-motion-stagger, 180ms) + 150ms);
   }
 
   /* ── wave: 물결 ─────────────────────────────────────── */
-  :where(font-kku, .font-kku)[data-fy-animate="wave"] :where([part~="jamo"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="wave"] :where([part~="jamo"], [part="content"]) {
     animation: kku-wave var(--kku-motion-duration, 1.6s) ease-in-out infinite;
     animation-delay: calc(var(--fy-glyph-index, 0) * -0.22s + var(--kku-step, 0) * -0.12s);
   }
 
   /* ── flicker: 깜빡임 ────────────────────────────────── */
   /* 받침 없는 글자는 글자 칸의 data-fy-open으로 고른다 — 조상 자리 :has()는 Chromium에서 페이지 :has() 무효화에 묶인다 */
-  :where(font-kku, .font-kku)[data-fy-animate="flicker"] :where([part="glyph"]:nth-child(3n+2)) :where([part~="jongseong"]),
-  :where(font-kku, .font-kku)[data-fy-animate="flicker"] :where([part="glyph"]:nth-child(3n+2):not([data-fy-open="closed"])) :where([part~="jungseong"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="flicker"] :where([part="glyph"]:is(:nth-child(3n+2), :only-child)) :where([part~="jongseong"], [part="content"]),
+  :where(font-kku, .font-kku)[data-fy-animate="flicker"] :where([part="glyph"]:is(:nth-child(3n+2), :only-child):not([data-fy-open="closed"])) :where([part~="jungseong"]) {
     animation: kku-flicker var(--kku-motion-duration, 4.2s) linear infinite;
     animation-delay: calc(var(--fy-glyph-index, 0) * -0.9s);
   }
 
   /* ── cycle: 색 순환 ─────────────────────────────────── */
-  :where(font-kku, .font-kku)[data-fy-animate="cycle"] :where([part~="jamo"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="cycle"] :where([part~="jamo"], [part="content"]) {
     animation: kku-cycle var(--kku-motion-duration, 4.8s) linear infinite;
     animation-delay: calc(var(--fy-glyph-index, 0) * -0.3s + var(--kku-step, 0) * -1.2s);
   }
@@ -123,28 +132,31 @@
    * 기기 글꼴은 글자로 오린 바탕(background-clip: text), 그림 자소는 마스크 칠(--fy-sprite-fill), 원소·SVG의
    * CSS 획은 획 상자마다 자모 기준의 띠를 이어 칠하고, 그림 획(SVG 그림·벡터 자소)은 띠가 자모 가운데를 지날 때
    * 빛 색 쪽으로 번쩍인다. 빛 칠·꾸밈은 칠을 오리면 흰 심·그림자가 띠를 덮어 밝기 번쩍임(kku-shine-glint)이다.
+   * 띠는 화면에서만 칠한다 — 종이는 바탕을 찍지 않는 것이 기본이라 글자로 오린 바탕은 글자째 사라진다.
    * 셈과 함정은 docs/NOTES/motion-addon.md. */
-  :where(font-kku, .font-kku)[data-fy-animate="shine"] :where([part~="jamo"]) {
+  :where(font-kku, .font-kku)[data-fy-animate="shine"] :where([part~="jamo"], [part="content"]) {
     --kku-shine-paint: linear-gradient(115deg,
       currentColor calc(var(--kku-shine-at) * 100% - 26%),
       var(--kku-shine-color, var(--kku-shine-tone, #fff8de)) calc(var(--kku-shine-at) * 100%),
       currentColor calc(var(--kku-shine-at) * 100% + 26%));
-    --fy-sprite-fill: var(--kku-shine-paint);
     animation: kku-shine var(--kku-motion-duration, 3s) ease-in-out infinite;
     animation-delay: calc(var(--fy-glyph-index, 0) * var(--kku-motion-stagger, 140ms));
   }
-  /* 꾸밈(kku-look-*)이 걸린 바탕 요소는 런타임이 찍는 data-fy-look으로 고른다 — [class*="kku-look-"] 뒤에 자손 결합자가 오면
-   * Chromium은 페이지 어디서든 class가 바뀔 때마다 그 아래 [part] 노드를 모두 다시 계산했다(홈 장 닫기 body class 하나에 자모
-   * 9,105개, 77ms — 홈 세션 2026-10-22). */
-  :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-glow], [data-fy-face="element"], [data-fy-face="svg"], [data-fy-face="mixed"], [data-fy-look]) :where([part~="jamo"]),
-  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-glow], [data-fy-look]) :where([part~="jamo"]:is([data-fy-node-face="device"], [data-fy-node-face="mixed"])) {
-    background-image: var(--kku-shine-paint);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    /* 글자 획(-webkit-text-stroke — 글꼴의 획 굵기 보정)은 글자색으로 그려져 띠 위에 선다. 투명하게 두면 오린 바탕이 획 폭까지
-     * 칠한다(세 엔진 모두 오리는 모양에 획이 든다). 그대로 두면 보정이 굵은 막대(기기 글꼴 재료의 ㅗ·ㅜ)는 띠가 보이지 않는다 */
-    -webkit-text-stroke-color: transparent;
+  @media screen {
+    :where(font-kku, .font-kku)[data-fy-animate="shine"] :where([part~="jamo"], [part="content"]) { --fy-sprite-fill: var(--kku-shine-paint); }
+    /* 꾸밈(kku-look-*)이 걸린 바탕 요소는 런타임이 찍는 data-fy-look으로 고른다 — [class*="kku-look-"] 뒤에 자손 결합자가 오면
+     * Chromium은 페이지 어디서든 class가 바뀔 때마다 그 아래 [part] 노드를 모두 다시 계산했다(홈 장 닫기 body class 하나에 자모
+     * 9,105개, 77ms — 홈 세션 2026-10-22). */
+    :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-glow], [data-fy-face="element"], [data-fy-face="svg"], [data-fy-face="mixed"], [data-fy-look]) :where([part~="jamo"]),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-glow], [data-fy-look]) :where([part~="jamo"]:is([data-fy-node-face="device"], [data-fy-node-face="mixed"])) {
+      background-image: var(--kku-shine-paint);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      /* 글자 획(-webkit-text-stroke — 글꼴의 획 굵기 보정)은 글자색으로 그려져 띠 위에 선다. 투명하게 두면 오린 바탕이 획 폭까지
+       * 칠한다(세 엔진 모두 오리는 모양에 획이 든다). 그대로 두면 보정이 굵은 막대(기기 글꼴 재료의 ㅗ·ㅜ)는 띠가 보이지 않는다 */
+      -webkit-text-stroke-color: transparent;
+    }
   }
   :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-face="mixed"]):is([data-fy-look], [data-fy-glow]) :where([part~="jamo"]) {
     animation-name: kku-shine-glint;
@@ -152,6 +164,17 @@
   :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"][data-fy-look]:not([data-fy-material]) :where([part~="jamo"]),
   :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"][data-fy-glow]:not([data-fy-material]) :where([part~="jamo"][data-fy-node-face="device"]) {
     animation-name: kku-shine-glint;
+  }
+  /* 자모로 나뉘지 않는 글자도 꾸밈·빛 칠에서는 밝기 번쩍임이다. 빛 칠은 글자로 그리는 숫자·영문·부호에 닿지 않으므로 거기서는 키프레임의 빛을
+   * 비운다. 그 밖의 숫자·영문·부호는 아래 화면 구간에서 글자 색이 번쩍인다 — 글자로 오린 띠는 한 줄 높이 상자까지만 칠해 g의 꼬리가 사라진다 */
+  :where(font-kku, .font-kku)[data-fy-animate="shine"]:not([data-fy-material], [data-fy-face="mixed"]):is([data-fy-look], [data-fy-glow]) :where([part="content"][data-fy-standalone]),
+  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"][data-fy-look]:not([data-fy-material]) :where([part="content"][data-fy-standalone]),
+  :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"][data-fy-glow]:not([data-fy-material]) :where([part="content"][data-fy-node-face="device"]),
+  :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-look], [data-fy-glow]) :where([part="content"]:not([data-fy-standalone], [data-sprite-jamo-kind])) {
+    animation-name: kku-shine-glint;
+  }
+  :where(font-kku, .font-kku)[data-fy-animate="shine"] :where([part="content"]:not([data-fy-standalone], [data-sprite-jamo-kind])) {
+    --fy-glow: ;
   }
   /* 꾸밈이 고른 글자 단위 shine(--kku-look-shine-glyph — spec/themes.json 꾸밈 shine.glyph). 외곽선처럼 속이 거의 흰
    * 꾸밈은 띠도 밝기 번쩍임도 보이지 않아(matrix-10) 글자 색을 빛 색 쪽으로 번쩍인다(kku-shine-rim) — 테두리·선 글자가
@@ -175,14 +198,23 @@
   :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material], [data-fy-look]):is([data-fy-font="blueprint"], [data-fy-font="geumbak"], [data-fy-font="glitch"], [data-fy-font="neon"], [data-fy-font="retro"], [data-fy-font="riso"], [data-fy-font="sticker"]) :where([part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"], [data-fy-node-face="sprite"])) {
     animation-name: kku-shine;
   }
+  :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-font="blueprint"], [data-fy-font="geumbak"], [data-fy-font="glitch"], [data-fy-font="neon"], [data-fy-font="retro"], [data-fy-font="riso"], [data-fy-font="sticker"]) :where([part="content"]:not([data-fy-standalone], [data-sprite-jamo-kind])) {
+    animation-name: kku-shine-glint;
+  }
+  :where([data-fy-font="neon"]) { --kku-shine-tone: #fff; }
   :where([data-fy-font="glitch"]) { --kku-shine-tone: rgb(0 236 255); }
   :where([data-fy-font="chalk"]) { --kku-shine-tone: #ffd84a; }
   /* END GENERATED: scripts/build_looks.js */
-  /* 재료 칠은 움직일 때만 — 움직임 줄이기 출력은 정지 출력과 같다 */
-  @media (prefers-reduced-motion: no-preference) {
+  /* 재료 칠은 움직일 때만 — 움직임 줄이기와 인쇄는 정지 출력과 같다. 고리의 마스크는 PDF에서 듣지 않아 ㅇ이 까맣게 메워졌다 */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* 글자로 그리는 숫자·영문·부호와 기기 글꼴 낱자: 글자 색이 빛 색 쪽으로 번쩍인다. 색을 준 페이지 규칙은 레이어 밖이라 그대로 이긴다 */
+    :where(font-kku, .font-kku)[data-fy-animate="shine"] :where([part="content"]:not([data-fy-standalone], [data-sprite-jamo-kind]), [part="content"][data-fy-node-face="device"]) {
+      --kku-shine-mix: calc(max(0, 1 - max(var(--kku-shine-at) - 0.5, 0.5 - var(--kku-shine-at)) / 0.26) * 70%);
+      color: color-mix(in srgb, currentColor, var(--kku-shine-color, var(--kku-shine-tone, #fff8de)) var(--kku-shine-mix));
+    }
     /* 띠 자리를 자모 노드에서 길이로 바꿔 물려준다(축 길이 = 전진폭·sin115° + 1em·|cos115°|). --kku-shine-mix는
-     * 띠가 자모 가운데에 가까운 정도(가운데 70% — 끝까지 섞으면 흰 바탕에서 글자가 사라져 보인다). 낱자(ㅋㅋ)는
-     * 기기 글꼴처럼 움직이지 않고 같은 칠만 받는다. */
+     * 띠가 자모 가운데에 가까운 정도(가운데 70% — 끝까지 섞으면 흰 바탕에서 글자가 사라져 보인다). 낱자(ㅋㅋ)도
+     * 같은 칠을 받는다. */
     :where(font-kku, .font-kku)[data-fy-animate="shine"]:is([data-fy-face="element"], [data-fy-face="svg"], [data-fy-material="vector"]) :where([part~="jamo"], [part="content"][data-fy-standalone]),
     :where(font-kku, .font-kku)[data-fy-animate="shine"][data-fy-face="mixed"]:not([data-fy-material]) :where([part~="jamo"], [part="content"][data-fy-standalone]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) {
       --kku-shine-len: calc(var(--fy-face-width, 1em) * 0.9063 + 0.4226em);
@@ -261,9 +293,22 @@
     animation: kku-draw var(--kku-draw-stroke, 300ms) ease-in-out backwards;
     animation-delay: calc(var(--fy-hoek-order, 0) * var(--kku-draw-gap, 110ms) + 120ms);
   }
-  :where(font-kku, .font-kku)[data-fy-animate="draw"]:not([data-fy-stroke-depth="stroke"]) :where([part~="jamo"]) {
-    animation: kku-draw-jamo var(--kku-draw-stroke, 300ms) ease-out backwards;
+  /* 획이 없는 숫자·영문·부호는 제 차례(런타임이 획과 함께 센다)에 나타난다 */
+  :where(font-kku, .font-kku)[data-fy-animate="draw"][data-fy-stroke-depth="stroke"] :where([part="content"]:not([data-fy-vector-cell])) {
+    animation: kku-appear var(--kku-draw-stroke, 300ms) ease-out backwards;
+    animation-delay: calc(var(--fy-hoek-order, 0) * var(--kku-draw-gap, 110ms) + 120ms);
+  }
+  :where(font-kku, .font-kku)[data-fy-animate="draw"]:not([data-fy-stroke-depth="stroke"]) :where([part~="jamo"], [part="content"]) {
+    animation: kku-appear var(--kku-draw-stroke, 300ms) ease-out backwards;
     animation-delay: calc((var(--fy-glyph-index, 0) * 3 + var(--kku-step, 0)) * var(--kku-draw-gap, 110ms) + 120ms);
+  }
+
+  /* ── 자소판을 기다리기 ──────────────────────────────── */
+  /* 자소판을 받는 동안 자모는 비어 있다(data-fy-sprite-cell="wait"). 그대로 돌면 느린 망에서 그림이 오기 전에 나타나는 움직임이 끝나 아무도
+   * 보지 못한다. 받지 못해도 런타임이 표시를 지우므로 멈춘 채 남지 않는다. 칸으로 나누지 않는 WebKit에는 이 표시가 없다. draw 규칙이 더
+   * 구체적이라 !important로 세운다 */
+  :where(font-kku, .font-kku):is([data-fy-animate="assemble"], [data-fy-animate="drop"], [data-fy-animate="draw"]) :where([data-fy-sprite-cell="wait"]) {
+    animation-play-state: paused !important;
   }
 
   /* ── scroll-assemble: 스크롤 조립 ────────────────────── */
@@ -273,13 +318,14 @@
    * 진행도 = view + (in − view) × end — view는 들어와서(entry 10%) 가운데까지(cover 50%), in은 화면에 다
    * 들어올 때까지(entry 100%), end는 스크롤 상자의 마지막 50vh. 끝이 멀면 예전 진행 그대로이고, 끝에 가까울수록
    * 빠른 쪽으로 옮겨 가 문서 끝·짧은 페이지 아래쪽처럼 가운데까지 못 오는 바탕 요소도 끝에서(스크롤할 거리가
-   * 없으면 다 보일 때) 다 모인다 — 흩어진 translate가 늘린 스크롤 높이도 끝에서 남기지 않는다. */
-  @media (prefers-reduced-motion: no-preference) {
+   * 없으면 다 보일 때) 다 모인다 — 흩어진 translate가 늘린 스크롤 높이도 끝에서 남기지 않는다.
+   * 종이는 스크롤이 없으니 모인 채 찍는다. 화면에만 걸지 않으면 아직 스크롤하지 않은 제목이 인쇄와 PDF에서 빠진다. */
+  @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       :where(font-kku, .font-kku)[data-fy-animate="scroll-assemble"] {
         view-timeline: --kku-scroll block;
       }
-      :where(font-kku, .font-kku)[data-fy-animate="scroll-assemble"] :where([part~="jamo"]) {
+      :where(font-kku, .font-kku)[data-fy-animate="scroll-assemble"] :where([part~="jamo"], [part="content"]) {
         --kku-angle: calc(var(--fy-jamo-seed, calc(0.12 + var(--kku-step, 0) * 0.31)) * 360deg + var(--fy-glyph-index, 0) * 47deg);
         --kku-spin: calc((var(--fy-jamo-seed, calc(0.2 + var(--kku-step, 0) * 0.3)) - 0.5) * 160deg);
         --kku-scatter: calc(1 - var(--kku-gather-view) - (var(--kku-gather-in) - var(--kku-gather-view)) * var(--kku-gather-end));
@@ -297,16 +343,27 @@
   /* 코어 글자 움직임(rise·bounce·wiggle …)은 레이어 밖 animation 단축 속성이라 play-state를 running으로
    * 되돌린다. 레이어 안의 !important는 레이어 밖 보통 선언을 이기므로 여기서 !important로 세운다
    * (페이지가 끝내 되살리려면 레이어 밖 !important가 필요하다). */
-  :where([data-kku-paused]) :where(font-kku, .font-kku)[data-fy-animate]:not([data-fy-animate="scroll-assemble"]) :where([part="glyph"], [part~="jamo"], [part="hoek"]),
-  :where(font-kku, .font-kku)[data-kku-paused][data-fy-animate]:not([data-fy-animate="scroll-assemble"]) :where([part="glyph"], [part~="jamo"], [part="hoek"]) {
+  :where([data-kku-paused]) :where(font-kku, .font-kku)[data-fy-animate]:not([data-fy-animate="scroll-assemble"]) :where([part="glyph"], [part~="jamo"], [part="content"], [part="hoek"]),
+  :where(font-kku, .font-kku)[data-kku-paused][data-fy-animate]:not([data-fy-animate="scroll-assemble"]) :where([part="glyph"], [part~="jamo"], [part="content"], [part="hoek"]) {
     animation-play-state: paused !important;
+  }
+
+  /* ── 인쇄 ───────────────────────────────────────────── */
+  /* 글자를 숨기거나 흐리는 움직임과 shine은 종이에서 쉰 모습으로 — 열자마자 만든 PDF에 아직 나타나지 않은 글자가 빠지고, 그때 깜빡이던 받침이
+   * 옅게, 빛이 지나던 자모가 바랜 색으로 찍힌다. animation을 none으로 하면 화면으로 돌아올 때 처음부터 다시 돌므로, 도는 채로 두고 도는 횟수와 채움만 없앤다. */
+  @media print {
+    :where(font-kku, .font-kku):is([data-fy-animate="assemble"], [data-fy-animate="drop"], [data-fy-animate="draw"], [data-fy-animate="flicker"]) :where([part~="jamo"], [part="content"], [part="hoek"]),
+    :where(font-kku, .font-kku)[data-fy-animate="shine"] :where([part="glyph"], [part~="jamo"], [part="content"]) {
+      animation-iteration-count: 0 !important;
+      animation-fill-mode: none !important;
+    }
   }
 
   /* ── 움직임 줄이기 ──────────────────────────────────── */
   /* !important — 보통 선언이면 더 구체적인 획순 규칙([data-fy-stroke-depth="stroke"])에 져 벡터 자소의 획이
    * 그어졌다. 레이어 안 !important는 명시도와 무관하게 이 레이어의 움직임과 레이어 밖 보통 선언을 이긴다. */
   @media (prefers-reduced-motion: reduce) {
-    :where(font-kku, .font-kku)[data-fy-animate] :where([part="glyph"], [part~="jamo"], [part="hoek"]) {
+    :where(font-kku, .font-kku)[data-fy-animate] :where([part="glyph"], [part~="jamo"], [part="content"], [part="hoek"]) {
       animation: none !important;
     }
   }
@@ -330,12 +387,21 @@
   }
 }
 
-@keyframes kku-draw-jamo {
+/* 한 번 도는 움직임의 끝은 적지 않는다 — 자모가 제 값(kku-vary-ink의 농담, kku-vary-bob의 자리)으로 끝난다. 1과 0을 적으면 마지막 프레임에
+ * 제 값으로 튄다. */
+@keyframes kku-appear {
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
+}
+
+/* 받침 톡의 나타남 — 앞 12%에 다 나타난다. 곡선을 프레임에 적어, 페이지가 자모에 animation-timing-function을 주어도 떨어지는 내내
+ * 흐려지지 않는다. linear()를 모르는 브라우저는 첫 곡선을 쓴다. */
+@keyframes kku-drop-in {
+  from {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0, 1, 0, 1);
+    animation-timing-function: linear(0, 1 12%, 1);
   }
 }
 
@@ -345,21 +411,15 @@
     translate: var(--kku-from);
     rotate: var(--kku-turn);
   }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-  }
 }
 
 @keyframes kku-drop {
-  0% { opacity: 0; translate: 0 -1.6em; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-  12% { opacity: 1; }
+  0% { translate: 0 -1.6em; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
   45% { translate: 0 0; animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
   62% { translate: 0 -0.28em; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
   78% { translate: 0 0; animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
   88% { translate: 0 -0.07em; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
-  100% { opacity: 1; translate: 0 0; }
+  100% { translate: 0 0; }
 }
 
 @keyframes kku-wave {

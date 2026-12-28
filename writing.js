@@ -254,8 +254,8 @@
     const box = $("[data-writing-share]");
     box.innerHTML = `
       <summary></summary>
-      <p>${prefix === "m1" ? tr("받는 사람은 먼저 읽기 전용 메모를 보고 사본을 편집할 수 있어요.", "The note opens in reading mode. Recipients can edit a copy.") :
-        prefix === "s1" ? tr("받는 사람의 전광판에 이 글과 표시 설정이 열려요.", "The sign opens with this text and your display settings.") :
+      <p>${prefix === "m1" ? tr("결과 링크에는 메모 전체가 들어가요. 받는 사람은 먼저 읽고 사본을 고칠 수 있어요.", "The result link includes the entire note. Recipients can read it and edit a copy.") :
+        prefix === "s1" ? tr("결과 링크에는 전광판 문구 전체와 표시 설정이 들어가요.", "The result link includes the entire message and your display settings.") :
         tr("받는 사람의 입력기에 이 글이 열려요.", "The keyboard opens with your text.")}</p>
       <p>${tr("글은 서버에 저장하지 않아요. 링크를 가진 사람은 글을 읽고 복사할 수 있어요.", "Text stays out of server storage. Anyone with the link can read and copy the text.")}</p>
       <div class="writing-consent" data-share-options hidden>
@@ -278,9 +278,102 @@
       </div>`;
   }
 
+  const asLine = text => text.replace(/\n+/g, " ");
+
+  // 지정한 화면에 문구를 보낼 때만 선택을 쓴다. 복사와 파일 저장은 원문 전체를 쓴다.
+  function passage(editor, changed) {
+    const target = $("[data-send-part]");
+    if (!editor || !target) return null;
+    const pick = $("[data-pick-text]");
+    const hint = $("[data-pick-hint]");
+    const initial = { pick: pick.textContent, hint: hint.textContent, target: target.textContent };
+    const page = target.dataset.send;
+    const field = editor.field;
+    let picking = false;
+    let start = null;
+    let lastRange = "";
+    let lastState;
+
+    function partial() {
+      return field.selectionStart < field.selectionEnd &&
+        (field.selectionStart > 0 || field.selectionEnd < field.value.length);
+    }
+
+    function selectedHint() {
+      const text = field.value.slice(field.selectionStart, field.selectionEnd);
+      const count = page === "sign.html" ? asLine(text).length : Array.from(KkuLetters.letters(text)).length;
+      const limit = Tools.textLimits[page];
+      const label = page === "sign.html" ? tr("전광판 한 줄", "LED sign") : tr("제목 문구만", "Title text only");
+      return label + " · " + count + " / " + limit + tr("자", " characters") +
+        (count > limit ? tr(" · 선택을 줄여 주세요.", " · Select less text.") : "") +
+        tr(" · 복사와 파일, 결과 링크에는 글 전체가 들어가요.", " · Copies, files and result links include the full text.");
+    }
+
+    function render() {
+      const selected = partial();
+      const range = selected ? field.selectionStart + ":" + field.selectionEnd : "";
+      if (range !== lastRange) changed();
+      lastRange = range;
+      const state = [picking, start, range, !field.value].join("/");
+      if (state === lastState) return;
+      lastState = state;
+      pick.disabled = !field.value;
+      pick.textContent = picking ? tr("선택 취소", "Cancel selection") :
+        selected ? tr("선택 해제", "Clear selection") : initial.pick;
+      hint.textContent = picking
+        ? start === null ? tr("보낼 글의 시작을 누르세요.", "Tap where the text starts.")
+          : tr("마지막 글자 뒤를 누르세요.", "Tap just after the last character.")
+        : selected ? selectedHint() : initial.hint;
+      target.disabled = picking || !field.value;
+      target.classList.toggle("has-selection", selected);
+      target.textContent = !selected ? initial.target :
+        page === "sign.html" ? tr("선택한 글만 전광판에 띄우기", "Show selection on LED sign") :
+          tr("선택한 글만 제목으로 보내기", "Animate selected text");
+    }
+
+    function point(index) {
+      if (start === null) {
+        start = index;
+        editor.root.classList.add("is-picking");
+        editor.setSelection(index, index);
+      } else if (start === index) {
+        // 같은 곳을 두 번 누른 뒤 전체가 보내지는 일을 막는다.
+        hint.textContent = tr("한 글자 이상 떨어진 곳을 누르세요.", "Tap a different position to select at least one character.");
+      } else {
+        const anchor = start;
+        stop();
+        editor.setSelection(Math.min(anchor, index), Math.max(anchor, index), index < anchor ? "backward" : "forward");
+      }
+    }
+    function stop() {
+      if (!picking) return;
+      picking = false;
+      start = null;
+      editor.root.classList.remove("is-picking");
+      editor.pickPoint(null);
+      render();
+    }
+    pick.addEventListener("click", () => {
+      if (picking) return stop();
+      if (partial()) return editor.setSelection(field.selectionEnd, field.selectionEnd);
+      changed();
+      picking = true;
+      editor.pickPoint(point);
+      render();
+    });
+    field.addEventListener("focus", stop);
+    document.addEventListener("keydown", event => { if (event.key === "Escape") stop(); });
+    editor.subscribe((_, state, reason) => {
+      if (reason === "input" || reason === "history" || reason === "set") stop();
+      render();
+    });
+    render();
+    return { page, read: text => KkuLetters.selected(text, field) };
+  }
+
   /* snapshot()은 표시 중인 글과 옵션만 반환한다. pen은 선택된 손글씨가 있을 때에만 담는다.
    * 같은 탭에서 건넬 때와 원본을 넣기로 한 결과 링크에만 그 값을 사용한다. */
-  function actions({ editor, snapshot, address, edit, onSend }) {
+  function actions({ editor, snapshot, address, edit, beforeSend }) {
     const status = $("[data-write-status]");
     const manual = $("[data-copy-fallback]");
     const sharing = !edit;
@@ -295,8 +388,24 @@
     let latest = null;
     let previousPen, previousConsent;
     let copiedTimer;
+    let pendingLine = null;
     function tell(message) {
       status.textContent = message;
+    }
+
+    function closePreview() {
+      pendingLine = null;
+      if (preview) preview.hidden = true;
+    }
+    const selection = passage(editor, () => {
+      closePreview();
+      tell("");
+    });
+    if (preview) {
+      $("[data-cancel-line]").addEventListener("click", () => {
+        closePreview();
+        $('[data-send="sign.html"]:not([data-confirm-line])').focus();
+      });
     }
 
     function current() {
@@ -316,7 +425,7 @@
         manual.value = "";
       }
       if (status.textContent) tell("");
-      if (preview && !preview.hidden) preview.hidden = true;
+      closePreview();
       const data = snapshot();
       if (latest === null || Boolean(latest) !== Boolean(data.text)) {
         needsText.forEach(button => { button.disabled = !data.text; });
@@ -404,44 +513,55 @@
       if (token === revision) await copy(url, true, token);
     }
 
+    function deliver(page, payload) {
+      Tools.sendText(page, payload, tell, Apps.noFont.active, beforeSend);
+    }
+
     function send(page, confirmed) {
+      if (confirmed) {
+        // 초점이 버튼으로 옮겨간 뒤에도 방금 확인한 문구만 보낸다.
+        if (pendingLine) deliver(page, pendingLine);
+        return;
+      }
       const data = current();
-      if (page === "sign.html") {
-        const line = data.text.replace(/\n+/g, " ");
-        if (line.length > SIGN_LIMIT) {
-          tell(tr("전광판에는 한 줄에 한글 200자까지 들어가요. 글을 줄여 다시 보내 주세요.",
-            "Shorten the text to fit the sign (up to 200 Korean characters on one line)."));
+      if (selection?.page === page) {
+        data.text = selection.read(data.text);
+        if (data.text === null) {
+          tell(tr("글자 중간이 선택됐어요. 한 글자 단위로 다시 골라 주세요.", "Select whole characters and try again."));
           return;
         }
-        if (!confirmed && line !== data.text) {
+      }
+      if (page === "title.html") {
+        deliver(page, { text: data.text });
+        return;
+      }
+      const payload = edit ? data : { text: data.text };
+      if (!edit && page !== "font-file.html") payload.layout = data.layout;
+      if (data.pen) payload.pen = data.pen;
+      else if (pictureFonts.has(data.font)) payload.font = data.font;
+      if (page === "sign.html") {
+        const line = asLine(data.text);
+        payload.text = line;
+        if (data.pen) payload.pen = penWithText(data.pen, line);
+        if (line !== data.text) {
+          const error = Tools.textError(page, line, Apps.noFont.active);
+          if (error) return tell(error);
           const sample = preview.querySelector("font-kku");
           window.FontKku.refresh(sample, { text: line });
           if (data.pen) {
-            window.PenKit.register(data.pen, "pen-preview");
+            window.PenKit.register(payload.pen, "pen-preview");
             window.PenKit.apply(sample, "pen-preview");
           } else {
             if (sample.hasAttribute("jamo-set")) window.PenKit.clear(sample);
             sample.setAttribute("font", pictureFonts.has(data.font) ? data.font : "pixel");
           }
+          pendingLine = payload;
           preview.hidden = false;
-          preview.querySelector("button").focus();
+          preview.querySelector("[data-confirm-line]").focus();
           return;
         }
-        data.text = line;
-        if (data.pen) data.pen = penWithText(data.pen, line);
       }
-      try {
-        const payload = edit ? data : { text: data.text };
-        if (!edit && page !== "font-file.html") payload.layout = data.layout;
-        if (data.pen) payload.pen = data.pen;
-        else if (pictureFonts.has(data.font)) payload.font = data.font;
-        Tools.send(page, payload);
-      } catch {
-        tell(tr("이 탭에서 글을 건네지 못했어요. 원문은 그대로예요. 복사하거나 파일로 받으세요.",
-          "Could not send in this tab. Your original is unchanged. Copy or download it instead."));
-        return;
-      }
-      if (onSend) onSend();
+      deliver(page, payload);
     }
 
     copyButton.addEventListener("click", () => {

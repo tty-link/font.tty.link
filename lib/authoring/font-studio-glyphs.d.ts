@@ -1,3 +1,4 @@
+/// <reference path="./dom-names.d.ts" />
 import type FontKku = require("../font-kku.js");
 
 declare namespace FontStudioGlyphs {
@@ -18,6 +19,7 @@ declare namespace FontStudioGlyphs {
   const VERSION: "2.0";
   const STAGES: Readonly<Record<"origin8" | "basic24" | "full40", string>>;
   function normalize(design: FontKku.Design): { ok: boolean; design: FontKku.Design; errors: Error[] };
+  /** 글꼴 소스에 문자 후보 자리를 만든다. 판은 2.0이 되고 혼합 디자인은 `draft-mixed` 그대로다. mode가 primitive·svg인 디자인은 거절한다. */
   function create(design: FontKku.Design, sourceId: string, options?: { family?: string }): FontKku.Design;
   function getMapping(design: FontKku.Design, sourceId: string, jamo: string, role?: Role): Mapping | null;
   function withMapping(design: FontKku.Design, sourceId: string, mapping: Mapping): FontKku.Design;

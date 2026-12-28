@@ -43,6 +43,9 @@ Accepted — 일부 대체: ADR-028, ADR-030 (2026-10-12) — 최종 설계 v1.2
 
 > → 대체(2026-10-15 [ADR-028](ADR-028-sebeol-cases-and-jikgyeol.md)): 기본 배치는 `sebul-cases-v1`(세벌식)이다(`spec/layout-profiles.json`의 `default`).
 > 이 표의 `sebul-fixed-v1`은 직결식 글꼴 `jikgyeol`과 이 프로파일을 적은 디자인이 쓴다.
+>
+> → 대체(2026-12-23, 결정 D63, 사용자 채택): `sebul-fixed-v1`은 revision 4이고 revision 1·2·3 디자인을 받는다. 까닭은
+> [ADR-028 §1](ADR-028-sebeol-cases-and-jikgyeol.md)에 적었다.
 
 `scripts/build_layout_profiles.js`가 정본을 검사하고, 런타임 표 `LAYOUT_PROFILES`(`font-kku.js` 생성 구간)와 프로파일별
 글자 칸 CSS(`font-kku.css` 생성 구간)를 만든다. 공개 사본은 얼린 `FontKku.layoutProfiles`다.
@@ -126,6 +129,9 @@ revision 2(2026-10-13)부터 도장은 sebul의 네모 문맥에서 재지 않�
     진단 `DESIGN_LAYOUT_REVISION_ACCEPTED`를 남긴다(`validateDesign().warnings`, `registerDesign().warnings`, 등록 때 콘솔 경고 한 번,
     `FontKku.fontInfo(host).layout.requested`). revision 1·2 좌표는 읽히지 않는 꼴이라(받침이 떨어지거나 꼭지가 묻힌다) 지키지 않았다 — 0.1.2까지 저장된 디자인이
     새 판에서 등록을 거부당하는 것보다 새 도장으로 그리는 것이 낫다. 작업실 묶음 사전 검사도 받는 revision은 경고, 나머지는 오류다.
+    - 2026-12-25 제안, 2026-12-26 채택(전체 검토 후속 21번) — 더 새 판이 저장한 revision(지금보다 큰 정수)도 같은 까닭으로 받아 지금 도장으로 그린다. 진단은
+      `DESIGN_LAYOUT_REVISION_NEWER`다. 거부하면 직접 그린 자모가 모두 빠지고 기본 획이 나왔다. 정수가 아니거나 1보다 작은 값은 전처럼 거부한다.
+      이미 공개한 판(0.1.7까지)은 바뀌지 않으므로 다음 판부터 효과가 있다
   - 세벌 고정이면 `match.vowelLayout`·`match.hasFinal`과 `display.variationScope: "occurrence"`도 거부한다.
   - 세벌 고정이면 합자 모음(ㅘ·ㅙ·ㅚ·ㅝ·ㅞ·ㅟ·ㅢ)을 통째로 그리라는 규칙(`method: "direct"`)도 거부한다. 합자 모음은 고정 조각
     둘이라 지킬 수 없기 때문이다(L13). 몰래 조각으로 바꾸지 않는다. 조각마다 원본을 고르는 조립식 규칙은 받는다.
@@ -239,6 +245,7 @@ revision 2(2026-10-13)부터 도장은 sebul의 네모 문맥에서 재지 않�
   [ADR-024](ADR-024-hangul-principle-rendering.md), [ADR-023](ADR-023-device-face-fit.md), [ADR-008](ADR-008-font-contract-v2.md)
 
 ## Change Log
+- 2026-12-23: `sebul-fixed-v1` revision 4 — 모든 ㅎ의 틈을 열었다(결정 D63, [ADR-028 §1](ADR-028-sebeol-cases-and-jikgyeol.md))
 - 2026-10-31: Status를 '일부 대체: ADR-028, ADR-030'으로 정리하고 기본 배치·도장 표면 문단에 '→ 대체' 표시(PLAN-DOCS-001 문서 정비)
 - 2026-10-17: ADR-030 1단계 — 노드 도장·`data-fy-layout-model`을 코어 CSS 모양 값으로 대신했다. 모양 값의 정본·짓기는 이 문서 그대로
 - 2026-10-14: ADR-028 — 기본 배치를 세벌식(짜임 고정)으로, 이 세벌 고정은 직결식(글꼴 `jikgyeol`, `--fy-font-layout`)으로 남김. 값·revision 그대로

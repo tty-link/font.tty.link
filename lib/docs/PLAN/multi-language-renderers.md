@@ -60,6 +60,7 @@ font-kku의 한글 자소 분해 + 그리기를 Python, Go, Rust, Ruby 같은 �
 
 - Go/Rust는 한글 NFC 합성만 한다. NFD 라틴 악센트 등 그 밖의 정준 합성은 적용하지 않는다 (NFC 입력이면 차이 없음)
 - Ruby는 Onigmo `\X`를 쓰므로 Unicode 15.1 미만 Ruby에서는 GB9c가 없어 Devanagari virama conjunct(`क्ष`)가 나뉜다
-- 글꼴 이름 대소문자 규칙은 언어마다 다르다(런타임 결정 대기 중): Python/Go/Ruby는 소문자화, Rust는 별칭만 대소문자 무시
+
+글꼴 이름은 이제 네 언어가 같은 규칙을 쓴다: 앞뒤 공백을 떼고 ASCII 대소문자를 가리지 않는다(`SEBUL`·` Gothic2 `). 출력은 소문자 정본 이름이다.
 
 빈 글꼴 이름→`sebul` 기본값은 한계가 아니라 JS 기준 구현(`normalizeFontName`)과 4개 구현 공통의 정상 계약이다. Python·Ruby는 이를 회귀 테스트로 고정하고 있다 (2026-07-10 정합성 검토 DS-02로 재분류).

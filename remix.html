@@ -10,7 +10,7 @@
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
     <script src="./landing-ai-sets.js"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./showcase-tools.css" />
+    <link rel="stylesheet" href="./showcase-tools.css?v=20261227-3" />
   </head>
 
   <body>
@@ -43,6 +43,16 @@
         </figure>
 
         <form class="sc-remix-controls" id="remix-options" data-remix-form>
+          <p class="k-note" data-remix-error role="alert" hidden></p>
+          <p class="k-note" data-local-input-note hidden>파일로 열면 원래 글에 글꼴만 바뀌어요. 입력한 글도 사본에 담으려면 웹에서 고쳐 쓰기를 열어 주세요.</p>
+          <div data-remix-carry hidden>
+            <div class="sc-seed">
+              <label><input type="checkbox" data-remix-keep autocomplete="off" aria-describedby="keep-note">
+                <span data-remix-fields></span>
+              </label>
+            </div>
+            <p class="k-note sc-about" id="keep-note">선택하면 글꼴을 바꿔도 입력이 남고, 복사·내려받은 HTML에 들어가요. 선택을 풀거나 작품을 바꾸거나 새로고침하면 원래 글로 돌아가요.</p>
+          </div>
           <fieldset class="sc-fieldset">
             <legend class="sc-label">새 글씨</legend>
             <!-- 그린 8칸(등록 코드를 함께 넣는다)과 폰꾸에 든 그림 세트(이름만 건다) — 둘 다 재료만 바꾼다 -->
@@ -70,11 +80,15 @@
             <label><input type="checkbox" name="seed" data-remix-seed /> 볼 때마다 다르게 (씨앗)</label>
             <button type="button" class="k-btn k-btn--small" data-remix-reroll disabled>다시 그리기</button>
           </div>
+          <p class="k-note" data-remix-warning role="status" hidden></p>
+          <p class="k-note" data-copy-fonts role="status" hidden></p>
+          <p class="k-note" id="copy-note"><span data-remix-copy-note></span> 사본을 열 때는 인터넷이 필요해요.</p>
           <div class="sc-remix-actions">
-            <button type="button" class="k-btn k-btn--small k-btn--primary" data-remix-copy disabled>고친 HTML 복사</button>
-            <button type="button" class="k-btn k-btn--small" data-remix-download disabled>내려받기</button>
+            <button type="button" class="k-btn k-btn--small k-btn--primary" aria-describedby="copy-note" data-remix-copy disabled>고친 HTML 복사</button>
+            <button type="button" class="k-btn k-btn--small" aria-describedby="copy-note" data-remix-download disabled>사본 받기</button>
             <a class="k-btn k-btn--small" href="./examples/cafe-menu.html" target="_blank" rel="noopener" data-remix-open>원본 열기</a>
           </div>
+          <p class="k-note">글자 모양을 더 다듬으려면 <a href="./font-studio.html#draw" target="_blank" rel="noopener" data-remix-studio>글꼴 작업실 열기 ↗</a></p>
         </form>
 
         <div class="k-code k-code--wrap sc-diff">
@@ -107,12 +121,15 @@
       </div>
     </footer>
 
-    <script src="./demo.js"></script>
-    <script src="./kk.js"></script>
+    <script src="./letter-input.js?v=20261228-1"></script>
+    <script src="./demo.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-1"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js"></script>
+    <script src="./font-names.js?v=20261228-1"></script>
     <script src="./showcase-remix.js"></script>
-    <script src="./showcase-catalog.js"></script>
-    <script src="./remix.js"></script>
+    <script src="./showcase-catalog.js?v=20261227-3"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
+    <script src="./showcase-inputs.js?v=20261228-2"></script>
+    <script src="./remix.js?v=20261228-5"></script>
   </body>
 </html>

@@ -101,3 +101,4 @@ Accepted
 - 2026-10-14: 0.1.3 공개 전 탐색(api-3·api-4)으로 두 가지를 고쳤다. 첫 한 줄 설치 태그가 `data-autoload="false"`로 끈 필요할 때 받기를 뒤 태그가 다시 켜지 않는다. 받을 곳이 없는 등록되지 않은 `jamo-set` 경고는 `load` 직후가 아니라 가리개를 걷는 시간(3초) 뒤에 본다 — 타이머·fetch 뒤 `registerJamo`로 곧 등록할 세트에 틀린 경고를 냈다(우리 사이트 `sprite-demo`에서도).
 - 2026-10-18: 사용자 지시에 따라 gzip 강제 한도를 제거하고 측정 보고만 유지. 목표 크기는 추후 최적화 작업에서 정한다.
 - 2026-10-31: Change Log를 날짜 차례로 정렬(PLAN-DOCS-001 문서 정비)
+- 2026-12-25: 바탕 `font-kku.css`와 `font-kku-motion.css`도 압축되게 했다. clean-css 5.3.3이 읽지 못하는 `@property`·`@starting-style`과 경고 없이 지우는 `@layer` 순서 문을 `clean-css ignore` 주석으로 감쌌다. 규칙은 그대로다. 흉내 낸 압축본은 바탕 CSS gzip 42.4 → 21.6 KB, 움직임 8.2 → 2.8 KB이고 DOM과 화소가 원본과 같다. 감싸지 않은 규칙은 `scripts/check_css_contract.js`가 알리고, `check_cdn_min.py --simulate`는 압축되지 않은 CSS가 있으면 실패한다. jsDelivr가 실제로 압축해 보내는지는 다음 공개 뒤에 확인한다.

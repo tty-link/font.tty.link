@@ -59,7 +59,8 @@
   draw();
 
   const groups = Array.from(document.querySelectorAll("[data-filter]"));
-  const cards = Array.from(document.querySelectorAll(".dir-item"));
+  const sections = document.querySelectorAll("[data-category]");
+  const cards = document.querySelectorAll(".dir-item, .dir-shortcut");
   const keyboard = document.querySelector(".dir-keyboard");
   const note = document.querySelector("#dir-status");
   const full = document.querySelector("[data-ime-full]");
@@ -69,19 +70,25 @@
     const choice = location.hash.slice(1);
     const group = groups.some(item => item.dataset.filter === choice) ? choice : "all";
     for (const button of groups) button.setAttribute("aria-pressed", group === button.dataset.filter ? "true" : "false");
-    for (const card of cards) card.hidden = group !== "all" && !card.dataset.category.split(" ").includes(group);
+    for (const section of sections) {
+      section.hidden = group !== "all" && !section.dataset.category.split(" ").includes(group);
+    }
     if (choice === "ime-title") {
       keyboard.open = true;
       requestAnimationFrame(() => document.getElementById("ime-title").scrollIntoView({block:"start"}));
     }
   }
+  // 같은 앵커에서 다시 눌러도 닫아 둔 맛보기가 열려야 한다.
+  document.querySelector('a[href="#ime-title"]').addEventListener("click", event => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) keyboard.open = true;
+  });
   for (const button of groups) {
     button.onclick = () => {
       const next = button.dataset.filter;
       if (button.getAttribute("aria-pressed") === "true") return;
       history.pushState(null, "", location.pathname + location.search + (next === "all" ? "" : "#" + next));
       filter();
-      const size = cards.filter(card => !card.hidden).length;
+      const size = document.querySelectorAll(".dir-group:not([hidden]) .dir-item").length;
       note.textContent = english ? size + " tools" : size + "개 도구";
       note.classList.remove("dir-pop");
     };
@@ -95,7 +102,7 @@
   for (const card of cards) {
     const link = card.querySelector("[data-app]");
     const share = card.querySelector(".dir-share");
-    if (english && ["type", "memo", "sign"].includes(link.dataset.app)) link.search = "?hangul-font=none";
+    if (english && ["type", "memo", "sign", "title"].includes(link.dataset.app)) link.search = "?hangul-font=none";
     share.title = share.getAttribute("aria-label");
     share.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5.65 5.65 0 018 8l-2 2M14 18l-2 2a5.65 5.65 0 01-8-8l2-2"/></svg>';
     share.onclick = async () => {
@@ -124,14 +131,7 @@
     link.addEventListener("click", event => {
       if (!text.trim() || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const max = KkuTools.textLimits[page];
-      if (text.length > max) {
-        notify(english ? "Shorten your text to " + max + " Korean characters first." :
-          "한글 " + max.toLocaleString("ko-KR") + "자까지 보낼 수 있어요. 문장을 줄여 주세요.");
-        return;
-      }
-      try { KkuTools.send(page, {text, layout}); }
-      catch (_) { notify(english ? "Copy the text first. Storage is unavailable." : "보관 공간이 없어요. 한글을 먼저 복사해 주세요."); }
+      KkuTools.sendText(page, {text, layout}, notify, english);
     });
   }
   addEventListener("hashchange", filter);

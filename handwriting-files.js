@@ -149,6 +149,11 @@
         if (report.partial.length || report.missing.length) {
           notes.push("일부 획이 빠진 글자 " + report.partial.length + "개, 누락된 글자 " + report.missing.length + "개가 있어요.");
         }
+        const excess = report.verticalOverflow;
+        if (excess) {
+          notes.push("세로 범위를 넘는 글자 " + excess.count + "개 (" + excess.examples.join(" ") +
+            "). 획이 잘리면 칸 안으로 옮겨 그리거나 문서에서 줄 간격을 늘려 주세요.");
+        }
         if (!file.woff) notes.push("이 브라우저에서는 WOFF를 만들 수 없어요.");
         status.textContent = notes.join(" ");
         el("downloads").hidden = false;

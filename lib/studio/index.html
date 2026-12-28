@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="./font-studio-bundle.css" />
     <link rel="stylesheet" href="./font-studio-history.css" />
     <link rel="stylesheet" href="./font-studio-header.css" />
+    <link rel="stylesheet" href="./font-studio-font-compare.css" />
     <link rel="stylesheet" href="./font-studio-modes.css" />
     <link rel="stylesheet" href="./font-studio-pages.css" />
     <link rel="stylesheet" href="./font-studio-composition.css" />
@@ -29,7 +30,7 @@
       <main class="studio" data-studio data-page="design">
         <header class="studio-head">
           <div class="studio-head-top">
-            <span class="studio-kicker"><span class="studio-mark" aria-hidden="true">꾸</span>글꼴 작업실</span>
+            <h1 class="studio-kicker"><span class="studio-mark" aria-hidden="true">꾸</span>글꼴 작업실</h1>
             <!-- 작업실 페이지(2026-10-17 사용자 결정 — 페이지 나누기). 주소 ?page=design|edit|sheet|review, 한 문서 안에서 바뀌어
                  고친 것·되돌리기 기록·mount 연결이 이어진다. 각 칸은 data-studio-pages로 보이는 페이지를 밝힌다 -->
             <nav class="studio-pages" data-studio-pages-nav aria-label="작업실 페이지">
@@ -87,6 +88,16 @@
                     rel="noopener" aria-label="자모 조합실 27종, 새 탭에서 열기">자모 조합실 27종 ↗</a>
                   <a class="studio-mix-link" data-studio-reading href="./reading.html" target="_blank"
                     rel="noopener" aria-label="작은 글씨 검수실, 새 탭에서 열기">작은 글씨 검수실 ↗</a>
+                  <div class="studio-font-compare-tools">
+                    <label class="studio-font-phrase">비교 문구
+                      <select data-studio-font-phrase aria-controls="studio-font-list">
+                        <option value="">자동</option>
+                        <option>꽃길 산책</option>
+                        <option>엄마 마음</option>
+                      </select>
+                    </label>
+                    <button type="button" data-studio-font-compare aria-haspopup="dialog">두 글꼴 비교</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -153,6 +164,13 @@
             <button type="button" data-studio-unsaved-choice="discard">버리고 열기</button>
             <button type="button" data-studio-unsaved-choice="cancel">취소</button>
           </div>
+          <!-- 주소의 ?src=가 다른 사이트의 글꼴일 때(ADR-009) -->
+          <div class="studio-ask" data-studio-outside role="alert" hidden>
+            <p data-studio-outside-text></p>
+            <p><code data-studio-outside-address></code></p>
+            <button type="button" data-studio-outside-choice="read">이 글꼴 읽기</button>
+            <button type="button" data-studio-outside-choice="skip">읽지 않고 기본 글꼴로 시작</button>
+          </div>
           <!-- CSS만 내보내면 빠지는 것(2026-10-18 검토 D6) -->
           <div class="studio-ask" data-studio-export-notice role="alert" hidden>
             <p data-studio-export-notice-text></p>
@@ -165,15 +183,27 @@
               <textarea readonly spellcheck="false" rows="4" data-studio-copy-fallback-text></textarea></label>
             <button type="button" data-studio-copy-fallback-close>닫기</button>
           </div>
-          <div class="studio-draft" data-studio-draft hidden>
-            <span>저장되지 않은 초안이 있습니다.</span>
-            <span data-studio-draft-list></span>
-            <button type="button" data-studio-discard-draft>초안 버리기</button>
+          <!-- 앞선 판에서 저장한 파일을 열었고 그 뒤 그리는 모양이 바뀌었을 때 -->
+          <div class="studio-draft" data-studio-saved-with role="status" hidden>
+            <span data-studio-saved-with-text></span>
+            <button type="button" data-studio-saved-with-close>닫기</button>
           </div>
-          <section class="studio-device" data-device-recover data-studio-pages="design edit" hidden aria-label="이전 작업실용 사본의 디자인 복구">
-            <strong>이전 작업실용 사본</strong>
+          <div class="studio-ask" data-studio-design-note hidden>
+            <p role="status" data-studio-design-note-text></p>
+          </div>
+          <div class="studio-ask" data-studio-text-note hidden>
+            <p id="studio-text-note" role="status" data-studio-text-note-text></p>
+            <button type="button" data-studio-text-append hidden>원래 뒷부분 잇기</button>
+            <button type="button" data-studio-text-reset hidden>받은 문장으로 돌아가기</button>
+          </div>
+          <div class="studio-draft" data-studio-draft hidden>
+            <span data-studio-draft-lead>저장되지 않은 초안이 있습니다.</span>
+            <span data-studio-draft-list></span>
+          </div>
+          <section class="studio-device" data-device-recover data-studio-pages="design edit" hidden aria-label="기기 글꼴 디자인 복구">
+            <strong>파일에 원래 기기 글꼴 디자인이 남아 있습니다</strong>
             <p data-device-backup-title></p>
-            <p>사본을 만들 때의 바탕 서체와 자모 배치, 디자인 규칙으로 돌아갑니다. 여기서 고친 CSS와 문장, 보정판 선택은 그대로예요. 한 번에 되돌릴 수 있어요.</p>
+            <p>저장해 둔 바탕 서체와 자모 배치, 디자인 규칙으로 돌아갑니다. 여기서 고친 CSS와 문장, 보정판 선택은 그대로예요. 한 번에 되돌릴 수 있어요.</p>
             <div class="studio-device-row">
               <button type="button" data-device-restore>원래 디자인으로 복구</button>
               <button type="button" data-device-keep>이번엔 지금 디자인 유지</button>
@@ -187,6 +217,8 @@
             <form method="dialog" data-studio-save-form>
               <h2 id="studio-save-title">처음 저장 — 어떻게 저장할까요?</h2>
               <p class="studio-save-why" data-studio-save-why></p>
+              <p data-save-design-note hidden></p>
+              <p data-save-text-note hidden></p>
               <label class="studio-save-choice" data-studio-save-option="new">
                 <input type="radio" name="studio-save-as" value="new" checked />
                 <span><strong>새 글꼴로</strong> — 바탕은 판을 고정해 옮기고, 고친 것은 손 보정이 됩니다.</span>
@@ -197,7 +229,7 @@
               </label>
               <label class="studio-save-choice" data-studio-save-option="same">
                 <input type="radio" name="studio-save-as" value="same" />
-                <span><strong>이 글꼴 그대로</strong> — <span data-studio-save-font></span>을(를) 같은 이름으로 저장합니다(저장소 작업실에서만).</span>
+                <span><strong>이 글꼴 그대로</strong> — <span data-studio-save-font></span> 같은 이름으로 저장합니다(저장소 작업실에서만).</span>
               </label>
               <p class="studio-save-error" data-studio-save-error role="alert" hidden></p>
               <div class="studio-save-actions">
@@ -212,9 +244,10 @@
              비교 기준(저장한 모습과 견주기)과 저장 환경 -->
         <section class="studio-reproducibility" data-studio-pages="review" data-studio-precise aria-label="저장한 환경">
           <p data-studio-environment-status role="status">그리기에 쓰는 파일을 확인하고 있습니다.</p>
-          <button type="button" data-studio-environment-adopt disabled>지금 환경으로 갱신</button>
+          <button type="button" data-studio-environment-adopt disabled>지금 환경 기록</button>
           <details><summary>환경 확인 내역</summary><ul data-studio-environment-details></ul></details>
         </section>
+        <p class="studio-review-wait" data-studio-pages="review" data-review-wait role="status" hidden></p>
         <section class="studio-review" data-studio-pages="review" aria-labelledby="studio-review-title">
           <h2 id="studio-review-title">글꼴 검수</h2>
           <p>16 · 24 · 48px 문장과 120px 머리글에서 읽힘, 획과 자소의 간격, 받침과 줄 간격을 살펴보세요. 글꼴이 바뀌면 그 항목 글자의 모양이 바뀐 항목만 '다시 검수'로 표시합니다. 기기·브라우저가 달라도 판정은 그대로입니다.</p>
@@ -271,13 +304,14 @@
           <!-- 첫 화면(S6): 머리 막대 바로 아래가 미리보기다 — 문장 칸·페이지 안내·파생 글꼴 줄은 미리보기 아래(PLAN-STUDIO-002 Success
                Criteria '미리보기 위끝 1440 ≤ 200px · 390 ≤ 300px'). 전에는 머리 아래 안내 두 줄과 문장 칸이 위에 있어 322 · 439px이었다 -->
           <div class="studio-stage">
-            <div class="studio-preview" data-studio-preview tabindex="0" aria-label="미리보기. 자소를 클릭해 고르고 방향키로 옮긴다">
+            <p class="studio-visually-hidden" data-studio-picked role="status"></p>
+            <div class="studio-preview" data-studio-preview tabindex="0" role="group" aria-label="미리보기. 자소를 클릭해 고르고 방향키로 옮긴다">
               <font-kku data-studio-host size="84px" wrap-unit="glyph"></font-kku>
             </div>
             <div class="studio-specimen-tools">
               <label class="studio-text">
                 <span>미리보기 문장</span>
-                <input type="text" value="가 각 고 글 의 왕 읽 흙 괆 한글 조형" data-studio-text list="studio-sentences" autocomplete="off" placeholder="내 문장을 적거나 예문을 골라 보세요" />
+                <input type="text" value="가 각 고 글 의 왕 읽 흙 괆 한글 조형" data-studio-text list="studio-sentences" autocomplete="off" placeholder="내 문장을 적거나 예문을 골라 보세요" aria-describedby="studio-text-note" />
               </label>
               <datalist id="studio-sentences">
                 <option value="가 각 고 글 의 왕 읽 흙 괆 한글 조형"></option>
@@ -289,7 +323,7 @@
               </datalist>
               <label class="studio-zoom">
                 <span>보기 크기 <output data-studio-zoom-value>84px</output></span>
-                <input type="range" min="24" max="144" step="4" value="84" aria-label="미리보기 글자 크기" data-studio-zoom />
+                <input type="range" min="16" max="144" step="4" value="84" aria-label="미리보기 글자 크기" data-studio-zoom />
               </label>
             </div>
             <section class="studio-device" data-device-controls data-studio-pages="design edit" aria-label="기기 한글 글꼴" hidden>
@@ -811,9 +845,6 @@
                       <option value="">그대로</option><option value="auto">자동</option><option value="direct">원본 그대로</option><option value="compose">조합</option>
                     </select></label>
                     <label><span>조립식</span><select data-design-rule-recipe></select></label>
-                    <label><span>늘림</span><select data-design-rule-fit>
-                      <option value="">그대로</option><option value="preserve-aspect">비율 지킴</option><option value="allow-anisotropic">가로·세로 따로 늘림</option>
-                    </select></label>
                   </div>
                   <p class="studio-design-rule-note" data-design-rule-condition-note hidden></p>
                   <div class="studio-design-buttons">
@@ -870,10 +901,11 @@
           <div class="studio-material-body">
             <div class="studio-material-sheet">
               <ol class="studio-material-rows" data-material-rows></ol>
-              <canvas data-material-sheet aria-label="자소판 전체. 칸을 클릭해 선택"></canvas>
+              <canvas data-material-sheet tabindex="0" role="application" aria-label="자소판 전체. 칸을 누르거나 방향키로 고릅니다" aria-describedby="material-cell-label"></canvas>
+              <p class="studio-material-source" data-material-source hidden></p>
             </div>
             <div class="studio-material-editor">
-              <p data-material-cell-label></p>
+              <p id="material-cell-label" data-material-cell-label role="status"></p>
               <div class="studio-cell-stack">
                 <canvas data-material-guide aria-hidden="true"></canvas>
                 <canvas data-material-cell aria-label="선택한 칸 편집"></canvas>
@@ -1127,15 +1159,19 @@
             <button type="button" data-use-html>HTML 받기</button>
             <button type="button" data-use-copy>웹 코드 복사</button>
           </div>
+          <p data-use-unreleased hidden></p>
           <textarea data-use-code spellcheck="false" aria-label="웹페이지 코드" readonly hidden></textarea>
         </section>
         <section aria-labelledby="use-project-title">
           <h3 id="use-project-title">나중에 고치기</h3>
           <p>위 이름으로 .font-kku.json 사본을 받습니다. 원본은 그대로입니다. ‘편집 원본 열기’ 또는 ‘글꼴 → 파일 열기’로 이어서 고칩니다.</p>
+          <p data-save-design-note hidden></p>
+          <p data-save-text-note hidden></p>
+          <p data-use-legacy-warning hidden>이전 작업실에서 일반 원본을 다시 저장하면 디자인이 바뀔 수 있습니다. 아래에서 이전 작업실용 사본을 따로 받으세요.</p>
           <button type="button" data-use-project>편집 원본 받기</button>
           <details data-use-legacy-help hidden>
             <summary>이전 작업실에서도 고치려면</summary>
-            <p>공개판 0.1.5에서 열 수 있는 사본을 만듭니다. 배치 판이 다르면 글자 모양이 달라질 수 있어요. 이전 작업실에서는 서체 보정이 보이지 않아요. 편집 기록과 검수 결과는 원본에만 남습니다.</p>
+            <p>공개판 0.1.5와 0.1.7에서 열 수 있는 사본을 만듭니다. 배치 판이 다르면 글자 모양이 달라질 수 있어요. 이전 작업실에서는 서체 보정이 보이지 않을 수 있어요. 편집 기록과 검수 결과는 원본에만 남습니다.</p>
             <p>원본은 따로 보관하세요. 여기서 사본을 다시 열면 고친 CSS를 유지한 채 원래 디자인을 복구할 수 있습니다.</p>
             <button type="button" data-use-legacy>이전 작업실용 사본 받기</button>
           </details>
@@ -1154,6 +1190,73 @@
         </details>
       </footer>
     </dialog>
+    <dialog class="font-compare" data-compare-dialog aria-labelledby="font-compare-title" aria-describedby="font-compare-note">
+      <header>
+        <h2 id="font-compare-title">두 글꼴 비교</h2>
+        <button type="button" autofocus data-compare-close>닫기</button>
+      </header>
+      <p id="font-compare-note">기본 제공 글꼴을 비교합니다. 작품은 그대로예요.</p>
+      <div class="font-compare-row">
+        <label class="font-compare-words">비교 문구
+          <input type="text" autocomplete="off" spellcheck="false" data-compare-text aria-describedby="font-compare-limit" />
+        </label>
+        <label>다른 문구
+          <select data-compare-phrase>
+            <option value="">직접 입력</option>
+            <option value="original">작업실 원문</option>
+            <option value="sample">목록 견본</option>
+            <option value="파도 모임">파도 모임 · ㅍ ㅁ ㅇ</option>
+            <option value="우유 마을">우유 마을 · 고리</option>
+            <option value="바다 축제">바다 축제 · ㅇ 없이</option>
+            <option value="고 오 곡 옥 곽 왁">고 오 곡 옥 곽 왁 · 받침</option>
+            <option>늦봄 활짝 핀 꽃</option>
+            <option>입장 A-08 12:30</option>
+            <option>봄밤달빛책방</option>
+          </select>
+        </label>
+      </div>
+      <p id="font-compare-limit" data-compare-limit role="status"></p>
+      <div class="font-compare-picks" data-compare-picks>
+        <label>A<select data-compare-font="a" aria-label="A 글꼴" aria-describedby="compare-a-use"></select><small id="compare-a-use" data-compare-use></small></label>
+        <label>B<select data-compare-font="b" aria-label="B 글꼴" aria-describedby="compare-b-use"></select><small id="compare-b-use" data-compare-use></small></label>
+      </div>
+      <div class="font-compare-row">
+        <label>크기(px)
+          <input type="number" data-compare-size min="8" max="192" step="any" inputmode="decimal" />
+        </label>
+        <button type="button" data-compare-current>목록 크기</button>
+        <button type="button" data-compare-recommend>권장 크기</button>
+      </div>
+      <div class="font-compare-row">
+        <button type="button" data-compare-swap>A↔B 바꾸기</button>
+        <label><input type="checkbox" data-compare-mono />한 색으로</label>
+        <label><input type="checkbox" data-compare-blind />이름 가리고 섞기</label>
+      </div>
+      <div class="font-compare-row">
+        <label>쓰기
+          <select data-compare-writing>
+            <option value="horizontal-tb">가로</option>
+            <option value="vertical-rl">세로 · 오른쪽부터</option>
+            <option value="vertical-lr">세로 · 왼쪽부터</option>
+          </select>
+        </label>
+        <button type="button" data-compare-sign>세로 간판 예시</button>
+      </div>
+      <div class="font-compare-row" data-compare-vertical hidden>
+        <label>A 자간<select data-compare-gap="a"></select></label>
+        <label>B 자간<select data-compare-gap="b"></select></label>
+        <label><input type="checkbox" data-compare-upright />숫자·영문 세우기</label>
+      </div>
+      <p data-compare-status role="status"></p>
+      <div class="font-compare-viewport" data-compare-stage role="region" tabindex="0" aria-label="두 견본 함께 스크롤">
+        <div class="font-compare-lanes">
+          <div class="font-compare-lane"><b data-compare-label>A</b><div data-compare-lane="a"></div></div>
+          <div class="font-compare-lane"><b data-compare-label>B</b><div data-compare-lane="b"></div></div>
+        </div>
+      </div>
+      <button type="button" data-compare-retry hidden>견본 다시 받기</button>
+    </dialog>
+
     <script src="../font-kku.js"></script>
     <script src="../authoring/font-studio-util.js"></script>
     <script src="../authoring/font-studio-model.js"></script>
@@ -1197,6 +1300,7 @@
     <script type="text/x-font-studio-lazy" data-studio-lazy="material" data-studio-lazy-pages="sheet" src="./font-studio-material.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="review" data-studio-lazy-pages="review" data-studio-lazy-needs="material" src="./font-studio-review.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="recipes" src="./font-studio-recipes.js"></script>
+    <script type="text/x-font-studio-lazy" data-studio-lazy="fontCompare" src="./font-studio-font-compare.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="splitCompare" src="./font-studio-split-compare.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="provenance" data-studio-global="FontKkuRuleResolution" src="../authoring/font-kku-rule-resolution.js"></script>
     <script type="text/x-font-studio-lazy" data-studio-lazy="provenance" data-studio-global="FontStudioProvenanceModel" src="../authoring/font-studio-provenance-model.js"></script>

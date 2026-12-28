@@ -50,6 +50,8 @@ Accepted
 - Review: docs/REVIEW/2026-07-09-deep-review.md(개발 기록) (R-01, R-04, R-13, R-42)
 
 ## Change Log
+- 2026-12-25 제안, 2026-12-26 채택(전체 검토 후속 1번) — 원문도 속성으로 줄 수 있다 — `<font-kku text="…">`. 같은 규칙을 따른다: 그 호출의 `text` 옵션 > 속성 > 자식의 글. 자식의 글 노드를 쥐고 고치는 프레임워크에서 화면이 옛 글에 머물거나 앱이 멈추던 것(lifecycle-1)을 푼다. 자식이 없으면 부딪칠 노드가 없다. 꾸밈 클래스에는 두지 않는다 — `data-text`는 `content: attr(data-text)`로 글자를 겹치는 쪽들이 이미 쓴다
+- 2026-12-25: 페이지가 바탕 요소의 `style`을 통째로 바꿔 `--fy-size`·`--fy-space-width`·`--fy-word-gap`·`--fy-seed`가 사라지면 사라진 것만 다시 적는다. 속성이 지속 옵션의 출처인데 `size`를 둔 채 24px로 돌아가던 결함이다. 다시 그리거나 알림을 내지 않고, 페이지가 직접 적은 값은 전처럼 다음에 글이나 옵션이 바뀔 때까지만 이긴다
 - 2026-10-23: 그림 자소 칠(`--fy-sprite-paint`)만 바뀐 재해석(움직임 줄이기 설정 바꿈 — 움직임 확장의 cycle·shine 마스크 칠, 꾸밈 `kku-look-*` 클래스, 페이지 값)은 다시 그리지 않는다 — 칠은 관리 DOM을 바꾸지 않아 `data-fy-sprite-paint`와 칸만 그 자리에서 고치고 `restyle`을 낸다. 그래서 직전 호출의 JS 옵션이 그대로다. 'font CSS 재해석도 attribute를 재독한다'는 구조가 바뀐 재해석에만 적용된다(속성 animate를 지우거나 더해 칠만 바뀌는 속성 갱신도 비구조로 노드를 유지한다). 사용자 결정 2026-10-23 '기본값으로 진행'(다섯째 라운드 병합 목록 5)
 - 2026-09-27: 자동 재렌더 경로를 통일 — font CSS 재해석(restyle)도 attribute를 재독하고 직전 호출의 JS 옵션을 승계하지 않는다(attribute 원문이 그대로인 seed만 해석값 유지). 분리 상태에서 한 렌더를 연결 시 마치는 재렌더는 같은 호출의 완료라 그 호출의 JS 옵션을 쓴다. JS 옵션의 `undefined`·`null`·빈 문자열은 attribute로 폴백(`seed: null`도 동일). opt-in 옵션 `jamo-seeds`/`data-jamo-seeds`/`jamoSeeds`(출력 `data-fy-jamo-seeds`, 켰을 때만) 추가 — 같은 우선순위 규칙을 따른다
 - 2026-07-10: decorator 입력과 canonical `data-fy-*` 출력 namespace를 분리하고 custom element legacy mirror 범위를 명시 (TRK-031)

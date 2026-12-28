@@ -53,6 +53,20 @@
     return { v: 1, name, text, cells, reuse: [...new Set(reuse)], stroke };
   }
 
+  // 여덟 칸 견본과 소개에서 직접 고친 칸을 같은 방식으로 손글씨 편집 원본에 담는다.
+  function fromDrawing(drawing, name, text) {
+    const cells = {};
+    for (const [key, cell] of Object.entries(drawing.cells)) {
+      const shapes = cell.shapes.map(shape => {
+        if (typeof shape === "string") return shape;
+        if (shape.fill) throw invalid();
+        return shape.ellipse ? FontStudioDrawModel.ellipseData(...shape.ellipse) : shape.d;
+      });
+      cells[key] = { box:cell.box, shapes };
+    }
+    return normalize({ v:1, name, text, cells, stroke:Number.parseFloat(drawing.width) * 100 });
+  }
+
   function jamos(pen) {
     const cells = {};
     for (const [key, item] of Object.entries(pen.cells)) {
@@ -245,5 +259,5 @@
     }
   }
 
-  global.PenKit = Object.freeze({ normalize, register, apply, clear, studio, exportFont });
+  global.PenKit = Object.freeze({ normalize, fromDrawing, register, apply, clear, studio, exportFont });
 })(window);

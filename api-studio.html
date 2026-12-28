@@ -3,12 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>font-kku 데모 — 놀이터</title>
+    <title>API 놀이터 — 폰꾸 font-kku</title>
+    <link rel="canonical" href="https://font.tty.link/api-studio.html" />
+    <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 설명서" />
     <link rel="stylesheet" href="lib/font-kku.css" />
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <link rel="stylesheet" href="lib/profiles/gothic.css" />
     <link rel="stylesheet" href="lib/profiles/jikgyeol.css" />
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261227-1" />
   </head>
   <body>
     <div class="demo-shell">
@@ -20,7 +22,7 @@
             <span>font-kku</span>
           </span>
         </a>
-        <nav class="demo-nav" aria-label="데모 페이지" data-demo-nav></nav>
+        <nav class="demo-nav" aria-label="사이트" data-demo-nav><a href="lib/skill/SKILL.md" data-demo-nav-ai>AI 설명서</a></nav>
       </header>
 
       <section class="demo-hero">
@@ -44,7 +46,7 @@
           <p class="demo-meta">
             같은 평문 모드 규칙을 브라우저 밖에서도 바로 쓸 수 있게 <code>bin/font-kku-text.js</code>를 제공한다.
           </p>
-<pre class="demo-code">node ./bin/font-kku-text.js "안녕하세요 반갑습니다"
+<pre class="demo-code" data-demo-scroll tabindex="0" role="region" aria-label="터미널 명령">node ./bin/font-kku-text.js "안녕하세요 반갑습니다"
 printf "안녕하세요 반갑습니다\n" | node ./bin/font-kku-text.js</pre>
         </article>
 
@@ -151,7 +153,7 @@ printf "안녕하세요 반갑습니다\n" | node ./bin/font-kku-text.js</pre>
           <h2>평문 출력</h2>
           <div class="demo-code-panel">
             <div class="demo-code-meta">같은 입력, 2줄 평문 출력</div>
-            <pre class="demo-code-block demo-code-block-scroll" data-api-text-output></pre>
+            <pre class="demo-code-block demo-code-block-scroll" data-api-text-output data-demo-scroll tabindex="0" role="region" aria-label="평문 출력"></pre>
           </div>
           <p class="demo-caption"><code>renderText()</code> 결과. 입력 한 줄당 위/아래 2줄이 생성되며, 글꼴과 크기는 무시되고 구조만 출력된다.</p>
         </article>
@@ -207,16 +209,17 @@ printf "안녕하세요 반갑습니다\n" | node ./bin/font-kku-text.js</pre>
           <h2>TextModel JSON</h2>
           <div class="demo-code-panel">
             <div class="demo-code-meta">공유 분절 트리</div>
-            <pre class="demo-code-block demo-code-block-scroll" data-api-model></pre>
+            <pre class="demo-code-block demo-code-block-scroll" data-api-model data-demo-scroll tabindex="0" role="region" aria-label="분절 트리"></pre>
           </div>
         </article>
       </section>
     </div>
 
     <script src="lib/font-kku.js"></script>
-    <script src="./demo.js"></script>
+    <script src="./demo.js?v=20261228-1"></script>
+    <script src="./demo-scroll.js"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js"></script>
+    <script src="./font-names.js?v=20261228-1"></script>
     <script>
       window.FontKkuDemo.renderNav("api-studio");
       window.FontKkuDemo.setupTextModeStudio();

@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="./worlds/catalog.css" />
     <link rel="stylesheet" href="./worlds/host.css?v=20261220-1" />
     <link rel="stylesheet" href="./worlds/film.css?v=20261220-1" />
-    <link rel="stylesheet" href="./worlds/product.css?v=20261220-1" />
+    <link rel="stylesheet" href="./worlds/product.css?v=20261227-2" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
 
@@ -139,7 +139,7 @@
               <div class="pk-rule-play">
                 <div class="pk-rule-stage pk-art">
                   <div class="pk-roles"><span>ㅁ　첫소리</span><span>ㅁ　받침</span></div>
-                  <div class="pk-heart" data-target="all"></div>
+                  <div class="pk-heart" data-target="all" id="rule-preview"></div>
                   <div class="pk-modes" role="group" aria-label="바꿀 부분">
                     <button type="button" data-role="all" aria-pressed="true">모든 ㅁ</button>
                     <button type="button" data-role="tail" aria-pressed="false">받침 ㅁ</button>
@@ -159,7 +159,14 @@
                     <a class="pk-link" data-move-to-title href="./title.html">움직이는 제목 만들기 →</a>
                   </div>
                 </div>
-                <p class="pk-reason" role="status"></p>
+                <p class="pk-reason" role="status" id="rule-reason"></p>
+                <textarea data-rule-original hidden readonly rows="2" autocomplete="off" spellcheck="false"
+                  aria-label="직접 복사할 원문" aria-describedby="rule-reason"></textarea>
+                <div class="pk-words" data-rule-pages hidden>
+                  <button type="button" data-rule-expand aria-controls="rule-preview" aria-expanded="false">전체 문장 보기</button>
+                  <button type="button" data-rule-prev aria-controls="rule-preview" hidden>이전 부분</button>
+                  <button type="button" data-rule-next aria-controls="rule-preview" hidden>다음 부분</button>
+                </div>
               </div>
 
               <div class="pk-code-box" id="live-code" tabindex="-1">
@@ -176,7 +183,7 @@
                       <a class="pk-code-link" href="./docs.html">개발 문서 →</a>
                       <a class="pk-code-link" href="https://www.npmjs.com/package/@tty.link/font-kku" rel="noopener">npm ↗</a>
                     </div>
-                    <p class="pk-code-note">기본 세벌식(sebul) 기준 예제예요. 위에서 만든 그림 자모 전체 코드는 아래 ‘글꼴 코드 복사’로 가져갈 수 있어요.</p>
+                    <p class="pk-code-note">기본 세벌식으로 문장 전체에 규칙을 적용해요. 위에서 만든 그림 자모 코드는 ‘글꼴 코드 복사’로 가져갈 수 있어요.</p>
                   </div>
                 </details>
               </div>
@@ -270,7 +277,7 @@
                   <span>다음 호 제목으로 바꿔 보기</span>
                   <input type="text" value="봉선화 밭" maxlength="80" aria-label="다음 호 제목" autocomplete="off" />
                 </label>
-                <a class="pk-btn" href="./device-font.html">기존 글꼴로 만들기 →</a>
+                <a class="pk-btn" href="./device-font.html">내 기기 글꼴로 만들기 →</a>
                 <p class="pk-journal-note" role="status"></p>
               </div>
               <div class="pk-art pk-journal-pair" data-issues>
@@ -285,9 +292,9 @@
               </div>
             </div>
             <div class="pk-paths">
-              <a href="./mix.html"><strong>여러 글꼴에서 골라요.</strong><span>글꼴마다 마음에 드는 자모와 글자를 규칙대로 섞거나 무작위로 뽑아요.</span><b>글꼴 섞기 ↗</b></a>
+              <a href="./mix.html"><strong>그림을 골라 섞어요.</strong><span>그림 글꼴에서 자모나 음절을 골라 섞거나 무작위로 뽑아요.</span><b>그림 글꼴 섞기 ↗</b></a>
               <a href="./font-studio.html#draw"><strong>그림을 글꼴로 바꿔요.</strong><span>직접 그린 SVG나 자소판 이미지를 쓰고 조립과 배치까지 다듬어요.</span><b>글꼴 작업실 ↗</b></a>
-              <a href="./ai-font.html"><strong>AI와 첫 모양을 잡아요.</strong><span>원하는 느낌으로 요청문을 만들고 AI가 그린 자모를 한 칸씩 고쳐요.</span><b>AI와 글꼴 만들기 ↗</b></a>
+              <a href="./ai-font.html"><strong>AI와 첫 모양을 잡아요.</strong><span>원하는 느낌으로 요청문을 만들고 AI가 그린 자모를 한 칸씩 고쳐요.</span><b>AI로 밑그림 가져오기 ↗</b></a>
             </div>
           </section>
 
@@ -346,9 +353,10 @@
       </div>
     </footer>
 
-    <script src="./demo.js"></script>
-    <script src="./tool-kit.js"></script>
-    <script src="./kk.js"></script>
+    <script src="./letter-input.js?v=20261228-1"></script>
+    <script src="./demo.js?v=20261228-1"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-1"></script>
     <script>
       (function () {
         "use strict";
@@ -366,8 +374,8 @@
     <script src="./worlds/stage.js?v=20261220-1"></script>
     <script src="./device-letters.js"></script>
     <script src="./worlds/film.js?v=20261220-1"></script>
-    <script src="./font-files.js?v=20261220-1"></script>
-    <script src="./worlds/product.js?v=20261220-1"></script>
-    <script src="./worlds/host.js?v=20261220-1"></script>
+    <script src="./font-files.js?v=20261227-1"></script>
+    <script src="./worlds/product.js?v=20261228-1"></script>
+    <script src="./worlds/host.js?v=20261227-3"></script>
   </body>
 </html>

@@ -623,7 +623,7 @@
   font: 12px/1.2 var(--studio-mono);
 }
 
-.studio-globals label[data-inert="fixed-layout"] {
+.studio-globals label[data-inert] {
   opacity: 0.55;
 }
 
@@ -821,6 +821,11 @@
   line-height: 1.4;
 }
 
+.studio-ask code {
+  overflow-wrap: anywhere;
+  font: 11px/1.4 var(--studio-mono);
+}
+
 .studio-copy-fallback {
   border-color: var(--studio-border-strong);
   background: var(--studio-surface-muted);
@@ -881,6 +886,13 @@
 
 .studio-draft [data-studio-draft-list] {
   display: contents;
+}
+
+.studio-draft-entry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
 
 .studio-diagnostics {
@@ -971,6 +983,29 @@
   /* 쪽 넘기기는 된다 — 고른 자모의 글자 칸과 손잡이만 손가락 끌기를 받는다(미리보기 shadow의 [part="glyph"]:has(.studio-selected)) */
   touch-action: pan-x pan-y;
   user-select: none;
+}
+
+/* 글꼴 CSS를 그리는 칸 — 글꼴의 position: fixed나 큰 층이 칸 밖의 작업실 단추를 덮지 못한다. 그림자 뿌리 안의 :host 규칙이
+ * 뿌리 요소를 고칠 수 있으므로 그 바깥 칸에 건다. 두 큰 칸은 넘침 자르기가 이미 있어 layout만 건다(paint까지 걸면 획이 놓이는
+ * 화소 자리가 조금 달라진다) */
+.studio-preview,
+.studio-review-specimens {
+  contain: layout;
+}
+
+.studio-design-row,
+.studio-draw-sentence-row,
+.studio-composition-preset,
+.studio-splits-pair section,
+.studio-recipes-candidate,
+.studio-palette-card,
+.studio-palette-matrix,
+.studio-palette-view,
+.studio-try-view,
+.studio-glyphs-view,
+.studio-traits figure,
+.studio-device-deck [data-device-card] {
+  contain: layout paint;
 }
 
 /* 바뀔 곳(2026-10-18 검토 D4) — 지금 범위로 고치면 바뀌는 자모마다 잉크 상자에 점선 틀. 칠하지 않고 누르기를 받지 않는다 */
@@ -1387,12 +1422,14 @@
 /* 아직 기록이 없으면 쉬운 보기에서는 문장과 자모를 고르는 데 집중한다. */
 [data-studio-mode="easy"][data-page="design"] .studio-bar:has([data-studio-undo]:disabled):has([data-studio-redo]:disabled)
   :is(.studio-history-button, .studio-sep) { display: none; }
-.studio-inspector:has(.studio-parts:not([hidden])) { padding: 22px; }
+.studio-inspector:has(.studio-parts:not([hidden], .has-selection)) { padding: 22px; }
 .studio-parts { display: grid; gap: 16px; min-width: 0; font-size: 14px; }
 .studio-parts h2 { margin: 0; font-size: 19px; letter-spacing: -0.035em; }
 .studio-parts p { margin: 0; color: var(--studio-muted); line-height: 1.65; }
 .studio-parts label { display: flex; align-items: center; gap: 12px; font-weight: 600; }
 .studio-parts select { flex: 1; min-width: 0; padding: 10px; color: var(--studio-ink); font: inherit; background: var(--studio-surface); border: 1px solid var(--studio-border-strong); border-radius: 8px; }
+/* 자모를 고르면 고르는 목록만 남긴다 */
+.studio-parts.has-selection > :not(label) { display: none; }
 .studio-parts-demo {
   display: flex;
   align-items: center;
@@ -1416,7 +1453,7 @@
   .studio-pages a { font-size: 13px; padding-inline: 6px; white-space: nowrap; }
   .studio-preview { padding: 14px; }
   .studio-specimen-tools { gap: 10px; }
-  .studio-inspector:has(.studio-parts:not([hidden])) { padding: 14px; }
+  .studio-inspector:has(.studio-parts:not([hidden], .has-selection)) { padding: 14px; }
   .studio-parts-demo { min-height: 105px; }
 }
 @media (max-width: 370px) {
@@ -1568,8 +1605,10 @@
 }
 
 .studio-material-rows {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
   margin: 0;
-  padding: 0;
+  padding: 1px 0; /* 자소판 테두리 */
   list-style: none;
   font-size: 11px;
   color: var(--studio-muted);
@@ -1579,6 +1618,15 @@
   display: flex;
   align-items: center;
   white-space: nowrap;
+}
+
+.studio-material-source {
+  grid-column: 1 / -1; /* 줄 이름 열에 들어가면 그 열이 넓어져 자소판이 보이지 않는다 */
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--studio-muted);
+  overflow-wrap: anywhere;
 }
 
 .studio-material-sheet canvas {
@@ -1605,6 +1653,20 @@
   block-size: 320px;
   border: 1px solid var(--studio-border-strong);
   background: var(--studio-grid-bg);
+}
+
+/* 밝은 색으로 그리는 글꼴의 바탕(font-studio-font-menu.js의 syncPaper) */
+[data-studio-paper] :is(.studio-preview, .studio-cell-stack) {
+  --studio-grid-bg: var(--studio-paper);
+  --studio-grid-line: rgb(255 255 255 / 0.08);
+}
+
+[data-studio-paper] .studio-material-sheet canvas {
+  background: var(--studio-paper);
+}
+
+[data-studio-paper] :is(.studio-handles, .studio-affected-layer, .studio-cell-stack) {
+  --studio-accent: #ff9fad;
 }
 
 .studio-cell-stack canvas {

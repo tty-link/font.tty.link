@@ -10,7 +10,7 @@
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
     <script src="./landing-ai-sets.js"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./showcase-tools.css" />
+    <link rel="stylesheet" href="./showcase-tools.css?v=20261227-3" />
   </head>
 
   <body>
@@ -28,6 +28,7 @@
       <header class="sc-tool-head">
         <h1 id="new-title" class="font-kku k-h1 k-mark" data-size="clamp(32px, 4.3vw, 54px)">새 페이지 만들기</h1>
         <p>만들고 싶은 페이지와 글씨를 골라 AI에게 요청하거나 <a href="#start-title">직접 코드로 시작하세요 ↓</a></p>
+        <p class="k-note" data-builder-incoming role="status" hidden></p>
       </header>
 
       <h2 class="sc-sub" id="ask-title">AI 요청 글 만들기</h2>
@@ -46,7 +47,11 @@
             </div>
             <label class="sc-field">
               <span class="sc-hint">직접 적기</span>
-              <input class="k-input sc-text" type="text" name="what" maxlength="60" autocomplete="off" placeholder="예: 동네 빵집의 오늘의 빵 안내판" />
+              <input class="k-input sc-text" type="text" name="what" data-max-letters="60" autocomplete="off" placeholder="예: 동네 빵집의 오늘의 빵 안내판" />
+            </label>
+            <label class="sc-field">
+              <span class="sc-hint">제목 문구 (선택 · 80자까지)</span>
+              <input class="k-input sc-text" type="text" name="headline" data-max-letters="80" autocomplete="off" placeholder="비우면 만들 대상을 제목으로 써요" />
             </label>
           </fieldset>
           <fieldset class="sc-fieldset">
@@ -58,7 +63,7 @@
               <label><input type="radio" name="font" value="draw" /> 새 글꼴도 그려서</label>
               <label class="sc-field sc-feel">
                 <span class="sc-hint">느낌</span>
-                <input class="k-input sc-text" type="text" name="feel" maxlength="60" autocomplete="off" data-builder-feel />
+                <input class="k-input sc-text" type="text" name="feel" data-max-letters="60" autocomplete="off" data-builder-feel />
               </label>
             </div>
           </fieldset>
@@ -80,6 +85,19 @@
             ChatGPT·Claude 같은 대화창에 붙여 넣습니다. 답은 AI마다 다르니, 받은 HTML을 열어 보고 말로 더 고쳐 달라고 하세요.
             링크를 열지 못하는 AI에게는 <button type="button" class="sc-inline-btn" data-copy-skill>AI 설명서 전체 복사</button>로 설명서를 통째로 먼저 붙여 넣습니다.
           </p>
+          <section class="sc-ready" aria-labelledby="ready-title">
+            <h3 id="ready-title">내 조건으로 코드 받기</h3>
+            <p class="k-note">제목 문구에 위에서 고른 글꼴과 더하기를 적용합니다. 본문은 직접 채워 넣으세요.</p>
+            <p class="k-note" data-ready-note role="status"></p>
+            <div class="k-chips">
+              <button type="button" class="k-btn k-btn--small" data-ready-copy>HTML 복사</button>
+              <button type="button" class="k-btn k-btn--small k-btn--red" data-ready-download>HTML 내려받기</button>
+            </div>
+            <details data-ready-code>
+              <summary>받을 코드 보기</summary>
+              <pre class="k-code k-code--wrap"><code data-ready-html></code></pre>
+            </details>
+          </section>
           <div class="sc-proof" data-builder-made hidden>
             <p data-builder-made-lead></p>
             <ul class="sc-proof-list" data-builder-made-list></ul>
@@ -104,6 +122,7 @@
       </details>
 
       <h2 class="sc-sub" id="start-title">직접 코드로 시작하기</h2>
+      <p class="k-note">아래는 위의 선택과 관계없이 ‘오늘의 기록’을 여덟 칸으로 조립하는 원본 예제입니다.</p>
       <div class="k-split sc-start">
         <div class="k-code">
           <div class="k-code-bar">
@@ -127,6 +146,7 @@
             <li><strong>칸을 직접 그리려면</strong> — 소개의 <a href="./about.html#maker-draw">8칸 만들기</a>. 그린 칸은 이 브라우저에 남아 <a href="./remix.html">작품 고쳐 쓰기</a>에서도 고를 수 있습니다.</li>
             <li><strong>더 다듬으려면</strong> — <a href="./font-studio.html#draw">글꼴 작업실의 그리기</a>(원형 8 · 기본 24 · 확장 40). 작업실에서 HTML·TTF와 편집 원본을 <a href="./docs.html#make-studio">각각 가져오는 법</a>을 확인하세요.</li>
             <li><strong>속성과 꾸미기</strong> — <a href="./docs.html#start">문서</a>와 <a href="./fonts.html">글꼴</a>.</li>
+            <li><a href="./showcase.html#print">인쇄 예시 보기</a></li>
           </ul>
         </div>
       </div>
@@ -146,12 +166,14 @@
       </div>
     </footer>
 
-    <script src="./demo.js"></script>
-    <script src="./kk.js"></script>
+    <script src="./letter-input.js?v=20261228-1"></script>
+    <script src="./demo.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-1"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js"></script>
+    <script src="./font-names.js?v=20261228-1"></script>
     <script src="./showcase-remix.js"></script>
     <script src="./showcase-catalog.js"></script>
-    <script src="./create.js"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
+    <script src="./create.js?v=20261228-1"></script>
   </body>
 </html>

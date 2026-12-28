@@ -1,6 +1,6 @@
 # 언어 공통 렌더 계약과 사용자 글꼴
 
-> 상태: 현행 · 마지막 갱신 2026-10-31 · 관련 결정: [ADR-004](../ADR/ADR-004-sidecar-contract-canonicalization.md)·[ADR-020](../ADR/ADR-020-rendering-boundaries-and-recovery.md)·[ADR-027](../ADR/ADR-027-static-element-face.md)·[ADR-028](../ADR/ADR-028-sebeol-cases-and-jikgyeol.md)·[ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md)·[ADR-034](../ADR/ADR-034-composition-modes.md)
+> 상태: 현행 · 관련 결정: [ADR-004](../ADR/ADR-004-sidecar-contract-canonicalization.md)·[ADR-020](../ADR/ADR-020-rendering-boundaries-and-recovery.md)·[ADR-027](../ADR/ADR-027-static-element-face.md)·[ADR-028](../ADR/ADR-028-sebeol-cases-and-jikgyeol.md)·[ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md)·[ADR-034](../ADR/ADR-034-composition-modes.md)
 >
 > 요약: 브라우저 런타임과 네 언어 정적 렌더러(Python·Go·Rust·Ruby)가 함께 지키는 렌더 계약 — 정본 명세, Unicode 정책, 글꼴을 밝히지 않은 호출의 세벌식과 원소 획, 짓는 방식, 호출별 사용자 글꼴, 검증.
 
@@ -11,7 +11,7 @@
 - [tables.json](../../spec/tables.json): 한글·배치·Unicode 범위 표.
 - [html-cases.json](../../spec/html-cases.json): 브라우저 DOM 구조와 정적 HTML의 검증 표본.
 - layout-profiles.json(저장소 전용 `spec/layout-profiles.json`): 글꼴 모양(배치 프로파일) 표. 글꼴을 밝히지 않은 호출의 기본 모양과 짜임별 모양 값(`stamps` — 이름은 예전 '역할 도장'에서 왔다, [아래](#기본-배치세벌식)).
-- [element-layer.json](../../spec/element-layer.json): 기본 배치의 원소 획 층 런타임 정답(ADR-027). 생성기 원소 획 표와 네 언어 원소 출력이 대조한다.
+- `spec/element-layer.json`(저장소에만 있고 npm 꾸러미에는 싣지 않는다): 기본 배치의 원소 획 층 런타임 정답(ADR-027). 생성기 원소 획 표와 네 언어 원소 출력이 대조한다.
 
 렌더 파이프라인은 텍스트 정규화/분절 → TextModel → 깊이·topology별 표시 계획 → DOM/HTML 출력이다.
 생성기가 기본 placement와 두 깊이축의 override를 합성한다. JS와 네 언어 출력기는 생성된 최종
@@ -48,7 +48,7 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
 
 ## 지원 옵션의 기계 계약
 
-`spec/capabilities.json`의 `implementations.<언어>.htmlOptions`는 지원하는 모음·받침 나누기, 기본/이름 있는 글꼴의 재료를 구조화한다. 네 언어의 spec 시험이 명세의 모든 나누기 × 재료 조합을 호출하고 실제 바탕 요소와 획 출력, 지원하지 않는 조합의 오류를 확인한다. 지원 여부는 시각 교정 완료를 뜻하지 않는다(`quality: font-and-size-dependent`).
+`spec/capabilities.json`의 `implementations.<언어>.htmlOptions`는 지원하는 모음·받침 나누기, 기본/이름 있는 글꼴의 재료를 구조화한다. 네 언어의 spec 시험이 명세의 모든 나누기 × 재료 조합을 호출하고 실제 바탕 요소와 획 출력, 지원하지 않는 조합의 오류를 확인한다. 0.1.8의 `composition.handoff`에는 웹에서 직접 고른 나누기를 복원하는 출력 방식과 내부 전달용 이름이 있다. 지원 여부는 시각 교정 완료를 뜻하지 않는다(`quality: font-and-size-dependent`).
 
 ## Unicode 정책
 
@@ -73,7 +73,7 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
 
 브라우저 런타임처럼 네 언어 정적 렌더러도 글꼴을 밝히지 않은 호출을 기본 글꼴 모양 `sebul-cases-v1`(세벌식, 짜임 고정 `case-fixed`,
 [ADR-028](../ADR/ADR-028-sebeol-cases-and-jikgyeol.md))로 그린다. 그리는 값은 함께 싣는 코어 CSS의 모양 값 규칙이 정한다([ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md) — 원소 출력의 틀은 [ADR-026](../ADR/ADR-026-sebul-fixed-layout.md)·[ADR-027](../ADR/ADR-027-static-element-face.md)에서 왔다).
-직결식(`sebul-fixed-v1`, 글꼴 `jikgyeol`)은 사이드카 글꼴이 아니라 정적 렌더러에 없다. `generate_sidecar_tables.js`가 정본의 모양 값 표(`stamps`)를 런타임이 쓰는
+이름만 주어 고를 수 있는 내장 글꼴은 `sebul`과 `gothic`이다. 직결식은 [사용자 글꼴](#호출별-사용자-글꼴)에 `jikgyeol.css`를 넘기면 `sebul-fixed-v1`의 자리로 그릴 수 있다. 이때는 기기 글꼴 글자를 쓴다. `generate_sidecar_tables.js`가 정본의 모양 값 표(`stamps`)를 런타임이 쓰는
 문자열 그대로(JS `String()` + 단위) 네 언어 미러에 싣는다 — 렌더러는 이 표를 원소 획 열쇠와 그림 문맥을 고르는 데 쓴다. 언어마다 수를 다시 서식하지 않으므로 값이 바이트 단위로 같다.
 
 | 언어 | 글꼴을 밝히지 않은 호출 | 그림 옵션(face, [ADR-027](../ADR/ADR-027-static-element-face.md)) |
@@ -83,9 +83,7 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
 | Go | `WithFont` 없음, `WithFont("")` | `WithFace("")`(자동, 기본)·`WithFace("element")`·`WithFace("device")` |
 | Rust | `font: ""` — `HtmlOptions::default()`, `render_html(text, "", ..)` | `HtmlOptions.face`: `""`(자동, 기본)·`"element"`·`"device"` |
 
-- **판정은 런타임 `fontExplicit = Boolean(authoredFont)`와 같다.** `FontDefinition`이 없고 font가 없거나 빈 문자열일 때만
-  밝히지 않은 것이다. 공백뿐인 이름(`" "`), 별칭 `default`, `sebul`, 그 밖의 이름, 모든 `FontDefinition`은 밝힌 것이다.
-  이들은 글꼴 CSS의 네모꼴(자기 자리) 그대로이고, 출력도 이 변경 전과 바이트 단위로 같다.
+- **글꼴을 밝히지 않은 호출**은 `FontDefinition`이 없고 이름을 생략하거나 빈 문자열 또는 `auto`를 준 경우다. `auto`는 앞뒤 공백과 ASCII 대소문자를 무시한다. 이때 `font` 속성은 사용자가 적은 대로 남긴다. 공백만 있는 이름과 별칭 `default`·`classic`은 `sebul`을 밝힌 것으로 취급하므로 네모꼴이다. `FontDefinition`은 항상 이름을 밝힌 호출이다.
 - **글꼴은 기본 글꼴 `sebul`이다.** `data-fy-font`·`data-fy-profile`·`data-font`·`data-profile`이 `sebul`이고, static
   문서는 지금처럼 `font-kku.css` + `sebul.css`를 싣는다.
 - **나누기는 깊이 인자(`jamo_depth`·`vowel_depth`·`coda_depth`, longhand가 이긴다)를 따르고, 없으면 프로파일 깊이(합자 모음
@@ -96,7 +94,7 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
   모음 — 그 합자 모음의 오른쪽 조각 값), 겹받침 낱(`coda: split`, `jongseong-cluster` 안 낱자 둘). 값은 코어 CSS의 둘째
   `@layer font-kku.shape` 블록이 주고, 렌더러는 미러의 `splits`(whole·head·coda — `stamps`와 같은 꼴·같은 찾는 차례)로 그림 문맥과
   원소 획 열쇠를 고른다.
-- **바탕 요소:** `font` 속성을 쓰지 않는다(`font=""`도 쓰지 않는다). `data-fy-coda-depth` 바로 뒤에
+- **바탕 요소:** 이름을 생략하거나 빈 문자열을 주면 `font` 속성을 쓰지 않는다. `data-fy-coda-depth` 바로 뒤에
   `data-fy-layout="sebul-cases-v1"`을 쓴다(2026-10-17까지 쓰던 `data-fy-layout-model`은 없앴다, ADR-030 D6).
 - **자모 노드:** 자리·크기·굵기는 함께 싣는 코어 CSS의 모양 값 규칙(`@layer font-kku.shape`, `--fy-shape-*` 여덟)이 정한다
   ([ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md) — 2026-10-17까지는 노드마다 `data-fy-stamp`와 인라인 `--fy-stamp-*`를 썼다).
@@ -129,7 +127,7 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
      런타임 굵기 보정이 밀도 굵기 계수를 노드에 적는 낱자(ㄻ·ㄼ·ㄾ·ㄿ·ㅃ 0.75, ㅞ 0.9571 — `ELEMENT_DENSITY`)는 style이
      `--fy-face-width:0.865em;--fy-el-density:<k>`다. glyph 겉 요소는 그대로다.
 
-  '고르지 않음'의 이름 `"auto"`(`spec/fonts.json` `unchosenFont`, trim + ASCII 대소문자 무시)를 넘긴 호출도 글꼴을 밝히지 않은 호출이다(결정 D34, html-cases 1.13). 출력은 같고 host에 `font="auto"`가 쓴 그대로 남는다 — 런타임이 작성자 속성을 건드리지 않는 것과 같다. 미러의 이름은 Python·Rust·Ruby `UNCHOSEN_FONT`, Go `UnchosenFont`이고, 글꼴 정의(`FontDefinition`)의 이름으로는 거절한다.
+  고르지 않음을 나타내는 이름은 `spec/fonts.json`의 `unchosenFont`다. 미러의 이름은 Python·Rust·Ruby `UNCHOSEN_FONT`, Go `UnchosenFont`다. 사용자 글꼴 이름으로는 쓸 수 없다.
 
   `face="device"`는 원소 층(위 셋)만 뺀 출력이다. 글꼴을 밝힌 호출·`FontDefinition`은 언제나 기기
   글꼴 글자이고 `"element"`를 주면 오류다(조용히 내리지 않는다). 그 밖의 값도 오류이고, 오류 차례는 mode → 글꼴 이름·정의 → face → 깊이다.
@@ -137,9 +135,10 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
   덮어쓰면 런타임은 굵기를 다시 맞추지만 정적 출력은 표 값 그대로다. 기기 글꼴 잉크 맞춤(ADR-023)은 브라우저가 필요하고, 글꼴을 밝힌
   네모꼴을 JS 없이 원소 획으로 내려면 `scripts/build_static_primitive.py`를 쓴다.
 - **패리티:**
-  1. DOM 계약: `spec/html-cases.json`(1.13)의 `implicitFont` 사례 14건이 짜임별 모양 값 열쇠 232개(자모마다 그 자모의 짜임 열쇠·모양 열쇠 —
+  1. DOM 계약: `spec/html-cases.json`(1.14)의 `implicitFont` 사례 19건이 짜임별 모양 값 열쇠 232개(자모마다 그 자모의 짜임 열쇠·모양 열쇠 —
      `spec/layout-profiles.json` `measured`), 새 나누기 값 열쇠 전부(`splits` — 깊이 composite·atomic·syllable 사례)와 밀도·꼭지 틈
      낱자(ㄻ ㅃ ㅞ ㅎ ㅊ)를 그린다. 바탕 요소의 `data-fy-vowel-depth`·`data-fy-coda-depth`는 고른 나누기다. 네 언어 시험이 바탕 요소·노드 속성과 기능성 style을 부재까지 대조한다.
+     1.14의 `sizeInput`·`wrapUnit`·`composition`은 크기·줄바꿈 단위·짓는 방식의 입력이고, 그 사례가 버리는 크기와 진단 코드도 기록한다.
   2. 좌표: `tests/static_html_parity.py`가 같은 사례를 런타임과 계산 위치·변환·경계 상자로 비교한다. `data-fy-layout`·
      `data-fy-draw`는 노드 정체에 넣는다(모양 값이 같은지는 이 좌표 비교가 본다). 글꼴을 밝히지 않은 사례는 `[part="hoek"]`·`[part="element"]`도 노드로 모으고
      host `data-fy-face`·`data-fy-standalone`·`--fy-face-width`·획 `data-hoek*`·`data-element`를 정체에, 마디 변수(`--fy-el-*`)와
@@ -152,19 +151,15 @@ python3 scripts/regen.py --write --only html-cases   # 브라우저가 드는 �
   html-cases(1.9부터)는 원소 층을 기록하지 않는다 — 화이트리스트에 `data-fy-face`·`--fy-face-width`·`data-fy-standalone`이 없고, 파서는
   `[part="hoek"]` 하위 트리를 건너뛴다(획 span이 비어 textContent는 그대로). 설계 v1.2 §12.6대로 일차 parity는 논리 계획·좌표이고,
   원소 층은 위 3이 따로 본다. 기기 글꼴(`"device"`)의 픽셀 동일성은 약속하지 않는다.
-- **이전 기본값:** 이 변경 전에는 글꼴을 밝히지 않은 호출이 `sebul` 지금 배치였다. 그 출력을 유지하려면 `font="sebul"`
-  (Ruby `font: "sebul"`, Go `WithFont("sebul")`, Rust `font: "sebul"`)을 넘긴다. Python·Ruby·Go는 예전 기본값과 바이트가
-  같고, 예전 Go `WithFont("")`·Rust 빈 이름은 host `font` 속성 값(`""` → `"sebul"`)만 다르다. 0.1.1–0.1.3의 기본 배치(세벌 고정,
-  지금 직결식)는 정적 렌더러에 없다 — 그 렌더러 판을 쓴다. 세벌식 배치는 두되 기기 글꼴 글자로
-  그리려면 `face="device"`(Ruby `face: "device"`, Go `WithFace("device")`, Rust `face: "device"`)를 넘긴다.
+- **이전 기본값을 쓰는 문서**에서 `sebul`의 네모꼴이 필요하면 `font="sebul"`을 밝힌다. 0.1.1–0.1.3의 기본이었던 직결식 자리를 쓰려면 위의 `FontDefinition` 경로를 쓴다. 이전 파일의 획까지 재현해야 할 때에는 그때 쓰던 렌더러와 CSS가 필요하다. 지금 세벌식 자리에 기기 글꼴 글자를 두려면 `face="device"`(Ruby `face: "device"`, Go `WithFace("device")`, Rust `face: "device"`)를 준다.
 
 ## 짓는 방식(ADR-034)
 
-고르지 않아도 된다 — 인자를 주지 않거나 `auto`면 출력이 지금과 바이트 단위로 같다. 고르려면 프리셋 하나를 넘긴다:
+프리셋을 생략하거나 `auto`를 주면 글꼴·모양과 깊이 인자가 나누기를 정한다. 프리셋을 지정하는 방법은
 Python `render_html(..., composition="syllable")`, Ruby `composition: "syllable"`, Go `WithComposition("syllable")`,
-Rust `HtmlOptions { composition: Some("syllable"), .. }`.
+Rust `HtmlOptions { composition: Some("syllable"), .. }`이다.
 
-| 프리셋 | 화 | 정적 출력 |
+| 프리셋 | ‘화’에서 요청하는 조립 | 기본 세벌식의 정적 출력 |
 |---|---|---|
 | `auto` | 모양대로 | 지금 그대로(바탕 요소에 아무것도 찍지 않음) |
 | `syllable` | 호 + ㅏ | 모음 `syllable`·받침 `whole`로 그린다 |
@@ -176,17 +171,103 @@ Rust `HtmlOptions { composition: Some("syllable"), .. }`.
 - **차례**는 런타임 페이지 수준과 같다: 낱 깊이 인자(`vowel_depth`·`coda_depth`) > `composition` > 줄임 `jamo_depth` > 글꼴·모양
   기본. 프리셋 표는 `spec/tables.json`의 `jamoDepth.compositions`(런타임 `FontKku.compositionPresets`에서 나온다)이고, 생성기가 네
   언어 미러(`COMPOSITIONS`·`compositionPresets`)에 굽는다.
-- **바탕 요소:** 골랐을 때만 글꼴 모양·얼굴 표시 바로 뒤에 `data-fy-composition`(프리셋 이름, 낱 깊이가 축을 바꿨으면 `custom`)을
-  쓴다. 조각 깊이(`pieces`·`origins`)면 그 뒤에 `data-fy-composition-status="COMPOSITION_UNSUPPORTED"`를 쓰고 기본 획을 그대로
-  둔다 — 다른 방식으로 몰래 바꾸지 않는다(ADR-032 §6.1). 원소 조각 표를 굽는 것은 뒤 단계다.
-- **네모꼴의 나누기 맞춤은 없다:** 이름 있는 글꼴(네모꼴)에서 글꼴 기본이 아닌 나누기는 글꼴 CSS가 주는 자리 그대로다. 런타임은
-  브라우저에서 그 자리를 기본 나누기의 자리로 맞추지만(ADR-034 §5) 정적 출력은 맞춤을 돌릴 수 없다 — 런타임에서
-  `--fy-split-fit: none`을 준 것과 같은 출력이다. 세벌식(글꼴을 밝히지 않은 호출)은 모양 값으로 그리므로 차이가 없다.
+- **바탕 요소에는** 고른 프리셋을 `data-fy-composition`에 적는다. 낱 깊이가 한 축이라도 바뀌면 그 값은 `custom`이 되고, 원래 선택은 정적 HTML의 인계용 표식 `data-fy-composition-preset`에 남긴다.
+- 조각 깊이(`pieces`·`origins`)를 고르면 `data-fy-composition-status="COMPOSITION_UNSUPPORTED"`를 쓰고 기본 획으로 그린다(ADR-032 §6.1).
+- **옛한글:** 짓는 방식을 고른 글에 옛한글(`spec/tables.json` `oldHangul` — 런타임이 쓰는 범위)이 있으면 런타임처럼 같은 속성에
+  `COMPOSITION_OLD_HANGUL`을 남긴다. 코드가 여럿이면 공백으로 나눈다. 옛한글은 짓는 방식을 걸지 않고 전처럼 그린다.
+- **네모꼴의 나누기 맞춤은 브라우저에서 한다.** 정적 렌더러에서 내장 글꼴 이름을 밝히고 그 글꼴 기본과 다른 나누기의 프리셋을 고르면 글꼴의 기본 나누기로 그리고 `COMPOSITION_SPLIT_UNSUPPORTED`를 남긴다. 기본에 없는 자리를 그대로 그리면 ‘화’의 초성과 모음이 겹치거나 ‘값’의 받침이 떨어질 수 있어서다. 이 코드는 `COMPOSITION_UNSUPPORTED` 뒤, `COMPOSITION_OLD_HANGUL` 앞에 온다.
+- **각 축을 직접 밝힌 경우**에는 그 값을 쓴다. 프리셋이 있으면 직접 지정하지 않은 축만 글꼴의 기본으로 돌아간다. 프리셋 없이 깊이 인자만 준 경우나 `FontDefinition`을 넘긴 경우도 고른 나누기를 쓴다. 여기서는 CSS가 그 자리를 제공해야 한다.
 - 모르는 값은 오류다(Python `ValueError`, Ruby `ArgumentError`, Go `error`, Rust `FontKkuError::UnknownOption`). 오류 차례는 mode →
   글꼴 → face → 깊이 → composition이다. `FontDefinition`에는 짓는 방식 칸이 없다(호출 인자로만 고른다).
-- 기계 계약: `spec/capabilities.json`의 `htmlOptions.compositions`·`composition`(`unsupported`·`diagnostic`·`squareSplitFit`)과
+- 기계 계약: `spec/capabilities.json`의 `htmlOptions.compositions`·`composition`(`customPresetAttribute`·`unsupported`·`diagnostic`·`squareSplitFit`)과
   `depthPrecedence`(`longhand`·`composition`·`shorthand`·`default`). 네 언어 시험이 프리셋마다 "낱 깊이 인자로 그린 출력 + 표시"와
   같은지, `auto`가 인자 없음과 같은지, 차례와 오류를 본다.
+
+### 요청한 프리셋과 실제 나누기 읽기
+
+`auto` 외의 프리셋을 고르면 정적 HTML의 `data-fy-composition`에는 요청한 프리셋이나 `custom`이 남는다. 실제 그린 구조는 `data-fy-vowel-depth`와 `data-fy-coda-depth`에서 함께 확인한다.
+
+| ‘화 흙’에 준 인자(Python) | 표시된 프리셋과 인계용 표식 | 실제 모음·받침 | 진단 |
+|---|---|---|---|
+| `font="gothic", composition="syllable"` | `syllable` | `split` · `split` | `COMPOSITION_SPLIT_UNSUPPORTED` |
+| `font="sebul", composition="jamo"` | `jamo` | `syllable` · `whole` | `COMPOSITION_SPLIT_UNSUPPORTED` |
+| `font="sebul", composition="jamo", vowel_depth="whole"` | `custom` · `jamo` | `whole` · `whole` | `COMPOSITION_SPLIT_UNSUPPORTED` |
+| `composition="pieces", coda_depth="whole"` | `custom` · `pieces` | `split` · `whole` | `COMPOSITION_UNSUPPORTED` |
+| `composition="origins", coda_depth="whole"` | `custom` · `origins` | `split` · `whole` | `COMPOSITION_UNSUPPORTED` |
+
+## 크기와 줄바꿈
+
+- **크기** — 수는 px, 수만 있는 문자열도 px, 그 밖의 CSS 길이는 그대로다. 앞뒤 공백은 떼고 비어 있으면 24px이다(런타임 `normalizeLength`).
+  `;`나 `!`가 든 값은 인라인 `--fy-size`로 쓰지 않는다. `style` 속성에서는 다른 선언이나 `!important`로 읽혀, 방문자가 고른 크기를 그대로
+  넘긴 페이지의 모양을 바꿀 수 있어서다. 런타임도 그런 값을 CSS 변수로 쓰지 못한다(`setProperty`). 두 경로 모두 24px로 그리고, 받은 값은
+  `data-fy-size`·`data-size`에 남긴다. 그 밖의 값이 올바른 길이인지는 검사하지 않는다.
+- **줄바꿈 단위** — Python `wrap_unit="glyph"`, Ruby `wrap_unit: "glyph"`, Go `WithWrapUnit("glyph")`, Rust `HtmlOptions { wrap_unit:
+  Some("glyph"), .. }`. 바탕 요소의 `data-fy-wrap-unit`·`data-wrap-unit` 두 값만 바뀌고, 줄은 함께 싣는 코어 CSS가 나눈다.
+
+  | 값 | 줄이 바뀌는 곳 |
+  |---|---|
+  | `word`(기본, 빈 값) | 낱말을 통째로 옮긴다. 한 줄보다 긴 낱말 안에서는 줄을 바꿀 수 있다. 최소 너비는 낱말 폭이다. |
+  | `glyph` | 낱말을 통째로 옮기고 한 줄보다 길면 글자 사이에서 나눈다. 최소 너비는 글자 한 칸이다. |
+  | `line` | 원문의 줄바꿈에서만 |
+
+  두 방식 모두 페이지에서 `white-space: nowrap`을 물려받으면 긴 낱말을 나누지 않는다. `word`에서는 바탕 요소의 폭 상한을 `max(100% + 0.05px, 4em)`으로 잡아 4em보다 좁은 단에서는 글이 넘칠 수 있다. [줄바꿈 모델](./text-segmentation-model.md#줄바꿈-모델)과 같은 코어 CSS가 필요하다.
+
+  모르는 값은 오류이고 오류 차례의 맨 끝(짓는 방식 다음)이다. 기계 계약은 `spec/capabilities.json`의 `htmlOptions.wrapUnits`다.
+
+## 정적 출력을 싣는 페이지
+
+- **스타일 정책(CSP)** — 자리·굵기·획이 요소의 `style` 속성에 있고 `static` 문서는 CSS도 `<style>`로 싣는다. `Content-Security-Policy`가
+  인라인 스타일을 막는 페이지에서는 글자가 거의 보이지 않는다. 정적 출력에는 `style-src 'unsafe-inline'`이 있어야 하고, 그럴 수 없으면
+  브라우저 런타임을 쓴다(같은 정책에서도 그린다).
+- **`font-kku.js`를 함께 싣는 페이지**에서는 스크립트가 `data-fy-host="static"`인 요소를 처음 만날 때 다시 그린다. `takeStaticOptions`가 기본값과 다른 크기·줄바꿈 단위를 `size`·`wrap-unit` 속성으로 옮긴다. 일반 `static` 문서와 `fragment` 조각에서 `writeStaticChoices`는 글꼴 CSS가 아직 없거나 나누기나 프리셋이 다르면 해당 페이지 변수(`--fy-vowel-depth`, `--fy-coda-depth`, `--fy-composition`)에 값을 옮긴다. 먼저 쓴 속성과 인라인 변수는 덮지 않는다.
+- **재료도 확인한다.** 고정 배치에서 기기 글꼴로 그렸던 선택은 필요한 경우 `--fy-face: device`로 남긴다. 내장 글꼴 `sebul`·`gothic`을 밝힌 네모꼴은 브라우저에서 원소 획이 될 수 있다. 브라우저의 관리 root와 원문 노드에는 `translate="no"`가 추가된다. 스크립트 없이 쓰는 정적 HTML에는 이 속성이 없다.
+- **`custom`을 넘겨받을 때** 0.1.8 런타임은 인계용 표식에서 아는 프리셋만 골라 정적 출력의 실제 모음·받침 나누기와 함께 읽고 그 표식을 지운다. 위 표의 마지막 두 줄은 받침을 모두 통째로 두면서 ㅎ의 조각을 각 선택대로 그린다. 조각을 지원하는 재료가 필요하다. 인계 뒤에는 `fontInfo(host).composition`의 `pieces`와 `status`를 확인한다.
+- **서로 다른 판을 함께 쓰는 경우** 표식을 넣지 않은 구판 HTML이나 표식을 읽지 않는 런타임은 `custom`에서 조각 선택을 복원할 수 없다. 두 나누기 축은 남는다. 브라우저에서 원래 선택을 쓰려면 아래처럼 프리셋과 두 축을 함께 준다.
+- **크기** — 한글 음절 하나가 요소 여러 개다. 띄어쓰기를 포함한 15자가 `fragment`에서 약 43 KB, CSS를 함께 싣는 `static` 문서에서 약 400 KB다.
+  원소 획이 절반쯤이라 `face="device"`는 같은 글이 약 20 KB다. 긴 글을 여러 번 넣는 페이지는 `fragment`에 CSS 파일을 따로 연결한다.
+- **문서 제목** — `static` 문서의 `<title>`은 글에서 빈 줄이 아닌 첫 줄이다(앞뒤 공백은 뗀다). 글이 비었으면 빈 제목이다. 다른 제목이
+  필요하면 `fragment`를 제 문서에 넣는다.
+- **빈 깊이 값** — Go는 빈 문자열이 '주지 않음'이라 `WithJamoDepth("")`를 무시한다. Python·Ruby·Rust는 `None`·`nil`이 '주지 않음'이고
+  빈 깊이 문자열은 오류다.
+
+### 브라우저에서 처음 고른 방식으로 그리기
+
+**정적 결과를 이어 쓸 때**는 런타임에 그대로 맡긴다. 정적 HTML은 그린 모음과 받침 값을 보관한다. 서체·재료와 조각 지원은 브라우저에서 다시 결정한다.
+
+**브라우저에서 처음 선택을 되살릴 때**는 0.1.8의 `handoff`로 요소를 만든다. Python은 `mode="handoff"`, Ruby는 `mode: "handoff"`, Go는 `WithMode("handoff")`, Rust는 `HtmlOptions { mode: Some("handoff"), ..Default::default() }`로 요청한다. 이 모드는 0.1.8의 렌더러와 런타임을 한 쌍으로 쓴다. 0.1.7은 이 방식을 지원하지 않는다.
+
+```python
+from font_kku import render_html
+
+title = render_html("화 흙", mode="handoff", font="sebul",
+                    composition="jamo", coda_depth="whole")
+```
+
+`fragment`와 같은 모양의 요소가 생긴다. 페이지에 코어와 글꼴 CSS를 붙이고, 이 요소를 시작하면 웹에서 겹모음만 나눈다. 시작 전후로 자모 수와 모양이 달라질 수 있다. 아래 두 호출은 `fragment`에서 한 글자도 다르지 않은 HTML이지만 `handoff`는 둘을 구별한다.
+
+| `font="sebul", composition="jamo"`에 더한 인자 | 정적 모음·받침 | 처음부터 브라우저에서 지정한 모음·받침 |
+| --- | --- | --- |
+| `coda_depth="whole"` | `syllable` · `whole` | `split` · `whole` |
+| `vowel_depth="syllable"` | `syllable` · `whole` | `syllable` · `split` |
+
+`handoff`는 나누기만 원래 인자로 되돌린다. 글꼴 파일·페이지 스타일·디자인을 보관하지 않는다. 글꼴을 정의할 때 서버에만 준 기본값도 웹 CSS에 적어야 한다.
+
+1. 인계할 때 모음과 받침 중 직접 고른 축만 해당 페이지 변수에 옮긴다. 프리셋과 줄임도 직접 고른 경우에만 옮긴다. 같은 수준에서 낱 깊이, 프리셋, 줄임 순으로 우선한다. 예컨대 `jamo_depth="atomic"`만 주면 나중에 CSS로 고른 프리셋이 이를 바꿀 수 있다.
+2. 이미 있는 인라인 변수는 그대로 둔다. 비어 있어 옮긴 변수도 인라인이 되므로 나중에 다른 값을 쓰려면 같은 인라인 변수를 고친다. 고르지 않은 축은 글꼴 CSS가 늦게 와도 페이지·디자인·글꼴 순으로 해석한다.
+3. 정적 요소에서 `data-fy-composition-axes`가 직접 고른 축(`none`·`vowel`·`coda`·`both`), `data-fy-jamo-depth`가 줄임을 전한다. `custom`이면 `data-fy-composition-preset`이 프리셋을 전한다. 세 표식은 시작할 때 지우는 내부 정보다. 표식이 없거나 모르는 값이면 기존 조각처럼 처리한다. 표식 자체에 의존해 페이지 CSS나 저장 형식을 만들지 않는다.
+
+**이전 조각에서 처음 고른 방식이 필요하면** 호출자가 보관한 인자를 쓴다. 아래는 첫 행의 예다. 같은 판의 코어와 `sebul` CSS를 읽고 런타임이 해당 바탕 요소를 넘겨받은 다음, 실제로 사용할 두 축을 한 번에 정한다. `host`는 바탕 요소다.
+
+```js
+const page = { preset: "jamo", coda: "whole" };
+const depth = FontKku.resolveComposition({ page });
+host.style.setProperty("--fy-composition", page.preset);
+host.style.setProperty("--fy-vowel-depth", depth.vowel);
+host.style.setProperty("--fy-coda-depth", depth.coda);
+FontKku.refreshAll(host);
+```
+
+프리셋만 바꾸면 인계 때 생긴 인라인 낱 깊이가 계속 우선할 수 있다. 특히 글꼴 CSS가 나중에 오거나 인계 당시 페이지의 값이 정적 출력과 다를 때 그렇다. 위 예는 페이지에서 `auto` 외의 프리셋을 직접 고른 경우다. `auto`나 생략은 글꼴과 모양의 기본도 알아야 하므로 `page`만으로 두 축을 계산하지 않는다.
 
 ## 호출별 사용자 글꼴
 
@@ -195,17 +276,22 @@ Rust `HtmlOptions { composition: Some("syllable"), .. }`.
 
 | 필드 | 계약 |
 |---|---|
-| name | trim + ASCII 소문자화, `[a-z][a-z0-9-]*`; 기본 포함 글꼴과 alias 이름은 예약 |
-| css | 직접 제공하는 CSS 문자열. 정적 문서에 삽입하며 fragment에는 포함하지 않음 |
-| expression_mode | `sebeol`(기본) 또는 `general` |
-| vowel_depth | `split`(기본), `whole`, `syllable` |
-| coda_depth | `split`(기본), `whole` |
-| material | `system`만 지원. sprite/vector 요청은 오류 |
+| name | trim + ASCII 소문자화, `[a-z0-9][a-z0-9-]*`(숫자로 시작해도 된다); 기본 포함 글꼴과 alias 이름은 예약. 구현마다 답이 다른 이름은 `spec/font-id-cases.json`에 있다 |
+| css | 직접 제공하는 CSS 문자열. 정적 문서에 삽입한다. `fragment`·`handoff`에는 페이지가 같은 CSS를 따로 붙인다 |
+| expression_mode | `sebeol` 또는 `general`. 주지 않으면 CSS의 `--fy-expression-mode`, 그것도 없으면 `sebeol` |
+| vowel_depth | `split`, `whole`, `syllable`. 주지 않으면 CSS가 밝힌 나누기, 그것도 없으면 `split` |
+| coda_depth | `split`, `whole`. 주지 않으면 CSS가 밝힌 나누기, 그것도 없으면 `split` |
+| material | `system`만 지원. sprite/vector 요청과 `--fy-material: sprite`를 밝힌 CSS는 오류 |
 
-정의가 있으면 같은 호출의 `font`보다 우선하고, 정의는 언제나 글꼴을 밝힌 것이라 기본 배치를 쓰지 않는다. 호출의 depth longhand > shorthand > 정의의
-기본 depth 순으로 해석한다. Python/Ruby는 생성 시 기본값을 적용하고, Rust는 `Default::default()`로 기본값을 채운다. Go는 생략한 메타데이터의 빈 문자열을 검증 시 기본값으로 해석한다. 이름 예약은 현재 기본 포함 글꼴(`sebul`, `gothic`)과 alias에 적용한다.
+정의가 있으면 같은 호출의 `font`보다 우선하고, 정의는 언제나 글꼴을 밝힌 것이라 기본 배치를 쓰지 않는다. 대신 CSS가 밝힌 배치를 따른다(아래). 호출의 낱 깊이 인자 > `composition` > 줄임 깊이 인자 > 정의의 기본 나누기 순으로 해석한다. '주지 않음'은 Python `None`·Ruby `nil`·Go와 Rust(`Default::default()`)의 빈 문자열이고, Python·Ruby는 만들 때, Go·Rust는 그릴 때 값을 정한다. 이름 예약은 현재 기본 포함 글꼴(`sebul`, `gothic`)과 alias에 적용한다.
 
-CSS와 메타데이터는 작성자가 일치시켜 전달해야 한다. 브라우저
+주지 않은 메타데이터는 CSS에서 읽는다. 나누기의 차례는 런타임 글꼴 계층과 같다: `--fy-font-vowel-depth`·`--fy-font-coda-depth` >
+`--fy-font-composition` > `--fy-font-jamo-depth`. 주석을 빼고 변수마다 마지막 선언을 쓴다. 값은 통째로 견주고 따옴표 한 겹은 벗긴다. 선택자와 `@media`는 보지 않으므로 글꼴 하나의
+CSS를 넘기고, 조건마다 나누기가 다른 CSS면 값을 직접 준다.
+
+CSS의 `--fy-font-layout`이 고정 배치(`sebul-cases-v1`, `sebul-fixed-v1`)면 런타임처럼 그 배치로 그린다 — host에 `data-fy-layout`이 붙고, 자모 노드는 그 배치의
+자리와 그림 문맥(`data-fy-draw`)을 받는다. 네모 문맥 배치와 모르는 이름은 글꼴 CSS의 자리 그대로다. 잉크 상자(`--fy-ink-boxes`가 있으면 우선하고 그다음은 `--fy-font-ink-boxes`)가 `standard`이고 재료(`--fy-material`, 생략 시 `system`)가 `system`이어야 고정 배치를 받는다. 고정 배치에서 주지 않은 나누기는 그 배치의 것(`split`·`whole`)이고 CSS가 밝힌 나누기는 닿지 않는다. 글자는 언제나 기기 글꼴이라, 원소 획으로 그리는 런타임의 직결식(`jikgyeol`)과
+자리는 같고 획은 다르다. 브라우저
 CSS 파서나 계산 스타일은 서버에 없으며, 이 API는 CSS 정제기가 아니다. HTML style 경계를
 깨는 `</style`이 포함되면 거부한다. CSS의 상대 URL은 결과 문서의 위치를 기준으로 해석된다.
 
@@ -266,4 +352,9 @@ depth override·호출 격리, wheel/gem/crate의 실제 소비자 호출(기본
 [TESTING.md](../../TESTING.md)의 `npm run verify:release`다.
 
 ## Change Log
+
+- 2026-12-27 개발판의 `handoff`와 일반 HTML을 구별하고 직접 고른 축, CSS 적용 순서와 구판 호환 범위를 적었다.
+- 2026-12-27 낱 깊이를 바꾼 짓는 방식을 정적 HTML에서 브라우저로 넘길 때 원래 프리셋을 보존하는 방법과 이전 판의 한계를 적었다.
+- 2026-12-26 직결식 사용자 글꼴과 기본 세벌식의 차이, 요청한 프리셋과 실제 나누기, 긴 낱말 줄바꿈, 브라우저가 넘겨받을 때의 한계를 보완했다.
+- 2026-12-25: 크기·줄바꿈 단위, 옛한글 진단, 정적 출력을 싣는 페이지(CSP·크기·빈 깊이 값). html-cases 1.14
 - 2026-10-31: 머리말을 문서 표준으로. ADR-030 뒤 낡은 '짜임별 도장'·'html-cases가 기록한 도장'·'도장 배율' 표현을 모양 값(`layout-profiles.json`의 `stamps` 표, 코어 CSS 모양 값 규칙)으로 정리. 수치(열쇠 477·232, html-cases 1.12)는 그대로

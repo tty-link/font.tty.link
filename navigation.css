@@ -115,7 +115,6 @@
   color: #c22439;
 }
 .nav-swatch:has(.nav-fonts), .nav-swatch:has(.nav-effects) { background: #fff3ce; color: #845008; }
-.nav-swatch:has(.nav-remix), .nav-swatch:has(.nav-create) { background: #e9f8f1; color: #08764b; }
 [data-nav-group="read"] .nav-swatch { background: #eff3ff; color: #224ec1; }
 .nav-shortcuts {
   display: grid;

@@ -215,6 +215,11 @@
       "한글 외 제외":sample(stats.skipped)
     };
     if (stats.unclipped) labels["자르지 못한 획 묶음"] = stats.unclipped + "개";
+    const excess = stats.verticalOverflow;
+    if (excess) {
+      labels["세로 범위를 넘는 글자"] = excess.count + "개 (" + excess.examples.join(" ") + ") · 1em을 1,000으로 볼 때 위로 최대 " +
+        excess.above + ", 아래로 최대 " + excess.below;
+    }
     if (result[format]) labels["파일 크기"] = (result[format].byteLength / 1024).toFixed(1) + " KB";
     const table = el("file-stats");
     table.replaceChildren();
@@ -255,7 +260,7 @@
       }
       const filename = id.familyName.replace(/^\.+/, "").replaceAll(" ", "-") + "." + format;
       results(cache, format, filename, id);
-      const { missing, partial, skipped } = cache.report;
+      const { missing, partial, skipped, verticalOverflow } = cache.report;
       if (missing.length || partial.length) {
         status.textContent = "빠진 글자나 획이 있어 파일을 저장하지 않았어요. 보고서를 확인해 주세요.";
         cache = null;
@@ -267,7 +272,8 @@
       }
       FontKkuExport.download(cache[format], filename);
       status.textContent = (format === "ttf" ? `설치한 뒤 문서 앱의 글꼴 목록에서 ‘${id.familyName}’ 이름을 찾으세요.` :
-        "WOFF와 CSS를 같은 폴더에 두고 아래 웹용 CSS를 사용하세요.") + (skipped.length ? " 한글 외의 문자는 제외했어요." : "");
+        "WOFF와 CSS를 같은 폴더에 두고 아래 웹용 CSS를 사용하세요.") + (skipped.length ? " 한글 외의 문자는 제외했어요." : "") +
+        (verticalOverflow ? " 보고서에 표시된 글자가 입력 칸에서 잘리면 줄 간격이나 자모 위치를 조정해 주세요." : "");
     } catch (error) {
       if (current()) status.textContent = errors[error.code] || (error instanceof TypeError && !error.code
         ? error.message : "글꼴을 만들지 못했어요. 원본 그림과 이름을 확인하고 다시 시도해 주세요.");

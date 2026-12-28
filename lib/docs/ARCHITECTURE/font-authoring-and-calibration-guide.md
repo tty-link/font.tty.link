@@ -1,11 +1,12 @@
 # 글꼴 저작·교정 안내
 
-> 상태: 현행 · 마지막 갱신 2026-10-31 · 관련 결정: [ADR-008](../ADR/ADR-008-font-contract-v2.md), [ADR-024](../ADR/ADR-024-hangul-principle-rendering.md), [ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md), [ADR-032](../ADR/ADR-032-hangul-structure-and-materials.md)
+> 상태: 현행 · 관련 결정: [ADR-008](../ADR/ADR-008-font-contract-v2.md), [ADR-024](../ADR/ADR-024-hangul-principle-rendering.md), [ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md), [ADR-032](../ADR/ADR-032-hangul-structure-and-materials.md)
 > Scope: 사용자와 AI 에이전트가 `font-kku`용 글꼴을 만들고 교정할 때 따라가는 실무 절차
+> 명령(`scripts/`)과 시험(`tests/`)은 소스 저장소에 있다. npm 패키지에는 들어 있지 않다.
 
 ## 목표
 
-이 문서는 `font-kku`에서 새 글꼴을 만들거나 기존 글꼴을 교정할 때 필요한 실제 작업 절차를 한 곳에 모은다. 기존 문서들은 런타임 계약, CSS 변수 체계, 그림 자소 경로, 데모 페이지를 각각 설명하지만, "어떤 순서로 만들고 무엇을 비교하며 어디까지를 CSS로 해결해야 하는지"는 한 문서에 정리돼 있지 않았다.
+글꼴을 처음 만들거나 고칠 때 어느 파일에서 시작하고 어떤 글자를 비교할지 정하는 안내서다. 배포판을 쓰는 사람은 [글꼴별 쓰임과 권장 크기](../../skill/fonts.md)부터 본다.
 
 이 안내서의 목적은 다음 세 가지다.
 
@@ -43,10 +44,10 @@
 
 ## `data-fy-*` 계약은 어디를 보나
 
-글꼴 CSS가 참조할 런타임 속성이 실제로 부족한지 판정하려면 아래 두 위치의 현재 목록을 먼저 확인한다. 두 문서 모두에 없는 새 속성이 필요하면 그때만 런타임 수정을 제안한다.
+자소의 자리와 이름을 고를 때는 DOM에 보이는 값의 용도와 [약속하는 범위](public-surface.md#제작-계약)를 함께 확인한다.
 
-- `프레임워크 안내`의 `## 8. 생성되는 DOM 구조 > 자주 보게 되는 데이터 속성` — 바탕 요소·글자·자모 단계별 `data-fy-*` 속성 표.
-- `브라우저 런타임 설계`의 `## 그리기 전략 > DOM 모델` — 런타임이 DOM에 다는 속성의 계약.
+- [프레임워크 안내의 데이터 속성](framework-guide.md#자주-보게-되는-데이터-속성)에서 바탕 요소·글자·자모 단계별 표기를 본다.
+- [브라우저 런타임의 DOM 모델](browser-runtime-design.md#dom-모델)에서 어느 노드에 붙는지 확인한다. 글꼴마다 나누는 방법이 달라 같은 글자에도 다른 자리가 나온다.
 
 ## 언제 이 문서를 쓰는가
 
@@ -65,13 +66,13 @@
 - **CSS 글꼴**(`--fy-material: system`)
   - 자모를 그리는 재료를 고른다(ADR-024). 기본 제공 `sebul`·`gothic`·`malang`·`jikgyeol`은 원소(`element` — 획을 CSS 상자로)가 기본이고, 페이지 `--fy-face: device`면 기기 한글 글꼴의 낱자를 표준 잉크 상자에 맞춰 그린다(ADR-023). 칸 계약 그림 세트(`svg`)도 고를 수 있다.
   - 표준 잉크 상자(`--fy-font-ink-boxes: standard`)를 밝히지 않은 글꼴은 기기 한글 글꼴 또는 브라우저 기본 글꼴의 조합용 자모를 그대로 쓴다.
-  - 현재 기본 제공되는 기준 글꼴은 `profiles/sebul.css`(둥근 세벌식 기본)과 `profiles/gothic.css`(일반 글꼴).
+  - `profiles/sebul.css`(포스터 세벌)와 `profiles/gothic.css`(네모 고딕)에서 시작한다. 꾸러미 글꼴(`neon` 등)은 기본 재료가 기기 글자다.
   - `profiles/default.css`와 `profiles/classic.css`는 `sebul.css`를 import하는 폐기 예정 별칭, `profiles/gothic2.css`는 `gothic.css`를 import하는 폐기 예정 별칭이다. 새 작업은 별칭을 건드리지 않는다.
   - 위치, 크기, 회전, 간격, 묶음 상자를 CSS 변수로 조정한다.
 
 - **그림 자소 글꼴**
   - 자모 그림을 자소판으로 쓴다. 기본 제공 자소판은 획으로 직접 그린 SVG다(ADR-011).
-  - `profiles/sprite-example.css` + `profiles/sprite-example.svg` 방식이다.
+  - 자음·모음 두 행을 배우려면 `profiles/sprite-example.css`와 같은 이름의 SVG, 겹받침과 문맥별 그림까지 조정하려면 `profiles/sprite-system.css`와 그 SVG에서 시작한다.
   - SVG는 `spec/sprite-layout.json`의 자리 상자 안에 그린다(`scripts/build_jamo_svg.js`). PNG는 `scripts/build_sprite.py`로 만든다.
 
 ### 2. 어떤 표현 방식인가
@@ -87,13 +88,24 @@
   - 시작점은 `profiles/gothic.css`.
   - 가장 위험한 영역은 합자모음 짜임(`split-right`)과 문장 수준 잔차다.
 
-글꼴 모양은 이와 따로 고른다(ADR-030). `font="sebul"`·`font="gothic"`처럼 글꼴을 밝히면 그 글꼴 CSS 자신의 네모꼴 자리 값으로 그린다. 세벌식(`sebul-cases-v1`)·직결식(`sebul-fixed-v1`)은 모양 값이 코어 CSS에 있어 어느 글꼴 위에도 입힐 수 있고(`--fy-font-layout`, 페이지 `--fy-layout`), 그 위 손 보정은 글꼴 CSS의 `@layer font-kku.tune`에 쓴다. 글꼴을 밝히지 않은 바탕 요소는 `sebul` 글꼴에 세벌식 모양이다.
+글꼴 모양은 별도로 고른다([ADR-030](../ADR/ADR-030-one-engine-glyph-shapes.md)). `font="sebul"`과 `font="gothic"`은 각 글꼴의 네모꼴 자리를 쓴다. 글꼴 생략과 `font="auto"`는 `sebul`에 세벌식 모양을, `font="jikgyeol"`은 직결식 모양을 쓴다. 표준 잉크 상자를 쓰는 CSS 글꼴은 `--fy-font-layout`이나 페이지 `--fy-layout`으로 고정 모양을 고를 수 있다. 이때 손 보정은 `@layer font-kku.tune`에 둔다. 그림 자소판에서 같은 고정 모양을 요청하면 `LAYOUT_UNSUPPORTED_FONT`가 남는다.
+
+### 3. 어느 원본을 고칠까
+
+| 만들려는 차이 | 먼저 볼 원본 | 주의할 점 |
+| --- | --- | --- |
+| 칠·빛·그림자 | `spec/themes.json`의 `looks` | `from`이면 해당 꾸러미 글꼴의 손으로 쓴 칠도 본다. 기기 글자에 쓴 그림자가 원소·자소판에 그대로 보이지 않으므로 바탕과 재료를 함께 바꿔 본다. |
+| 기존 자리를 살린 새 획·기울기 | `spec/fonts.json`의 `derivedFrom`과 [파생 글꼴의 생성 범위](./style-profile-system.md#파생-글꼴의-생성-범위) | 기반을 고치면 그 자리에서 시작한 글꼴도 확인한다. 특정 글꼴에서만 손으로 바꿀 값은 생성 구간 밖에 둔다. |
+| 새로운 글자 폭·받침 줄·짜임 | `profiles/sebul.css`·`profiles/gothic.css`의 바탕 요소와 자리 변수 | 공백을 포함한 문장으로 먼저 살핀다. 기존 자리와 보정으로 표현하기 어려울 때 새 배치를 검토한다. |
+| 그림 자소의 획 끝·기둥·질감 | `scripts/build_jamo_svg.js`의 `STYLES`·`SKELETONS`·`TEXTURES` | 원소 재료의 `spec/jamo-skeletons.json`은 별도다. SVG 원본과 파생 CSS에 쓰이는 굵기 보정 칸도 함께 확인한다. |
+
+개인 페이지에서 쓸 CSS는 직접 불러올 수 있다. 저장소의 기본 제공 글꼴에 더할 때는 `spec/fonts.json`에 정본 이름과 깊이를 등록하고 `spec/themes.json`의 글꼴 축 또는 테마의 `shortcut`으로 분류한다. 표시 이름·검색어와 작업실에서 보일 묶음은 `lineup`에서 확인한다.
 
 ## 작업 파일 지도
 
 - 런타임 기본 CSS: `font-kku.css`
 - 런타임 JS: `font-kku.js`
-- 기준 샘플 글꼴 CSS: `profiles/sebul.css`, `profiles/gothic.css`, `profiles/sprite-example.css`
+- 기준 샘플 글꼴 CSS: `profiles/sebul.css`, `profiles/gothic.css`, `profiles/sprite-example.css`, `profiles/sprite-system.css`
 - 폐기 예정 별칭 글꼴 CSS(수정하지 않음): `profiles/default.css`, `profiles/classic.css`, `profiles/gothic2.css`
 - 아래 데모 페이지 넷은 사이트 저장소의 `src/`에 있다([ADR-029](../ADR/ADR-029-library-authoring-and-site.md)). 공개판은 `https://font.tty.link/<파일 이름>`으로 연다.
   - 글꼴 비교 / 기본 샘플 페이지(기본 글): 사이트 저장소의 `src/basic-text.html` — 탈네모·네모 기준과 `sebul` / `gothic` 두 글꼴 비교
@@ -101,21 +113,23 @@
   - 즉석 실험 / 평문 구조 비교 / TextModel JSON 페이지(놀이터): 사이트 저장소의 `src/api-studio.html`
   - 그림 자소 점검 페이지(그림 자소 보기): 사이트 저장소의 `src/sprite-demo.html`
 - 이 저장소의 최소 시험 호스트: `tests/fixtures/runtime/`(`index.html`·`basic-text.html`·`shape-comparison.html`·`faces.html`·`animation-catalog.html` — 사이트 메뉴와 페이지 코드가 없는 회귀용 견본), 글꼴 작업실 `studio/index.html`
-- 스모크 테스트: `. .venv/bin/activate && python -m pytest tests/test_playwright_smoke.py -q`
+- [대상 스모크와 검증 층](../../TESTING.md#정본-진입점)은 아래 [검증 순서](#5-검증까지-마친다)에서 글꼴에 맞게 고른다.
 
 ### 로컬에서 데모 페이지 띄우기
 
 이 저장소의 최소 시험 호스트와 작업실은 상대 경로로 `font-kku.js` / `font-kku.css` / `profiles/*.css`를 불러오므로 정적 서버가 필요하다. 저장소 루트에서 아래를 쓴다.
 
 ```bash
-python3 -m http.server 8000
+python3 -c "import http.server as h; h.ThreadingHTTPServer.request_queue_size=128; h.test(h.SimpleHTTPRequestHandler, h.ThreadingHTTPServer, port=8000, bind='127.0.0.1')"
 # 이후 브라우저에서 http://127.0.0.1:8000/tests/fixtures/runtime/basic-text.html
 # 작업실은 http://127.0.0.1:8000/studio/index.html
 ```
 
+`python3 -m http.server`를 그대로 쓰지 않는 까닭은 연결 대기열이다. Python 3.13까지는 한꺼번에 다섯 연결까지만 기다리게 하는데(3.15는 128), 작업실은 파일을 쉰 개 넘게 한꺼번에 받는다. 넘친 연결이 끊기면 단추나 미리보기가 빠진 채 열린다(2026-12-25, macOS의 Python 3.9.6과 Chromium으로 30번 가운데 10번). 위 명령은 대기열만 128로 늘린다.
+
 사이트의 데모 페이지를 고친 런타임으로 보려면 사이트 저장소 README의 절차대로 후보 tarball(`npm pack`)로 사이트를 빌드해 연다(`scripts/build.py --package-tarball …`).
 
-`file://` 로 직접 열어도 대부분 동작하지만, 일부 브라우저의 CORS 정책에서 자소판 그림이 빠질 수 있으므로 서버 경로를 권장한다. Playwright 스모크를 직접 실행하면(`python tests/playwright_smoke.py`) 기본 `--mode both`로 `file://`와 `http.server` 두 경로를 모두 검증한다. pytest 스모크는 기본이 서버 경로이고 `FONT_KKU_SMOKE_MODES=both`면 두 경로를 돈다.
+시험 페이지는 `file://`로도 열 수 있다. 일부 브라우저에서는 자소판 그림을 읽지 못할 수 있다. [작업실](../../studio/README.md)은 서버에서 연다. 직접 실행하는 Playwright 스모크(`python tests/playwright_smoke.py`)는 기본 `--mode both`로 파일과 서버 두 경로를 확인한다. pytest 스모크는 서버가 기본이고 `FONT_KKU_SMOKE_MODES=both`면 두 경로를 돈다.
 
 ## 공통 원칙
 
@@ -138,13 +152,13 @@ python3 -m http.server 8000
 
 작업 순서는 아래를 따른다.
 
-1. 바탕 요소 수준 공통 폭/높이/간격, 글꼴 레벨 굵기·획(`--fy-font-weight`, `--fy-font-stroke`)
+1. 바탕 요소의 공통 폭·높이·간격과 재료별 굵기. 원소 획은 `--fy-font-element-width`, 기기 글자는 `--fy-font-weight`·`--fy-font-stroke`부터 본다.
 2. 자리 변수 (`--fy-tlo-*`, `--fy-trc-*`, `--fy-bbrs-*` 등, weight/stroke 포함) — 깊이 전용 값은 `[data-fy-vowel-depth="syllable"]` 같은 바탕 요소 조건으로 건다
 3. 묶음 변수 (`--fy-jung-cluster-*`, `--fy-jong-cluster-*`)
 4. 자모별 차이 — `font-kku.jamo` 레이어에서 자리 변수 재선언 또는 `--fy-jamo-*` 오프셋
 5. 이웃 조건 — `font-kku.context` 레이어에서 `:has()`·짜임 조건과 `--fy-ctx-*` 오프셋
 
-아래 레벨이 위 레벨을 이기는 것은 선택자 특이도나 파일 위치가 아니라 레이어다. 그래서 "어느 레벨에 쓰는가"만 맞게 고르면 규칙 순서를 신경 쓸 필요가 없다. 대신 **같은 변수는 대체된다**는 점을 기억한다. 자모 규칙과 문맥 규칙이 둘 다 `--fy-jamo-dy`를 쓰면 누적이 아니라 뒤 레이어 값 하나만 남는다. 문맥 보정은 `--fy-ctx-*`에 쓴다.
+서로 더할 보정은 범위별 변수에 나누어 쓴다. 같은 변수에 두 값을 쓰면 한 값만 남는다. 자모와 문맥을 각각 움직이려면 `--fy-jamo-dy`와 `--fy-ctx-dy`에 나눠 쓴다. 같은 짜임은 `--fy-case-*`, 이 글자만 고치는 값은 `--fy-syl-*`에 둔다. 레이어와 보정 범위의 대응은 [스타일 글꼴 체계](./style-profile-system.md#레벨-변수와-합성-규칙)를 따른다.
 
 글꼴은 코어가 소유한 속성(`margin`, `inset`, `transform`, `font-size`, `font-weight`, `-webkit-text-stroke`, `clip-path`, 그림 자소 재료의 `background*`·`filter`·`inline-size`·`block-size`·`width`·`height`·`overflow` 등)과 페이지 전용 변수(`--fy-top`, `--fy-left`, `--fy-font-size`, `--fy-weight`, `--fy-stroke`, `--fy-clip`, `--fy-scale-x`, `--fy-scale-y`, `--fy-rotate`, `--fy-sprite-filter`, `--fy-optical-sprite-*`, 깊이 `--fy-jamo-depth`/`--fy-vowel-depth`/`--fy-coda-depth`, 짓는 방식 `--fy-composition`)를 선언하지 않는다. 글꼴의 기본 음절 나누기는 `--fy-font-jamo-depth`(또는 `--fy-font-vowel-depth`/`--fy-font-coda-depth`)로 선언한다. 글꼴의 기본 짓는 방식을 밝히고 싶으면 `--fy-font-composition: <프리셋>`을 쓴다(밝히지 않아도 된다. 같은 글꼴의 깊이 변수가 그 프리셋의 축을 이긴다 — [ADR-034](../ADR/ADR-034-composition-modes.md)). 자모별 잘라내기는 자모 레이어에서 자리 clip(`--fy-mt-clip` 등)을, 자모 회전은 자리 rotate나 `--fy-jamo-rotate`/`--fy-ctx-rotate`를 쓴다. `node scripts/check_css_contract.js --check`가 이를 검사한다.
 
@@ -156,9 +170,17 @@ python3 -m http.server 8000
 
 교정 단계에서는 `animate`와 `seed`를 끈다. 움직임과 난수는 기준선 비교를 흐린다.
 
-### 5. 실측으로 산출하고, 이미지로 판정한다 (7라운드 도입)
+### 5. 실측과 시트로 비교한다
 
-감으로 자리 값을 더듬지 않는다. 교정 라운드의 표준 순서:
+먼저 글꼴 이름, 모양과 재료, 짓는 방식, 바탕, CSS px와 화면 배율을 고정한다. 그린 뒤 `FontKku.fontInfo(host)`의 `loaded`, `layout`, `face`와 진단을 본다. `composition`은 선택이나 진단에 따라 생략될 수 있다. 현재 나누기는 바탕 요소의 `data-fy-vowel-depth`와 `data-fy-coda-depth`에서도 확인한다. `weightVariables`는 지금 그린 한글 획에 적용할 수 있는 페이지 변수다. `null`이면 재료가 정해질 때까지 기다리고, 빈 배열이면 글꼴의 원본이나 재료에서 굵기를 고친다.
+
+- **읽힘**은 ‘국/극·과/괴·와/외·값/갑’처럼 작은 획이 갈리는 짝과 처음 보는 문장으로 확인한다. 먼저 16·24px에서 획이 붙거나 끊어진 글자를 찾고, 의도한 크기에서 다시 읽는다.
+- **글꼴 구별**은 같은 바탕에서 같은 제목을 두 글꼴에 넣어 본다. ‘꽃길 산책’에선 ㅇ·ㅁ 장식이 드러나지 않고 ‘엄마 마음’에서는 반복된다. 이름을 가리고 한 색으로도 구별되는지와 실제 색·질감에서 구별되는지를 따로 적는다. 제목용은 글꼴별 권장 크기까지 키워 본다.
+- **글줄**은 공백과 숫자, 영문이 섞인 문장으로 살핀다. ‘토요일 오후 3시 A동 앞’에서 글자 사이와 띄어쓰기, 숫자 굵기, 줄바꿈을 비교한다. 페이지의 `font-weight`만 바꿨을 때와 `--fy-font-weight`가 이미 지정된 경우를 구분한다.
+
+#### 기기 글자 재료의 자리 실측
+
+다음은 기기 글자의 상자를 완성 음절과 맞출 때의 절차다. 원소 획은 표준 잉크 상자와 획 좌표를, 그림 자소판은 칸 배율과 획 굵기를 먼저 본다.
 
 1. **원본 실측** — `python scripts/glyph_measure.py [weight]`: 조합형 자모의 잉크
    경계 상자(bbox)를, `scripts/glyph_measure_stems.py`: 모음 세로획(stem)/가로획(bar) 위치를 잰다.
@@ -168,12 +190,8 @@ python3 -m http.server 8000
    자모 노드는 line-height:1 줄 상자에 배치되어 캔버스 `textBaseline='top'` 기준보다
    일정량 아래에 그려진다 — darwin/Apple SD Gothic Neo 스택 실측 +0.145em.
    이 상수는 글꼴 스택·플랫폼 종속이므로 스택을 바꾸면 다시 잰다.
-4. **정량 관문** — `python scripts/glyph_ink_diff.py --font <font> --assert-max 0.05`:
-   그린 잉크 bbox와 완성형(native)의 차이(em)를 모든 글자에 대해 확인한다.
-5. **LLM 시각 판정** — `python scripts/glyph_compare.py <outdir>`로
-   BEFORE(HEAD)/AFTER/NATIVE 판정 이미지를 만들어 LLM 심사자가 직접 보고
-   자연스러움(획 균일·뭉개짐·오독 위험)을 판정한다. 코드 지표는 "배치가 맞는가"만,
-   자연스러움은 이미지 판정만 잡는다. 세부 절차는 스킬 저작 문서 §7.1.
+4. **정량 비교** — `python scripts/glyph_ink_diff.py --font gothic`으로 도구의 표본 글자별 잉크 경계 상자 차이를 잰다. 같은 환경에서 교정 전후를 비교한다. `--assert-max 0.05`는 이 오차를 0.05em으로 제한하는 선택지다. 의도적으로 다른 글꼴도 있으므로 [검증 층](../../TESTING.md)의 통과 기준과 구분한다.
+5. **시트 확인** — 검수 사이트에서 판을 고정해 비교한다. 별도 소스 환경에서는 `python scripts/glyph_compare.py <outdir>`로 이전 판·작업 사본·기기 완성형을 함께 볼 수 있다. 위치와 획의 뭉개짐, 오독 위험을 따로 적는다. 에이전트는 의견을 남기고 모양 채택은 사람이 결정한다.
 
 아핀 변환 한 번으로 안 되는 자모(세로획 위치 편차, ᅮ 내림획 등)는 자모 레이어의 자모별 보정 패턴
 (스킬 저작 문서 §2.6b)으로 흡수하고, 늘이는 비율이 1.4를 넘어야 하는 목표는
@@ -181,7 +199,9 @@ python3 -m http.server 8000
 
 ## 자리 변수 요약표
 
-기본 제공 `profiles/gothic.css`의 인라인 주석이 1차 정본이다. 아래 표는 거기서 뽑은 요약이며, 정확한 현재 값은 항상 `profiles/gothic.css`를 직접 읽어 확인한다. 축약 형태를 해석할 때 참고용으로 쓴다. 토큰 자체는 `data-fy-pos` 배치 토큰과 같다.
+자리가 실제 노드에 쓰이는지는 [CSS 변수 정본](../../spec/css-variables.json)의 `slotContract.tokens`에서 `emitted`를 본다. 짜임별 자리 순서는 [표시 계획](../../spec/render-plan.json)과 런타임의 [배치표](framework-guide.md#배치표로-자리-확인하기)에서, 글꼴별 좌표와 크기는 해당 CSS에서 확인한다. [네모 고딕](../../profiles/gothic.css)은 합자모음과 겹받침을 둘 다 나누는 예다.
+
+아래 표에서 자리는 노드의 `data-fy-pos` 값이다. **모음과 받침을 어떻게 나누는지부터 확인한다.** 예를 들어 ‘곽’의 ㅘ를 나누면 ㅗ와 ㅏ가 `mtl`과 `ttr`에, 하나로 쓰면 ㅘ가 `mtw`에 놓인다. 머리 음절로 합치면 ‘고’가 `hts`에 놓이고 ㅏ만 `ttr`에 남는다.
 
 ### 초성
 
@@ -193,6 +213,15 @@ python3 -m http.server 8000
 | `tls` | 합자모음·민글자 초성 | `과` / `왜` / `외` / `의`의 초성 |
 | `tt` | 가로모음·받침 글자 초성 | `울` / `늘` / `글`의 ㅇ·ㄴ·ㄱ |
 | `ttl` | 합자모음·받침 글자 초성 | `왕` / `권` / `획`의 초성 |
+
+### 머리 음절
+
+모음 깊이(`--fy-vowel-depth`)가 `syllable`일 때 합자모음의 가로 부분과 초성을 한 음절로 그린다. 이때 초성과 가로 부분의 개별 자리를 쓰지 않는다.
+
+| 자리 | 담당 구조 | 예시 |
+| ---- | --------- | ---- |
+| `hs` | 합자모음·민글자의 머리 | `과`의 고, `의`의 으 |
+| `hts` | 합자모음·받침 글자의 머리 | `왕`의 오, `괆`의 고 |
 
 ### 중성
 
@@ -206,6 +235,8 @@ python3 -m http.server 8000
 | `ml` | 합자모음·민글자 가로 부분(base) | `과` / `왜` / `의`의 가로 부분 |
 | `mt` | 가로모음·받침 글자 중성 | `울` / `늘` / `글`의 ㅜ·ㅡ |
 | `mtl` | 합자모음·받침 글자 가로 부분(base) | `왕` / `권` / `획`의 가로 부분 |
+| `mw` | 합자모음 전체·민글자 | `과`의 ㅘ, `의`의 ㅢ |
+| `mtw` | 합자모음 전체·받침 글자 | `왕`의 ㅘ, `획`의 ㅚ |
 
 ### 종성
 
@@ -220,17 +251,35 @@ python3 -m http.server 8000
 | `bbl` | 합자모음·겹받침 왼쪽 | `괆`의 ㄹ |
 | `bbrs` | 합자모음·홑받침 종성 | `왕` / `획`의 ㅇ·ㄱ |
 | `bbrd` | 합자모음·겹받침 오른쪽 | `괆`의 ㅁ |
-| `bb` | 폐기 예정인 옛 하단 중앙 자리 | 현재 배치표에서 쓰지 않음, 새로 저작하지 않음 |
+| `brw` | 세로모음·겹받침 전체 | `읽`의 ㄺ |
+| `bw` | 가로모음·겹받침 전체 | `흙`의 ㄺ |
+| `bbw` | 합자모음·겹받침 전체 | `괆`의 ㄻ |
 
-각 자리는 `--fy-<token>-top`, `-left`, `-size`, `-scale-x`, `-scale-y`, `-rotate`, `-weight`, `-stroke`, `-clip`, `-dilate`를 받는다. 자식 자리 값이 없으면 부모 자리 → 역할 순으로 대체된다(scale도 곱하지 않고 대체). 부모 자리는 노드로 출력되지 않고 자식과 역할이 같다: `tc`(t·tt), `tl`(tlo·tlc·tls·ttl), `h`(hs·hts), `tr`(tro·trc), `mc`(m·mt), `mx`(mw·mtw), `xb`(ml·mtl), `xt`(trs·ttr), `bs`(b·brs·bbrs), `bx`(bw·brw·bbw), `xl`(bl·blr·bbl), `xr`(br·brd·bbrd). 정본은 레지스트리의 `parent`·`role`이다. `blb`/`brb`는 예약(reserved), `bb`/`bbr`은 폐기 예정(deprecated)이므로 새 글꼴에서 선언하지 않는다. 전체 변수·상태·기본값 정본은 `spec/css-variables.json`, 검사는 `node scripts/check_css_contract.js --check`, 글꼴 작업실의 자리 계약 갱신은 `--write`를 사용한다. 상세 방향은 [ADR-007](../ADR/ADR-007-css-variable-registry-and-editor-codegen.md)을 본다.
+자리별로 `--fy-<token>-top`·`-left`·`-size`·`-scale-x`·`-scale-y`·`-rotate`·`-weight`·`-stroke`·`-clip`·`-dilate`를 지정한다. [문자 매핑](#문자로-자모-그리기-adr-032)에는 `-glyph-text`·`-glyph-candidate`도 있다. 자식 자리의 값이 없으면 부모 자리, 이어서 역할의 값을 쓴다. 이때 크기 비율도 대체한다. [서로 다른 범위의 보정을 합칠 때](shape-material-design.md#편집-범위-사다리)와 구분한다.
+
+부모 자리는 자식과 역할이 같고 노드로 출력되지 않는다. 부모에서 한 번 조정하면 어떤 자식에 적용될지 정본의 `parent`·`role`로 확인한다.
+
+| 구분 | 부모 자리와 자식 자리 |
+| --- | --- |
+| 초성과 머리 | `tc`(t·tt), `tl`(tlo·tlc·tls·ttl), `h`(hs·hts) |
+| 중성 | `tr`(tro·trc), `mc`(m·mt), `mx`(mw·mtw), `xb`(ml·mtl), `xt`(trs·ttr) |
+| 종성 | `bs`(b·brs·bbrs), `bx`(bw·brw·bbw), `xl`(bl·blr·bbl), `xr`(br·brd·bbrd) |
+
+`blb`·`brb`는 예약, `bb`·`bbr`은 폐기 예정이므로 새 글꼴에서 선언하지 않는다. `node scripts/check_css_contract.js --check`로 검사하고 작업실의 자리 계약을 갱신할 때는 `--write`를 쓴다([ADR-007](../ADR/ADR-007-css-variable-registry-and-editor-codegen.md)).
 
 ## 추천 샘플 세트
 
 ### 최소 스모크 세트
 
-- `가`, `강`, `고`, `곡`, `과`, `왕`, `읽`, `밟`
+**`가강읽 고곡흙 과왕괆`**을 같은 크기로 본다. 각 줄에서 모음 짜임을 고정하고 받침만 바꾼다.
 
-이 세트만으로도 현재 기본 제공 일반 글꼴에서 핵심인 세 짜임(`right / bottom / split-right`)과 세 받침(`none / single / double`)을 한 번씩 본다.
+| 모음 짜임 | 받침 없음 | 홑받침 | 겹받침 |
+| --- | --- | --- | --- |
+| 세로 `right` | 가 | 강 | 읽 |
+| 가로 `bottom` | 고 | 곡 | 흙 |
+| 합자 `split-right` | 과 | 왕 | 괆 |
+
+이 아홉 글자에서 **모음**(`split`·`whole`·`syllable`)과 **받침**(`split`·`whole`)을 따로 선택해 여섯 조합을 보면 현재 쓰는 자리가 모두 나온다. 글꼴이 요청한 나누기를 지원하는지 `data-fy-vowel-depth`·`data-fy-coda-depth`로 확인한다. 이 표본은 자리 확인용이다. ‘밟’의 ㅂ이나 얇은 선의 뭉침처럼 자모마다 다른 문제는 아래 표본을 더 본다.
 
 ### 일반 글꼴 고위험 세트
 
@@ -279,16 +328,16 @@ python3 -m http.server 8000
 
 먼저 아래 값만 잡는다.
 
-- `--fy-expression-mode` — 허용 값은 `sebeol` 또는 `general` 둘뿐이다. 다른 값은 런타임이 `sebeol`로 되돌린다.
+- `--fy-expression-mode`는 `sebeol` 또는 `general`로 쓴다. 옛 입력 `gothic`은 `general`로 정규화된다.
 - `--fy-glyph-width`
 - `--fy-glyph-height`
 - `--fy-word-gap`
 - `--fy-line-gap`
 - `--fy-space-width`
-- `--fy-font-weight` (CSS 글꼴의 글꼴 레벨 굵기 기본값)
+- `--fy-font-weight` (기기 글자와 숫자·영문 등의 기본 굵기)
 - `--fy-font-stroke` (필요할 때만, 글꼴 레벨 획 보상 기본값)
 
-이 단계에서는 세부 자리 덮어쓰기를 넣지 않는다.
+위 예제처럼 `--fy-font-ink-boxes`를 비우면 기기 글꼴의 조합용 자모가 그대로 나온다. 원소 획으로 시작하려면 `profiles/gothic.css`처럼 같은 블록에 `--fy-font-ink-boxes: standard`와 `--fy-font-face: element`를 선언하고 `--fy-font-element-width`를 정한다. 이 단계에서는 세부 자리 덮어쓰기를 넣지 않는다.
 
 ### 3. 역할 기본값을 만든다
 
@@ -350,8 +399,8 @@ python3 -m http.server 8000
 
 ### 1. 입력 형태를 고른다
 
-- 자모 그림 폴더 기반
-- 글꼴 파일을 그려 만드는 방식
+- 기본 제공 SVG의 획과 질감을 고치려면 [그림 자소 글꼴](./image-sprite-fonts.md)에서 해당 생성기와 원본을 찾는다. `node scripts/build_jamo_svg.js --check`와 `node scripts/build_derived_fonts.js --check`로 자소판과 파생 CSS가 맞는지 확인한다.
+- 자모 그림 폴더 또는 글꼴 파일에서 PNG를 만들 때는 아래 `build_sprite.py` 경로를 쓴다.
 
 ### 2. 자소판을 만든다
 
@@ -412,6 +461,8 @@ python3 scripts/build_sprite.py --from-font /path/to/font.ttf --out my-sprite.pn
 
 ## AI 에이전트 작업 규칙
 
+개발 저장소에서 검수 사이트가 떠 있으면 `skills/font-kku/references/devsite.md`에 설명한 API·CLI를 쓴다. 비교만 할 때는 `sheet`에 판을 지정한다. 글꼴을 편집할 때는 세션에서 시트를 남긴 뒤 미리 적용하고, 실제 적용 뒤 다시 감사한다. 의견과 사람 판정을 나눠 기록한다.
+
 ### 1. 먼저 기준 글꼴과 비범위를 적는다
 
 에이전트는 작업 시작 전에 아래를 명시해야 한다.
@@ -446,11 +497,14 @@ python3 scripts/build_sprite.py --from-font /path/to/font.ttf --out my-sprite.pn
 
 ### 5. 검증까지 마친다
 
-에이전트는 문서나 CSS만 고치고 끝나면 안 된다. 최소한 아래 중 해당 경로를 실행한다.
+수정할 때마다 `npm run verify:fast`와 대상 스모크를 실행한다. 아래는 글꼴 배치와 꾸밈·자소판을 함께 본 예다. 고친 경로에 맞춰 `-k`를 좁힌다.
 
-- `. .venv/bin/activate && python -m pytest tests/test_playwright_smoke.py -q`
-- 수동 데모 비교 경로
-- 자소판 생성 명령
+```bash
+FONT_KKU_JOBS=1 .venv/bin/python -m pytest tests/test_playwright_smoke.py -n 1 -q \
+  -k 'server-basic-text or server-shape-comparison or server-look-paint or server-sprite-jamo-gaps'
+```
+
+큰 변경을 합칠 때 `npm run verify`로 일상 검증을 한 번 마친다. 공개 전에는 `npm run verify:release`로 공개 층까지 확인한다. [검증 방법](../../TESTING.md)에서 각 층의 범위와 브라우저를 확인한다.
 
 ### 6. 공개 계약이 바뀌면 문서도 함께 맞춘다
 
@@ -464,19 +518,20 @@ python3 scripts/build_sprite.py --from-font /path/to/font.ttf --out my-sprite.pn
 - `node scripts/check_css_contract.js --check` 통과 — 글꼴 계약 v2 검사(`authoring/font-kku-lint.js`, 문법 정본 [ADR-008 §9](../ADR/ADR-008-font-contract-v2.md): 레이어 순서 선언과 레이어 밖 규칙·중첩·`!important`, 모든 선택자의 소문자 적용 범위(scope), 선택자로 판정한 레이어 = 레벨, 속성 허용 목록, 글꼴이 선언하면 안 되는 변수(레지스트리 `declaredBy`가 page·runtime·core)와 변수 범위(scope), 레지스트리 type과 길이 변수의 단위 없는 `0`, 상대 자산, 메타데이터(그림 자소 글꼴은 `--fy-sprite-url`·`--fy-sprite-kinds`까지))와 `profiles/*.css`·`spec/fonts.json`의 양방향 대응(목록에 없는 글꼴 파일·`@import` 외 내용이 있는 별칭 파일 거부)을 검사한다.
 - `animate`와 `seed` 없이 기준선 비교가 된다.
 - 고정 샘플 세트(최소 스모크 세트 또는 일반 글꼴 고위험 세트)를 **교정 전/후 같은 페이지·같은 크기로 스크린샷을 찍어 나란히 비교**한다. 낱글자 한 장 + 문장 한 장, 총 2장 이상이 기본이다.
-- `. .venv/bin/activate && python -m pytest tests/test_playwright_smoke.py -q` 통과.
+- [검증 순서](#5-검증까지-마친다)에 따라 대상 스모크와 해당 검증 층을 통과한다.
 
 ### 그림 자소 글꼴
 
 - 자소판 생성 스크립트의 입력 경로와 인자가 작업 로그에 재현 가능한 형태로 남아 있다.
-- 그림 자소 행/열 대응이 `sprite-example.css` 계약과 맞다(코어 재료 규칙의 위치 계산식 하나 + 글꼴의 종류·자리·문맥 규칙의 `--fy-sprite-row`, 자소판과 맞는 `--fy-sprite-rows`·`--fy-sprite-kinds`).
-- 동일한 문장을 **두 개 이상의 바탕 요소 크기**(예: 24px와 48px)에서 스크린샷을 찍어, 두 이미지에서 자소 위치·비율이 같은 비례로 유지되는지 비교한다.
+- 그림 자소 행과 열이 해당 자소판의 계약과 맞다(코어 재료 규칙의 위치 계산식 하나 + 글꼴의 종류·자리·문맥 규칙의 `--fy-sprite-row`, 자소판과 맞는 `--fy-sprite-rows`·`--fy-sprite-kinds`).
+- `sprite-example`처럼 모음을 나눠 그리는 자소판에서는 `COMPOSITION_SPLIT_UNSUPPORTED`가 뜰 수 있다. 자소판은 나누기 맞춤을 지원하지 않는다. 진단과 실제 누락을 구분하려면 ‘광·꽉·읽·값’을 열어 칸과 자모별 출력을 확인한다.
+- 같은 문장을 작은 글씨와 권장 제목 크기에서 확인한다. 획 끝 장식이나 질감이 크기에 따라 바뀌는 SVG는 `detail`·`small` 경계 양쪽도 살핀다. 서버에서 칸별로 불러온 경우와 로컬 파일로 자소판 전체를 쓴 경우를 구분한다. 소스 저장소의 `skills/font-kku/references/legibility.md`에서 다루는 오독 감사는 장식이 다른 획처럼 보일 수 있는 자리를 짚는다.
 - 그림 자소 보기(사이트 저장소의 `src/sprite-demo.html`, 공개판 `https://font.tty.link/sprite-demo.html`)에서 기기 글꼴 기준 결과와 나란히 비교한 스크린샷을 남긴다.
 
 ### 런타임 계약을 건드렸을 때
 
 - `node --check font-kku.js` 통과.
-- `. .venv/bin/activate && python -m pytest tests/test_playwright_smoke.py -q` 통과.
+- [검증 순서](#5-검증까지-마친다)에 따라 대상 스모크와 해당 검증 층을 통과한다.
 - `프레임워크 안내` 또는 `브라우저 런타임 설계`의 해당 절을 같은 작업에서 갱신.
 
 ## 흔한 실패 패턴
@@ -507,7 +562,7 @@ python3 scripts/build_sprite.py --from-font /path/to/font.ttf --out my-sprite.pn
 
 ### 작업 로그 양식
 
-한 라운드를 닫을 때 최소한 아래 양식으로 작업 로그를 남긴다. 트랙 파일의 `## Notes`, CHANGELOG 항목, PR 설명 어디에 두어도 된다. 핵심은 다음 사람이 같은 기준으로 재현할 수 있는 형태라는 점이다.
+다음 사람이 같은 조건으로 재현할 수 있게 작업 기록에 판과 글꼴, 비교 방법, 남은 판단을 함께 적는다. 변경 이력에는 사용자에게 달라진 결과만 요약한다.
 
 ```text
 대상 font: <name>          # 예: gothic
@@ -518,7 +573,7 @@ python3 scripts/build_sprite.py --from-font /path/to/font.ttf --out my-sprite.pn
 건드린 slot/cluster: <list> # 예: ttl, ttr, mtl, --fy-jung-cluster-closed-*
 건드리지 않은 범위: <list>  # 예: right:double, sprite 경로, runtime JS
 비교 방식: <방법>           # 예: shape-comparison.html 교정 전/후 32px·48px 스크린샷 2장
-verify: <commands>          # 예: python -m pytest tests/test_playwright_smoke.py -q → pass
+verify: <commands>          # 예: verify:fast와 server-shape-comparison 통과
 후속 이슈: <list or none>
 ```
 
@@ -550,6 +605,8 @@ verify: <commands>          # 예: python -m pytest tests/test_playwright_smoke.
 JS 없는 정적 HTML에서는 위 저작 변수를 그림으로 바꾸지 않고 원래 한글을 표시한다. 디자인 JSON·프로젝트·묶음은 후보를 보존하지만 글꼴 파일 내보내기는 문자 매핑을 아직 지원하지 않아 명시적으로 거부한다. 기존 1.x 디자인은 계속 읽으며, 매핑을 추가한 디자인만 2.0으로 저장한다.
 
 ## Change Log
+- 2026-12-27에 모음과 받침을 합칠 때의 자리와 머리 음절, 아홉 짜임을 모두 넣은 교정 문구를 보완했다.
+- 2026-12-26 재료·모양별 저작 경로, 같은 글에서 읽힘과 글꼴 구별을 따로 보는 방법, 대상 스모크와 검증 층을 보완했다.
 - 2026-10-31: 머리말을 공통 형식으로. CSS 글꼴의 재료를 원소 기본(ADR-024)으로 고침, 표현 방식과 글꼴 모양(ADR-030)의 관계를 적음, 레벨에 같은 짜임·이 글자만과 `font-kku.tune` 추가, 문자 매핑 우선순위에 `--fy-syl-*`·`--fy-case-*` 추가(ADR-035), Change Log를 문서 끝으로 옮김(PLAN-DOCS-001)
 
 - 2026-10-17: ADR-029 뒤 경로 정리 — 데모 페이지는 사이트 저장소 `src/`, 로컬 확인은 `tests/fixtures/runtime/`·`studio/index.html`, 스모크 경로 모드(직접 실행 `--mode both`, pytest 기본 서버)

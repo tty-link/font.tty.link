@@ -98,6 +98,9 @@
   var downloadButton = $("[data-remix-download]");
   var rerollButton = $("[data-remix-reroll]");
   var openLink = $("[data-remix-open]");
+  var carry = $("[data-remix-carry]");
+  var keep = $("[data-remix-keep]");
+  var error = $("[data-remix-error]");
   var DEFAULT_TEMPLATE = "cafe-menu.html";
   var sources = {};
   var remix = { file: DEFAULT_TEMPLATE, set: "claude-marker-1", seed: false, fonts: [], out: "", ready: false, seq: 0, frame: null };
@@ -137,7 +140,9 @@
       "색 바탕 위 스티커처럼 글꼴이 제 색으로 읽히는 곳(" + keep.map(fontName).join("·") + ")은 처음에 그대로 둡니다. 눌러서 켜고 끕니다." :
       "누르면 그 글꼴로 그린 곳만 켜고 끕니다.";
     if ((item.fonts || []).indexOf(FIXED) >= 0) text += " 세벌식(글꼴 이름을 비운 곳)에는 그림 세트만 걸어 글꼴 모양을 그대로 둡니다.";
-    var html = (remix.empty ? "<strong>바꿀 글꼴을 하나 이상 켜세요.</strong> " : "") + escapeHtml(text);
+    var prompt = remix.empty ? "바꿀 글꼴을 하나 이상 켜세요." :
+      (remix.set && !remix.hosts && remix.values ? "원래 글꼴로 글만 저장합니다." : "");
+    var html = (prompt ? "<strong>" + prompt + "</strong> " : "") + escapeHtml(text);
     /* 읽어 주는 영역(aria-live)이라 글이 바뀔 때만 고쳐 쓴다 */
     if (html === fontsNoteHtml) return;
     fontsNoteHtml = html;
@@ -235,6 +240,15 @@
     frame.addEventListener("load", function () {
       if (remix.frame !== frame) return;
       keepAnchors(frame);
+      if (!carry.hidden && frame.contentDocument) {
+        keep.disabled = false;
+        // 작품 안의 ‘다른 낱말’이나 ‘지우기’ 단추도 값을 바꾼다.
+        ["input", "change", "click", "compositionend"].forEach(function (name) {
+          frame.contentDocument.addEventListener(name, readEdits);
+        });
+        // 런타임보다 먼저 표시된 칸에서 이미 고친 글도 바뀐 줄과 사본에 반영한다.
+        readEdits();
+      }
       frameBox.setAttribute("data-loaded", "true");
     });
     frame.srcdoc = previewDoc(html, file);
@@ -270,7 +284,49 @@
     diffOut.innerHTML = "<code>" + html.join("") + "</code>";
   }
 
+  // 미리보기에서 타자 중에는 파일만 갱신하고, 줄 대조는 입력이 멎으면 한 번 한다.
+  var diffTimer;
+  function readEdits(event) {
+    if (event && event.isComposing) return;
+    if (!keep.checked || !remix.frame || !remix.ready) return;
+    var values = catalog.inputs.read(remix.file, remix.frame.contentDocument, remix.values);
+    if (!values || (remix.values && values.every(function (value, i) { return value === remix.values[i]; }))) return;
+    remix.values = values;
+    remix.out = catalog.inputs.apply(remix.base, remix.file, values);
+    syncExport();
+    clearTimeout(diffTimer);
+    if (!remix.empty) diffTimer = setTimeout(showDiff, 180);
+  }
+
+  function syncExport() {
+    // 바꿀 글꼴을 모두 꺼도 사용자가 고른 입력은 따로 파일에 담긴다.
+    remix.empty = Boolean(remix.set) && !remix.hosts && !remix.values;
+    renderFontsNote();
+    var warning = $("[data-remix-warning]");
+    warning.textContent = catalog.inputs.warning(remix.file, remix.values);
+    warning.hidden = !warning.textContent;
+    $("[data-remix-copy-note]").textContent = remix.values ?
+      "입력한 내용(" + catalog.inputs.label(remix.file) + ")과 글꼴 설정을 함께 담아요." :
+      "작품의 원래 글에 선택한 글꼴 설정을 적용해요.";
+    copyButton.disabled = downloadButton.disabled = remix.empty;
+  }
+
+  function showDiff() {
+    renderDiff(R.diff(site.toCdn(remix.src), site.toCdn(remix.out)));
+  }
+
+  keep.addEventListener("change", function () {
+    if (keep.checked) readEdits();
+    else {
+      remix.values = null;
+      updateRemix();
+    }
+  });
+
   function updateRemix() {
+    readEdits();
+    clearTimeout(diffTimer);
+    keep.disabled = true;
     var token = remix.seq += 1;
     var file = remix.file;
     remix.ready = false;
@@ -280,21 +336,22 @@
     loadSource(file).then(function (src) {
       if (token !== remix.seq) return;
       var result = R.remix(src, { set: remixSet(remix.set), seed: remix.seed, fonts: remix.fonts.slice() });
-      remix.out = result.html;
+      remix.src = src;
+      remix.base = result.html;
+      var notice = $("[data-copy-fonts]");
+      notice.textContent = catalog.copyNotice(byFile[file], result.html);
+      notice.hidden = !notice.textContent;
+      remix.out = catalog.inputs.apply(result.html, file, remix.values);
       remix.hosts = result.hosts;
-      /* 세트를 골랐는데 켠 칩이 없어 바꾼 곳이 없으면 작품 그대로다 — 'HTML 복사'와 같은 글을 내보내지 않는다 */
-      remix.empty = Boolean(remix.set) && !result.hosts;
       remix.ready = true;
-      renderFontsNote();
+      syncExport();
       if (remix.empty) {
         diffTitle.textContent = "바뀐 줄 없음";
         diffOut.innerHTML = "<code>바꿀 글꼴을 하나 이상 켜세요. 켠 글꼴이 없어 작품 HTML 그대로입니다.</code>";
       } else {
-        renderDiff(R.diff(site.toCdn(src), site.toCdn(result.html)));
+        showDiff();
       }
-      copyButton.disabled = remix.empty;
-      downloadButton.disabled = remix.empty;
-      showPreview(result.html, file);
+      showPreview(remix.out, file);
     }, function () {
       if (token !== remix.seq) return;
       remix.frame = null;
@@ -321,7 +378,14 @@
     if (templateSelect.value !== remix.file) templateSelect.value = remix.file;
   }
 
-  function chooseTemplate(file) {
+  function chooseTemplate(file, values) {
+    remix.frame = null;
+    remix.values = values || null;
+    var label = catalog.inputs.label(file);
+    carry.hidden = !label || location.protocol === "file:";
+    $("[data-local-input-note]").hidden = !label || location.protocol !== "file:";
+    keep.checked = Boolean(values);
+    $("[data-remix-fields]", carry).textContent = label + " 함께 저장";
     remix.file = file;
     remix.empty = false;
     remix.fonts = defaultFonts(byFile[file]);
@@ -347,6 +411,19 @@
     function fromAddress() {
       var hash;
       try { hash = decodeURIComponent(location.hash); } catch (_) { hash = ""; }
+      error.hidden = true;
+      if (hash.startsWith("#from=")) {
+        var message;
+        try { message = KkuTools.receive({ consume:true }); } catch (_) { /* 새 탭이나 저장소 차단 */ }
+        if (message && byFile[message.file] && byFile[message.file].remix !== false &&
+            catalog.inputs.valid(message.file, message.values)) {
+          history.replaceState(history.state, "", "#remix=" + baseName(message.file));
+          chooseTemplate(message.file, message.values);
+          return;
+        }
+        error.textContent = "이 탭에서 보낸 글을 찾지 못했어요. 갤러리에서 다시 보내 주세요.";
+        error.hidden = false;
+      }
       var name = /^#remix=([a-z0-9-]+)$/.exec(hash);
       var item = name && byFile[name[1] + ".html"];
       chooseTemplate(item && item.remix !== false ? item.file : fallback.file);
@@ -365,7 +442,7 @@
     if (window.ResizeObserver) new ResizeObserver(queueLayout).observe(frameBox);
     else window.addEventListener("resize", queueLayout);
 
-    templateSelect.addEventListener("change", function () { pickTemplate(templateSelect.value); });
+    templateSelect.addEventListener("change", function () { error.hidden = true; pickTemplate(templateSelect.value); });
     fontChips.addEventListener("click", function (event) {
       var button = event.target.closest("[data-remix-font]");
       if (!button) return;
@@ -396,11 +473,13 @@
     });
     remixForm.addEventListener("submit", function (event) { event.preventDefault(); });
     copyButton.addEventListener("click", function () {
+      readEdits();
       if (remix.ready && !remix.empty) site.copyText(site.toCdn(remix.out), copyButton);
     });
     downloadButton.addEventListener("click", function () {
+      readEdits();
       if (!remix.ready || remix.empty) return;
-      var set = remixSet(remix.set);
+      var set = remix.hosts && remixSet(remix.set);
       var name = baseName(remix.file) + (set ? "-" + R.setName(set) : "") + ".html";
       site.download(name, site.toCdn(remix.out), downloadButton);
     });

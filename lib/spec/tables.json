@@ -531,6 +531,7 @@
       }
     }
   },
+  "oldHangul": "1113-1160 1176-11A7 11C3-11FF 302E-302F 3165-318E A960-A97F D7B0-D7FF",
   "unicode": {
     "version": "17.0",
     "source": "Measured from the reference JS engine: Intl.Segmenter grapheme boundaries and RegExp \\p{Extended_Pictographic}/\\p{P}. Ranges are space-separated hex code points. HangulSyllable is LV when (cp - 0xAC00) % 28 == 0, else LVT. indicConjunctBreak Extend = (Extend or ZWJ) minus Linker minus ExtendExcluded. Refresh with `node scripts/generate_spec_cases.js --refresh-unicode`.",

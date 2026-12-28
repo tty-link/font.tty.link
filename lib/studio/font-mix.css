@@ -39,6 +39,8 @@ button, input, textarea, select, .file-button {
   line-height: 1.38;
   background-color: white;
 }
+input, textarea, select { border-color: #7f8c85; } /* 테두리로만 구분되는 칸은 3:1을 넘게 */
+#spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button, .file-button, select, summary { cursor: pointer; font-weight: 580; }
 button, a, .file-button, select { touch-action: manipulation; }
 button:not(:disabled):hover, .file-button:hover, select:hover { color: var(--accent); border-color: var(--accent); }
@@ -454,4 +456,11 @@ details { margin: 14px 0; font-size: 14px; }
   #ranges span { padding-inline: 3px; }
   .trace-title { flex-wrap: wrap; }
   #draw-controls > div, #compare > div:first-child { flex-wrap: wrap; }
+}
+
+/* 고대비 모드는 바탕색을 지운다 — 고른 갈래와 쓰임을 윤곽선으로 보인다 */
+@media (forced-colors: active) {
+  button:is([aria-pressed="true"], [aria-current="true"]):not(:focus-visible),
+  #reading-modes input:checked:not(:focus-visible) + span,
+  #ranges input:checked:not(:focus-visible) + span { outline: 2px solid Highlight; outline-offset: -3px; }
 }

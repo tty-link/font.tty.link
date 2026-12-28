@@ -18,6 +18,7 @@ export declare const CELL_TOP: API["CELL_TOP"];
 
 export type {
   API,
+  Bytes,
   Component,
   Contour,
   ExportError,

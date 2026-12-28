@@ -152,6 +152,9 @@
     /* 자막 자리 */
     .cap { position: absolute; z-index: 2; margin: 0; line-height: 1; }
     .cap-main { left: 50%; top: 60%; translate: -50% -50%; text-align: center; white-space: nowrap; }
+    /* 스티커의 테나 색동의 칠을 뺀 사본에서도 밝은 바탕에는 짙은 획을 쓴다. */
+    :is(.scene-food, .scene-sunset) .cap-main [jamo-set],
+    .slide [jamo-set], :is(.scene-market, .scene-sunset) .cap-sfx [jamo-set] { color: #432040; }
     .cap-aside { right: 5cqi; top: 14%; rotate: 6deg; }
     .cap-aside.left { right: auto; left: 5cqi; rotate: -5deg; }
     .cap-sfx { left: 6cqi; top: 20%; rotate: -10deg; }

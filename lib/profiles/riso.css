@@ -153,7 +153,7 @@
   }
 
   :where([data-fy-font="riso"]) [data-fy-pos="ml"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-ml-top: 0.61%;
+    --fy-ml-top: 3.75%;
     --fy-ml-left: -2.3%;
     --fy-ml-size: 0.728em;
     --fy-ml-scale-y: 1.103;
@@ -315,6 +315,11 @@
     --fy-trs-left: 44.29%;
     --fy-trs-scale-x: 0.771;
   }
+
+  :where([data-fy-font="riso"]) [data-fy-pos="trs"][data-jamo="ᅡ"] {
+    --fy-trs-left: 34.5%;
+    --fy-trs-scale-x: 0.835;
+  }
   :where([data-fy-font="riso"]) [data-fy-pos="trs"][data-jamo="ᅢ"] {
     --fy-trs-left: 32.87%;
     --fy-trs-scale-x: 0.909;
@@ -452,12 +457,12 @@
   }
 
   :where([data-fy-font="riso"]) [part="glyph"][data-fy-jamos~="ᄎ"]:is([data-fy-at-trs="ᅡ"], [data-fy-at-trs="ᅵ"]) [data-fy-pos="ml"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-ml-top: 2.44%;
+    --fy-ml-top: 5.58%;
     --fy-ml-clip: inset(34% -1em -1em -1em);
   }
 
   :where([data-fy-font="riso"]) [part="glyph"][data-fy-jamos~="ᄌ"][data-fy-at-trs="ᅵ"] [data-fy-pos="ml"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-ml-top: 1.99%;
+    --fy-ml-top: 5.13%;
     --fy-ml-clip: inset(32.8% -1em -1em -1em);
   }
 
@@ -677,6 +682,11 @@
     --fy-tt-scale-y: 0.67;
   }
 
+  :where([data-fy-font="riso"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="riso"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-x: 0.94;
+  }
+
   :where([data-fy-font="riso"]) [part="glyph"]:is([data-fy-at-trs]:is([data-fy-at-trs="ᅢ"], [data-fy-at-trs="ᅦ"]), [data-fy-at-mw]:is([data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅰ"])) [data-fy-pos="tls"][data-jamo="ᄁ"] {
     --fy-tls-left: -5.2%;
     --fy-tls-scale-x: 0.982;
@@ -750,6 +760,87 @@
   :where([data-fy-font="riso"]) [part="glyph"]:is([data-fy-at-ttr]:is([data-fy-at-ttr="ᅢ"], [data-fy-at-ttr="ᅦ"]), [data-fy-at-mtw]:is([data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅰ"])) [data-fy-pos="ttl"][data-jamo="ᄈ"] {
     --fy-ttl-left: -4.2%;
     --fy-ttl-scale-x: 0.943;
+  }
+
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mtl] [data-fy-pos="bbl"] {
+    --fy-bbl-top: 32%;
+    --fy-bbl-scale-y: 0.99;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mtl] [data-fy-pos="bbrd"] {
+    --fy-bbrd-top: 32%;
+    --fy-bbrd-scale-y: 1;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-bbl][data-fy-at-mtl="ᅮ"] [data-fy-pos="mtl"] {
+    --fy-mtl-top: -3.6%;
+    --fy-mtl-clip: inset(-1em -1em 40.8% -1em);
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-bbl][data-fy-at-mtl="ᅩ"]:not([data-fy-at-ttl="ᄒ"], [data-fy-at-ttl="ᄋ"]) [data-fy-pos="mtl"] {
+    --fy-mtl-top: -15%;
+    --fy-mtl-clip: inset(49.5% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-bbl][data-fy-at-mtl="ᅩ"][data-fy-at-ttl="ᄒ"] [data-fy-pos="ttl"] {
+    --fy-ctx-scale-y: 0.9;
+    --fy-ctx-dy: -0.012em;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-bbl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtl"][data-jamo="ᅩ"] {
+    --fy-mtl-top: -13.4%;
+  }
+
+  :where([data-fy-font="riso"]) [part="glyph"]:is([data-fy-at-t="ᄌ"], [data-fy-at-t="ᄎ"]) [data-fy-pos="m"][data-jamo="ᅩ"] {
+    --fy-m-clip: inset(35.6% -1em -1em -1em);
+  }
+  :where([data-fy-font="riso"]) [part="glyph"]:is([data-fy-at-tls="ᄌ"], [data-fy-at-tls="ᄎ"]) [data-fy-pos="ml"][data-jamo="ᅩ"] {
+    --fy-ml-clip: inset(34% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="riso"]) [part="glyph"]:is([data-fy-at-tls="ᄂ"], [data-fy-at-tls="ᄃ"], [data-fy-at-tls="ᄄ"], [data-fy-at-tls="ᄅ"], [data-fy-at-tls="ᄆ"], [data-fy-at-tls="ᄇ"], [data-fy-at-tls="ᄈ"], [data-fy-at-tls="ᄐ"], [data-fy-at-tls="ᄑ"]) [data-fy-pos="ml"][data-jamo="ᅩ"] {
+    --fy-ml-clip: inset(37.5% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -12.1%;
+    --fy-mt-clip: inset(-1em -1em 39.4% -1em);
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"] {
+    --fy-ctx-scale-y: 0.95;
+    --fy-ctx-dy: 0.024em;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"]:is([data-jamo="ᆯ"], [data-jamo="ᆺ"], [data-jamo="ᆻ"]) {
+    --fy-ctx-dy: 0.034em;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"]:is([data-jamo="ᆽ"], [data-jamo="ᆾ"], [data-jamo="ᇂ"]) {
+    --fy-ctx-scale-y: 0.92;
+    --fy-ctx-dy: 0.044em;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"])[data-fy-at-tt="ᄋ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -10.9%;
+    --fy-mt-clip: inset(-1em -1em 40.6% -1em);
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -8.2%;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"]:is([data-jamo="ᄒ"], [data-jamo="ᄎ"]) {
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) [data-fy-pos="b"]:not([data-jamo="ᆼ"]) {
+    --fy-ctx-scale-y: 0.88;
+    --fy-ctx-dy: 0.07em;
+  }
+
+  :where([data-fy-font="riso"]) [part="glyph"] :is([data-fy-pos="bl"], [data-fy-pos="blr"]) {
+    --fy-ctx-scale-x: 0.92;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"] [data-fy-pos="br"] {
+    --fy-ctx-scale-x: 0.96;
+    --fy-ctx-dx: 0.05em;
+  }
+  :where([data-fy-font="riso"]) [part="glyph"] [data-fy-pos="brd"] {
+    --fy-ctx-scale-x: 0.96;
+    --fy-ctx-dx: 0.025em;
   }
 }
 /* END GENERATED: scripts/build_derived_fonts.js */

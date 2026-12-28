@@ -1,6 +1,6 @@
 {
   "name": "@tty.link/font-kku",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Browser library for decomposing Korean Hangul syllables into jamo and rendering them as stylable, repositionable glyph parts",
   "license": "MIT",
   "homepage": "https://font.tty.link/",
@@ -105,10 +105,22 @@
       "types": "./font-kku-fx.d.mts",
       "default": "./font-kku-fx.mjs"
     },
-    "./font-kku.css": "./font-kku.css",
-    "./font-kku-looks.css": "./font-kku-looks.css",
-    "./font-kku-motion.css": "./font-kku-motion.css",
-    "./profiles/*.css": "./profiles/*.css",
+    "./font-kku.css": {
+      "types": "./font-kku.css.d.ts",
+      "default": "./font-kku.css"
+    },
+    "./font-kku-looks.css": {
+      "types": "./font-kku.css.d.ts",
+      "default": "./font-kku-looks.css"
+    },
+    "./font-kku-motion.css": {
+      "types": "./font-kku.css.d.ts",
+      "default": "./font-kku-motion.css"
+    },
+    "./profiles/*.css": {
+      "types": "./font-kku.css.d.ts",
+      "default": "./profiles/*.css"
+    },
     "./profiles/*.svg": "./profiles/*.svg",
     "./profiles/*.jamo.js": "./profiles/*.jamo.js",
     "./spec/css-variables.json": "./spec/css-variables.json",
@@ -116,22 +128,26 @@
     "./spec/render-plan.json": "./spec/render-plan.json",
     "./spec/fonts.json": "./spec/fonts.json",
     "./spec/html-cases.json": "./spec/html-cases.json",
-    "./spec/element-layer.json": "./spec/element-layer.json",
     "./spec/sprite-layout.json": "./spec/sprite-layout.json",
     "./spec/strokes.json": "./spec/strokes.json",
     "./spec/jamo-ink-boxes.json": "./spec/jamo-ink-boxes.json",
     "./spec/jamo-skeletons.json": "./spec/jamo-skeletons.json",
     "./spec/jamo-recipes.json": "./spec/jamo-recipes.json",
     "./spec/design.schema.json": "./spec/design.schema.json",
-    "./spec/resolver-cases.json": "./spec/resolver-cases.json",
     "./spec/authoring-stages.json": "./spec/authoring-stages.json",
     "./spec/tables.json": "./spec/tables.json",
     "./spec/test-cases.json": "./spec/test-cases.json",
     "./spec/themes.json": "./spec/themes.json",
     "./package.json": "./package.json",
     "./authoring": {
-      "import": "./authoring/index.mjs",
-      "require": "./authoring/index.js",
+      "import": {
+        "types": "./authoring/index.d.mts",
+        "default": "./authoring/index.mjs"
+      },
+      "require": {
+        "types": "./authoring/index.d.ts",
+        "default": "./authoring/index.js"
+      },
       "default": "./authoring/index.js"
     },
     "./authoring/*": "./authoring/*",
@@ -177,6 +193,7 @@
     "font-kku-fx.d.ts",
     "font-kku-fx.d.mts",
     "font-kku.css",
+    "font-kku.css.d.ts",
     "font-kku-looks.css",
     "font-kku-motion.css",
     "profiles/",
@@ -187,14 +204,12 @@
     "spec/capabilities.json",
     "spec/render-plan.json",
     "spec/html-cases.json",
-    "spec/element-layer.json",
     "spec/sprite-layout.json",
     "spec/strokes.json",
     "spec/jamo-ink-boxes.json",
     "spec/jamo-skeletons.json",
     "spec/jamo-recipes.json",
     "spec/design.schema.json",
-    "spec/resolver-cases.json",
     "spec/authoring-stages.json",
     "spec/tables.json",
     "spec/test-cases.json",
@@ -215,7 +230,7 @@
     "tests/baselines/darwin-chromium/sebul-sentence-1.png"
   ],
   "scripts": {
-    "test": "node --test tests/font_kku.test.js tests/device_fit.test.js tests/document_routes.test.js tests/host_options.test.js tests/public_surface.test.js tests/glyph_mapping_runtime.test.js tests/glyph_measurement_adapter.test.js tests/spec_parity.test.js tests/asset_sync.test.js tests/font_lint.test.js tests/font_publish_check.test.js tests/font_studio_model.test.js tests/font_studio_design.test.js tests/font_studio_f.test.js tests/font_kku_ime.test.js tests/font_kku_export.test.js tests/font_kku_fx.test.js tests/resolver_cases.test.js tests/composition.test.js tests/layout_cases.test.js tests/element_table.test.js tests/element_boundary.test.js tests/studio_mount.test.js tests/studio_api.test.js tests/font_package.test.js tests/font_derive.test.js tests/hangul_analysis.test.js tests/review_record_view.test.js tests/review_record_source.test.js tests/material_support_prototype.test.js tests/old_hangul_prototype.test.js tests/jamo_sources_s1.test.js tests/jamo_sources_s5.test.js tests/jamo_sources_s6.test.js tests/jamo_sources_s3.test.js tests/jamo_sources_s2.test.js tests/jamo_sources_s4.test.js tests/engine_usage.test.js tests/engine_runtime.test.js tests/engine_geometry.test.js tests/font_mix.test.js tests/font_mix_files.test.js tests/reading_size.test.js tests/reading_files.test.js",
+    "test": "node --test --test-concurrency=4 tests/font_kku.test.js tests/device_fit.test.js tests/document_routes.test.js tests/host_options.test.js tests/public_surface.test.js tests/glyph_mapping_runtime.test.js tests/glyph_measurement_adapter.test.js tests/spec_parity.test.js tests/asset_sync.test.js tests/font_lint.test.js tests/font_publish_check.test.js tests/font_studio_model.test.js tests/font_studio_design.test.js tests/font_studio_f.test.js tests/font_kku_ime.test.js tests/font_kku_export.test.js tests/font_kku_fx.test.js tests/resolver_cases.test.js tests/composition.test.js tests/layout_cases.test.js tests/lineup_shapes.test.js tests/element_table.test.js tests/element_boundary.test.js tests/studio_mount.test.js tests/studio_api.test.js tests/font_package.test.js tests/font_derive.test.js tests/hangul_analysis.test.js tests/review_record_view.test.js tests/review_record_source.test.js tests/material_support_prototype.test.js tests/old_hangul_prototype.test.js tests/jamo_sources_s1.test.js tests/jamo_sources_s5.test.js tests/jamo_sources_s6.test.js tests/jamo_sources_s3.test.js tests/jamo_sources_s2.test.js tests/jamo_sources_s4.test.js tests/engine_usage.test.js tests/engine_runtime.test.js tests/engine_geometry.test.js tests/font_mix.test.js tests/font_mix_files.test.js tests/reading_size.test.js tests/reading_files.test.js tests/shared_rules.test.js",
     "test:docs:strict": "node scripts/check_markdown_links.js --strict && node scripts/check_document_contracts.js && node --test tests/document_routes.test.js",
     "test:docs": "node scripts/check_markdown_links.js && node scripts/check_document_contracts.js",
     "verify": ".venv/bin/python scripts/verify.py",

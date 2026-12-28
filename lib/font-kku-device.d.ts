@@ -1,3 +1,4 @@
+/// <reference path="./authoring/dom-names.d.ts" />
 /** 선택형 기기 글꼴 맞춤과 검수 도구. 제작 계약 후보. */
 declare namespace FontKkuDevice {
   type Role = "choseong" | "jung-main" | "jong-main";
@@ -95,3 +96,4 @@ declare global {
   interface Window { FontKkuDevice: FontKkuDevice.API; }
 }
 export = FontKkuDevice;
+export as namespace FontKkuDevice;

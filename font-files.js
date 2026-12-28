@@ -133,7 +133,7 @@
           if (!active()) return;
           cache = result;
         }
-        const {glyphs, missing, partial, skipped} = cache.report;
+        const {glyphs, missing, partial, skipped, verticalOverflow} = cache.report;
         if (missing.length || partial.length) {
           note.textContent = "빠진 글자 " + missing.length + "개, 획이 빠진 글자 " + partial.length +
             "개가 있어요. 그림을 확인한 뒤 다시 받아 주세요.";
@@ -150,6 +150,8 @@
           ? "한글 11,172자와 자모 51자" : glyphs.toLocaleString("ko-KR") + "자";
         note.textContent = count + "를 담았어요." +
           (skipped.length ? " 한글 외 문자는 제외했어요." : "") +
+          (verticalOverflow ? " 세로 범위를 넘는 " + verticalOverflow.count + "자 (" + verticalOverflow.examples.join(" ") +
+            ")가 입력 칸에서 잘리는지 확인해 주세요." : "") +
           (format === "ttf" ? " 설치 후 글꼴 목록에서 ‘" + identity.familyName + "’를 찾으세요."
             : " 웹페이지의 @font-face에 " + filename + " 파일을 연결하세요.");
       } catch (error) {

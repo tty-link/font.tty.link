@@ -26,8 +26,8 @@
   const originals = new Map([["world-square", square], ["world-round", rounded], ["product-two", minimal], ["product-three", tilted]]);
   const boxOptions = { frame:"box", cap:"butt", join:"miter" };
 
-  function register(id, cells, options, width) {
-    if (sets.has(id)) return;
+  function register(id, cells, options, width, {replace = false} = {}) {
+    if (!replace && sets.has(id)) return;
     FK.registerJamo(id, cells, options);
     sets.set(id, { cells, options, width });
   }
@@ -51,7 +51,7 @@
     const style = "white-space:pre-wrap;--fy-element-width:" + width + (color ? ";color:" + color + ";background:#122b29" : "");
     const flags = seed ? ' seed="' + seed + '" jamo-seeds class="kku-vary-tilt kku-vary-bob"' : "";
     const addons = seed ? ' data-addons="looks"' : "";
-    return '<script src="' + FontKkuSite.RUNTIME + '" data-fonts="sebul"' + addons + '></script>\n' +
+    return '<meta charset="utf-8">\n<script src="' + FontKkuSite.RUNTIME + '" data-fonts="sebul"' + addons + '></script>\n' +
       '<script>\nFontKku.registerJamo("my-font", ' + JSON.stringify(set.cells, null, 2) +
       ', ' + JSON.stringify(set.options) + ');\n</script>\n' +
       '<font-kku jamo-set="my-font" size="48" wrap-unit="glyph"' + flags + ' style="' + style + '">' + escaped + '</font-kku>';
@@ -101,29 +101,36 @@
       const set = setOf(id);
       const width = options.width || set.width;
       const text = value || world.story[0].sample;
-      const letters = document.createElement("span");
       const units = Array.from(text).reduce((sum, c) => sum + (c === " " ? .47 : 1), 0);
       frame.classList.toggle("wh-long", units > 12);
-      const size = (84 / Math.min(12, units)).toFixed(2);
-      letters.className = "font-kku";
-      letters.dataset.size = "clamp(18px, " + size + "cqw, 106px)";
-      letters.dataset.wrapUnit = "glyph";
-      letters.dataset.jamoSet = id;
-      if (options.seed) {
-        letters.dataset.seed = String(options.seed);
-        letters.dataset.jamoSeeds = "";
-        letters.classList.add("kku-vary-tilt", "kku-vary-bob");
+      const size = "clamp(18px, " + (84 / Math.min(12, units)).toFixed(2) + "cqw, 106px)";
+      // 색·동작·고른 자모만 바뀔 때 원래 자모를 그대로 쓴다. 원문만 다르면 이 한 곳만 다시 그린다.
+      if (word?.parentElement === slot && word.dataset.jamoSet === id && word.dataset.size === size &&
+          ink?.set === set && ink.width === width && ink.seed === options.seed) {
+        if (word.dataset.source !== text) FK.refresh(word, {text});
+      } else {
+        word = document.createElement("span");
+        word.className = "font-kku";
+        word.dataset.size = size;
+        word.dataset.wrapUnit = "glyph";
+        word.dataset.jamoSet = id;
+        if (options.seed) {
+          word.dataset.seed = String(options.seed);
+          word.dataset.jamoSeeds = "";
+          word.classList.add("kku-vary-tilt", "kku-vary-bob");
+        }
+        word.style.setProperty("--fy-element-width", width);
+        word.textContent = text;
+        slot.replaceChildren(word);
+        FK.upgrade(word);
       }
-      letters.style.setProperty("--fy-element-width", width);
-      letters.textContent = text;
-      slot.replaceChildren(letters);
-      FK.upgrade(letters);
-      word = letters;
-      ink = { set, width, color:options.color, seed:options.seed };
-      onInk({jamoSet:id, width, text:rawText, original, set, color:options.color, seed:options.seed, label:options.label});
-      if (options.color) letters.style.color = options.color;
-
-      return letters;
+      word.style.color = options.color || "";
+      const next = {jamoSet:id, width, text:rawText, original, set, color:options.color, seed:options.seed, label:options.label};
+      if (!ink || Object.keys(next).some(key => next[key] !== ink[key])) {
+        ink = next;
+        onInk(next);
+      }
+      return word;
     }
 
     const ctx = {

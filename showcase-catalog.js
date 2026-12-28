@@ -42,6 +42,17 @@
     return window.FontKkuFontNames.name(id === FIXED ? "auto" : id);
   }
 
+  function copyNotice(item, html) {
+    if (!item.copyFonts) return "";
+    var mapped = Object.keys(item.copyFonts).filter(function (id) {
+      return !html || html.includes('data-font="' + id + '"') || html.includes(' font="' + id + '"');
+    });
+    if (!mapped.length) return "";
+    return "공개판에서 열 수 있게 HTML을 받을 때만 글꼴을 바꿉니다. " +
+      mapped.map(function (id) { return fontName(id) + " → " + fontName(item.copyFonts[id]); }).join(", ") +
+      ". 줄바꿈이 달라질 수 있어요.";
+  }
+
   // 실제로 받은 AI 답에는 출처와 요청 글이 있다. 일반 작품의 prompt는 그 작품을 글로 설명한 예시다.
   function madeOf(item) {
     return item && item.made && typeof item.made === "object" ? item.made : null;
@@ -62,6 +73,7 @@
     baseName: baseName,
     fonts: function () { return fontChoices().slice(); },
     fontName: fontName,
+    copyNotice: copyNotice,
     madeOf: madeOf,
     madeMeta: madeMeta,
     madeSummary: "이 페이지를 받은 요청 글"

@@ -14,7 +14,11 @@
   /* 원소 고리와 같은 화면 배율 구간을 쓴다. 12·13px, 1배에서 기·꿈의
    * 모음과 받침 전체가 사라질 수 있다. 큰 글씨와 고배율은 원래 굵기로 둔다. */
   @media (resolution < 1.25dppx) {
-    [data-kku-reading="gothic"] { --fy-el-w: var(--kr-stroke, inherit); }
+    /* 그릴 때 쓰는 짝(--fy-el-pen)도 함께 준다. --kr-stroke가 없으면 두 값 모두 바탕 요소의 값을 물려받는다 */
+    [data-kku-reading="gothic"] {
+      --fy-el-w: var(--kr-stroke, inherit);
+      --fy-el-pen: calc(var(--kr-stroke) / var(--fy-el-zoom, 1));
+    }
   }
 
   /* ㅃ의 기본 조정은 두 ㅂ의 세로획을 가볍게 한다. 네 기둥의 재배치는 아래에 따로 둔다.
@@ -72,25 +76,32 @@
 
   /* 네모 고딕. ㅜ 아래 받침의 윗획과 짧은 다리가 겹치는 자리가 있다.
    * 막대만 올리고 남은 다리를 따로 자를 수 있게 두 양을 분리한다.
-   * ㅇ·ㅎ·ㅊ 초성은 아래로 내려오므로 같은 만큼 올리면 막대에 붙는다. */
+   * ㅇ·ㅎ·ㅊ 초성은 아래로 내려오므로 같은 만큼 올리면 막대에 붙는다.
+   * 바탕 글꼴이 2026-12-23에 막대를 0.04em 올리고 받침을 줄여 내렸다. 여기서는 그 몫을 빼고, 보정을 켠 화면이 전과 같게 남은 만큼만 옮긴다. */
   [data-kku-reading="gothic"] {
     --kr-bar: var(--kr-gap);
     --kr-leg: var(--kr-gap);
   }
   [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) {
-    --kr-lift: .039;
+    --kr-lift: 0;
+    --kr-clip: 39.4%;
     --kr-extension: 6.5%;
-    --kr-descent: .093;
-    --kr-flat: calc(.1 * var(--kr-gap));
+    --kr-descent: .072;
+    --kr-flat: calc(.053 * var(--kr-gap));
   }
   [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄁ"], [data-fy-at-tt="ᄑ"]) {
-    --kr-lift: .018;
     --kr-extension: 3.6%;
   }
-  [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄋ"], [data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) {
+  [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"])[data-fy-at-tt="ᄋ"] {
+    --kr-clip: 40.6%;
+    --kr-extension: 2.6%;
+    --kr-descent: .058;
+  }
+  [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) {
     --kr-lift: .01;
     --kr-extension: 1.4%;
-    --kr-descent: .079;
+    --kr-descent: .026;
+    --kr-flat: 0;
   }
   [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="mt"] {
     translate: 0 calc(-1 * var(--kr-lift) * var(--kr-bar) * var(--kr-size));
@@ -99,16 +110,13 @@
     --fy-element-weight: calc(1 + .10 * var(--kr-leg));
   }
   [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"])[data-fy-at-b]:not(
-    [data-fy-at-b="ᆫ"], [data-fy-at-b="ᆼ"], [data-fy-at-b="ᆯ"], [data-fy-at-b="ᇂ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᆽ"]
+    [data-fy-at-b="ᆫ"], [data-fy-at-b="ᆼ"], [data-fy-at-b="ᇂ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᆽ"]
   )
     [data-fy-pos="mt"] {
-    --fy-mt-clip: inset(-1em -1em calc(39.4% - var(--kr-extension) * var(--kr-leg)) -1em);
+    --fy-mt-clip: inset(-1em -1em calc(var(--kr-clip) - var(--kr-extension) * var(--kr-leg)) -1em);
   }
   [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"])[data-fy-at-b="ᆫ"] [data-fy-pos="mt"] {
-    --fy-mt-clip: inset(-1em -1em calc(39.4% - 15.5% * var(--kr-leg)) -1em);
-  }
-  [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"])[data-fy-at-b="ᆯ"] [data-fy-pos="mt"] {
-    --fy-mt-clip: inset(-1em -1em calc(44.5% - var(--kr-extension) * var(--kr-leg)) -1em);
+    --fy-mt-clip: inset(-1em -1em calc(var(--kr-clip) - 15.5% * var(--kr-leg)) -1em);
   }
   [data-kku-reading="gothic"] :is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"]:not([data-jamo="ᆫ"], [data-jamo="ᆼ"]) {
     translate: 0 calc((var(--kr-descent) * var(--kr-gap) + var(--kr-foot-offset, 0)) * var(--kr-size));
@@ -124,7 +132,7 @@
   /* 꿈·품. 위쪽은 ㄲ과 ㅍ의 기둥을 벌리고, 아래쪽 ㅁ은 밑선을
    * 거의 그대로 두고 윗획을 내린다. 두 획의 굵기는 위 식으로 되돌린다. */
   [data-kku-tight] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆷ"]:is([data-fy-at-tt="ᄁ"], [data-fy-at-tt="ᄑ"]) {
-    --kr-flat: calc(.1 * var(--kr-gap) + .08 * var(--kr-tight));
+    --kr-flat: calc(.053 * var(--kr-gap) + .08 * var(--kr-tight));
     --kr-foot-offset: calc(.0444 * var(--kr-tight));
   }
   [data-kku-tight] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆷ"] [data-jamo="ᄁ"] {
@@ -144,8 +152,11 @@
 
   /* 받침 ㄱ은 아래로 내리되 막대 굵기는 원형을 지킨다. */
   [data-kku-reading="gothic"] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆨ"] [data-fy-pos="b"][data-jamo="ᆨ"] {
-    translate: 0 calc(.079 * var(--kr-size) * var(--kr-gap));
+    translate: 0 calc(var(--kr-coda, .061) * var(--kr-size) * var(--kr-gap));
     scale: none;
+  }
+  [data-kku-reading="gothic"] [data-fy-at-mt="ᅮ"]:is([data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) {
+    --kr-coda: .012;
   }
   [data-kku-reading="gothic"] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆨ"] [data-fy-pos="b"][data-jamo="ᆨ"]
     [data-hoek-kind="hv"] > [data-element="line"]:first-child {
@@ -153,12 +164,12 @@
   }
 
   /* 광·원. 갈라 그린 ㅗ·ㅜ는 막대와 모음 다리 끝 사이가 더 짧다. */
-  [data-kku-reading="gothic"] [data-fy-at-mtl="ᅩ"]:not([data-fy-at-ttl="ᄒ"], [data-fy-at-ttl="ᄎ"], [data-fy-at-ttl="ᄋ"])
+  [data-kku-reading="gothic"] [data-fy-at-mtl="ᅩ"]:not([data-fy-at-bbl], [data-fy-at-ttl="ᄒ"], [data-fy-at-ttl="ᄎ"], [data-fy-at-ttl="ᄋ"])
     [data-fy-pos="mtl"] {
     translate: 0 calc(.025 * var(--kr-size) * var(--kr-bar));
     --fy-mtl-clip: inset(calc(51.8% - 2.9% * var(--kr-leg)) -1em -1em -1em);
   }
-  [data-kku-reading="gothic"] [data-fy-at-mtl="ᅮ"] [data-fy-pos="mtl"] {
+  [data-kku-reading="gothic"] [data-fy-at-mtl="ᅮ"]:not([data-fy-at-bbl]) [data-fy-pos="mtl"] {
     translate: 0 calc(-.027 * var(--kr-size) * var(--kr-bar));
   }
   [data-kku-reading="gothic"] [data-fy-at-mtl="ᅮ"][data-fy-at-bbrs="ᆫ"] [data-fy-pos="mtl"] {
@@ -177,7 +188,9 @@
   --kr-column: .526em;
 }
 [data-kku-reading="fixed"] [data-jamo="ᄄ"][data-fy-axis="right"] [data-hoek-kind="vh"] > [data-element="line"]:first-child {
-  --kr-stem: calc(var(--fy-el-t) * (1 - .215 * var(--kr-variant)));
+  /* 코어의 막대 상자(작은 글씨는 요청한 굵기의 8배를 배율로 줄인다, 결정 D60)를 같은 비로 줄인다. 화면 굵기를 그대로 적으면 배율이
+   * 한 번 더 걸려 기둥이 0.18px로 눌린다 */
+  --kr-stem: calc((var(--fy-el-keep) * var(--fy-el-t) + (1 - var(--fy-el-keep)) * 8 * (var(--fy-el-pen) + var(--fy-el-pen-plus))) * (1 - .215 * var(--kr-variant)));
   inset-inline-start: calc(var(--fy-el-x) + (var(--kr-column) + var(--fy-el-t) / 2 - var(--fy-el-x) - .215 * var(--fy-el-t)) * var(--kr-variant));
   block-size: var(--kr-stem);
 }
@@ -195,6 +208,10 @@
 
 /* 꽉·꽥. 오른쪽 ㄱ을 바깥으로 밀면 ㅐ에 붙는다. 두 ㄱ의 바깥선은
  * 그대로 두고 안쪽 끝만 당긴다. ㅗ 꼭지와 분리하려고 둘을 함께 올린다. */
+/* 이 자리는 화소에 맞은 획을 기준으로 정했다. 가장자리가 흐려지면 16px 꽥의 ㄲ과 ㅙ가 시작점에 따라 다시 붙어 예전 상자를 쓴다. */
+[data-kku-tight] [data-fy-at-mtl="ᅩ"][data-fy-at-ttl="ᄁ"] [part~="jamo"] {
+  --fy-el-keep: 1;
+}
 [data-kku-tight] [data-fy-at-mtl="ᅩ"][data-fy-at-ttl="ᄁ"] [data-fy-pos="ttl"] {
   --kr-inset: calc(.045 * var(--kr-size) * var(--kr-tight));
   translate: 0 calc(-.036 * var(--kr-size) * var(--kr-tight));
@@ -259,21 +276,20 @@
   /* 꾹·푹·욱. 1배에서 받침과 모음의 단면을 지키면 ㅜ 막대를
    * ‘국’의 높이에 맞출 수 있다. 위쪽이 좁은 ㅇ은 고리 밑도 비운다. */
   [data-kku-stem] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆨ"]:is([data-fy-at-tt="ᄁ"], [data-fy-at-tt="ᄑ"]) {
-    --kr-lift: calc(.018 + .021 * var(--kr-match));
     --kr-extension: calc(3.6% + 2.9% * var(--kr-match));
   }
   [data-kku-stem] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆨ"][data-fy-at-tt="ᄋ"] {
-    --kr-lift: calc(.01 + .029 * var(--kr-match));
-    --kr-extension: calc(1.4% + 5.1% * var(--kr-match));
-    --kr-shorten: .12;
+    --kr-lift: calc(.0145 * var(--kr-match));
+    --kr-extension: calc(2.6% + 5.1% * var(--kr-match));
+    --kr-shorten: .045;
   }
 
   /* 축·훅. 초성 전체를 올리면 행 위로 한 화소 더 튀어나온다.
-   * 꼭지는 첫소리 칸 위에서 약 .11em 지점에 두고 아랫끝만 당긴다. */
-  [data-kku-stem] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆨ"]:is([data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄋ"])
+   * 꼭지는 첫소리 칸 위에서 약 .11em 지점에 두고 아랫끝만 당긴다. ㅎ·ㅊ은 바탕 글꼴이 같은 만큼 줄였다. */
+  [data-kku-stem] [data-fy-at-mt="ᅮ"][data-fy-at-b="ᆨ"][data-fy-at-tt="ᄋ"]
     [data-fy-pos="tt"] {
-    scale: 1 calc(1 - var(--kr-shorten, .08) * var(--kr-match));
-    translate: 0 calc(.11 * var(--kr-shorten, .08) * var(--kr-size) * var(--kr-match));
+    scale: 1 calc(1 - var(--kr-shorten) * var(--kr-match));
+    translate: 0 calc(.11 * var(--kr-shorten) * var(--kr-size) * var(--kr-match));
   }
 
   /* 과·괘·괴·긔와 같은 자리의 ㄲ. 확대된 칸의 굵기를 되돌리면 지역

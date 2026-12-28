@@ -2,12 +2,17 @@
  * 차이 칠하기는 화소를 읽지 않는다: 기준과 지금을 같은 자리에 겹치고 합성(mix-blend-mode)으로 칠한다. 층마다 잉크를 검정 실루엣으로
  * 만들고(brightness(0)), 기준 층은 빨강, 지금 층은 파랑으로 물들인 뒤(screen) 곱한다(multiply) — 둘 다 있는 잉크는 검정, 기준에만 있으면
  * 빨강, 지금에만 있으면 파랑이다(빨강 #dc0000 × 파랑 #006eff = 검정). 같은 문서·같은 크기라 장치 배율도 같다. */
+.studio-review-wait { margin: 0; color: var(--studio-muted); }
+.studio-review[inert] { opacity: 0.55; }
 .studio-review-view { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0; }
 .studio-review-view label { display: inline-flex; align-items: center; gap: 6px; }
 .studio-review-view select { min-height: 36px; font: inherit; }
 .studio-review-view small { color: var(--studio-muted); }
 .studio-review-specimens[data-review-tone] { background: var(--review-tone-bg); color: var(--review-tone-ink); }
 .studio-review-specimens[data-review-tone] .studio-review-size small { color: inherit; opacity: 0.72; }
+/* 꾸밈도 바탕도 고르지 않았으면 미리보기와 같은 바탕. '밝은 바탕'을 고르면 흰 바탕에서 볼 수 있다 */
+[data-studio-paper] .studio-review-specimens:not([data-review-tone]) { background: var(--studio-paper); color: var(--studio-paper-ink); }
+[data-studio-paper] .studio-review-specimens:not([data-review-tone]) .studio-review-size small { color: inherit; opacity: 0.72; }
 .studio-review-diff-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .studio-review-diff-toggle[hidden] { display: none; }
 .studio-review-diff { grid-column: 1 / -1; }

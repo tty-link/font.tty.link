@@ -18,9 +18,9 @@
     <script src="lib/font-kku.js" data-fonts="sebul sprite-system pixel"></script>
     <script src="lib/font-kku-ime.js"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./apps.css" />
-    <link rel="stylesheet" href="./tool-page.css" />
-    <link rel="stylesheet" href="./writing.css" />
+    <link rel="stylesheet" href="./apps.css?v=20261228-1" />
+    <link rel="stylesheet" href="./tool-page.css?v=20261228-1" />
+    <link rel="stylesheet" href="./writing.css?v=20261228-1" />
     <link rel="stylesheet" href="./type.css" />
   </head>
   <body>
@@ -97,7 +97,10 @@
           <div class="writing-preview" data-sign-preview hidden>
             <p data-en="Line breaks become spaces on a sign.">전광판에는 줄바꿈이 공백으로 바뀌어요.</p>
             <font-kku font="pixel" size="24" wrap-unit="glyph"></font-kku>
-            <button type="button" class="k-btn" data-send="sign.html" data-confirm-line data-en="Send as one line">한 줄로 보내기</button>
+            <div class="app-actions">
+              <button type="button" class="k-btn k-btn--primary" data-send="sign.html" data-confirm-line data-en="Send as one line">한 줄로 보내기</button>
+              <button type="button" class="writing-quiet" data-cancel-line data-en="Cancel">취소</button>
+            </div>
           </div>
           <p data-en="Continue in this tab. Your saved note stays separate.">이 탭에서 이어 써요. 기기에 저장한 메모는 따로 남아요.</p>
           <details class="writing-share" data-writing-share></details>
@@ -117,13 +120,13 @@
       </details>
     </main>
 
-    <script src="./demo.js"></script>
-    <script src="./app-kit.js"></script>
-    <script src="./tool-kit.js"></script>
+    <script src="./demo.js?v=20261228-1"></script>
+    <script src="./app-kit.js?v=20261228-1"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
     <script src="lib/authoring/font-studio-util.js"></script>
     <script src="lib/authoring/font-studio-draw-model.js"></script>
     <script src="./pen-kit.js"></script>
-    <script src="./writing.js"></script>
-    <script src="./type.js"></script>
+    <script src="./writing.js?v=20261228-1"></script>
+    <script src="./type.js?v=20261228-1"></script>
   </body>
 </html>

@@ -158,6 +158,153 @@
    "vowelDepth": "whole",
    "codaDepth": "whole",
    "sidecar": false
+  },
+  "chaekgalpi": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "origi": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "cheoma": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "noseondo": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "golmok": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "pungseon": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "ascii": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "bracket": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "prompt": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "sigil": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "danmalgi": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "hoero": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "saesun": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "kongkong": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "puding": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "nyang": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "neoul": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "dujul": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "bareun": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "madang": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
+  },
+  "munjang": {
+   "derivedFrom": "sprite-system",
+   "expressionMode": "general",
+   "vowelDepth": "whole",
+   "codaDepth": "whole",
+   "sidecar": false
   }
  }
 }

@@ -4,18 +4,18 @@
 
 AI agents: before building anything with font-kku, read the usage guide [SKILL.md](https://font.tty.link/lib/skill/SKILL.md). It is a table of contents — open only the topic files your task needs. Always install the exact version pinned below.
 
-AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.md](https://font.tty.link/lib/skill/SKILL.md)를 먼저 읽는다. SKILL.md는 목차다 — 할 일에 맞는 주제 파일만 더 연다. 런타임은 `<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js" data-fonts="sebul neon sticker"></script>` 한 줄로 붙인다(`sebul`은 글꼴을 밝히지 않은 글도 쓴다).
+AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.md](https://font.tty.link/lib/skill/SKILL.md)를 먼저 읽는다. SKILL.md는 목차다 — 할 일에 맞는 주제 파일만 더 연다. 런타임은 `<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul neon sticker"></script>` 한 줄로 붙인다(`sebul`은 글꼴을 밝히지 않은 글도 쓴다).
 
 ## 판
 
-- 이 사이트·설명서·예제는 `@tty.link/font-kku@0.1.7`로 그린다. 판을 적지 않으면 npm이 다른 판(`latest`)을 줄 수 있고, 그러면 기본 모양과 작업실이 이 설명서와 다를 수 있다.
-- 판을 적지 않은 `npm install @tty.link/font-kku`나 범위 주소(`@0.1`)를 쓰지 않는다. 늘 위 CDN 주소의 판과 `npm install --save-exact @tty.link/font-kku@0.1.7`를 그대로 쓴다.
+- 이 사이트·설명서·예제는 `@tty.link/font-kku@0.1.8`로 그린다. 판을 적지 않으면 npm이 다른 판(`latest`)을 줄 수 있고, 그러면 기본 모양과 작업실이 이 설명서와 다를 수 있다.
+- 판을 적지 않은 `npm install @tty.link/font-kku`나 범위 주소(`@0.1`)를 쓰지 않는다. 늘 위 CDN 주소의 판과 `npm install --save-exact @tty.link/font-kku@0.1.8`를 그대로 쓴다.
 
 ## 원하는 결과부터 고르기
 
 - 웹에서 문장을 바꾸는 제목은 [한 줄 설치](https://font.tty.link/docs.html#start-oneline)나 [npm과 CSS를 쓰는 예제](https://font.tty.link/docs.html#start-npm)를 쓴다. 입력한 글과 제목의 `data-source`가 같은지 확인한다. [나중에 추가한 요소](https://font.tty.link/docs.html#api-dynamic)가 `.font-kku` 클래스면 `FontKku.upgrade(el)`로 그린다.
 - SVG만 보낼 수 있으면 자모마다 `<svg data-jamo="ㅁ" viewBox="0 0 100 100"><path d="M24 12 L76 12 L92 88 L8 88 Z" fill="none" stroke="#000"/></svg>`처럼 이름을 붙인다. [작업실에 넣는 법](https://font.tty.link/docs.html#make-studio)을 같이 알려 준다.
-- 직접 방문해 그릴 때는 폰꾸 소개 → [내 글꼴 만들기](https://font.tty.link/font-studio.html#draw)로 들어가 아래 ‘작업실에서 파일 받기’를 따른다. 웹페이지 HTML, 다른 앱에 쓸 TTF, 편집 원본 `.font-kku.json`을 구분한다.
+- 직접 방문해 그릴 때는 [글꼴 작업실의 그리기](https://font.tty.link/font-studio.html#draw)로 들어가 아래 ‘작업실에서 파일 받기’를 따른다. 웹페이지 HTML, 다른 앱에 쓸 TTF, 편집 원본 `.font-kku.json`을 구분한다.
 - 작업실을 거치지 않고 브라우저 JS로 TTF를 만들려면 [등록부터 다운로드까지의 HTML 예제](https://font.tty.link/docs.html#c-font-file)를 쓴다. 직접 그린 세트는 `FontKku.registerJamo`로 등록하고 같은 이름을 `jamoSet`에 준다. 디자인은 `FontKku.validateDesign`을 통과한 뒤 등록한 이름을 `design`으로 준다. npm 모듈은 `@tty.link/font-kku/export`다. 화면과 같은 글꼴 모양과 굵기를 확인한다.
 
 ## 작업실에서 파일 받기
@@ -68,6 +68,7 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 ## 경계
 
 - 제목·짧은 강조 문구(1~20자)에만 쓴다. 본문 문단·표·버튼 라벨·입력창에는 쓰지 않는다.
+- 직접 그린 글꼴을 받으면 문서 앱에서도 겹받침의 아래 획을 확인한다. 0.1.8의 `report.verticalOverflow`는 파일에 적힌 세로 범위를 넘는 글자가 있을 때만 나온다. 0.1.7은 이 정보를 주지 않는다.
 - 브라우저에서는 자바스크립트 런타임이 그린다. 스크립트가 막힌 곳에서는 글꼴 파일이나 명령줄 `font-kku-text`의 2줄 평문을 쓴다.
 - 원소 획, 칸 계약 그림 세트(`frame: "box"`, 8칸 세트 포함), 그림 자소판과 벡터 자소 세트는 `FontKkuExport.exportFont({ font, jamoSet })`로 TTF를 만든다. `woff`는 브라우저에 따라 `null`일 수 있다. `report.skipped`는 범위 밖 문자, `report.unclipped`는 반영하지 못한 잘림 수다. 등록한 디자인은 `design`에 이름을 준다. 파일에 일부 자모가 빠진 글자는 `report.partial`, 매핑에서 빠진 글자는 `report.missing`에 나온다. 기기 글꼴 재료는 `EXPORT_UNSUPPORTED_FACE`로 거절한다.
 - Python·Go·Rust·Ruby 정적 렌더러(`render_html`)는 공개 전이다. PyPI·Go 모듈·crates.io·RubyGems에 없으니 설치를 안내하지 않는다 — 서버는 원문만 내보내고 브라우저 런타임으로 그린다. 레지스트리에는 npm 패키지 `@tty.link/font-kku`만 있다.
@@ -89,30 +90,32 @@ AI 에이전트는 이 사이트로 작업하기 전에 사용 설명서 [SKILL.
 
 ## 라이브러리
 
-- [font-kku.min.js](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.min.js): 런타임(jsDelivr 즉석 압축본, 소스는 `.min`을 뺀 `font-kku.js`). 글꼴 CSS(`profiles/<글꼴>.css`)와 확장·그림 세트는 같은 폴더에서 런타임이 `.min` 압축본으로 받는다
-- [font-kku.d.ts](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/font-kku.d.ts): 공개 API 타입(실험 API 포함)
-- [spec/themes.json](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/spec/themes.json): 이름 있는 조합(테마) 목록
-- [spec/fonts.json](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/spec/fonts.json): 글꼴 목록
-- [spec/design.schema.json](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/spec/design.schema.json): 디자인 JSON 형식(실험)
-- [npm @tty.link/font-kku](https://www.npmjs.com/package/@tty.link/font-kku): `npm install --save-exact @tty.link/font-kku@0.1.7`(위 주소와 같은 판) — 번들러 프로젝트, Node·명령줄(`font-kku-text`), 작업실 `@tty.link/font-kku/studio`
+- [font-kku.min.js](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js): 런타임(jsDelivr 즉석 압축본, 소스는 `.min`을 뺀 `font-kku.js`). 글꼴 CSS(`profiles/<글꼴>.css`)와 확장·그림 세트는 같은 폴더에서 런타임이 `.min` 압축본으로 받는다
+- [font-kku.d.ts](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.d.ts): 공개 API 타입(실험 API 포함)
+- [spec/themes.json](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/spec/themes.json): 이름 있는 조합(테마) 목록
+- [spec/fonts.json](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/spec/fonts.json): 글꼴 목록
+- [spec/design.schema.json](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/spec/design.schema.json): 디자인 JSON 형식(실험)
+- [npm @tty.link/font-kku](https://www.npmjs.com/package/@tty.link/font-kku): `npm install --save-exact @tty.link/font-kku@0.1.8`(위 주소와 같은 판) — 번들러 프로젝트, Node·명령줄(`font-kku-text`), 작업실 `@tty.link/font-kku/studio`
 
 ## 데모
 
 - [홈](https://font.tty.link/)과 [모든 세계](https://font.tty.link/worlds.html)에서 폰꾸를 소개하는 여러 첫 화면을 볼 수 있다.
 - [폰꾸란?](https://font.tty.link/about.html)에서 자모의 조립과 배치, 직접 그리기와 AI 제작, 색과 움직임, 웹 코드와 글꼴 파일의 차이를 알아본다.
-- [갤러리](https://font.tty.link/showcase.html)에서 완성 작품을 검색하고 크게 본다.
-- [글꼴](https://font.tty.link/fonts.html)에서 글꼴과 테마를 비교하고 [움직임](https://font.tty.link/effects.html)에서 자모 단위 효과를 시험한다.
+- [갤러리](https://font.tty.link/showcase.html)에서 완성 작품을 검색하고 크게 본다. 원본과 입력을 담은 사본은 따로 받는다. 파일을 열 때 인터넷이 필요하다.
+  - [인쇄용 작품](https://font.tty.link/showcase.html#print)에서 작은 인쇄소를 열 수 있는 판은 카드용 글꼴 12종을 담았다. 카드 한 장을 글꼴과 함께 저장하면 인터넷 없이 다시 고칠 수 있다.
+- [글꼴](https://font.tty.link/fonts.html)에서 글꼴과 테마를 비교하고 [움직임](https://font.tty.link/effects.html)에서 자모 단위 효과를 시험한다. 제목에 적용할 수 있는 동작과 웹 예제로 실행하는 상호작용을 구분한다.
 - [작품 고쳐 쓰기](https://font.tty.link/remix.html)에서 작품의 글꼴을 바꾸거나 [새 페이지 만들기](https://font.tty.link/create.html)에서 AI 요청 글과 HTML을 만든다.
 - [도구 모음](https://font.tty.link/apps.html)에서 개별 도구를 바로 열거나 주소를 복사한다.
   - [손글씨](https://font.tty.link/handwriting.html)는 가로선과 동그라미로 시작한다. 모양을 더 그리면 실제로 쓴 자모와 음절이 조립한 모양을 대신한다.
-  - [한글 입력기](https://font.tty.link/type.html), [웹 메모장](https://font.tty.link/memo.html), [전광판](https://font.tty.link/sign.html)은 두벌식·세벌식과 화면 자판을 제공한다. 한글 글꼴이 없어도 이미지 자소판·CSS·JavaScript를 허용하면 한글을 입력하고 읽을 수 있다.
+  - [한글 입력기](https://font.tty.link/type.html), [웹 메모장](https://font.tty.link/memo.html), [전광판](https://font.tty.link/sign.html)은 두벌식·세벌식과 화면 자판을 제공한다. 한글 글꼴이 없어도 이미지 자소판·CSS·JavaScript를 허용하면 한글을 입력하고 읽을 수 있다. 메모의 일부를 한 줄로 확인해 전광판으로 보낸다. 전광판과 제목은 사용자가 보낸 문구만 주고받는다.
   - [읽기 좋은 텍스트](https://font.tty.link/text.html)는 마크다운과 HTML을 두 줄 제목, 목록, 인용 등을 담은 일반 텍스트로 바꾼다. 원문과 결과 중 링크로 보낼 내용을 고른다.
-  - [기존 글꼴로 만들기](https://font.tty.link/device-font.html)에서 기기 글꼴의 자모를 세벌식, 네모꼴, 직결식으로 배치하고 웹에서 쓴다. 서체 이름은 먼저 요청할 글꼴을 지정한다. 기기 글꼴을 담은 TTF나 WOFF는 만들지 않는다.
-  - [글꼴 섞기](https://font.tty.link/mix.html), [움직이는 제목](https://font.tty.link/title.html), [AI와 글꼴 만들기](https://font.tty.link/ai-font.html)에서 필체와 표현을 설계한다. AI 요청문을 직접 전달하고 답을 검토한다.
+  - [내 기기 글꼴로 만들기](https://font.tty.link/device-font.html)에서 기기 글꼴의 자모를 세벌식, 네모꼴, 직결식으로 배치하고 웹에서 쓴다. 서체 이름은 먼저 요청할 글꼴을 지정한다. 기기 글꼴을 담은 TTF나 WOFF는 만들지 않는다.
+  - [그림 글꼴 섞기](https://font.tty.link/mix.html), [움직이는 제목](https://font.tty.link/title.html), [AI로 밑그림 가져오기](https://font.tty.link/ai-font.html)에서 필체와 표현을 설계한다. AI 요청문을 직접 전달하고 답을 검토한다.
   - [글꼴 파일](https://font.tty.link/font-file.html)에서 지원 재료의 TTF와 WOFF를 만든다. 글꼴 견본에서 ‘글꼴 받기’를 누르면 같은 탭에 문구와 글꼴을 이어 쓴다. 글꼴만 지정할 때는 `font-file.html?font=chalk`처럼 글꼴 ID를 붙인다. 색과 동작은 웹에 적용한다. 음절마다 다른 필체를 쓰는 섞기는 웹 코드로 받는다.
 - [사용 설명서](https://font.tty.link/docs.html)에서 설치·속성·꾸미기·API를 읽고 [터미널과 봇](https://font.tty.link/terminal.html)에서 텍스트 배너를 만든다.
-- [글꼴 작업실](https://font.tty.link/font-studio.html)에서 글꼴을 그리고 수정하고 검수한다.
+- [글꼴 작업실](https://font.tty.link/font-studio.html)에서 글꼴을 그리고 수정하고 검수한다. [여러 서체 조합](https://font.tty.link/lib/studio/font-mix.html)과 [작은 글씨 읽기 시험](https://font.tty.link/lib/studio/reading.html)을 열 수 있다.
+- [API 놀이터](https://font.tty.link/api-studio.html)에서 한 문장의 화면·평문·JSON을 비교한다. [개발 도구 목록](https://font.tty.link/docs.html#dev-tools)에 다른 실습도 있다.
 
 ## Optional
 
-- [README](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/README.md): 전체 설명과 계약
+- [README](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/README.md): 전체 설명과 계약

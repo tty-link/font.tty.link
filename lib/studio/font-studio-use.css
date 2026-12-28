@@ -258,8 +258,8 @@ body > .studio-use-job {
   color: white;
   border-color: transparent;
 }
+.studio-try-view { grid-area: view; display: grid; min-width: 0; }
 .studio-try-preview {
-  grid-area: view;
   background: var(--studio-surface-muted);
   border: 1px solid var(--studio-rule);
   border-radius: var(--studio-radius-sm);

@@ -11,6 +11,84 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>한글 짜임 놀이 — 국어 활동지</title>
+  <script>
+/* 입력 칸과 저장본의 길이는 같은 글자 단위로 센다. 원문을 정규화해서 덮어쓰지 않는다. */
+(function () {
+  "use strict";
+  const segmenter = typeof Intl.Segmenter === "function" && new Intl.Segmenter("ko", { granularity: "grapheme" });
+
+  function* letters(text) {
+    if (segmenter) {
+      for (const item of segmenter.segment(text)) yield item.segment;
+    } else {
+      // 분절기를 쓸 수 없어도 조합형 한글은 합칠 수 있는 범위까지 한 음절로 둔다.
+      let group = "";
+      for (const part of text) {
+        if (group && Array.from((group + part).normalize("NFC")).length > 1) {
+          yield group;
+          group = "";
+        }
+        group += part;
+      }
+      if (group) yield group;
+    }
+  }
+
+  function prefix(text, limit) {
+    if (text.length <= limit) return text;
+    let end = 0;
+    for (const letter of letters(text)) {
+      if (limit-- <= 0) return text.slice(0, end);
+      end += letter.length;
+    }
+    return text;
+  }
+
+  // 부분 선택을 넓히지 않는다. 한글 조합이나 이모지 한가운데를 가리키면 다시 선택할 때까지 보내지 않는다.
+  function selected(text, field) {
+    const { selectionStart: a, selectionEnd: b } = field;
+    if (a === b || (a === 0 && b === text.length)) return text;
+    let cursor = 0;
+    for (const letter of letters(text)) {
+      const end = cursor + letter.length;
+      if ((cursor < a && a < end) || (cursor < b && b < end)) return null;
+      if (end === b) return text.slice(a, b);
+      cursor = end;
+    }
+    return null;
+  }
+
+  function bind(field, draw) {
+    const limit = Number(field.dataset.maxLetters);
+    let composing = false;
+    let notice;
+    function update(event) {
+      if (composing || event.isComposing) return;
+      const value = field.value;
+      if (prefix(value, limit) !== value) {
+        // 가운데 붙여넣을 때 삽입 지점 뒤에 있던 글은 남긴다.
+        const cursor = field.selectionEnd ?? value.length;
+        const rest = prefix(value.slice(cursor), limit);
+        const head = prefix(value.slice(0, cursor), limit - Array.from(letters(rest)).length);
+        field.value = head + rest;
+        field.setSelectionRange(head.length, head.length);
+        if (!notice) {
+          notice = document.createElement("small");
+          notice.setAttribute("role", "status");
+          field.after(notice);
+        }
+        notice.textContent = limit + "자까지 입력할 수 있어요. 넘친 글은 들어가지 않았어요.";
+      } else if (notice) notice.textContent = "";
+      draw();
+    }
+    field.addEventListener("compositionstart", () => { composing = true; });
+    field.addEventListener("compositionend", event => { composing = false; update(event); });
+    field.addEventListener("input", update);
+  }
+
+  window.KkuLetters = { letters, prefix, selected, bind };
+})();
+</script>
   <script src="../lib/font-kku.js" data-fonts="saekdong"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -280,8 +358,22 @@
 
     @media print {
       body { background: #fff; padding: 0; }
-      .sheet { box-shadow: none; max-width: none; }
-      .play .field button { display: none; }
+      .sheet { box-shadow: none; max-width: none; padding: 3mm 4mm; }
+      .sheet-head { gap: 5px; padding-bottom: 7px; }
+      .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .card { padding: 9px 5px; }
+      .card p { margin-top: 4px; }
+      .legend { margin: 10px 0 4px; padding-block: 3px; }
+      .task { margin-top: 14px; break-inside: avoid; }
+      .task h2 { margin-bottom: 7px; }
+      .play { padding: 10px 12px; }
+      .play .field, .play label { display: none; }
+      .stage { margin-top: 0; padding: 3px 0; min-height: 0; }
+      .parts { margin-top: 7px; gap: 4px; }
+      .parts li { padding: 2px 4px; gap: 3px 5px; }
+      .parts .syl { font-size: 20px; }
+      .chip { padding: 2px 7px; font-size: 17px; }
+      .sheet-foot { margin-top: 11px; padding-top: 7px; break-inside: avoid; }
     }
   </style>
 </head>
@@ -324,7 +416,7 @@
       <div class="play">
         <label for="word-input">좋아하는 낱말을 써 보세요 (6자까지)</label>
         <div class="field">
-          <input id="word-input" type="text" maxlength="6" value="꽃다발" autocomplete="off" spellcheck="false" />
+          <input id="word-input" type="text" data-max-letters="6" value="꽃다발" autocomplete="off" spellcheck="false" />
           <button type="button" id="word-random">다른 낱말</button>
         </div>
         <div class="stage">
@@ -335,7 +427,7 @@
     </section>
 
     <section class="task" aria-labelledby="t3">
-      <h2 id="t3"><span class="num">3</span>받침이 있는 낱말을 눌러 ○ 하세요</h2>
+      <h2 id="t3"><span class="num">3</span>받침이 있는 낱말에 동그라미 하세요</h2>
       <div class="pick-words">
         <button type="button" aria-pressed="false">사과</button>
         <button type="button" aria-pressed="false">연필</button>
@@ -391,7 +483,7 @@
         parts.push(chip("is-jong", "받침", compat(g.sourceJamo.jongseong),
           g.jamo.jongseong.map(compat), ["is-jong", "is-jong2"]));
       }
-      return '<span class="syl">' + ch + "</span>=" + parts.join("+");
+      return '<span class="syl">' + escapeHtml(ch) + "</span>=" + parts.join("+");
     }
 
     var input = document.getElementById("word-input");
@@ -401,8 +493,10 @@
     function update() {
       var text = input.value.trim() || "한글";
       FontKku.refresh(view, { text: text });
-      list.innerHTML = Array.from(text).filter(function (ch) { return ch.trim(); })
-        .map(function (ch) { return "<li>" + describe(ch) + "</li>"; }).join("");
+      // 큰 글씨를 그릴 때와 같은 단위로 풀이한다. 입력 칸의 원문은 건드리지 않는다.
+      list.innerHTML = FontKku.createTextModel(text).lines.flatMap(line => line.children)
+        .flatMap(word => word.children || [])
+        .map(glyph => "<li>" + describe(glyph.source) + "</li>").join("");
     }
 
     var samples = ["꽃다발", "무지개", "햇볕", "읽기", "왕관", "도서관", "닭갈비", "훈민정음"];
@@ -411,7 +505,7 @@
       input.value = next;
       update();
     });
-    input.addEventListener("input", update);
+    KkuLetters.bind(input, update);
     update();
 
     // ③ 누르면 동그라미가 그려진다

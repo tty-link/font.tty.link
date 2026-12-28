@@ -31,7 +31,8 @@
 
 | 의미 | Custom element | Decorator | 기본값 |
 |---|---|---|---|
-| font | `font` | `data-font` | `sebul` |
+| 원문 | `text` | 없음 | 자식 글. 전용 태그에서는 빈 속성도 자식 글에 우선한다 |
+| font | `font` | `data-font` | 생략하면 기본 세벌식. `sebul`을 명시하면 포스터 세벌 |
 | profile | `profile` | `data-profile` | compat alias only |
 | size | `size` | `data-size` | `24px` |
 | spacing | `spacing` | `data-spacing` | 없음 |
@@ -42,6 +43,7 @@
 
 중요:
 
+- `text`는 0.1.7 다음 판부터 전용 태그의 원문을 정한다. `render`·`refresh`에 준 `options.text`가 그 호출에서 앞선다. `data-text`는 읽지 않는다. [설치판별 예](../../../skill/setup.md)와 [바탕 요소 설정 표](../../../docs/ARCHITECTURE/shape-material-design.md#한-줄-모델)를 함께 본다.
 - 새 문서와 새 작업은 `font`를 쓴다. `profile`은 하위 호환 alias다.
 - **옵션 우선순위 계약**: attribute(또는 `data-*`)가 지속 옵션 소스다. `refresh()`/재렌더는 매번 attribute를 재독하므로 attribute/`data-*` 변경이 즉시 반영된다. JS 옵션(`render`/`refresh`의 `options`)은 해당 호출 1회에만 적용된다. 같은 호출 안에서는 JS 옵션 > attribute > 기본값. `seed="auto"/"random"`은 렌더마다 새 값.
 - font 이름의 deprecated alias(`default`/`classic`→`sebul`, `gothic2`→`gothic`)는 런타임(JS)이 정규화해 `data-fy-font`/`data-fy-profile`에 기록한다. 사용자가 쓴 원본 attribute/`data-*`는 건드리지 않는다.
@@ -66,8 +68,9 @@
 - `data-fy-animate` (설정한 경우)
 - `data-fy-seed` (설정한 경우, 해석된 숫자)
 - `data-fy-material="sprite|bundled"`, `data-fy-sprite-kinds="consonant vowel [coda-cluster]"` — font의 `--fy-material`이 `system`이 아닐 때만(sprite kinds는 sprite 재료일 때만). 코어 sprite 재료 규칙의 게이트다. `system` font(sebul, gothic)에는 붙지 않으므로 사이드카 DOM 계약은 그대로다
-- `data-fy-sprite-paint="mask"` — sprite font의 바탕 요소에 `--fy-sprite-paint: mask`가 걸렸을 때(ADR-014). 부분 벡터 세트에서는 누락 칸의 자소판 마스크에 적용된다. 코어 마스크 규칙의 게이트다
-- `data-fy-sprite-cell` — Firefox(Gecko, 2026-10-21)와 Chromium(Blink, 2026-10-22)에서 .svg 자소판의 자모 노드에 런타임이 붙인다. `""`이면 노드가 칸 하나만 든 그림(내부 변수 `--fy-sprite-cell-image`, Blob 주소)으로 칠한다 — Gecko가 크기마다 자소판 전체를 다시 거르는 첫 그리기 멈춤을, Blink가 노드를 칠할 때마다 자소판 문서 전체(dojang은 칸마다 필터)를 다시 기록하는 비용(자모 하나 5–8ms)을 피한다. Chromium은 필터 없는 자소판도 칸으로 나누고, 칸 그림을 다 실은 뒤에 노드를 바꾸며(그동안 `"wait"`), 칠하는 규칙이 코어 CSS(Blink만 받는 `@supports (-webkit-app-region: drag)`)에 있다 — Blink는 var() 그림을 문서 출처로 실어 다른 출처 코어 CSS로도 Blob을 그리고, 아래 런타임 스타일시트·`--fy-sprite-cells`·비워 두기는 Firefox 몫이다. Firefox에서 칠하는 규칙은 코어 CSS가 아니라 런타임이 문서마다 만들어 바탕 요소의 트리(문서·그림자 루트)에 붙이는 스타일시트(`adoptedStyleSheets`)에 있다 — Gecko는 var() 그림을 그 var()를 쓴 스타일시트의 출처로 실어, 다른 출처 코어 CSS(CDN)로는 이 문서의 Blob을 싣지 못한다. 런타임은 시작할 때 문서에, 칸을 칠할 때 그림자 루트에 붙인다(Firefox에서는 `document.adoptedStyleSheets`에 처음부터 하나가 있다). 그 스타일시트가 없는 트리(페이지가 `adoptedStyleSheets`를 통째로 바꿔 뗌, 바탕 요소를 다른 트리로 옮김)의 칸 노드는 코어 CSS가 비워 둔다 — 자소판 전체를 그리면 몇 초 멈춘다. 그 스타일시트가 원문 거울에 주는 내부 변수 `--fy-sprite-cells`(1, 코어 0)가 빠지며 거울 transition이 돌아 런타임이 다음 프레임에 다시 칠하고 다시 붙인다. 런타임 출력을 복사한 마크업을 런타임 없이 Firefox에서 그리면 칸 노드가 빈다. `"sheet"`이면 필터 없는 .svg 자소판을 받은 글 그대로 Blob 그림 하나로 칠한다(자리·크기는 자소판 그대로 — Gecko가 미리 받아 둔 마스크 그림을 처음 칠할 때 두 번 기록하는 멈춤과 첫 방문 한 왕복을 피한다). `"wait"`이면 자소판을 받아 나누는 중이라 글자 그림이 비어 있다. 자소판 그림을 읽는 코드(시험·측정)는 `[data-fy-sprite-cell="wait"]`가 없어질 때까지 기다린다. 자소판을 받지 못하거나(CORS·CSP — 그때 Firefox 콘솔에 오류가 남는다: CORS는 자소판마다; CSP는 img-src가 blob:을 막으면 .svg 자소판이 있는 문서마다 한 줄, connect-src가 받기를 막으면 필터 없는 것까지 .svg 자소판마다 한 줄이고 CSP 보고 주소가 있으면 줄마다 보고) 규약이 아니면 붙지 않고 자소판 그대로다. Trusted Types(`require-trusted-types-for 'script'`)를 거는 페이지에서는 런타임이 자소판 글을 제 정책 `font-kku`로 DOMParser에 넘긴다 — `trusted-types` 허용 목록이 그 이름을 빼면 문서마다 위반 한 번에 자소판 그대로다. 칠한 뒤 페이지 CSS가 바탕 요소나 자모 노드의 자소판(`--fy-sprite-url`·`--fy-sprite-image`·칸 수·행)을 바꾸면 런타임이 다시 칠한다 — 코어 CSS가 Gecko·Blink에서 원문 거울(`[part="sr-source"]`)에 그 변수들의 짧은 transition을 `!important`로(그리는 것 없음 — `* { transition: none !important }` 재설정도 이긴다), 자모 노드의 `::after`(가장 낮은 코어 층 `font-kku.font`·특이성 0, transition은 그림 자소판 글꼴의 모든 자모 노드에, 칸 노드는 빈 content도 — 모두 층 안 `!important`, 층 밖 페이지 규칙은 `!important`도 진다)에 자소판·행 변수의 transition을 걸어 알린다 — 노드 자신의 transition은 건드리지 않아 페이지·fx·움직임 줄이기 transition이 층 차례와 상관없이 그대로 돈다. 이 transition 사건(`--fy-sprite-*`)은 런타임이 그린 바탕 요소에서 붙잡아 멈춘다 — 페이지의 버블 처리기에 닿지 않는다(문서·창의 캡처 처리기에는 닿는다; 런타임 출력을 복사한 마크업을 런타임 없이·늦게 그리면 원문 거울 사건이 바탕 요소마다 한 번씩 닿는다). 거울이나 칸 노드 `::after`의 transition이 돌지 않으면(층 안 `!important` 재설정이 거울을 덮음, font-kku보다 먼저 밝힌 페이지 층이 자모 `::after` transition을 덮음, 거울을 숨김, Firefox 128 이하) 칸을 쓰지 않는다 — 그런 재설정이 칠한 뒤에 걸리면 — 움직임 줄이기 설정이 바뀐 것은 런타임이 다시 칠해 따라간다 — 클래스·속성으로 건 것은 다음 렌더까지 바탕 요소·노드 자소판 바꿈을 놓친다. 바탕 요소 안 부분(root·line·glyph)을 숨긴 동안 노드에 건 바꿈도 다시 보일 때 놓친다. 페이지가 Firefox·Chromium 그림 자소판 글꼴 자모 `::after`에 준 transition은 감시 값으로 바뀐다(칸을 쓰지 않는 pilgi·pixel·butgeul·dunggeun 자모도), content는 칸 노드만. 인쇄 매체에서는 칸을 끄고 자소판 그대로 그린다
+- `data-fy-sprite-paint="mask"` — sprite font의 바탕 요소에 `--fy-sprite-paint: mask`가 걸렸을 때(ADR-014). 부분 벡터 세트에서는 누락 칸의 자소판 마스크에 적용된다. 코어 마스크 규칙의 게이트다. macOS의 Firefox에서는 인쇄하는 동안(`beforeprint`–`afterprint`) 떼어 둔다 — 마스크를 종이에 그리지 못한다
+- `data-fy-sprite-weights="true"` — 글꼴이 굵기 보정 칸을 구운 자소판(`--fy-sprite-weights-url`)을 함께 내고, 바탕 요소와 모든 자모 노드의 `--fy-sprite-url`이 바로 그 자소판일 때(지금은 `sprite-system`). 글꼴 CSS는 이 표시가 있을 때만 6행 아래의 굵은 칸을 고르고, 코어 CSS는 그동안 필터 획 보정(`--fy-*-dilate`)을 끈다(내부 변수 `--fy-sprite-thicken`). 페이지가 바탕 요소나 자모 노드 하나에서라도 `--fy-sprite-url`·`--fy-sprite-image`를 바꾸면 표시가 빠져 6행 자소판 계약과 필터 보정이 그대로 듣는다(그린 뒤에 바꿔도 다음 프레임에 따라온다. 자모 노드에만 건 자소판을 떼어 되돌릴 때는 `FontKku.render(host)`를 부른다). 인쇄하는 동안에도 뗀다 — `@media print`에서만 바꾼 자소판을 알릴 때가 없다. 바꿈을 알릴 transition이 꺼진 페이지에서도 찍지 않는다. 노드에만 건 자소판을 거두면 다음 렌더에 돌아온다. 벡터 자소(`jamo-set`)와 `transition-behavior: allow-discrete`가 없는 브라우저에서는 찍지 않는다
+- `data-fy-sprite-cell` — Firefox(Gecko, 2026-10-21)와 Chromium(Blink, 2026-10-22)에서 .svg 자소판의 자모 노드에 런타임이 붙인다. `""`이면 노드가 칸 하나만 든 그림(내부 변수 `--fy-sprite-cell-image`, Blob 주소)으로 칠한다 — Gecko가 크기마다 자소판 전체를 다시 거르는 첫 그리기 멈춤을, Blink가 노드를 칠할 때마다 자소판 문서 전체(dojang은 칸마다 필터)를 다시 기록하는 비용(자모 하나 5–8ms)을 피한다. Firefox는 필터가 있거나 6행보다 긴 자소판을, Chromium은 모든 자소판을 칸으로 나눈다(Firefox의 긴 자소판은 2026-12-23부터). Chromium은 칸 그림을 다 실은 뒤에 노드를 바꾸며(그동안 `"wait"`), 칠하는 규칙이 코어 CSS(Blink만 받는 `@supports (-webkit-app-region: drag)`)에 있다 — Blink는 var() 그림을 문서 출처로 실어 다른 출처 코어 CSS로도 Blob을 그리고, 아래 런타임 스타일시트·`--fy-sprite-cells`·비워 두기는 Firefox 몫이다. Firefox에서 칠하는 규칙은 코어 CSS가 아니라 런타임이 문서마다 만들어 바탕 요소의 트리(문서·그림자 루트)에 붙이는 스타일시트(`adoptedStyleSheets`)에 있다 — Gecko는 var() 그림을 그 var()를 쓴 스타일시트의 출처로 실어, 다른 출처 코어 CSS(CDN)로는 이 문서의 Blob을 싣지 못한다. 런타임은 시작할 때 문서에, 칸을 칠할 때 그림자 루트에 붙인다(Firefox에서는 `document.adoptedStyleSheets`에 처음부터 하나가 있다). 그 스타일시트가 없는 트리(페이지가 `adoptedStyleSheets`를 통째로 바꿔 뗌, 바탕 요소를 다른 트리로 옮김)의 칸 노드는 코어 CSS가 비워 둔다 — 자소판 전체를 그리면 몇 초 멈춘다. 그 스타일시트가 원문 거울에 주는 내부 변수 `--fy-sprite-cells`(1, 코어 0)가 빠지며 거울 transition이 돌아 런타임이 다음 프레임에 다시 칠하고 다시 붙인다. 런타임 출력을 복사한 마크업을 런타임 없이 Firefox에서 그리면 칸 노드가 빈다. `"sheet"`이면 필터 없는 6행 이하 .svg 자소판을 받은 글 그대로 Blob 그림 하나로 칠한다(자리·크기는 자소판 그대로 — Gecko가 미리 받아 둔 마스크 그림을 처음 칠할 때 두 번 기록하는 멈춤과 첫 방문 한 왕복을 피한다). `"wait"`이면 자소판을 받아 나누는 중이라 글자 그림이 비어 있다. 자소판 그림을 읽는 코드(시험·측정)는 `[data-fy-sprite-cell="wait"]`가 없어질 때까지 기다린다. 자소판을 받지 못하거나(CORS·CSP — 그때 Firefox 콘솔에 오류가 남는다: CORS는 자소판마다; CSP는 img-src가 blob:을 막으면 .svg 자소판이 있는 문서마다 한 줄, connect-src가 받기를 막으면 필터 없는 것까지 .svg 자소판마다 한 줄이고 CSP 보고 주소가 있으면 줄마다 보고) 규약이 아니면 붙지 않고 자소판 그대로다. Trusted Types(`require-trusted-types-for 'script'`)를 거는 페이지에서는 런타임이 자소판 글을 제 정책 `font-kku`로 DOMParser에 넘긴다 — `trusted-types` 허용 목록이 그 이름을 빼면 문서마다 위반 한 번에 자소판 그대로다. 칠한 뒤 페이지 CSS가 바탕 요소나 자모 노드의 자소판(`--fy-sprite-url`·`--fy-sprite-image`·칸 수·행)을 바꾸면 런타임이 다시 칠한다 — 코어 CSS가 Gecko·Blink에서 원문 거울(`[part="sr-source"]`)에 그 변수들의 짧은 transition을 `!important`로(그리는 것 없음 — `* { transition: none !important }` 재설정도 이긴다), 자모 노드의 `::after`(가장 낮은 코어 층 `font-kku.font`·특이성 0, transition은 그림 자소판 글꼴의 모든 자모 노드에, 칸 노드는 빈 content도 — 모두 층 안 `!important`, 층 밖 페이지 규칙은 `!important`도 진다)에 자소판·행 변수의 transition을 걸어 알린다 — 노드 자신의 transition은 건드리지 않아 페이지·fx·움직임 줄이기 transition이 층 차례와 상관없이 그대로 돈다. 이 transition 사건(`--fy-sprite-*`)은 런타임이 그린 바탕 요소에서 붙잡아 멈춘다 — 페이지의 버블 처리기에 닿지 않는다(문서·창의 캡처 처리기에는 닿는다; 런타임 출력을 복사한 마크업을 런타임 없이·늦게 그리면 원문 거울 사건이 바탕 요소마다 한 번씩 닿는다). 거울이나 칸 노드 `::after`의 transition이 돌지 않으면(층 안 `!important` 재설정이 거울을 덮음, font-kku보다 먼저 밝힌 페이지 층이 자모 `::after` transition을 덮음, 거울을 숨김, Firefox 128 이하) 칸을 쓰지 않는다 — 그런 재설정이 칠한 뒤에 걸리면 — 움직임 줄이기 설정이 바뀐 것은 런타임이 다시 칠해 따라간다 — 클래스·속성으로 건 것은 다음 렌더까지 바탕 요소·노드 자소판 바꿈을 놓친다. 바탕 요소 안 부분(root·line·glyph)을 숨긴 동안 노드에 건 바꿈도 다시 보일 때 놓친다. 페이지가 Firefox·Chromium 그림 자소판 글꼴 자모 `::after`에 준 transition은 감시 값으로 바뀐다(칸을 쓰지 않는 6행 자소판의 자모도), content는 칸 노드만. 인쇄 매체에서는 칸을 끄고 자소판 그대로 그린다
 - `data-fy-material="vector"`, `data-fy-jamo-set="<name>"` — sprite font에 `jamo-set`이 걸리고 그 자모 세트가 등록돼 있으며 자소판 칸 계약(`frame: "sprite"`, 기본)일 때(ADR-013). 실제 SVG가 있는 노드에만 `data-fy-vector-cell`이 붙고 벡터 규칙이 적용된다. 없는 칸은 기반 자소판을 유지한다. 등록된 칸의 노드마다 `<svg part="vector" data-cell="r<행>-<자모>" viewBox="0 0 100 100" aria-hidden="true">`가 붙는다
 - `data-fy-jamo-set-status="JAMO_SET_FRAME_MISMATCH"` — 걸린 세트를 이 재료가 쓰지 못했다: 그림 자소 재료에 칸 계약 세트(`frame: "box"`), 또는 표준 잉크 상자 글꼴에 자소판 칸 계약 세트. 지금 설정(자소판, 글꼴 재료)으로 그리고 까닭만 남긴다. `fontInfo(host).jamoSetStatus`도 같은 값이다. 글꼴 CSS가 아직 닿지 않은 바탕 요소에는 남기지 않는다(재료 계열을 모르는 때다 — 0.1.5부터). 디자인이 걸린 바탕 요소(디자인이 그림을 정한다)와 아직 등록되지 않은 세트(등록되는 순간 다시 그린다)에는 붙지 않는다(2026-10-17, 전에는 앞의 경우를 `vector`로 찍고 자소판으로 그렸고 뒤의 경우는 말없이 무시했다)
 - `data-fy-look` — 바탕 요소의 class에 꾸밈(`kku-look-*`)이 있을 때 런타임이 찍는다(그릴 때와 class를 바꿀 때, 2026-10-22). 움직임 확장(`font-kku-motion.css`)의 shine이 꾸밈 갈래를 이것으로 고른다 — `[class*="kku-look-"]` 같은 class 속성 선택자 뒤에 자손 결합자가 오면 Chromium은 페이지 어디서든 class가 바뀔 때 그 아래 자모를 모두 다시 계산한다. 꾸밈 자체(`font-kku-looks.css`)는 그대로 class로 고른다
@@ -98,6 +101,8 @@ decorator의 `data-font`/`data-profile`/`data-size`/`data-spacing`/`data-wrap-un
 
 - 관리 root(`part="root"`, `data-fy-root="true"`)에는 `aria-hidden="true"`가 붙어 분해 자소 DOM이 보조기기에서 숨겨진다.
 - root의 형제 `part="sr-source"`(`data-fy-sr="true"`) 노드가 원문 텍스트를 담는 스크린리더 표면이다(시각적으로만 숨김). 런타임 없는 정적 HTML에서는 복사 표면이기도 하다 — 관리 root가 코어 CSS의 `user-select: none`이라 골라 복사하면 원문만 나온다(강조는 없다).
+- 런타임이 그린 두 노드(`part="root"`, `part="sr-source"`)에는 `translate="no"`가 붙는다. 브라우저의 페이지 번역이 원문 노드를 바꾸면 런타임이 되돌리고 번역기가 또 바꿔 끝나지 않았다. 그래서 번역한 쪽에서도 폰꾸 글은 원문으로 보이고 읽힌다. 정적 렌더러의 HTML에는 없다.
+- 강제 색(`forced-colors: active`, Windows 대비 테마): 자모는 그 자리의 보통 글자가 받는 시스템 색으로 칠한다 — 링크 안은 `LinkText`, `button` 안은 `ButtonText`(쓸 수 없으면 `GrayText`), `mark` 안은 `MarkText`이고 바탕 요소도 `Mark`로 칠한다. 그 밖은 `CanvasText`다. 페이지가 직접 칠한 바탕 위에서는 페이지 변수 `--fy-forced-ink`를 바탕 요소나 그 조상에 준다. 색 그림 자소판(마스크로 칠하지 않는 시트)은 그림의 색 그대로다.
 - 선택·복사(ADR-003 보강 2026-10-13, ADR-025 §12): 런타임이 그린 root에는 `data-fy-select="jamo"`가 붙어 자모 단위로 고른다(코어 CSS `user-select: inherit` — 페이지가 조상에 준 `none`을 지킨다, 원문 거울은 `none`, 브라우저 자체 `::selection`은 투명 — 노드 글자가 화면 밖이라 보이지 않거나 자모 상자끼리 겹친다). 런타임은 문서마다 `selectionchange`·`copy`·`cut` 듣개를 한 번 걸고(렌더 때, 그림자 트리 안 바탕 요소도 문서 듣개가 `getComposedRanges`로 본다), 프레임마다 고른 것을 `data-fy-selected`로 비춘다:
   - root `data-fy-selected="all"` — 바탕 요소 통째. 모든 글자 칸 띠와 빈칸 띠
   - 글자 노드 `"all"` — 음절(낱글자) 통째, 글자 칸 띠(`::before`, 전진폭 = 칸 너비 + `--fy-glyph-gap`이라 이웃 띠와 겹치지 않는다)
@@ -124,7 +129,7 @@ decorator의 `data-font`/`data-profile`/`data-size`/`data-spacing`/`data-wrap-un
 - `profiles/gothic.css`
 - `profiles/sprite-example.css`
 - `profiles/sprite-system.css` — 종성·겹받침·문맥 변형까지 포함한 6행 sprite
-- 파생 글꼴: `neon`·`sticker`·`malang`·`geumbak`·`glitch`·`jikgyeol`(기반 `sebul` — `jikgyeol`은 `--fy-font-layout: sebul-fixed-v1`로 직결식 배치를 고른다), `retro`·`saekdong`·`riso`·`blueprint`(기반 `gothic`), `pixel`·`dojang`·`chalk`·`crayon`·`jasu`·`pilgi`·`dunggeun`·`butgeul`(기반 `sprite-system`). 기반 글꼴과 같은 DOM·자리·depth를 쓰고(배치를 복사했으므로) 칠·그림자·기울기·자소판만 다르다. `sidecar: false`라 사이드카 `render_html`은 지원하지 않는다
+- 파생 글꼴: `neon`·`sticker`·`malang`·`geumbak`·`glitch`·`jikgyeol`(기반 `sebul` — `jikgyeol`은 `--fy-font-layout: sebul-fixed-v1`로 직결식 배치를 고른다), `retro`·`saekdong`·`riso`·`blueprint`(기반 `gothic`), `pixel`·`dojang`·`chalk`·`crayon`·`jasu`·`pilgi`·`dunggeun`·`butgeul`·`chaekgalpi`·`origi`·`cheoma`·`noseondo`·`golmok`·`pungseon`·`ascii`·`bracket`·`prompt`·`sigil`·`danmalgi`·`hoero`·`saesun`·`kongkong`·`puding`·`nyang`·`neoul`·`dujul`·`bareun`·`madang`·`munjang`(기반 `sprite-system`). 기반 글꼴의 깊이와 자모 자리를 복사한 뒤 글꼴에 따라 배치·간격·그림을 조정한다. 예를 들어 `madang`은 몸통을 가로로 펴고 글자 사이를 늘린다. `jikgyeol`은 고정 배치를 고른다. `sidecar: false`라 사이드카 `render_html`은 지원하지 않는다
 - 조합 확장(ADR-017)은 DOM을 바꾸지 않는다. 꾸밈 `kku-look-*`·변주 `kku-vary-*`는 바탕 요소의 class이고, 런타임 출력 `data-fy-material`·`data-fy-jamo-seeds`·`data-fy-font`로 갈래를 고른다(그림 자소에는 바탕 요소의 `--fy-sprite-paint: mask`로 마스크 칠 → `data-fy-sprite-paint="mask"`). 자모 움직임은 같은 `data-fy-animate` 훅, 상호작용(`font-kku-fx.js`)은 자모 노드의 인라인 `translate`·`rotate`와 바탕 요소의 `seed` 속성만 바꾼다
 
 ### 3.2 deprecated alias
@@ -169,9 +174,9 @@ decorator의 `data-font`/`data-profile`/`data-size`/`data-spacing`/`data-wrap-un
 - 합자가 한 노드가 되면 `jungseong-cluster` / `jongseong-cluster` wrapper는 생성되지 않는다 (cluster 대상 CSS는 깨지지 않고 미사용이 된다).
 - `syllable`의 head 노드는 `part="jamo head"` / `data-jamo-role="head"` / `data-fy-role="head"`이고 `data-jamo`에 **완성형 음절**이 들어간다. 원소·SVG 재료에서 head 안의 초성·모음 배치는 그 글꼴의 받침 없는 음절(`t`·`m` 자리)을 따른다(`data-fy-head-part`, 위 재료 절) — 기기 글꼴 재료는 완성형 글자 그대로다. 완성형이라 자모 선택자가 없으므로 **base 모음을 `data-jamo-base`(conjoining)로 함께 노출**한다 — CSS가 ㅜ계/ㅗ계 head를 분기하는 표면이다(예: `[data-fy-pos="hs"][data-jamo-base="ᅮ"]`). 자모 테이블에 없는 값이므로 `data-jamo-index`와 sprite 매핑은 붙지 않는다 — 즉 **sprite trail은 syllable의 split 음절을 그릴 수 없다**(시트는 자모 단위다). 나머지 음절은 composite와 같으므로 sprite로 그려진다.
 - 깊이와 무관한 원래 자모는 `glyph.sourceJamo`(초성·중성·종성 문자 하나씩, 합자 모음·겹받침 그대로 — 과 = ᄀ·ᅪ·없음)에 남는다. `glyph.jamo`는 나눈 결과라 깊이에 따라 바뀐다(봛: atomic ᅩ·ᅡ / ᆯ·ᆸ, composite ᅪ / ᆲ, syllable ᅩ·ᅡ / ᆲ). `glyph.display`는 실제로 그리는 노드 목록이다(syllable이면 `head`·`headBase`가 더해지고 초성이 빠진다). 원문 복구·접근성 표면(`sr-source`, `data-source`)은 depth와 무관하다.
-- 런타임은 `getComputedStyle(host)`로 세 변수를 읽으므로 프로필이 선언하거나 사용자가 인스턴스 단위로 덮어쓸 수 있다. 알 수 없는 값은 각 축의 기본값(`split`)으로 정규화된다. **주의: MutationObserver는 `data-*` 속성만 관찰하므로 depth 변수를 바꾼 뒤에는 `FontKku.refresh(host)`를 호출해야 반영된다** (expression-mode와 같은 특성).
+- 런타임은 `getComputedStyle(host)`로 세 변수를 읽으므로 프로필이 선언하거나 사용자가 인스턴스 단위로 덮어쓸 수 있다. 알 수 없는 값은 각 축의 기본값(`split`)으로 정규화된다. **주의: 런타임은 인라인 `style`의 depth 변수가 바뀐 것을 알아채지 못하므로(`style`은 사라진 크기·간격·씨앗 변수를 되찾을 때만 본다) depth 변수를 바꾼 뒤에는 `FontKku.refresh(host)`를 호출해야 반영된다** (expression-mode와 같은 특성).
 - head 옆의 tail 노드는 단일 중성이어도 `part="jamo jungseong jungseong-tail"` / `data-fy-role="jung-tail"`을 유지한다 — role-tier 폰트의 tail 스타일이 depth와 무관하게 같은 표면을 쓴다.
-- text mode(`FontKku.renderText`, `bin/font-kku-text.js`, companion renderer)는 고정 2칸 격자에서 `sourceJamo`로 합자를 다시 쪼개므로 **구조상 atomic 전용**이다. depth 옵션을 받지 않는다.
+- text mode(`FontKku.renderText`, `bin/font-kku-text.js`, companion renderer)는 [짜임에 따라 한 줄에 전각 한두 칸을 쓰고](../../../docs/ARCHITECTURE/text-mode-design.md#축별-배치-규칙) `sourceJamo`로 합자를 다시 쪼개므로 **구조상 atomic 전용**이다. depth 옵션을 받지 않는다.
 - JS API의 depth 인자는 shorthand 문자열(`"composite"`)과 축 객체(`{vowel: "syllable", coda: "split"}`) 둘 다 받는다: `decomposeGlyph(char, index, depth)`, `createTextModel(text, depth)`. glyph에는 `vowelDepth`/`codaDepth`로 기록된다.
 
 ### 3.4 획 깊이 — 자모 아래 단위(ADR-018)
@@ -438,11 +443,11 @@ font CSS는 값을 준다. 첫 규칙은 레이어 순서 선언이고, 나머�
 - `--fy-expression-mode`
 - `--fy-glyph-width`, `--fy-glyph-height`
 - `--fy-font-weight`, `--fy-font-stroke` (font 레벨 기본값)
-- sprite 재료: `--fy-sprite-url`(코어가 `<url>`로 등록 — 폰트 파일 기준 상대 경로), multi-scale `--fy-sprite-url-2x`/`--fy-sprite-url-3x`/`--fy-sprite-image`, `--fy-sprite-cell`, `--fy-sprite-cols`, `--fy-sprite-rows`, `--fy-sprite-kinds`(host), `--fy-sprite-row`(노드), slot 획 보정 `--fy-<slot>-dilate`와 폰트 레벨 기본 `--fy-sprite-dilate`, `--fy-sprite-zoom`/`--fy-sprite-crop-x`/`--fy-sprite-crop-y`. `background*`·`filter`·칸 크기 속성은 코어 소유라 선언하지 않는다
+- sprite 재료: `--fy-sprite-url`(코어가 `<url>`로 등록 — 폰트 파일 기준 상대 경로), 굵기 보정 칸을 구운 자소판 `--fy-sprite-weights-url`, multi-scale `--fy-sprite-url-2x`/`--fy-sprite-url-3x`/`--fy-sprite-image`, `--fy-sprite-cell`, `--fy-sprite-cols`, `--fy-sprite-rows`, `--fy-sprite-kinds`(host), `--fy-sprite-row`(노드), slot 획 보정 `--fy-<slot>-dilate`와 폰트 레벨 기본 `--fy-sprite-dilate`, `--fy-sprite-zoom`/`--fy-sprite-crop-x`/`--fy-sprite-crop-y`. `background*`·`filter`·칸 크기 속성은 코어 소유라 선언하지 않는다
 - `--fy-word-gap`, `--fy-line-gap`, `--fy-space-width`
 - `--fy-body-*`
 - `--fy-content-*` — 비한글 글자 자리·크기·곁 여백·전진폭과 선 폭 `--fy-content-stroke`(§9.1)
-- `--fy-tlo-*`, `--fy-trc-*`, `--fy-bbrs-*` 등 slot 변수(10종 suffix: top/left/size/scale-x/scale-y/rotate/weight/stroke/clip/dilate), 부모 slot 변수, role 변수
+- `--fy-tlo-*`, `--fy-trc-*`, `--fy-bbrs-*` 등 slot 변수(suffix: top/left/size/scale-x/scale-y/rotate/weight/stroke/clip/dilate와 그릴 글자를 고르는 glyph-text/glyph-candidate), 부모 slot 변수, role 변수
 - `--fy-jung-cluster-*`, `--fy-jong-cluster-*` 등 cluster 변수
 - 자모 노드 보정: slot 변수 재선언(대체, 잘라내기는 `--fy-<slot>-clip`), `--fy-jamo-dx/dy/scale-x/scale-y/rotate/size/stroke`, `--fy-ctx-*` 같은 접미사(누적), `--fy-jamo-weight/clip`·`--fy-ctx-weight/clip`(대체) (ADR-030 §7, 2026-10-17)
 - 필요할 때만 `data-layout-key`, `data-fy-layout-bucket`, `data-fy-role`, `data-fy-pos`, `data-jamo`, `data-jamo-base` selector
@@ -463,7 +468,7 @@ font CSS가 하지 않는 것: 코어 소유 속성(`margin`, `inset`, `transfor
 - `spec/css-variables.json`은 공개 `--fy-*` surface의 기계 판독 정본이다. 현재 variable/slot 규모는 `node scripts/check_css_contract.js --check` 출력으로 확인한다.
 - 변수의 층은 `level`과 `status`가 정한다(ADR-038): `status: internal`과 dispatch 계층은 내부, 페이지 계층과 런타임이 적어 주는 읽기 값(`--fy-size`·`--fy-seed`·순번 변수 등 12개)은 쓰는 계약, 글꼴 쪽 계층은 제작 계약이다. 런타임이 노드에 적는 배관 값(`--fy-el-*`·`--fy-face-*`·`--fy-leaf-*` 등 33개)은 내부다 — 코어 CSS·움직임 확장·작업실이 함께 쓰는 값이고 페이지나 글꼴이 기대는 값이 아니다.
 - 각 variable은 `status`, `kind`, `type`, terminal `default`, 적용 surface와 레벨 메타데이터 `level`(font·slot·role·jamo·context·page·runtime·dispatch), `scope`(host·node·page), `declaredBy`(font·page·runtime·core)를 가진다. 폰트는 `declaredBy: font`인 변수만 선언한다. slot은 `role`, `parent`, `status`, `type`, `emitted`, suffix별 default를 추가로 가진다.
-- `node scripts/check_css_contract.js --check`는 base CSS 변수 집합/기본값, slot selector dispatch, placement spec의 emitted token, runtime/sprite source(Font Studio sprite 템플릿 포함), skill 문서의 변수명을 검사한다. 이 검사는 `tests/asset_sync.test.js`를 통해 `npm test`에도 포함된다.
+- `node scripts/check_css_contract.js --check`는 base CSS 변수 집합/기본값, slot selector dispatch, placement spec의 emitted token, runtime/sprite source(Font Studio sprite 템플릿 포함), skill 문서의 변수명을 검사한다. `npm run verify:fast`의 `Generated outputs`에서 이 검사를 실행한다. `tests/asset_sync.test.js`는 등록부의 자리 구조와 선언 주체를 따로 확인한다.
 - `--check`는 `profiles/*.css`에 폰트 계약 v2 린트(`authoring/font-kku-lint.js`, 문법 정본 ADR-008 §9 — 구조·scope·레이어 = 레벨·변수 선언 주체와 scope·속성 허용 목록·타입 있는 값과 단위 없는 0·상대 자산·메타데이터)도 적용한다. Font Studio도 같은 린트를 돌린다.
 - registry slot을 바꾸면 `node scripts/check_css_contract.js --write`로 `authoring/font-studio-model.js`의 studio slot-contract marker, `authoring/font-kku-lint.js`의 lint-registry marker와 `font-kku.css`의 dispatch marker를 갱신한다. marker 밖 Font Studio 코드와 `font-kku.css`의 나머지는 생성하지 않는다.
 - 따라서 `font-kku.css`(marker 밖)와 font CSS는 계속 직접 저작한다. registry를 CSS 전체 생성기로 오해하거나 marker 안을 손으로 편집하지 않는다.
@@ -483,12 +488,13 @@ font CSS가 하지 않는 것: 코어 소유 속성(`margin`, `inset`, `transfor
 | `data-kku-shuffle` | 바탕 요소 속성 | `font-kku-fx.js` | `shuffle` 여는 법(`click` `hover`, 숫자면 그 ms마다) |
 | `data-kku-paused` | 바탕 요소·조상 속성 | `font-kku-motion.css`, `font-kku-fx.js` | 있으면 자모 움직임과 타자·섞기를 멈춘다(스크롤 조립 제외) |
 | `kku-fx-open` | 바탕 요소 class | `font-kku-fx.js` | `scatter`가 흩어진 동안 붙인다 |
-| `--kku-motion-duration` | 페이지 변수 | `font-kku-motion.css` | 자모 움직임 한 바퀴 길이 |
-| `--kku-motion-stagger` | 페이지 변수 | `font-kku-motion.css` | 글자마다 늦추는 시차 |
+| `--kku-motion-duration` | 페이지 변수 | `font-kku-motion.css` | 자모 움직임 한 바퀴 길이(`draw`·`scroll-assemble` 제외) |
+| `--kku-motion-stagger` | 페이지 변수 | `font-kku-motion.css` | 글자마다 늦추는 시차(`assemble`·`drop`·`shine`) |
 | `--kku-cycle-1` … `--kku-cycle-4` | 페이지 변수 | `font-kku-motion.css` | `cycle`이 도는 네 색 |
 | `--kku-shine-color` | 페이지 변수 | `font-kku-motion.css` | `shine`의 빛줄기 색 |
 | `--kku-look-stroke` | 바탕 요소 변수 | `font-kku-looks.css` | 외곽선 꾸밈의 고른 선 폭(변주 굵기가 이 값에 더한다) |
 | `--kku-look-hair` | 바탕 요소 변수 | `font-kku-looks.css` | 꾸밈 테·글자 단위 그림자 오프셋·속 빈 꾸밈 원소 획의 화면 하한(기본 `1.1px` — Firefox는 1화소보다 작은 그림자 오프셋을 버린다). `0px`이면 하한 없이 em 값 그대로(작은 글씨 테가 예전처럼 가늘다) |
+| `--kku-look-glyph` | 글자 노드 변수 | `font-kku-looks.css` | 꾸밈이 글자 단위로 거는 `filter`(테·빛·그림자). 평소에는 글자 칸 `[part="glyph"]`에, 고른 동안에는 그 안의 글자 상자에 건다. 띠 둘레가 아니라 글자에 꾸밈이 남는다 |
 
 `--kku-step`·`--kku-from`·`--kku-turn`·`--kku-spin`·`--kku-angle`·`--kku-scroll`·`--kku-scatter`·`--kku-gather-view`·`--kku-gather-in`·`--kku-gather-end`·`--kku-shine-at`·`--kku-shine-paint`·`--kku-shine-len`·`--kku-shine-pos`·`--kku-shine-half`·`--kku-shine-mix`·`--kku-shine-base`·`--kku-shine-a`·`--kku-shine-w`·`--kku-shine-g`는 `font-kku-motion.css` 안에서만 쓰는 내부 변수다 — 페이지가 고칠 값이 아니다(0.1.2까지의 `--kku-shine`은 `--kku-shine-at`이 되었다).
 
@@ -504,7 +510,7 @@ font CSS가 하지 않는 것: 코어 소유 속성(`margin`, `inset`, `transfor
 - `FontKku.loadFont(href, { root }?)` — CSS를 불러오고 `refreshAll`을 거쳐 `Promise<HTMLElement[]>`를 돌려준다. 같은 루트·URL의 스타일시트 링크가 유효한 동안 요청과 보관 중인 성공 Promise를 공유한다. 실패 시 직접 삽입한 링크만 지우며 다시 호출할 수 있다. 0.1.5부터 주소를 해석할 수 없으면 `TypeError`, 대기 중 링크가 사라지거나 루트·주소·용도가 바뀌면 `AbortError`로 거절한다. `WeakRef` 지원 환경에서 완료된 Promise가 회수되면 살아 있는 요소로 결과를 복원한다.
 - 이벤트 `font-kku:render` — 모든 렌더(자동 재렌더 포함) 뒤 host에서 발생(bubbles, composed). `detail = { reason, font, source, resolved }`, reason은 `render | refresh | upgrade | connect | attribute | mutation | restyle` — 숨은 채 그려진 원소·SVG 바탕 요소가 보여 굵기·머리를 다시 맞추면 `restyle`
 - opt-in `jamo-seeds`(decorator `data-jamo-seeds`, JS `jamoSeeds`) — 렌더마다 host seed를 반영한 `--fy-jamo-seed`를 자모 노드에 다시 건다. 켜면 host에 `data-fy-jamo-seeds="true"`가 찍힌다(기본 DOM 계약 불변, 사이드카 미지원)
-- `FontKku.fontInfo(host)` — 직전 렌더의 `{ font, id, contract, material, loaded }`, 렌더 전이면 `null`
+- `FontKku.fontInfo(host)` — 그리기 전이면 `null`. `font`와 `id`는 요청한 글꼴과 CSS가 밝힌 이름이다. `loaded`는 정규화한 이름의 일치와 바탕 요소가 속한 트리의 기본 CSS 적용을 함께 본다
 - `FontKku.upgrade(target)`
 - `FontKku.upgradeAll(root)`
 - `FontKku.decomposeGlyph(char)`

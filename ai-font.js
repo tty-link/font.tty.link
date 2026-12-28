@@ -182,11 +182,7 @@
     // 이 경로에는 저장소에 실린 여섯 답만 들어간다. 받은 답은 readAnswer로만 읽는다.
     const chosen = examples.sets[index];
     const answer = examples.register(chosen.id);
-    const cells = {};
-    for (const [key, cell] of Object.entries(answer.cells)) {
-      cells[key] = { box:cell.box, shapes:cell.shapes.map(path) };
-    }
-    open({ v:1, name:labels[index], text:text.value, cells, stroke:Number.parseFloat(answer.width) * 100 }, chosen);
+    open(pen.fromDrawing(answer, labels[index], text.value), chosen);
   }
 
   const replaceable = () => (sample && !changed() && drafts.size === 0) || window.confirm("지금 편집한 그림 대신 새 글꼴을 열까요? 남길 그림은 먼저 JSON으로 저장하세요.");

@@ -218,9 +218,9 @@
     --fy-m-top: -14.9%;
     --fy-m-scale-y: 1.083;
     --fy-m-clip: inset(43% -1em -1em -1em);
-    --fy-mt-top: -24.72%;
+    --fy-mt-top: -21.1%;
     --fy-mt-scale-y: 1.022;
-    --fy-mt-clip: inset(47.7% -1em -1em -1em);
+    --fy-mt-clip: inset(45.8% -1em -1em -1em);
   }
 
   :where([data-fy-font="malang"]) [data-fy-pos="m"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
@@ -230,9 +230,9 @@
   }
 
   :where([data-fy-font="malang"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
-    --fy-mt-top: -11%;
+    --fy-mt-top: -15%;
     --fy-mt-scale-y: 1.088;
-    --fy-mt-clip: inset(-1em -1em 41.9% -1em);
+    --fy-mt-clip: inset(-1em -1em 39.4% -1em);
   }
 
   :where([data-fy-font="malang"]) [data-fy-pos="t"][data-jamo="ᄋ"] {
@@ -282,11 +282,6 @@
 
 @layer font-kku.context {
 
-  :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄋ"], [data-fy-jamos~="ᄒ"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-mt-top: -21.53%;
-    --fy-mt-clip: inset(47.7% -1em -1em -1em);
-  }
-
   :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄋ"] {
     --fy-t-top: -20.2%;
     --fy-t-scale-y: 1.229;
@@ -308,15 +303,15 @@
 
     --fy-m-top: -13.72%;
     --fy-m-scale-y: 1.062;
-    --fy-m-clip: inset(28.6% -1em -1em -1em);
-    --fy-mt-top: -22.17%;
+    --fy-m-clip: inset(34% -1em -1em -1em);
+    --fy-mt-top: -18.2%;
     --fy-mt-scale-y: 0.975;
-    --fy-mt-clip: inset(26.6% -1em -1em -1em);
+    --fy-mt-clip: inset(30.5% -1em -1em -1em);
   }
 
   :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄀ"], [data-fy-jamos~="ᄁ"], [data-fy-jamos~="ᄏ"]) [data-fy-pos="mt"][data-jamo="ᅭ"],
   :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos][data-fy-jamos~="ᄁ"] [data-fy-pos="mt"][data-jamo="ᅩ"] {
-    --fy-mt-clip: inset(47.5% -1em -1em -1em);
+    --fy-mt-clip: inset(44.5% -1em -1em -1em);
   }
 
   :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos][data-fy-jamos~="ᄁ"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄁ"] {
@@ -338,8 +333,82 @@
     --fy-trc-clip: inset(-1em -1em -1em 30.3%);
   }
 
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-m="ᅩ"] [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"]) {
+    --fy-t-clip: inset(-1em -1em 37% -1em);
+  }
+
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos][data-fy-at-t="ᄏ"] [data-fy-pos="m"][data-jamo="ᅩ"] {
+    --fy-m-clip: inset(40% -1em -1em -1em);
+  }
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos][data-fy-at-tt="ᄏ"] [data-fy-pos="mt"][data-jamo="ᅩ"] {
+    --fy-mt-clip: inset(35.1% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"] {
+    --fy-ctx-scale-y: 0.95;
+    --fy-ctx-dy: -0.021em;
+  }
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.87;
+    --fy-ctx-dy: -0.025em;
+  }
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="b"][data-jamo="ᆼ"] {
+    --fy-ctx-dy: 0.082em;
+  }
+
+  :where([data-fy-font="malang"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="malang"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 1.075;
+    --fy-ctx-dy: -0.032em;
+  }
+  :where([data-fy-font="malang"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="malang"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-dy: -0.079em;
+  }
+
+  :where([data-fy-font="malang"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-trc] [data-fy-pos="tlc"][data-jamo="ᄒ"],
+  :where([data-fy-font="malang"][data-fy-face="element"]) [part="glyph"][data-fy-at-trc] [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-x: 0.96;
+  }
+
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"]),
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"]) {
+    --fy-ctx-dx: -0.038em;
+    --fy-ctx-scale-x: 0.92;
+  }
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-tlo]:is([data-fy-at-tlo="ᄉ"], [data-fy-at-tlo="ᄊ"]) [data-fy-pos="tro"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]),
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-tlc]:is([data-fy-at-tlc="ᄉ"], [data-fy-at-tlc="ᄊ"]) [data-fy-pos="trc"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]) {
+    --fy-ctx-dx: 0.049em;
+  }
+
+  :where([data-fy-font="malang"][data-fy-face="device"]) [part="glyph"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -14.3%;
+    --fy-mt-clip: inset(-1em -1em 39.6% -1em);
+  }
+
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-dy: -0.022em;
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"] {
+    --fy-ctx-dy: 0.04em;
+    --fy-ctx-scale-y: 0.95;
+  }
   :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"][data-jamo="ᆼ"] {
-    --fy-ctx-dy: 0.095em;
+    --fy-ctx-dy: 0.135em;
+  }
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="bw"] {
+    --fy-ctx-dy: 0.08em;
+    --fy-ctx-scale-y: 0.95;
+  }
+
+  :where([data-fy-font="malang"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-mt="ᅩ"]) :is([data-fy-pos="t"], [data-fy-pos="tt"])[data-jamo="ᄀ"] {
+    --fy-ctx-dx: 0.03em;
+  }
+
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-trs="ᅵ"] [data-fy-pos="hs"]:not([data-jamo-base="ᅮ"]) {
+    --fy-hs-scale-x: 0.93;
+    --fy-ctx-dx: 0.015em;
   }
 
   :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-trs]:is([data-fy-at-trs="ᅢ"], [data-fy-at-trs="ᅦ"]) [data-fy-pos="hs"] {
@@ -537,10 +606,16 @@
 }
 
 @layer font-kku.context {
-  /* ㅅ 옆 받침 없는 ㅔ·ㅖ — 말랑은 ㅅ을 -7° 기울여 오른 다리가 ㅔ 쪽으로 쓸리고, 세가 15.4% 포개졌다
-   * (KS X 1001 표본 겹침 감사). 이 짝에서만 ㅔ를 0.019em 덜 민다. */
-  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-tlo]:is([data-fy-at-tlo="ᄉ"], [data-fy-at-tlo="ᄊ"]) [data-fy-pos="tro"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]) {
-    --fy-ctx-dx: 0.019em;
+  /* 기울인 ㄹ의 밑획과 ㄱ의 내림획이 ㅗ·ㅛ 위로 들어가지 않을 만큼만 들어 올린다. */
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄅ"],
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-at-m="ᅭ"] [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"], [data-jamo="ᄁ"]) {
+    --fy-ctx-dy: -0.029em;
+  }
+  /* 교 — 시계 방향으로 기울인 ㄱ의 내림획 끝이 ㅛ 오른쪽 꼭지 바로 위로 와 둘이 한 획으로 이어졌다(20px에서 교가 고로 읽혔다). 내림획을 더 짧게
+   * 자르고 꼭지보다 오른쪽에 세운다(2026-12-23). */
+  :where([data-fy-font="malang"]) [part="glyph"][data-fy-jamos][data-fy-jamos~="ᄀ"][data-fy-at-m][data-fy-at-m="ᅭ"] [data-fy-pos="t"][data-jamo="ᄀ"] {
+    --fy-ctx-dx: 0.05em;
+    --fy-t-clip: inset(-1em -1em 52.5% -1em);
   }
   :where([data-fy-font="malang"]) [part="glyph"][data-layout-key^="right:"]:nth-child(2n) :is([part~="choseong"], [part~="jungseong"]) { --fy-ctx-rotate: 3deg; }
   :where([data-fy-font="malang"]) [part="glyph"][data-layout-key^="right:"]:nth-child(3n) :is([part~="choseong"], [part~="jungseong"]) { --fy-ctx-rotate: -4deg; }

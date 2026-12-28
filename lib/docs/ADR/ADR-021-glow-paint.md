@@ -68,3 +68,6 @@ Accepted
 - 2026-10-13: 결과 보강 — 빛 칠 글꼴에서 기기 글꼴 띠(`background-clip: text`)와 흰 심, `--fy-glow: none`이면 띠로 돌아감
 - 2026-10-21: 기기 글꼴 맞춤(`data-fy-face="device"`) 노드는 숨기지 않는다 — WebKit 그림자 트리의 선택 범위와 숨김을 물려받던 잎 고침. `visibility: hidden`은 잉크 상자 없는 빛 칠에만 남는다
 - 2026-10-31: Change Log 절을 더했다(PLAN-DOCS-001 문서 정비)
+- 2026-12-25: Firefox로 인쇄할 때만 바탕 요소와 그 안의 `filter`를 끈다(코어 CSS 끝의 `@media print`). macOS의 Firefox는 필터가 걸린 요소를 종이·PDF에 그리지 않아 빛 칠의
+  글자까지 사라졌다. 그림 자소의 획 보정(`sprite-example`·`sprite-system`)과 `kku-look-*`의 글자 묶음 필터도 같다. 글자는 남고 필터로 그린 빛·테두리·그림자와 그림 자소의 획
+  보정은 종이에서 빠진다 — `sprite-system`은 인쇄 때 굵은 칸 대신 필터 보정을 쓰므로 받침 있는 글자의 초성·중성 획이 화면보다 가늘다. Chromium·WebKit 인쇄와 모든 엔진의 화면은 그대로다. 시험 `tests/test_page_output.py`

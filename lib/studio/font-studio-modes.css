@@ -36,18 +36,6 @@
   outline-offset: 1px;
 }
 
-/* 글꼴 ▾ 맨 위 '파일 열기…'(쉬운 모드) */
-.studio-font-open {
-  display: grid;
-  gap: 2px;
-  text-align: start;
-}
-
-.studio-font-open small {
-  color: var(--studio-muted);
-  font-size: 11px;
-}
-
 .studio-diagnostics-summary {
   flex-basis: 100%;
   margin: 0;
@@ -163,8 +151,15 @@
   font-size: 13px;
 }
 
-.studio-easy-row[data-disabled="true"] {
+.studio-easy-row[data-disabled="true"] > :not(small) {
   opacity: 0.55;
+}
+
+.studio-easy-why {
+  grid-column: 1 / -1;
+  color: var(--studio-ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .studio-easy-row input[type="range"] {

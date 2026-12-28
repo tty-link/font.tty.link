@@ -29,6 +29,7 @@
       color: var(--ex-ink);
       font: 14px/1.6 var(--ex-sans);
     }
+    main, .ex-card, .ex-input-row { grid-template-columns: minmax(0, 1fr); }
     main {
       max-inline-size: 960px;
       margin: 0 auto;
@@ -119,7 +120,25 @@
       background: var(--ex-warn-soft);
       color: var(--ex-warn);
     }
+    .ex-preview > font-kku {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    .ex-notice, .ex-info { overflow-wrap: anywhere; }
+    .ex-table-scroll {
+      max-inline-size: 100%;
+      overflow-x: auto;
+    }
+    .ex-table-scroll:focus-visible, pre:focus-visible {
+      outline: 2px solid var(--ex-accent);
+      outline-offset: 3px;
+    }
+    .ex-table-hint { display: none; }
+    @media (max-width: 650px) {
+      .ex-table-hint { display: block; margin: 0; color: var(--ex-muted); }
+    }
     .ex-table {
+      min-inline-size: 34rem;
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
@@ -195,25 +214,28 @@
       <h2>자모별 출처 · 대체 이유</h2>
       <div class="ex-notice" data-example-hidden hidden role="status"></div>
       <div class="ex-notice" data-example-export role="status"></div>
-      <table class="ex-table">
-        <thead>
-          <tr>
-            <th>글자</th>
-            <th>역할</th>
-            <th>자모</th>
-            <th>요청 원천</th>
-            <th>실제 그린 원천</th>
-            <th>상태 · 이유</th>
-          </tr>
-        </thead>
-        <tbody data-example-rows></tbody>
-      </table>
+      <p class="ex-table-hint" id="ex-table-hint">표를 옆으로 밀거나 좌우 화살표로 이동하세요.</p>
+      <div class="ex-table-scroll" role="region" aria-label="출처 표 가로 이동" aria-describedby="ex-table-hint" tabindex="0">
+        <table class="ex-table">
+          <thead>
+            <tr>
+              <th>글자</th>
+              <th>역할</th>
+              <th>자모</th>
+              <th>요청 원천</th>
+              <th>실제 그린 원천</th>
+              <th>상태 · 이유</th>
+            </tr>
+          </thead>
+          <tbody data-example-rows></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="ex-card" aria-label="혼합 디자인 JSON">
       <details>
         <summary>디자인 JSON 보기 (version: draft-mixed · 저장본에 대체 결과를 덮어쓰지 않음)</summary>
-        <pre data-example-json></pre>
+        <pre data-example-json tabindex="0" aria-label="혼합 디자인 JSON"></pre>
       </details>
     </section>
   </main>
@@ -243,6 +265,21 @@
       var exportBox = document.querySelector("[data-example-export]");
       var rowsBody = document.querySelector("[data-example-rows]");
       var jsonPre = document.querySelector("[data-example-json]");
+
+      // 일부 브라우저는 초점이 스크롤 상자에 있어도 좌우 화살표를 문서로 보낸다.
+      function moveAcross(event) {
+        if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+        var box = event.currentTarget;
+        if (box.scrollWidth <= box.clientWidth) return;
+        if (event.key === "ArrowLeft") box.scrollLeft -= 48;
+        else if (event.key === "ArrowRight") box.scrollLeft += 48;
+        else if (event.key === "Home") box.scrollLeft = 0;
+        else if (event.key === "End") box.scrollLeft = box.scrollWidth;
+        else return;
+        event.preventDefault();
+      }
+      document.querySelector(".ex-table-scroll").addEventListener("keydown", moveAcross);
+      jsonPre.addEventListener("keydown", moveAcross);
 
       var BASE_CELLS = {
         "ㅗ": { box: [16, 18, 84, 58], shapes: ["M50 18 V58", "M16 58 H84"] },

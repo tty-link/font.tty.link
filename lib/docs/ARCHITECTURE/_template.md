@@ -1,6 +1,6 @@
 # ARCH-[DOMAIN]-[NNN]: [Title]
 
-> 상태: 현행 | 대체됨 · 마지막 갱신 YYYY-MM-DD · 관련 결정: `[ADR-NNN](../ADR/ADR-NNN-제목.md)`
+> 상태: 현행 | 대체됨 · 관련 결정: `[ADR-NNN](../ADR/ADR-NNN-제목.md)`
 >
 > 요약: (한두 문장 — 이 문서가 다루는 것과 다루지 않는 것)
 

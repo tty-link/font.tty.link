@@ -1,3 +1,4 @@
+/// <reference path="./authoring/dom-names.d.ts" />
 /* Types for font-kku-export.js (ADR-015): 폰꾸가 조립한 한글을 글꼴 파일로 내보낸다. */
 declare namespace FontKkuExport {
   /** 픽셀 좌표(y 아래) 또는 칸 단위(0–100) 점 */
@@ -32,21 +33,25 @@ declare namespace FontKkuExport {
     familyName?: string;
     /** ASCII PostScript 이름. 기본 이름 FontKku-<font>에는 실제로 적용한 그림 세트와 요청한 디자인 이름만 붙인다. */
     postscriptName?: string;
+    /** 모양 이름(기본 "Regular"). "Bold"·"Italic"·"Bold Italic"이면 파일의 모양 표시(fsSelection·macStyle)도 맞춘다. 같은 글꼴의
+     * 보통체와 함께 설치하려면 postscriptName도 따로 준다 — 기본 이름은 모양 이름을 따르지 않는다. */
     styleName?: string;
     version?: string;
     copyright?: string;
+    /** 굵기(OS/2 usWeightClass). 기본 400, styleName이 Bold면 700. */
     weightClass?: number;
-    /** 칸 래스터 크기(px, 기본 256). 클수록 외곽선이 정밀하고 느리다. */
+    /** 칸 래스터 크기(px, 정수, 기본 256). 클수록 외곽선이 정밀하고 느리다. */
     cellSize?: number;
     /** 벡터 자소 획 굵기(칸 단위). 기본은 세트 굵기. */
     stroke?: number;
     /** 자소판 주소를 바꿔 쓴다(작업실에서 고친 자소판의 blob 주소 등). */
     sheet?: string;
-    /** 버릴 작은 조각의 넓이(칸 단위², 기본 0.6). 질감 자소판은 키운다. */
+    /** 버릴 작은 조각의 넓이(칸 단위², 기본 0.6, 내장 ascii는 0.12). 질감 자소판은 키운다. */
     minArea?: number;
-    /** 외곽선 단순화 허용 오차(글자 단위 1/1000 em, 기본 4). */
+    /** 외곽선 단순화 허용 오차(글자 단위 1/1000 em, 기본 4, 내장 ascii는 1.3). */
     tolerance?: number;
-    /** 측정용 바탕 요소를 붙일 곳(작업실 미리보기의 shadow root 등). */
+    /** 측정용 바탕 요소를 붙일 곳(작업실 미리보기의 shadow root 등). `transform`으로 가로세로를 다르게 늘이거나 돌린 요소의 안은 피한다.
+     * 글자가 그만큼 휜다. */
     root?: Node;
     document?: Document;
     date?: Date;
@@ -67,6 +72,9 @@ declare namespace FontKkuExport {
     /** 원소·그림 세트 재료에서 문맥 잘림(clip-path)을 적용하지 못한 획 묶음 수 — 0.1.4 다음 판부터 `inset(…)`은 마디의 칸 좌표로 옮겨
      * 볼록 사각형으로 자르므로(잘린 칸은 report.clipped에 든다) inset이 아닌 모양만 센다. 자소판·벡터 세트에서는 0 */
     unclipped: number;
+    /** 파일에 든 글자의 경계가 hhea·usWin 한계를 넘을 때만 반환한다. count는 해당 글자 수, examples는 처음 다섯 자까지,
+     * above·below는 위·아래로 각각 가장 많이 벗어난 거리(1em = 1000)다. 실제로 잘리는지는 쓰는 앱과 줄 간격에 달려 있다. */
+    verticalOverflow?: { count: number; examples: string[]; above: number; below: number };
     /** 칸이 없거나 칸 그림이 비어 내보내지 못한 글자(글꼴에 매핑하지 않아 다른 글꼴로 대체된다) */
     missing: string[];
     /** 파일에 들어갔지만 일부 자모 칸이 빠진 글자. key는 자소판·벡터 세트의 행과 자모(예: "r1-ㅏ") 또는 그림 세트의 칸 이름.
@@ -80,7 +88,10 @@ declare namespace FontKkuExport {
   type ExportErrorCode =
     /** text에 한글 음절(U+AC00–D7A3)·호환 자모가 없다(빈 문자열 포함, NFC로 맞춘 뒤) */
     | "EXPORT_NO_HANGUL"
-    /** 묶음 사이에 측정한 시트·글꼴 변수나 디자인·그림 세트가 바뀌었다. 작업이 끝날 때까지 같은 상태를 유지하고 다시 내보낸다. */
+    /** 묶음 사이에 측정한 시트·글꼴 변수나 디자인·그림 세트가 바뀌었다. 글꼴과 무관한 `<style>`을 더해도 멈춘다. 작업이 끝날 때까지
+     * 같은 상태를 유지하고 다시 내보내거나, 코어와 글꼴 CSS를 따로 실은 그림자 트리를 `root`로 준다. 측정 상자를 페이지가
+     * 지우거나(`body` 다시 그리기 등) 그 상자를 담은 요소를 `display: none`으로 숨겨도(탭 바꾸기 등) 이 코드다 — 페이지가 비우거나
+     * 숨기지 않는 요소를 `root`로 준다. */
     | "EXPORT_SOURCE_CHANGED"
     /** 구조화 문자 후보·잠금을 글꼴 파일로 출력할 수 없다. */
     | "EXPORT_GLYPH_MAPPING_UNSUPPORTED"
@@ -98,8 +109,12 @@ declare namespace FontKkuExport {
     /** 재료가 글꼴 파일이 되지 않는다 — error.face: "device"(기기 글꼴 글자) · "system". 원소 획(element)·칸 계약 그림 세트(svg)는
      * 2026-11-06부터 내보낸다 */
     | "EXPORT_UNSUPPORTED_FACE"
-    /** 쓰는 칸 그림에 잉크가 없다(빈 자소판, 읽지 못한 자소판) */
-    | "EXPORT_NO_GLYPHS";
+    /** 쓰는 칸 그림에 잉크가 없다(빈 자소판, 읽지 못한 자소판). 처음부터 `display: none`인 `root`도 자리를 잴 수 없어 이 코드다 */
+    | "EXPORT_NO_GLYPHS"
+    /** 칸 그림이나 자소판을 열거나 읽지 못했다. 직접 그린 자모와 그림 세트는 `data:` 그림으로 읽으므로 CSP `img-src`에
+     * `data:`가 있어야 한다. 다른 출처의 자소판은 그 서버가 `Access-Control-Allow-Origin`을 보내야 한다(jsDelivr·unpkg는 보낸다).
+     * `file://`로 연 페이지에서는 읽지 못할 수 있다. 까닭은 message에 있다. */
+    | "EXPORT_IMAGE_FAILED";
 
   interface ExportError extends Error {
     name: "FontKkuExportError";
@@ -120,10 +135,13 @@ declare namespace FontKkuExport {
     missing?: string[];
   }
 
+  /** 내보낸 바이트. 그대로 Blob·File·Response·FontFace에 넣는다(TypeScript 5.7부터 `Uint8Array<ArrayBuffer>`). */
+  type Bytes = ReturnType<Uint8ArrayConstructor["from"]>;
+
   interface ExportResult {
-    ttf: Uint8Array;
+    ttf: Bytes;
     /** CompressionStream이 없으면 null */
-    woff: Uint8Array | null;
+    woff: Bytes | null;
     report: ExportReport;
   }
 
@@ -143,17 +161,22 @@ declare namespace FontKkuExport {
     styleName?: string;
     version?: string;
     copyright?: string;
+    /** 기본 400, styleName이 Bold면 700 */
     weightClass?: number;
     date?: Date;
-    /** codepoint → advance(글자 단위). 기본 공백 500, 전각 공백 1000 */
+    /** 기준선 아래로 내려가는 한계(글자 단위의 양수). 비우면 280. 주면 hhea·OS/2 win·typo가 모두 위 1000, 아래 이 값, 줄 사이 0이 된다 */
+    descent?: number;
+    /** codepoint → advance(글자 단위). 비우면 공백 500, 전각 공백 1000. exportFont는 화면의 띄어쓰기 폭을 넣는다 */
     spaces?: Record<number, number>;
     cells: { name: string; contours: Contour[] }[];
-    glyphs: { codepoint: number; components: Component[] }[];
+    /** advance는 글자 폭(글자 단위, 비우면 1000) */
+    glyphs: { codepoint: number; advance?: number; components: Component[] }[];
   }
 
   interface API {
-    /** 그릴 글자가 하나도 없으면 {@link ExportError}(code)로 거절한다. */
+    /** 브라우저 전용. 그릴 글자가 하나도 없으면 {@link ExportError}(code)로 거절한다. */
     exportFont(options?: ExportOptions): Promise<ExportResult>;
+    /** 브라우저 전용 */
     download(bytes: Uint8Array, filename: string, document?: Document): void;
     traceAlpha(alpha: ArrayLike<number>, width: number, height: number, options?: { threshold?: number }): Contour[];
     simplify(points: Contour, epsilon: number): Contour;
@@ -161,8 +184,9 @@ declare namespace FontKkuExport {
     /** 볼록 다각형(점 차례 아무 쪽)으로 자르기 — 획 묶음의 문맥 잘림을 돌아간 마디의 칸 좌표로 옮긴 사각형(2026-11-07) */
     clipToConvex(points: Contour, quad: Contour): Contour;
     outlineFromAlpha(alpha: ArrayLike<number>, size: number, options?: { threshold?: number; minArea?: number; tolerance?: number }): Contour[];
-    buildTrueType(spec: FontSpec): Uint8Array;
-    toWoff(ttf: Uint8Array): Promise<Uint8Array | null>;
+    buildTrueType(spec: FontSpec): Bytes;
+    /** TTF·OTF 바이트 하나를 WOFF 1.0으로. 글꼴이 아니면 TypeError, CompressionStream이 없으면 null */
+    toWoff(ttf: Uint8Array): Promise<Bytes | null>;
     /** 칸 위 = y 880, 아래 = y −120 (글자 단위) */
     readonly CELL_TOP: number;
   }

@@ -1,6 +1,6 @@
 # 움직임과 런타임 변주
 
-> 상태: 현행 · 마지막 갱신 2026-10-31 · 관련 결정: [ADR-016](../ADR/ADR-016-seed-aware-fonts.md)·[ADR-017](../ADR/ADR-017-composition-axes-and-themes.md)·[ADR-018](../ADR/ADR-018-stroke-depth.md)·[ADR-020](../ADR/ADR-020-rendering-boundaries-and-recovery.md)
+> 상태: 현행 · 관련 결정: [ADR-016](../ADR/ADR-016-seed-aware-fonts.md)·[ADR-017](../ADR/ADR-017-composition-axes-and-themes.md)·[ADR-018](../ADR/ADR-018-stroke-depth.md)·[ADR-020](../ADR/ADR-020-rendering-boundaries-and-recovery.md)
 >
 > 요약: 자소 단위 움직임, 순번 변수, 씨앗값(`seed`), 도우미 함수, 바탕 요소 상태 기반 변주의 공개 계약과 조합 확장(자모 움직임 `font-kku-motion.css`, 상호작용 `font-kku-fx.js`, 변주 클래스 `kku-vary-*`)
 
@@ -25,12 +25,12 @@
 
 | 항목 | 형태 | 역할 | 결정성 |
 | --- | --- | --- | --- |
-| `animate` / `data-animate` | 바탕 요소 옵션 / 속성 | 코어 글자 훅 6종, `motion` 확장의 자모 훅 7종, 또는 직접 만든 선택자 선택 | 선택자에 따라 고정 |
-| `kku-vary-tilt` · `bob` · `weight` · `width` · `hue` · `ink` | 바탕 요소 class (`looks` 확장) | 자모 씨앗값으로 기울기·들썩임·굵기·너비·색조·농담을 주는 공용 변주 | 씨앗값과 같은 결정성 |
+| `animate` / `data-animate` | 바탕 요소 옵션 / 속성 | 코어 글자 훅 6종, `motion` 확장의 자모 훅 7종과 획 훅 1종(`draw`), 또는 직접 만든 선택자 선택 | 선택자에 따라 고정 |
+| `kku-vary-tilt` · `bob` · `weight` · `width` · `hue` · `ink` · `hoek` | 바탕 요소 class (`looks` 확장) | 자모의 기울기·들썩임·굵기·너비·색조·농담, 벡터 자소의 획별 기울기와 이동 | 씨앗값과 같은 결정성 |
 | `FontKkuFx` / `data-kku-fx` | JS 확장 (`fx`) / 선언형 속성 | 타자·흩기·자석·씨앗 섞기 상호작용 | 입력에 따름 |
 | `data-kku-paused` | 바탕 요소나 조상 속성 | 자모 움직임과 타자를 그 자리에 세움 | — |
-| `--fy-line-index`, `--fy-word-index`, `--fy-glyph-index`, `--fy-jamo-index` | 인라인 CSS 변수 | 순번 기반 지연, 파동, 조건 분기 | 결정적 |
-| `data-line-index`, `data-word-index`, `data-glyph-index`, `data-jamo-index` | data 속성 | JS/CSS 선택자용 순번 노출 | 결정적 |
+| `--fy-line-index`, `--fy-word-index`, `--fy-glyph-index`, `--fy-jamo-index` | 인라인 CSS 변수 | 줄·단어·글자 순번으로 지연과 파동을 주고 자모 표 번호로 조건을 고름 | 결정적 |
+| `data-line-index`, `data-word-index`, `data-glyph-index`, `data-jamo-index` | data 속성 | 줄·단어·글자 순번과 역할별 자모 표의 번호 | 결정적 |
 | `seed` / `data-seed` / `--fy-seed` | 바탕 요소 옵션 / 속성 / CSS 변수 | 바탕 요소 전체 변주의 기준 씨앗값 | 고정 숫자/문자열이면 결정적, `auto`/`random`이면 비결정적 |
 | `FontKku.hashSeed(value)` | JS 도우미 함수 | 문자열을 0~1 범위 씨앗값으로 해시 | 결정적 |
 | `FontKku.applyJamoSeeds(host, options)` | JS 도우미 함수 | 각 `[data-jamo]`에 씨앗값 CSS 변수 주입. 바탕 요소 씨앗값이 있으면 키에 들어간다 | 기본은 결정적, `salt`를 주면 새 씨앗값으로 다시 뿌릴 수 있음 |
@@ -69,16 +69,18 @@
 
 훅 이름과 기본 타이밍은 공개 계약이다. 글꼴 CSS는 명시도(specificity)를 높여 덮어쓰거나, 새 이름을 `data-fy-animate="<name>"` 선택자로 추가할 수 있다.
 
+`rise`·`fade`·`stagger`는 끝나면 글자 칸을 놓는다(`animation-fill-mode: backwards`). 그 뒤로는 움직인 적 없는 글자와 같고, 페이지가 글자 칸에 준 `:hover`의 `transform`·`opacity`가 듣는다. 새 훅도 `both`나 `forwards`로 끝을 잡아 두지 않는다.
+
 ### 자모 움직임 확장 — `font-kku-motion.css` (ADR-017)
 
-`data-addons="motion"`(또는 `<link>`)으로 붙이면 같은 `animate` 속성으로 자모 단위 움직임 일곱 가지를 고른다. 모든 규칙은 `@layer font-kku.motion`(꾸밈 `font-kku.look` 뒤) 안에 있어 레이어 밖 페이지 CSS가 이긴다.
+`data-addons="motion"`(또는 `<link>`)으로 붙이면 같은 `animate` 속성으로 자모 단위 움직임 일곱 가지와 획 단위 `draw`를 고른다. 모든 규칙은 `@layer font-kku.motion`(꾸밈 `font-kku.look` 뒤) 안에 있어 레이어 밖 페이지 CSS가 이긴다.
 
 | 값 | 이름 | 재생 | 하는 일 |
 | --- | --- | --- | --- |
 | `assemble` | 자모 조립 | 한 번 | 초성은 왼쪽 위, 중성은 오른쪽, 받침은 아래에서 날아와 맞물린다 |
 | `drop` | 받침 톡 | 한 번 | 받침만 위에서 떨어져 두 번 튀고 자리 잡는다 |
 | `wave` | 물결 | 반복 | 글자마다, 같은 글자 안에서도 역할마다 다른 박자로 출렁인다 |
-| `flicker` | 깜빡임 | 반복 | 단어 둘째 글자(뒤로 세 글자마다)의 받침(없으면 중성)이 끊어질 듯 깜빡인다 |
+| `flicker` | 깜빡임 | 반복 | 단어 둘째 글자(뒤로 세 글자마다, 한 글자 단어는 그 글자)의 받침(없으면 중성)이 끊어질 듯 깜빡인다 |
 | `cycle` | 색 순환 | 반복 | 오방색이 초성 → 중성 → 받침으로 시차를 두고 돈다(`--kku-cycle-1`…`4`) |
 | `shine` | 반짝 | 반복 | 자모마다 글자 색 위로 빛 띠가 지나간다(`--kku-shine-color`). 원소 재료는 획 상자마다 자모 기준의 띠를 이어 칠하고, 그림 획(그림 세트·벡터 자소)은 띠가 지날 때 자모가 빛 색 쪽으로 번쩍이며, 빛 칠·꾸밈은 밝기가 번쩍인다 |
 | `scroll-assemble` | 스크롤 조립 | 스크롤 | 화면을 내릴수록 흩어진 자모가 모인다(`animation-timeline: view()`, 미지원이면 조립된 채). 스크롤 상자의 끝에 가까우면 화면에 다 들어올 때 모이는 진행도로 옮겨 가 문서 끝에서도 다 모인다 |
@@ -88,7 +90,15 @@
 - 시차는 `--fy-glyph-index`와 역할 단계 `--kku-step`(초성·head 0, 중성 1, 받침 2)으로 준다. `--fy-jamo-index`는 자모 표 번호라 순서로 쓰지 않는다.
 - 그림 자소에서 색을 바꾸는 `cycle`·`shine`은 바탕 요소에 마스크 칠을 켜서 자소판 모양에 글자 색을 칠한다. 움직임 줄이기에서는 켜지 않아 정지 렌더와 같은 그림이다(자소판 고유의 색·투명도) — 설정이 바뀌면 런타임이 칠과 칸만 그 자리에서 고친다(관리 DOM·JS 옵션 그대로, `font-kku:render` `restyle`). JS 옵션으로만 준 움직임(`render(host, { animate: "cycle" })`)도 같다. 이동·투명도 움직임은 재료와 무관하다.
 - 한 번 도는 움직임은 다시 그리면 다시 돈다 — `FontKku.refresh(host)` 또는 `FontKkuFx.replay(host)`.
-- 조절 손잡이: `--kku-motion-duration`, `--kku-motion-stagger`. `data-kku-paused`(바탕 요소나 조상)는 스크롤 조립을 뺀 움직임을 그 자리에 세우고, `prefers-reduced-motion: reduce`는 모두 끈다(레이어 안 `!important` — 획순 그리기의 획까지).
+- 되풀이하는 움직임은 글을 바꿔 다시 그려도 박자를 잇는다(코어 `bounce`·`wiggle`·`drift`와 페이지가 더한 끝없는 움직임도). 다시 그리면 자모가 새 노드라 CSS 움직임은 처음부터 도는데, 런타임이 움직임을 처음 건 때를 바탕 요소마다 적어 두고 새 노드의 `startTime`을 그때로 맞춘다. 맞추는 일은 화면에 그리기 전의 마이크로태스크에서 한 번에 한다. `animate` 값을 바꾸면 새로 시작하고, `data-kku-paused`로 세워 둔 움직임은 건드리지 않는다. 움직임이 없는 바탕 요소에는 비용이 없다. 적어 두는 때는 처음 그린 때다. 숨겼다 보이거나 세웠다 풀거나 옮겨 붙여 움직임이 그보다 늦게 돌기 시작한 글은 그 뒤 처음 바뀔 때 박자가 한 번 튀고, 그다음부터 이어진다.
+- 조절 손잡이: `--kku-motion-duration`(한 바퀴 길이)은 `assemble`·`drop`·`wave`·`flicker`·`cycle`·`shine`에, `--kku-motion-stagger`(글자 사이 시차)는 `assemble`·`drop`·`shine`에 듣는다. `draw`는 `--kku-draw-stroke`·`--kku-draw-gap`을 쓴다. 코어 움직임에는 손잡이가 없어 페이지 CSS로 `animation-duration`을 적는다. 코어 규칙은 레이어 밖이고 명시도가 속성 둘이라, 페이지는 움직임 이름까지 적어야 이긴다: `.font-kku[data-animate="rise"] [part="glyph"] { animation-duration: 1s; }`, 사용자 정의 요소는 `font-kku[animate="rise"] [part="glyph"]`.
+- 숫자·영문·문장 부호·이모지와 `ㅋㅋㅋ` 같은 낱자는 자모 노드가 없어 글자 노드(`[part="content"]`)가 초성 단계(`--kku-step: 0`)로 함께 움직인다. 받침만 움직이는 `drop`은 그대로다. `flicker`는 낱말의 둘째 글자부터 세 글자마다, 한 글자 낱말은 그 글자를 고른다. `draw`의 획 깊이에서는 획이 없는 글자가 획 하나로 세어져 제 차례에 나타난다(`--fy-hoek-order`).
+- `shine`은 글자로 그리는 숫자·영문·부호에 띠를 칠하지 않고 글자 색을 빛 색 쪽으로 번쩍인다. `background-clip: text`는 한 줄 높이 상자까지만 칠해 `g`의 꼬리가 사라진다. 색은 키프레임이 아니라 레이어 안의 `color`로 바꿔 페이지가 준 글자 색이 그대로 이긴다. 꾸밈·빛 칠에서는 자모와 같은 밝기 번쩍임이다.
+- 그림 자소 글꼴에서 `assemble`·`drop`·`draw`는 자소판이 올 때까지 시작하지 않는다(`data-fy-sprite-cell="wait"`인 자모를 세운다). 받지 못하면 런타임이 표시를 지워 그대로 돈다. 칸으로 나누지 않는 WebKit에는 이 표시가 없어 받는 동안에도 돈다.
+- 움직이는 것이 하나도 없는 `animate` 값(틀린 이름, 움직임 확장을 붙이지 않은 자모 움직임)은 페이지를 다 받은 뒤 이름마다 한 번 콘솔에 알린다. `none`과, 페이지 CSS가 고르는 이름(`[data-animate="pop"]:hover …`처럼 지금 움직이지 않는 것도)은 알리지 않는다. 다른 출처의 스타일시트와 페이지 스크립트는 읽지 못하므로, 거기서만 움직이는 이름은 알릴 수 있다.
+- `data-kku-paused`(바탕 요소나 조상)는 스크롤 조립을 뺀 움직임을 그 자리에 세우고, `prefers-reduced-motion: reduce`는 모두 끈다(레이어 안 `!important` — 획순 그리기의 획까지).
+- 인쇄와 PDF에는 나타나는 움직임(코어 `rise`·`fade`·`stagger`까지)·`flicker`·스크롤 조립이 다 나타난 글자로, `shine`이 띠 없는 글자로 찍힌다. 화면으로 돌아오면 하던 움직임을 잇는다. `animation: none`은 돌아올 때 처음부터 다시 돌게 하므로 도는 횟수와 채움만 없앤다. `wave`·`cycle`과 나머지 코어 움직임은 그때 모습대로 찍힌다.
+- `cycle`·`shine`은 화면(여유 200px) 밖에서 쉬고, 들어오면 쉬지 않은 것과 같은 박자로 이어 간다(쉬는 동안 `data-kku-paused`로 세우거나 푼 글은 박자가 어긋날 수 있다). 런타임이 관리 root를 `IntersectionObserver`로 지켜보며 움직임의 `playbackRate`만 바꾼다 — DOM 표시와 `animation-play-state`는 건드리지 않으므로 `data-kku-paused`가 그대로 이긴다. 런타임 없는 정적 HTML은 화면 밖에서도 돈다.
 
 ### 상호작용 확장 — `font-kku-fx.js` (`FontKkuFx`, ADR-017)
 
@@ -96,13 +106,19 @@
 
 | API | 하는 일 |
 | --- | --- |
-| `type(target, phrases, options)` | 두벌식으로 치듯 자모 단위로 지웠다 다시 친다(`typingFrames`·`transitionFrames`가 화면 목록을 만든다). 숨은 탭·화면 밖·`data-kku-paused`에서 쉬고, 시작할 때 한 번 도는 `animate`를 뗀다 |
+| `type(target, phrases, options)` | 두벌식으로 치듯 자모 단위로 지웠다 다시 친다(`typingFrames`·`transitionFrames`가 화면 목록을 만든다). 숨은 탭·화면 밖·`data-kku-paused`에서 쉬고, 시작할 때 한 번 도는 `animate`를 뗀다. 첫 문장을 쳐 넣는 타자는 화면 밖에서 글을 비우지 않고 보일 때 시작한다. 같은 바탕 요소에 다시 부르면 먼저 부른 타자를 멈춘다 |
 | `scatter(target, { on })` | 올리기·누르기에 자모가 역할 쪽으로 흩어졌다 모인다 |
 | `magnet(target, { area, reach, strength })` | 커서 가까운 자모를 끌어당긴다 |
 | `shuffle(target, { on, every })` | 누르기·올리기·주기마다 씨앗을 새로 뽑아 다시 그린다(`jamo-seeds`가 없으면 켠다) |
 | `replay` · `bind` · `unbind` | 한 번 도는 움직임 다시 · 선언형 `data-kku-fx` 연결·해제 |
 
-선언형 `data-kku-fx="type scatter magnet shuffle"`(보조 속성 `data-kku-phrases`·`data-kku-caret`·`data-kku-scatter`·`data-kku-shuffle`)은 `DOMContentLoaded`와 바탕 요소의 첫 `font-kku:render`에 자동으로 묶인다(`FontKkuFxConfig = { autoBind: false }`로 끔). 타입은 `font-kku-fx.d.ts`.
+선언형 `data-kku-fx="type scatter magnet shuffle"`(보조 속성 `data-kku-phrases`·`data-kku-caret`·`data-kku-scatter`·`data-kku-shuffle`)은 `DOMContentLoaded`와 바탕 요소의 첫 `font-kku:render`에 자동으로 묶인다(`FontKkuFxConfig = { autoBind: false }`로 끔). 묶은 뒤에 이 속성들을 바꾸거나 지우면 그 효과만 떼고 다시 단다(문서 감시 — 묶인 바탕 요소만). 묶인 적 없는 바탕 요소에 나중에 적은 `data-kku-fx`는 다음 그리기나 `bind()`에서 붙는다. 페이지에서 떼면 효과가 멈추고, 탭이나 모달처럼 보관했다가 다시 붙이면 효과도 다시 묶인다. 문장(`data-kku-phrases`)을 지정하지 않은 `type`은 치다 만 글이 남으므로 다시 묶지 않는다. 그 밖의 효과도 돌아오지 않게 하려면 떼어 둔 동안 `FontKkuFx.unbind(요소)`나 `FontKkuFx.unbind(document)`를 부른다. 타입은 `font-kku-fx.d.ts`.
+
+`type`·`shuffle`·`replay`는 바탕 요소를 스스로 다시 그린다. JS 옵션은 부른 그 한 번에만 들지만(ADR-002) 이 셋은 페이지가 준 값을 바꾸려는
+것이 아니므로, 속성에 없고 런타임의 도장(`data-fy-*`)에만 있는 값(글꼴·크기·자간·줄바꿈 단위·움직임·씨앗·자모 세트·획 깊이)을 다시 넘긴다.
+속성으로만 고른 바탕 요소는 넘길 것이 없다. `type`은 시작할 때 빼는 움직임을 JS 옵션으로 준 것에서도 뺀다.
+
+0.1.8의 전용 태그에서는 `text` 속성이 다시 그릴 때의 원문이다. `<font-kku text="원래">원래</font-kku>`에 `type`으로 ‘약속’을 보여 준 다음 `replay`하면 ‘원래’로 돌아간다. `refresh(host, { text: "새 문장" })` 역시 그 호출에서만 속성보다 앞선다. 효과가 끝난 뒤에도 새 문장이 남아야 하면 타자를 멈춘 뒤 `host.setAttribute("text", "약속")`으로 원문도 바꾼다. 페이지가 글을 따로 관리하지 않으면 처음부터 자식 글을 쓴다.
 
 이동 속성의 소유권은 controller별로 관리한다. 같은 자모에서 자석이 실제로 이동시키는 동안은
 `magnet`이 `scatter`보다 우선하고, 같은 효과를 여러 번 연결하면 나중에 만든 활성 controller가
@@ -111,12 +127,20 @@
 자석과 아직 움직이지 않은 자석은 다른 효과의 이동값을 차지하지 않는다.
 
 - `translate`·`rotate`·`animation-name`과 transition longhand는 소유권을 함께 해제한다.
-  자석은 활성 동안 transition을 끄고, scatter는 자신의 복귀 transition을 유지한다.
+  자석은 활성 동안 transition을 끄고, scatter는 자신의 복귀 transition을 유지한다. 되풀이하는 움직임은 자모가 다 돌아온 뒤에 다시 돈다.
+  돌아오는 중에 다시 돌리면 움직임이 복귀 transition을 덮어 자모가 한 프레임에 제자리로 튄다.
 - 마지막 소유자가 반환하면 작성자가 원래 지정한 인라인 값과 `!important`를 복원한다.
   인라인 값이 없던 속성은 제거되므로 CSS 변주와 움직임이 다시 적용된다. 코어 `transform`은 유지한다.
+  끝이 있는 움직임(`assemble`·`drop`·`draw`)은 돌려받은 자모에서 다시 돌지 않고 끝난 모습으로 선다. 나타나는 중에 커서가 옮긴 자모도
+  돌아올 때 끝난 모습이다. 되풀이하는 움직임은 다시 돈다.
   효과 활성 중의 외부 인라인 재작성은 지원하지 않는다. 값을 바꾸려면 controller를 멈춘 뒤 다시 연결한다.
 - 여러 scatter가 공유하는 `kku-fx-open` 클래스, scatter·shuffle이 공유하는 자동 `tabindex="0"`는
   마지막 소유자가 해제할 때 반환한다. 기존 작성자의 클래스·tabindex는 보존한다.
+- 단추·`summary`·`a[href]`에 효과를 걸거나 그 안에 바탕 요소를 두면 누르는 일은 브라우저가 맡는다. Enter·Space(링크는 Enter)를
+  막지 않아 제출·펼침·이동이 일어나고, 효과는 뒤따르는 click에 한 번 따라온다. 감싼 단추는 안의 아이콘이나 다른 글자를 눌러도
+  눌리므로 그 안의 효과가 모두 따라온다. 안쪽의 다른 단추나 링크를 누른 click은 세지 않는다. 감싼 단추가 초점을 받으므로 안쪽
+  바탕 요소에는 `tabindex`를 주지 않는다. 열린 그림자 트리의 단추에 slot으로 넣은 글자도 같다. 닫힌 트리의 단추는 보이지 않는다. shuffle은 click이 끝난 다음 작업에서 다시 그린다. 누른 노드가 click 도중 사라지면 WebKit이 제출과
+  펼침을 건너뛰기 때문이다. `role="button"`처럼 브라우저가 키를 바꿔 주지 않는 요소에서는 효과만 일어난다.
 - 재렌더 시 이전 자모의 소유권을 해제하고 활성 효과를 새 자모에 적용한다. 자석은 커서를 다시
   움직이지 않아도 새 자모를 측정한다. `stop()`은 반복 호출해도 안전하며 멈춘 scatter는 `set()`으로
   다시 활성화되지 않는다. 새 controller로 다시 연결한다.
@@ -124,16 +148,18 @@
 
 ### 노출된 순번 속성 + 인라인 CSS 변수
 
-런타임은 세그먼트마다 순번을 data 속성과 인라인 CSS 변수 양쪽으로 노출한다.
+줄·단어·글자에는 순번을, 자모에는 그 역할의 표에서 찾은 번호를 적는다.
 
 | DOM 노드 | data 속성 | CSS 변수 |
 | --- | --- | --- |
 | `[part="line"]` | `data-line-index` | `--fy-line-index` |
 | `[part="word"]` | `data-word-index` | `--fy-word-index` |
 | `[part="glyph"]` | `data-glyph-index` | `--fy-glyph-index` |
-| `[part~="jamo"]` | `data-jamo-index` | `--fy-jamo-index` |
+| 초성·중성·종성 표에 있는 `[part~="jamo"]` | `data-jamo-index` | `--fy-jamo-index` |
 
-CSS 변수 경로는 `calc()`에 바로 쓸 수 있어 순차 지연·파동 움직임을 한 줄로 선언할 수 있다.
+‘각각’은 두 글자 모두 초성 ㄱ이 0, 중성 ㅏ가 0, 종성 ㄱ이 1이다. 종성 표의 0은 받침 없음이다. ‘화’를 호+ㅏ로 그리는 `head` 노드에는 자모 번호가 없다. [표](../../spec/tables.json)의 `choseong`·`jungseong`·`jongseong`을 참조한다.
+
+글이 나오는 차례로 늦추려면 `--fy-glyph-index`를 `calc()`에 넣는다.
 
 ```css
 [part="glyph"] {
@@ -224,6 +250,8 @@ FontKku.applyJamoSeeds(host);
 
 각 자모 노드는 독립된 절대 위치(absolute) 요소지만, `transform`에 직접 움직임을 주면 런타임이 계산한 자모 크기/회전(scale/rotate)을 덮어쓴다. 안전한 기본 예시는 `opacity`처럼 transform과 무관한 속성을 쓰고, 이동/회전 기반 움직임은 글자 또는 묶음 단위에서 주는 쪽이 낫다.
 
+네모 고딕을 읽은 페이지에서 `<font-kku font="gothic" class="play">봄바람</font-kku>`에 아래 효과를 하나씩 건다. `play`는 페이지에서 정한 클래스다. 직접 쓰는 움직임은 사용자가 동작 줄이기를 선택했을 때 시작하지 않도록 한다.
+
 ### 초성만 차례로 나타나기
 
 ```css
@@ -232,9 +260,11 @@ FontKku.applyJamoSeeds(host);
   to   { opacity: 1; }
 }
 
-:where([data-fy-font="play"]) [part~="choseong"] {
-  animation: fy-fade-in-soft 0.5s ease both;
-  animation-delay: calc(var(--fy-glyph-index, 0) * 40ms);
+@media (prefers-reduced-motion: no-preference) {
+  .play [part~="choseong"] {
+    animation: fy-fade-in-soft 0.5s ease both;
+    animation-delay: calc(var(--fy-glyph-index, 0) * 40ms);
+  }
 }
 ```
 
@@ -246,8 +276,10 @@ FontKku.applyJamoSeeds(host);
   to   { opacity: 1; }
 }
 
-:where([data-fy-font="play"]) [part~="jongseong"] {
-  animation: fy-fade-in 0.6s ease-out both;
+@media (prefers-reduced-motion: no-preference) {
+  .play [part~="jongseong"] {
+    animation: fy-fade-in 0.6s ease-out both;
+  }
 }
 ```
 
@@ -259,8 +291,10 @@ FontKku.applyJamoSeeds(host);
   50%      { opacity: 0.55; }
 }
 
-:where([data-fy-font="play"]) [part~="jungseong"] {
-  animation: fy-pulse 1.1s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .play [part~="jungseong"] {
+    animation: fy-pulse 1.1s ease-in-out infinite;
+  }
 }
 ```
 
@@ -303,9 +337,9 @@ FontKku.applyJamoSeeds(host, { salt: Date.now() });
 `applyJamoSeeds()`가 쓴 값은 생성된 자모 노드에 있어서, 속성·원문 변경이나 늦게 도착한 글꼴 CSS로 바탕 요소가 다시 그려지면 사라진다. 두 가지 방법이 있다.
 
 ```html
-<!-- opt-in: 렌더마다 applyJamoSeeds(host)를 자동 적용 -->
-<font-kku font="seeded" seed="poster-v1" jamo-seeds>한글</font-kku>
-<span class="font-kku" data-font="seeded" data-seed="poster-v1" data-jamo-seeds>한글</span>
+<!-- 앞의 .seeded 규칙을 페이지에 넣고 그릴 때마다 자모마다 값을 매긴다 -->
+<font-kku font="gothic" class="seeded" seed="poster-v1" jamo-seeds>한글</font-kku>
+<span class="font-kku seeded" data-font="gothic" data-seed="poster-v1" data-jamo-seeds>한글</span>
 ```
 
 ```js
@@ -317,6 +351,7 @@ document.addEventListener("font-kku:render", (event) => {
 
 - `jamo-seeds`는 boolean 속성이다. 값 없이 쓰거나 `"true"`/`"on"`이면 켜지고 `"false"`/`"off"`/`"none"`/`"0"`이면 꺼진다. JS 옵션 `jamoSeeds`는 `true`/`false` 또는 `applyJamoSeeds` 옵션 객체(`{ property, salt, hash }`)를 받고, 다른 JS 옵션처럼 그 호출 1회에만 적용된다([ADR-002](../ADR/ADR-002-option-priority-contract.md)).
 - 켰을 때만 바탕 요소에 `data-fy-jamo-seeds="true"`가 찍힌다. 기본 DOM 계약(`spec/html-cases.json`)은 바뀌지 않는다.
+- `seed`를 생략해도 `jamo-seeds`를 켜면 자모·역할·순번·`salt`로 재현 가능한 값이 나온다. 같은 글이라도 앞에 다른 글을 넣거나 나누는 방식을 바꿔 순번이 달라지면 값이 바뀔 수 있다. 반대로 `seed`만 주면 자모별 변수는 생기지 않는다.
 - **브라우저 전용이다.** 다른 언어 구현(`render_html`)은 `--fy-jamo-seed`와 `data-fy-jamo-seeds`를 내보내지 않는다. `seed="auto"`처럼 런타임이 그릴 때만 생기는 값이므로, 정적 HTML에 자모별 변형이 필요하면 브라우저 런타임으로 그린다.
 - `event.detail.reason`은 `render` · `refresh` · `upgrade` · `connect` · `attribute` · `mutation` · `restyle` 중 하나다. 자세한 뜻은 [브라우저 런타임 설계](./browser-runtime-design.md) §그리기 이벤트.
 
@@ -352,19 +387,20 @@ document.addEventListener("font-kku:render", (event) => {
 
 ### 6. 공용 변주 클래스 — `kku-vary-*` (ADR-017)
 
-`looks` 확장(`font-kku-looks.css`)의 변주 클래스는 어느 글꼴에나 걸리는 감사받은 페이지 레벨 변주다. `jamo-seeds`를 켠 바탕 요소(`[data-fy-jamo-seeds="true"]`)에서만 움직인다.
+`looks` 확장(`font-kku-looks.css`)의 공용 변주는 `jamo-seeds`를 켠 바탕 요소(`[data-fy-jamo-seeds="true"]`)에서 자모 씨앗값을 읽는다. 변주별로 효과가 보이는 재료와 자리가 다르다.
 
 | 클래스 | 하는 일 | 쓰는 것 |
 | --- | --- | --- |
-| `kku-vary-tilt` | 세로 모음 옆 초성이 기운다(받침 없으면 시계 방향 0–6°, 있으면 ±1.5°, 말랑 제외) | `--fy-rotate` |
+| `kku-vary-tilt` | 세로 모음 옆 초성이 기운다(받침 없으면 시계 방향 0–6°, 있으면 ±1.5°, 기우뚱 제외) | `--fy-rotate` |
 | `kku-vary-bob` | 초성·head는 위로, 받침은 아래로, 세로 모음은 위아래로 — 자모가 서로 멀어지는 쪽으로만 | `translate` |
-| `kku-vary-weight` | 자모마다 획 굵기가 다르다(기기 글꼴만 — 그림 자소는 자소판이 획을 정한다) | `--fy-stroke`(글꼴 획 폭에 더한 값) |
+| `kku-vary-weight` | 자모마다 획 굵기가 다르다(그림 자소 글꼴을 뺀 글꼴 — 그림 자소는 자소판이 획을 정한다) | 기기 글꼴은 `--fy-stroke`(글꼴 획 폭에 더한 값), 원소 획과 그림 세트는 `--fy-element-weight`(배수) |
 | `kku-vary-width` | 초성·받침(겹받침 왼쪽 조각)이 좁아진다 | `--fy-scale-x` |
 | `kku-vary-hue` | 자모마다 색조가 돈다 | `filter: hue-rotate()`, 그림 자소는 `--fy-sprite-filter` |
 | `kku-vary-ink` | 자모마다 진하기가 다르다 | `opacity` |
+| `kku-vary-hoek` | 획이 있는 벡터 자소를 나눠 획마다 기울이고 옮긴다 | `--fy-stroke-depth`, `--fy-hoek-rotate`, `--fy-hoek-dx`·`--fy-hoek-dy` |
 
-- 페이지 레벨 보정만 쓰므로 글꼴의 자모·문맥 보정(씨앗 반응 글꼴 포함)에 더해진다.
-- 기하 변주(tilt·bob·weight·width)의 폭은 겹침 감사가 정한다. `tests/overlap-policy.json` `variations`가 기하 변주를 모두 함께 걸고, 조합 체계 글꼴 전부에서 씨앗마다 잰다. 대칭 들썩임은 가로 모음 막대와 받침을 포갰고(세벌 홍·옹 16.8%), 세로 모음까지 기울이면 합자 자리가 닿았다(고딕 꽤 20.4%). 그래서 지금의 방향·자리 제한이 생겼다. 크기 변주는 기준점이 상자 왼쪽 위라 잉크가 이웃 쪽으로 끌려 두지 않는다.
+- `kku-vary-hoek`을 보려면 기본 벡터 세트 `profiles/sprite-system.jamo.js`를 읽고 `font="sprite-system" jamo-set="sprite-system" class="kku-vary-hoek" seed="7" jamo-seeds`로 ‘봄’을 그린다. 클래스는 획 깊이를 켠다. 씨앗을 켜야 각 획의 기울기와 이동이 달라진다. 같은 글꼴의 원래 자소판 그림만 쓰면 나눠 움직일 벡터 획이 없다.
+- `tests/overlap-policy.json`의 `variations`는 기하 변주 네 가지(`tilt`·`bob`·`weight`·`width`)를 함께 걸고 대상 글꼴을 씨앗마다 잰다. [벡터 전용 획 흔들림과 시작용 글꼴](../../TESTING.md#font-authoring-checks)은 이 대조에서 빠진다. 대칭 들썩임은 가로 모음 막대와 받침을 포갰고(세벌 홍·옹 16.8%), 세로 모음까지 기울이면 합자 자리가 닿았다(고딕 꽤 20.4%). 그래서 지금의 방향·자리 제한이 생겼다. 크기 변주는 기준점이 상자 왼쪽 위라 잉크가 이웃 쪽으로 끌려 두지 않는다.
 - 값의 정본은 `font-kku-looks.css`(생성기 `scripts/build_looks.js`)다.
 
 ### 7. 페이지에서 만드는 변주 — 꾸미기·글꼴 뽑기
@@ -373,7 +409,18 @@ document.addEventListener("font-kku:render", (event) => {
 
 ## 조합
 
-조합 예시는 다음과 같다.
+**같은 자모의 같은 속성을 바꾸는지 먼저 본다.** `font="gothic" seed="7" jamo-seeds`로 ‘봄’을 그려 받침 ㅁ을 살피면 두 효과가 보일 때와 한쪽만 보일 때를 구별하기 쉽다.
+
+| 함께 건 값 | 움직이는 동안 확인할 곳 |
+| --- | --- |
+| `kku-vary-bob` + `wave` | 자모의 `translate`를 물결이 정한다. 동작 줄이기를 켜면 물결이 꺼져 씨앗별 위치가 보인다. 자모 위치를 지키며 글자 단위로 움직이려면 `rise`를 시험한다. |
+| `kku-vary-bob` + `drop` | 0.1.7에서는 떨어지는 동안 키프레임이 이동량을 정한다. 0.1.8은 `animation-composition: add`가 지원되면 자모의 원래 이동량에 낙하 거리를 더한다. |
+| `kku-look-inju` + `cycle` | 색 순환이 자모의 `color`를 정한다. 동작 줄이기를 켜면 인주색이 보인다. |
+| `kku-vary-ink` + `flicker` | 깜빡이는 자모의 `opacity`는 키프레임을 따른다. 한 글자짜리 ‘봄’은 0.1.7에서는 깜빡이지 않고 0.1.8에서는 받침이 깜빡인다. |
+
+겹치는 동작을 점검할 때는 변주만 준 경우, 움직임만 준 경우, 둘을 함께 준 경우의 같은 자모를 같은 시점에 비교한다. 잠시 멈추면 해당 프레임의 값이 남을 수 있다. 움직임을 뺀 결과와 동작 줄이기에서도 다시 확인한다.
+
+다른 조합의 예는 아래와 같다.
 
 - 자소 단위 움직임 + 글자 순차 지연 → 자소가 차례로 튕기는 파도 효과
 - 결정적 바탕 요소 씨앗값 + 결정적 자모 씨앗값 → 매번 같은 결과를 재현해야 하는 포스터/배너
@@ -393,6 +440,7 @@ document.addEventListener("font-kku:render", (event) => {
   }
   ```
 - **원문 보존.** 변주는 바탕 요소의 sr-source / `data-source`를 바꾸지 않는다.
+- **타자는 원문을 바꾼다.** 치는 동안 낭독용 원문도 화면과 같이 조각 글이 된다. 화면 밖에서는 글을 그대로 두지만, 문장을 되풀이하는 제목과 단추에는 고정된 `aria-label`을 준다.
 - **깜빡임 방지.** 내장 훅은 초당 3회 이상의 강한 밝기 점멸을 피한다.
 
 ## 구현된 런타임 범위
@@ -407,7 +455,7 @@ document.addEventListener("font-kku:render", (event) => {
 | V-6 | 켜야 동작하는 `jamo-seeds`로 그릴 때마다 자모 씨앗값 주입, `font-kku:render` 이벤트 | `font-kku.js` |
 | V-7 | 자모 움직임 `assemble` / `drop` / `wave` / `flicker` / `cycle` / `shine` / `scroll-assemble`, 획 움직임 `draw` | `font-kku-motion.css` |
 | V-8 | 상호작용 `FontKkuFx` (`type` / `scatter` / `magnet` / `shuffle` / `replay` / `bind`), 선언형 `data-kku-fx` | `font-kku-fx.js` |
-| V-9 | 공용 변주 클래스 `kku-vary-tilt` / `bob` / `hue` / `ink`, 겹침 감사 `variations` | `font-kku-looks.css`, `tests/overlap-policy.json` |
+| V-9 | 공용 변주는 `spec/themes.json`의 `variations`, 함께 겹침을 재는 기하 변주는 `tests/overlap-policy.json`의 `variations.classes`를 따른다 | `font-kku-looks.css`, `tests/overlap-policy.json` |
 
 ## 범위 밖
 
@@ -418,6 +466,8 @@ document.addEventListener("font-kku:render", (event) => {
 - 씨앗값을 넣은 난수 생성기(RNG) 상태를 별도 런타임 객체로 보존하는 API
 
 ## Change Log
+- 2026-12-27에 상호작용을 멈추고 다시 걸 때의 조건, 벡터 획의 변주, 반복 움직임과 충돌하는 위치·색·농담을 보완했다.
+- 2026-12-25: 단추·summary·링크에서 scatter·shuffle이 누르기를 막지 않음, 감싼 단추의 초점과 섞는 때
 - 2026-10-31: 머리말을 문서 표준(상태·마지막 갱신·관련 결정·요약)으로
 - 2026-10-17: 데모 페이지 경로를 사이트 저장소 `src/`로(ADR-029), 움직임 훅 페이지의 단추 이름을 실제 문구로
 - 2026-10-11: scatter·magnet 이동 속성의 controller별 소유권, 명시적 우선순위, 작성자 인라인 복원 및 공유 포커스·클래스 수명 계약 추가

@@ -71,5 +71,7 @@ Accepted
 - 용어: [용어집](../GLOSSARY.md)
 
 ## Change Log
+- 2026-12-25: Trusted Types를 거는 쪽에서 확장·세트 스크립트의 주소를 런타임만 쥔 정책 `font-kku`(자소판 칸과 같은 것)로 넣는다. 전에는 그 줄이 던져 자동 시작까지 멈췄다. 정책 이름을 허용하지 않는 쪽은 스크립트 받기만 실패로 다루고 글자는 그린다. 이 정책이 주소를 보증하게 되므로, 끼워 넣은 마크업이 바꿀 수 있는 값은 받을 주소로 쓰지 않는다: `name`·`id`가 `document.currentScript`나 `FontKkuConfig`를 가린 값(`fontBase`는 글자나 `URL`만 받는다), `defer`·`async` 태그 뒤에 온 `<base>`로 다시 푼 `src`(받은 기록이 있는 주소를 쓴다). 상대 주소로 적은 `fontBase`가 `<base>` 때문에 다른 출처가 되면 정책으로 보증하지 않아 브라우저가 막는다 — 절대 주소로 적는다. 같은 출처 안에서 `<base>`가 옮기는 경로는 막지 않으니 CSP에 `base-uri`도 둔다. 시험 `tests/test_page_loading.py`
+- 2026-12-25: 가리개가 코어 CSS 전의 관리 root를 상자째 뺀다(`display: none`). `visibility: hidden`만으로는 코어 CSS가 숨기지 않은 원문이 가려 둔 자모 옆이나 다음 줄로 밀렸고, 코어 CSS를 받지 못하면 자모와 원문이 이어 적혔다. 이제 기다리는 동안과 받지 못했을 때 원문만 제자리에 보인다. 페이지가 코어 CSS를 cascade layer에 넣었어도 비키도록 규칙은 `display: var(--fy-el-up, none)`이다 — 코어 CSS가 등록하는 길이가 있으면 무효가 되어 처음 값 `inline`이 된다. 시험 `tests/test_page_loading.py`
 - 2026-10-09: 재료 자소판 생성기(`build_material_sheets.py`)를 ADR-011의 SVG 생성기로 대체 — 파생 자소판은 같은 획을 다른 재료로 그린다
 - 2026-10-09: 파생 글꼴 8종, 재료 자소판 생성기, 겹침 감사 칠 중립화, `data-fonts` 한 줄 설치와 함께 Accepted로 기록

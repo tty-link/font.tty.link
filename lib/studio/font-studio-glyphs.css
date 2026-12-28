@@ -12,6 +12,7 @@
 .studio-glyphs-target { display: grid; grid-template-columns: minmax(0, 1.5fr) 65px minmax(90px, 1fr); gap: 10px; }
 .studio-glyphs-candidates { display: grid; gap: 8px; margin: 12px 0; }
 .studio-glyphs-candidate { display: grid; grid-template-columns: 18px 46px minmax(70px, 1fr) minmax(70px, 1fr) auto; gap: 8px; align-items: center; padding: 10px; border: 1px solid var(--studio-border); border-radius: 10px; background: var(--studio-panel); }
+.studio-glyphs-view { margin: -8px; padding: 8px; } /* 칸을 넘는 획·그림자가 잘리지 않게 */
 .studio-glyphs-swatch { font-size: 30px; text-align: center; overflow-wrap: anywhere; }
 .studio-glyphs-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .studio-glyphs-actions label { display: flex; align-items: center; gap: 6px; }

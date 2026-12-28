@@ -61,6 +61,7 @@ Accepted
 - 문서는 `@tty.link/font-kku@0.1.0`처럼 정확한 번호로 쓴다. `@0.1` 같은 범위 주소는 쓰지 않는다.
 - 런타임은 CSS·글꼴·확장을 스크립트 주소 기준으로 받는다. 범위 주소는 파일마다 따로 풀리고 CDN 캐시가 바뀌는 동안 런타임과 CSS가 다른 버전으로 섞일 수 있다.
 - 번호를 바꿀 때는 `python3 scripts/bump_version.py <버전>`이 매니페스트 7곳과 문서 주소·tarball 이름·문서 페이지 버전 자리를 한꺼번에 바꾼다. CHANGELOG·IMPL_STATUS·TODO·ADR·리뷰 기록은 당시 기록이라 건드리지 않는다.
+- 공개판과 다르게 그리는 고침을 넣으면 `authoring/font-studio-util.js`의 `LOOK_CHANGES`에 한 줄을 적는다(앞 모양으로 그린 마지막 공개판과 달라지는 것). 작업실이 앞선 판의 파일을 열 때와 공개 전에 웹 코드를 복사할 때 이 표로 알린다. 번호를 올리면 공개 전 안내는 저절로 사라진다.
 - `--check`는 하나라도 다르면 실패하며, `npm run verify`(빠른 묶음 포함)의 `Version copies` 단계로 돈다.
 
 ### 6. 릴리스 순서
@@ -71,7 +72,7 @@ npm 공개와 사이트 배포는 사용자가 승인한다. 공개를 준비하
    - 판 번호를 verify 뒤에 올리면 패키지 파일이 바뀌어 검증한 커밋과 공개할 커밋이 갈린다. 그래서 번호를 먼저 올린다.
    - 3의 탐색 워크플로를 돌리지 않을 공개는 후보판 번호(`X.Y.Z-rc.N`, §3 후보판)로 올린다.
 2. **그 커밋에서 `npm run verify:release`를 돌린다**(공개 층 — 전체 측정 표본, 캐시를 읽지 않음). 트리가 깨끗해야 한다. summary JSON이 git HEAD, 트리 더러움, pack 무결성을 함께 적어 이 커밋에 묶인다.
-   - 공개 층 단계 'Release review sheets'가 직전 공개판(npm에 올라간 바이트) 대비 전후 시트를 만들고 summary `reviewSheets`에 경로를 적는다. 모양은 판정하지 않는다. 시트는 5의 ②에서 사용자가 본다.
+   - 공개 층 단계 'Release review sheets'가 직전 공개판(npm에 올라간 바이트) 대비 전후 시트를 만들고 summary `reviewSheets`에 경로를 적는다. 모든 글꼴을 화소로 견줘 모양이 바뀐 글꼴과 새 글꼴을 빠짐없이 담는다. 모양은 판정하지 않는다. 시트는 5의 ②에서 사용자가 본다.
 3. **공개 전 탐색 점검을 돌린다.** `tests/probes/run.py`로 재현 탐침을 다시 돌린다(사용법(저장소 전용 `tests/probes/README.md`)). 직전 공개판 이후 런타임 영역(`font-kku*.js`·`font-kku*.css`·`profiles/`)이 바뀌었으면 탐색 점검 워크플로도 돌린다. 범위는 직전 공개판부터의 diff로 좁힌다. 절차는 runtime-sweep.md(개발 기록).
    - 보고 전용 도구(헷갈리는 짝 `scripts/glyph_confusable_audit.py`, 재료 × 꾸밈 `tests/matrix_probe.py`)는 판정하지 않는다. 2의 `verify:release`가 맨 끝 보고만 단계(`Confusable pairs audit`·`Matrix probe`)로 돌고 summary `reports`에 남긴다. 시트를 열어 본다.
    - 실패한 탐침(고쳤던 결함이 돌아옴)은 심각도와 상관없이, 이번 판에서 새로 생긴 높음 회귀는 고친 뒤 2부터 다시 한다. 아직 안 고친 알려진 결함의 탐침은 `KNOWN`을 달아 실패해도 막지 않는다(보고만). 오래된 결함은 TODO_LIST '공개판 알려진 문제'에 적고 공개를 막지 않는다.

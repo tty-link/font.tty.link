@@ -6,10 +6,10 @@
     <link rel="canonical" href="https://font.tty.link/font-file.html" />
     <link rel="alternate" type="text/markdown" href="lib/skill/SKILL.md" title="AI 에이전트용 사용 설명서 (SKILL.md)" />
     <title>글꼴 파일 받기 — 폰꾸 font-kku</title>
-    <meta name="description" content="기기에 설치할 TTF나 웹에 올릴 WOFF를 브라우저에서 만드세요." />
+    <meta name="description" content="글꼴을 고르거나 원본을 열어 문서에 설치할 TTF와 웹에 쓸 WOFF를 만드세요." />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="글꼴 파일 받기 — 폰꾸 font-kku" />
-    <meta property="og:description" content="기기에 설치할 TTF나 웹에 올릴 WOFF를 브라우저에서 만드세요." />
+    <meta property="og:description" content="글꼴을 고르거나 원본을 열어 문서에 설치할 TTF와 웹에 쓸 WOFF를 만드세요." />
     <meta property="og:image" content="https://font.tty.link/tool-covers/font-file.png" />
     <meta property="og:image:alt" content="웹용 WOFF와 설치용 TTF 글꼴 파일." />
     <meta property="og:image:width" content="1200" />
@@ -17,8 +17,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./tool-page.css" />
-    <link rel="stylesheet" href="./creative.css" />
+    <link rel="stylesheet" href="./tool-page.css?v=20261228-1" />
+    <link rel="stylesheet" href="./creative.css?v=20261228-1" />
   </head>
   <body>
     <header class="k-header">
@@ -36,7 +36,7 @@
         <div>
           <a class="cr-back" href="./apps.html">← 도구 모음</a>
           <h1 class="font-kku k-h1" data-size="clamp(28px, 3.25vw, 46px)">글꼴 파일 받기</h1>
-          <p>기기에 설치할 TTF나 웹에 올릴 WOFF를 브라우저에서 만드세요.</p>
+          <p>글꼴을 고르거나 원본을 열어 문서에 설치할 TTF와 웹에 쓸 WOFF를 만드세요.</p>
         </div>
         <button type="button" id="cr-open-share" aria-controls="cr-share">링크 공유 ↗</button>
       </header>
@@ -66,7 +66,6 @@
               <summary>다른 곳에서 쓰는 방법</summary>
               <p><b>문서에는 TTF</b>를 기기에 설치한 뒤 문서 앱에서 글꼴 이름을 찾으세요. 새 문장을 쓴다면 한글 전체를 담으세요.</p>
               <p><b>웹에는 WOFF</b>를 올리고 CSS의 @font-face로 연결하세요. 한 문구에만 쓸 때는 필요한 글자만 담아도 돼요.</p>
-              <p class="cr-note">글꼴 파일에는 한글 모양이 단색으로 담겨요. 자모별 색과 움직임은 <a href="./title.html">웹 제목</a>에서 넣을 수 있어요.</p>
             </details>
           </div>
         </section>
@@ -97,10 +96,11 @@
                 <option value="text">내 문구 속 한글만</option>
               </select>
             </div>
+            <p class="cr-note">파일에는 한글 모양만 담겨요. 색과 움직임도 보이려면 <a href="./title.html" target="_blank" rel="noopener">웹 제목 만들기 (새 탭)</a>에서 코드를 받으세요.</p>
             <p id="file-limit" class="cr-note">한글 외의 영문, 숫자, 문장 부호는 담지 않아요.</p>
             <div class="cr-actions">
-              <button type="button" id="file-ttf" class="cr-solid">TTF 받기 ↓</button>
-              <button type="button" id="file-woff">WOFF 받기 ↓</button>
+              <button type="button" id="file-ttf" class="cr-solid">문서용 TTF 받기 ↓</button>
+              <button type="button" id="file-woff">웹용 WOFF 받기 ↓</button>
             </div>
             <p class="cr-note" id="file-woff-note" hidden>이 브라우저에서는 TTF로 받아 주세요.</p>
             <div class="cr-inline" id="file-work" hidden>
@@ -155,12 +155,12 @@
       </div>
     </footer>
 
-    <script src="./demo.js"></script>
+    <script src="./demo.js?v=20261228-1"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js"></script>
-    <script src="./kk.js"></script>
-    <script src="./tool-kit.js"></script>
-    <script src="./creative.js"></script>
+    <script src="./font-names.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-1"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
+    <script src="./creative.js?v=20261228-1"></script>
     <script src="./lib/authoring/font-studio-util.js"></script>
     <script src="./lib/authoring/font-studio-draw-model.js"></script>
     <script src="./pen-kit.js"></script>

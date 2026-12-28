@@ -11,7 +11,7 @@
   }
 
   function entry(id) {
-    // 갤러리는 방문자가 한글로 검색할 때에만 이름표를 읽는다.
+    // 갤러리는 한글 검색과 대체 글꼴 안내에 이름표를 읽는다.
     var table = window.FontKkuThemes?.lineup?.entries;
     return table && Object.hasOwn(table, id) ? table[id] : null;
   }
@@ -41,7 +41,26 @@
     return !!fonts && Object.hasOwn(fonts, id) && ["system", "sprite", "texture"].includes(fonts[id].group);
   }
 
-  window.FontKkuFontNames = { canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont };
+  // 개발용 꾸러미도 공개판과 같은 0.1.7이다. 판 번호나 전시 묶음만으로는 CDN의 글꼴을 알 수 없다.
+  var public017 = new Set([
+    "auto", "sebul", "jikgyeol", "gothic", "malang", "pilgi", "dunggeun", "butgeul", "pixel",
+    "dojang", "chalk", "crayon", "jasu", "sprite-example", "sprite-system",
+    "neon", "sticker", "geumbak", "glitch", "retro", "saekdong", "riso", "blueprint"
+  ]);
+
+  function localOnly(id) {
+    return window.FontKkuSite.CDN.endsWith("@0.1.7/") && !public017.has(canonical(id));
+  }
+
+  function install(id, addons) {
+    var local = localOnly(id);
+    var runtime = local ? "./lib/font-kku.js" : window.FontKkuSite.RUNTIME;
+    return (local ? "<!-- 공개판에 없는 글꼴입니다. 이 HTML 옆에 같은 개발판의 lib 폴더를 두세요. -->\n" : "") +
+      '<script src="' + runtime + '" data-fonts="' + (id || "sebul") + '"' +
+      (addons?.length ? ' data-addons="' + addons.join(" ") + '"' : "") + "></script>";
+  }
+
+  window.FontKkuFontNames = { canonical: canonical, entry: entry, name: name, words: words, fileFont: fileFont, localOnly: localOnly, install: install };
 
   // 전광판과 메모장의 영문 대체 이름, 놀이터의 글꼴 값과 그림 세트 이름은 보존한다.
   document.querySelectorAll("[data-lineup-name]").forEach(function (node) {

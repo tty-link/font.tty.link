@@ -406,6 +406,18 @@
       "declaredBy": "runtime"
     },
     {
+      "name": "--fy-sprite-em",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "length",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<length>", "inherits": false, "initialValue": "0px" }
+    },
+    {
       "name": "--fy-sprite-cells",
       "status": "internal",
       "kind": "runtime",
@@ -507,6 +519,29 @@
       "scope": "host",
       "declaredBy": "font",
       "registered": { "syntax": "<url> | none", "inherits": true, "initialValue": "none" }
+    },
+    {
+      "name": "--fy-sprite-weights-url",
+      "status": "stable",
+      "kind": "author",
+      "type": "url",
+      "default": "none",
+      "surfaces": ["base-css", "runtime", "sprite"],
+      "level": "font",
+      "scope": "host",
+      "declaredBy": "font",
+      "registered": { "syntax": "<url> | none", "inherits": true, "initialValue": "none" }
+    },
+    {
+      "name": "--fy-sprite-thicken",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "keyword",
+      "default": null,
+      "surfaces": ["base-css", "sprite"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core"
     },
     {
       "name": "--fy-sprite-image",
@@ -1124,6 +1159,28 @@
       "declaredBy": "page"
     },
     {
+      "name": "--fy-forced-ink",
+      "status": "stable",
+      "kind": "author",
+      "type": "color",
+      "default": "CanvasText",
+      "surfaces": ["base-css"],
+      "level": "page",
+      "scope": "page",
+      "declaredBy": "page"
+    },
+    {
+      "name": "--fy-forced-paint",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "color",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core"
+    },
+    {
       "name": "--fy-font-element-outline",
       "status": "stable",
       "kind": "author",
@@ -1358,6 +1415,66 @@
       "registered": { "syntax": "<length>", "inherits": true, "initialValue": "0px" }
     },
     {
+      "name": "--fy-el-pen",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "length",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<length>", "inherits": true, "initialValue": "0px" }
+    },
+    {
+      "name": "--fy-el-pen-plus",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "length",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<length>", "inherits": true, "initialValue": "0px" }
+    },
+    {
+      "name": "--fy-el-pen-o",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "length",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<length>", "inherits": true, "initialValue": "0px" }
+    },
+    {
+      "name": "--fy-el-px",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "length",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<length>", "inherits": true, "initialValue": "1px" }
+    },
+    {
+      "name": "--fy-el-zoom",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "number",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<number>", "inherits": true, "initialValue": "1" }
+    },
+    {
       "name": "--fy-el-t",
       "status": "internal",
       "kind": "dispatch",
@@ -1367,6 +1484,18 @@
       "level": "dispatch",
       "scope": "node",
       "declaredBy": "core"
+    },
+    {
+      "name": "--fy-el-keep",
+      "status": "internal",
+      "kind": "dispatch",
+      "type": "number",
+      "default": null,
+      "surfaces": ["base-css"],
+      "level": "dispatch",
+      "scope": "node",
+      "declaredBy": "core",
+      "registered": { "syntax": "<number>", "inherits": true, "initialValue": "1" }
     },
     {
       "name": "--fy-el-d",

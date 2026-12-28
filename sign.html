@@ -19,9 +19,9 @@
     <script src="lib/font-kku.js" data-fonts="sebul pixel sprite-system dojang chalk"></script>
     <script src="lib/font-kku-ime.js"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./apps.css" />
-    <link rel="stylesheet" href="./tool-page.css" />
-    <link rel="stylesheet" href="./writing.css" />
+    <link rel="stylesheet" href="./apps.css?v=20261228-1" />
+    <link rel="stylesheet" href="./tool-page.css?v=20261228-1" />
+    <link rel="stylesheet" href="./writing.css?v=20261228-1" />
   </head>
 
   <body>
@@ -60,6 +60,10 @@
         <div class="app-field">
           <span class="sign-label"><span data-en="Text · Shift + Space switches Korean / English">표시할 글 · Shift + Space로 한/영 전환</span><span data-sign-count></span></span>
           <div class="sign-input" data-sign-editor></div>
+          <div class="writing-selection">
+            <button type="button" class="writing-quiet" data-pick-text data-en="Select part">일부 선택</button>
+            <span data-pick-hint role="status" data-en="Send up to 80 characters to the title editor. Only the text goes with you.">움직이는 제목에는 문구만 80자까지 보낼 수 있어요.</span>
+          </div>
         </div>
 
         <div class="app-toolbar">
@@ -130,11 +134,13 @@
           <button type="button" class="k-btn" data-write-copy data-copy-text-live data-en="Copy text">글 복사</button>
           <button type="button" class="k-btn" data-write-download data-en="Download .txt">.txt 내려받기</button>
           <button type="button" class="k-btn" data-send="memo.html" data-en="Continue in Notepad">메모장에 이어 쓰기</button>
+          <button type="button" class="k-btn" data-send="title.html" data-send-part data-en="Animate this text">움직이는 제목으로 보내기</button>
         </div>
         <p class="k-note" data-sign-storage></p>
         <details class="writing-share" data-writing-share></details>
         <p class="writing-status" data-write-status role="status"></p>
         <textarea data-copy-fallback readonly hidden aria-label="직접 복사할 글" data-en-label="Copy manually"></textarea>
+        <p class="k-note"><a class="writing-quiet" href="./terminal.html" data-en="Make a two-line text banner for a terminal or bot">터미널과 봇에 붙일 두 줄 글자 만들기 →</a></p>
       </section>
       <details class="writing-tips">
         <summary data-en="Typing and display tips">글 입력과 표시 방법</summary>
@@ -142,19 +148,21 @@
           <li><span data-en="On 2-set, type">두벌식에서</span> <kbd>dkssud</kbd> → <font-kku size="22">안녕</font-kku>. <span data-en="On 3-set 390 or Final, type">세벌식 390·최종에서</span> <kbd>jfs</kbd> → <font-kku size="22">안</font-kku>.</li>
           <li data-en="Use Shift + Space for Korean / English. Backspace removes one jamo from the underlined syllable.">Shift + Space로 한글과 영문을 바꾸세요. 밑줄 친 글자는 Backspace로 자모 하나씩 지울 수 있어요.</li>
           <li data-en="Still mode fits a short message across the screen. Choose Scroll to display longer text at a larger size.">멈춤을 고르고 전체 화면으로 열면 글이 한 줄에 맞게 작아져요. 긴 글을 크게 보이려면 흐르기를 고르세요.</li>
+          <li data-en="The title editor takes only the selected text. Your sign keeps its font, colour and motion. Links, copies and notes use the full text.">제목으로 보낼 부분을 골라도 전광판의 글꼴과 색, 움직임은 그대로 남아요. 링크 공유와 글 복사, 메모장에 이어 쓰기에는 전체 문구를 써요.</li>
         </ul>
       </details>
     </main>
 
-    <script src="./demo.js"></script>
+    <script src="./demo.js?v=20261228-1"></script>
     <script src="./lib/authoring/themes-data.js"></script>
-    <script src="./font-names.js"></script>
-    <script src="./app-kit.js"></script>
-    <script src="./tool-kit.js"></script>
+    <script src="./font-names.js?v=20261228-1"></script>
+    <script src="./app-kit.js?v=20261228-1"></script>
+    <script src="./letter-input.js?v=20261228-1"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
     <script src="lib/authoring/font-studio-util.js"></script>
     <script src="lib/authoring/font-studio-draw-model.js"></script>
     <script src="./pen-kit.js"></script>
-    <script src="./writing.js"></script>
-    <script src="./sign.js"></script>
+    <script src="./writing.js?v=20261228-1"></script>
+    <script src="./sign.js?v=20261228-1"></script>
   </body>
 </html>

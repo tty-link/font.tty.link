@@ -1,3 +1,4 @@
+/// <reference path="./authoring/dom-names.d.ts" />
 /* Types for font-kku-ime.js — 영문 자판으로 한글을 조합하는 입력기(ADR-012).
  * 폰꾸 런타임과 독립인 선택 모듈이다. 조합기는 DOM 없이 돌고, attach()만 브라우저용이다.
  * attach()는 초점이 있는 칸에 execCommand("insertText")로 써서 Cmd/Ctrl+Z로 되돌릴 수 있다. */
@@ -64,7 +65,7 @@ declare namespace FontKkuIme {
     value: string;
     selectionStart: number | null;
     selectionEnd: number | null;
-    /** 필드 값 안의 조합 구간 */
+    /** 필드 값 안의 조합 구간. 페이지가 값이나 캐럿을 바꿔 조합이 끝났으면 null */
     composing: { start: number; end: number; text: string } | null;
     mode: Mode;
     layout: LayoutId;
@@ -91,6 +92,7 @@ declare namespace FontKkuIme {
     /** 조합 중인 음절을 확정한다(글은 이미 필드에 있다) */
     commit(): void;
     state(): FieldState;
+    /** 조합을 확정하고 듣개를 모두 뗀다. 칸을 그대로 두고 입력기만 끌 때 부른다 — 칸을 지울 때는 부르지 않아도 메모리에 남지 않는다 */
     detach(): void;
   }
 
@@ -106,7 +108,7 @@ declare namespace FontKkuIme {
     /** 화면 자판 행(숫자 줄부터 4행) */
     keyMap(layout?: LayoutInput | null): KeyCap[][];
     /** KeyboardEvent → QWERTY 글자(물리 키 기준). 배열과 무관한 키면 null */
-    keyFromEvent(event: Pick<KeyboardEvent, "code" | "key" | "shiftKey">): string | null;
+    keyFromEvent(event: { readonly code: string; readonly key: string; readonly shiftKey: boolean }): string | null;
     /** 입력기를 붙인다. 선택이 없는 칸(`type="email"`·`number`·`date` …, selectionStart가 null)은 TypeError로
      * 거절한다 — text·search·url·tel·password `<input>`이나 `<textarea>`에 붙인다. 붙인 뒤 type이 그런 값으로
      * 바뀌면 키를 가로채지 않고 브라우저에 넘긴다(경고 한 번).

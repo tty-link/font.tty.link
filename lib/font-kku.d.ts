@@ -1,3 +1,4 @@
+/// <reference path="./authoring/dom-names.d.ts" />
 declare namespace FontKku {
   /** 글꼴 이름. `"auto"`는 '고르지 않음'의 이름이다 — 글꼴을 밝히지 않은 것과 같게 기본 글꼴을 기본 글꼴 모양(세벌식)으로 그린다
    * (0.1.4 다음 판부터, `data-fy-font`와 `fontInfo().font`는 그대로 `sebul`). `"sebul"`·`"default"`는 그 글꼴을 밝힌 것이라 네모꼴이다. */
@@ -34,11 +35,21 @@ declare namespace FontKku {
     /**
      * 필요할 때 받기(ADR-019)의 기준 주소 — `profiles/<font>.css`·`profiles/<set>.jamo.js`가 그 아래에 있다.
      * 한 줄 설치(`<script src=".../font-kku.js" data-fonts=…>`)는 스크립트 주소에서 스스로 정한다.
-     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/").
+     * 번들러·ESM에서 쓸 때만 준다(예: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/").
      */
     fontBase?: string;
     /** false면 아직 받지 않은 글꼴·자소 세트를 스스로 받지 않는다(기본 true). */
     autoload?: boolean;
+    /**
+     * 실험 설정(기본 false). 원문을 바꿀 때 고정 배치의 원소 획에서 같은 위치의 글자 노드를 남길 수 있다.
+     * 남긴 노드의 인라인 스타일과 이벤트 리스너도 남는다. 움직임·디자인·선택 등이 있으면 새로 그린다.
+     */
+    reuseGlyphs?: boolean;
+    /**
+     * 보안 정책이 nonce로만 허락하는 페이지(`style-src 'nonce-…'`)에서 런타임이 만드는 `<link>`·`<style>`·`<script>`에 붙일 nonce.
+     * `<script>`로 실으면 그 태그의 nonce를 물려받으므로 적지 않는다. 태그가 없는 번들러·ESM에서 `fontBase`를 쓸 때만 준다.
+     */
+    nonce?: string;
   }
 
   type LayoutStamp = readonly [number, number, number, number, number, "initial" | "medial" | "final" | "head", number, number, number];
@@ -46,7 +57,7 @@ declare namespace FontKku {
 
   interface LayoutProfile {
     readonly revision: string;
-    /** 이 프로파일이 받아 지금 도장으로 그리는 이전 revision(디자인 진단 `DESIGN_LAYOUT_REVISION_ACCEPTED`). 적지 않은 revision은 거부한다 */
+    /** 이 프로파일이 받아 지금 도장으로 그리는 이전 revision(디자인 진단 `DESIGN_LAYOUT_REVISION_ACCEPTED`). 지금보다 큰 revision도 받고(`DESIGN_LAYOUT_REVISION_NEWER`), 그 밖의 값은 거부한다 */
     readonly accepts: readonly string[];
     /** `case-fixed`는 세벌식(짜임마다 도장, ADR-028), `fixed-three`는 직결식(세벌 고정, ADR-026), `adaptive-square`는 네모 문맥 */
     readonly model: "case-fixed" | "fixed-three" | "adaptive-square";
@@ -125,6 +136,12 @@ declare namespace FontKku {
     /** 알 수 없는 --fy-layout/--fy-font-layout은 아래 수준 배치 + LAYOUT_NOT_REGISTERED.
      * 알려진 배치를 그림 자소 재료 또는 잉크 상자를 쓰지 않는 글꼴에 명시하면 LAYOUT_UNSUPPORTED_FONT. */
     layoutStatus: "LAYOUT_NOT_REGISTERED" | "LAYOUT_UNSUPPORTED_FONT" | null;
+    /**
+     * 지금 그린 획의 굵기를 바꾸는 페이지 CSS 변수(재료마다 다르다). 이 목록에 없는 굵기 변수는 줘도 아무 일도 일어나지 않는다.
+     * 빈 배열이면 굵기 변수가 없는 글꼴이다(그림 자소 글꼴, 채워 그린 그림 세트). 디자인이 글꼴 굵기를 정했으면 `--fy-weight`는
+     * 빠진다. 혼합 디자인에서는 저마다 일부 자모에만 듣는다. 글꼴 CSS가 아직 닿지 않아 재료를 모르면 null.
+     */
+    weightVariables: ("--fy-element-width" | "--fy-element-weight" | "--fy-weight" | "--fy-stroke" | "--fy-vector-stroke")[] | null;
     /** 짓는 방식(ADR-034) — 페이지 `--fy-composition`·디자인 `composition`·글꼴 `--fy-font-composition` 가운데 하나라도 고르면 있다.
      * 고르지 않은 바탕 요소에는 없다(지금 출력 그대로). `status`는 `data-fy-composition-status`와 같다 */
     composition?: {
@@ -143,6 +160,7 @@ declare namespace FontKku {
    * attribute(`data-*`)로 쓴다. `undefined`·`null`·빈 문자열은 attribute 값으로 폴백한다.
    */
   interface RenderOptions {
+    /** 그릴 글. 빈 문자열은 글을 비운다. `undefined`·`null`이면 `<font-kku>`의 `text` attribute, 없으면 요소 안의 글을 그린다 */
     text?: string | null;
     /** 이 호출에 쓸 글꼴. `"auto"`는 attribute의 글꼴을 제쳐 두고 기본(글꼴을 밝히지 않은 것)으로 그린다 — 빈 값은 attribute로 폴백한다 */
     font?: FontName | null;
@@ -411,20 +429,25 @@ declare namespace FontKku {
     ok: boolean;
     /** registerDesign이 보는 차례 — `errors[0]`이 registerDesign이 던질 오류다 */
     errors: DesignError[];
-    /** 받아들이지만 알리는 것 — 이전 배치 revision, 모양의 원칙을 깨는 문맥 규칙·자리 변주(`DesignWarningCode`) */
+    /** 받아들이지만 알리는 것 — 스키마에 없는 칸, 이전 배치 revision, 모양의 원칙을 깨는 문맥 규칙·자리 변주(`DesignWarningCode`) */
     warnings: DesignWarning[];
   }
 
   /**
    * 디자인 진단 코드 — 받아들이지만 알린다(`validateDesign().warnings`, `registerDesign().warnings`, 등록 때 콘솔 경고).
+   * - `DESIGN_FIELD_UNKNOWN`: 디자인 스키마에 없는 칸(오타나 더 새 판의 칸) — 그림에 쓰지 않는다. `validateDesign`만 알리고 등록은 알리지 않는다.
+   *   혼합 디자인의 소스에 있으면 전처럼 오류다
    * - `DESIGN_LAYOUT_REVISION_ACCEPTED`: 이전 배치 revision — 지금 모양 값으로 그린다
+   * - `DESIGN_LAYOUT_REVISION_NEWER`: 더 새 판이 저장한 배치 revision — 지금 모양 값으로 그리므로 만든 곳과 다를 수 있다
    * - `DESIGN_FIXED_CONTEXT`: 모양이 밝힌 원칙(`layoutProfiles[id].match`) 밖의 규칙 조건(`match.vowelLayout`·`match.hasFinal`) —
    *   규칙은 지키므로 같은 역할·자모가 짜임에 따라 다르게 그려진다(세벌식·직결식, ADR-030 §5 — 그 전에는 오류였다)
    * - `DESIGN_FIXED_VARIATION`: 자리마다 변주(`display.variationScope: "occurrence"`)를 막는다고 밝힌 모양(`occurrence: false`)
    * - `DESIGN_SPRITE_BOUNDS_UNCONFIRMED`: 혼합 디자인의 자소판 칸 경계가 아직 확정되지 않음(`boundsConfirmed: false`) — 확인 전까지 실행 시 보류
    */
   type DesignWarningCode =
+    | "DESIGN_FIELD_UNKNOWN"
     | "DESIGN_LAYOUT_REVISION_ACCEPTED"
+    | "DESIGN_LAYOUT_REVISION_NEWER"
     | "DESIGN_FIXED_CONTEXT"
     | "DESIGN_FIXED_VARIATION"
     | "DESIGN_SPRITE_BOUNDS_UNCONFIRMED";
@@ -755,7 +778,9 @@ declare namespace FontKku {
     /**
      * host를 즉시 렌더한다. 끝나면 host에서 `font-kku:render`(reason `"render"`)가 발생한다.
      * 분리된(detached) host는 font 스타일을 해석할 수 없어, 연결될 때 같은 호출 옵션으로
-     * 마저 해석한다.
+     * 마저 해석한다. 이미 그린 요소라도 클래스가 없으면 `class="font-kku"`를 붙인다 — 코어 CSS가 이 클래스로
+     * 바탕 요소를 고른다. className을 통째로 쓰는 프레임워크에서는 처음부터 클래스를 적는다.
+     * 안에 다른 요소를 담지 못하는 요소(textarea·select·option·input·SVG 글자 등)는 그리지 않고 까닭을 적은 TypeError를 던진다.
      * @contract use
      */
     render(target: HTMLElement, options?: RenderOptions): HTMLElement;
@@ -788,16 +813,19 @@ declare namespace FontKku {
      * WeakRef 지원 환경에서 완료된 Promise가 회수되면 살아 있는 host로 결과를 복원한다.
      * 주소를 해석할 수 없으면 TypeError, 대기 중 링크가 제거되거나 다른 루트·주소·용도로
      * 바뀌면 이름이 AbortError인 오류로 reject한다. 요청 실패 시 직접 삽입한 링크만 지운다.
-     * 실패하거나 취소한 뒤 다시 호출할 수 있다.
+     * 200이어도 CSS가 아닌 답(없는 주소에 index.html을 주는 서버)은 실패다. 꺼 둔(`disabled`) 링크와
+     * 대체 스타일시트는 같은 주소여도 쓰지 않고 새 링크로 받는다. 실패하거나 취소한 뒤 다시 호출할 수 있다.
      * @returns CSS를 불러와 해석 결과가 바뀐 host 목록
      * @contract use
      */
-    loadFont(href: string, options?: LoadFontOptions): Promise<HTMLElement[]>;
+    loadFont(href: string | URL, options?: LoadFontOptions): Promise<HTMLElement[]>;
     /** 직전 렌더 시점의 font 메타데이터. 렌더되지 않은 host면 null. @contract use */
     fontInfo(host: HTMLElement): FontInfo | null;
-    /** 이 런타임이 아직 관리하지 않는 element를 렌더한다(clone·SSR 트리 포함). element가 아니면 null. @contract use */
+    /** 이 런타임이 아직 관리하지 않는 element를 렌더한다(clone·SSR 트리 포함). `render`처럼 클래스 없는 요소에는
+     * `class="font-kku"`를 붙인다. element가 아니면 null이고, 안에 다른 요소를 담지 못하는 요소(textarea·select·SVG 글자 등)는
+     * 그대로 두고 콘솔에 한 번 알린 뒤 null을 준다. @contract use */
     upgrade(target: unknown): HTMLElement | null;
-    /** `root`의 자손 `font-kku, .font-kku`를 한 번에(스타일 읽기를 모아) 업그레이드하고 전부 돌려준다. @contract use */
+    /** `root`의 자손 `font-kku, .font-kku`를 한 번에(스타일 읽기를 모아) 업그레이드하고 전부 돌려준다. `upgrade`가 그대로 두는 요소는 빠진다. @contract use */
     upgradeAll(root?: ParentNode): HTMLElement[];
     /** @contract use */
     decomposeGlyph(char: string, index?: number, depth?: DepthInput): Glyph;
@@ -876,7 +904,12 @@ declare namespace FontKku {
     stagePreview(set: string, stage: "full40" | "basic24" | "origin8" | "elements"): Design;
     /** 그림 세트가 원형 8 → 기본 24 → 확장 40 단계마다 그린 자모·남은 자모·단계 밖에 그린 자모(ADR-025 §7) @contract authoring @experimental */
     authoringProgress(target: string | string[]): AuthoringProgress;
-    /** 혼합 디자인 자소판 칸 빌리기(S6)에 쓸 시트 메타를 등록하거나(meta) 지운다(null) @contract authoring @experimental */
+    /**
+     * 혼합 디자인 자소판 칸 빌리기(S6)에 쓸 시트 메타를 등록하거나(meta) 지운다(null).
+     * 칸 크기는 `cellPx`(정사각 칸)이거나, 없으면 `width`/열 수와 `height`/행 수다. 글자를 놓을 때는 칸을 정사각으로 보고 맞추므로
+     * 가로와 세로가 다른 칸은 그 비율만큼 눌리거나 늘어난다.
+     * @contract authoring @experimental
+     */
     registerSpriteSheet(id: string, meta: {
       url?: string;
       cols?: number;
@@ -933,7 +966,13 @@ declare global {
     "font-kku": HTMLElement;
   }
 
-  interface HTMLElementEventMap {
+  /* 두 사건은 거품이 올라가고 그림자 경계를 넘는다 — 문서·창·그림자 root에서도 듣는다 */
+  interface ShadowRootEventMap {
+    "font-kku:render": FontKku.RenderEvent;
+    "font-kku:loaderror": FontKku.LoadErrorEvent;
+  }
+
+  interface GlobalEventHandlersEventMap {
     "font-kku:render": FontKku.RenderEvent;
     "font-kku:loaderror": FontKku.LoadErrorEvent;
   }

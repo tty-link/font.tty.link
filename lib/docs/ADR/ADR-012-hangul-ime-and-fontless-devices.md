@@ -92,3 +92,4 @@ Accepted
 ## Change Log
 - 2026-10-10: 입력기 모듈, 그림 자소 낱자 칠하기, `hasHangulFont()`, 전광판·메모장과 함께 Accepted로 기록
 - 2026-10-13: `attach()` — 초점이 있으면 `execCommand`로 써서 Cmd/Ctrl+Z로 되돌린다. 선택이 없는 칸은 `TypeError`로 거절하고, 붙인 뒤 type이 바뀌면 키를 넘긴다. 스모크 `test_ime_attach_engines`(Chromium·Firefox·WebKit)
+- 2026-12-25: `attach()` — `maxlength`를 넘긴 키가 앞 음절의 받침을 데려가다 버려지면 받침 없는 앞 음절을 남긴다(두 글자 칸에 ‘가나다’를 치면 ‘가낟’이 아니라 ‘가나’)

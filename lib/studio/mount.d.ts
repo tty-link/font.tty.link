@@ -1,3 +1,4 @@
+/// <reference path="../authoring/dom-names.d.ts" />
 export as namespace FontKkuStudio;
 
 /** The existing font-kku-font-project v2 document, including optional editor extensions. */
@@ -11,7 +12,7 @@ export interface FontProject {
 
 /** A font package (font-kku-font-package v1): one font as stored, moved and served — CSS, design, drawings, sprite pixels,
  * review and environment. The editor writes packages and still opens project v2, design bundles, design JSON and CSS.
- * Fields it does not know are kept. */
+ * Fields it does not know are kept: top-level ones and those inside `manifest`, `preview` and `design`. */
 export interface FontPackage {
   format: "font-kku-font-package";
   version: 1;
@@ -37,7 +38,8 @@ export interface FontPackage {
   preview?: { text?: string };
   design?: { json: Record<string, unknown>; applied: boolean; participants?: Record<string, unknown> };
   drawings?: Record<string, unknown>;
-  material?: { kind: "sprite"; path: string; sheet?: string; sheetOmitted?: boolean };
+  /** svg: the untouched SVG sheet's own text, always next to its PNG in `sheet` */
+  material?: { kind: "sprite"; path: string; sheet?: string; svg?: string; sheetOmitted?: boolean };
   review?: Record<string, unknown>;
   environment?: Record<string, unknown>;
   history?: unknown;
@@ -257,9 +259,12 @@ export interface StudioApiCalls {
   /** `package` is the font package; `project` the same work as project v2; `rev` the font CSS revision (as in every result),
    * `contentRev` the package content fingerprint. */
   snapshot(): { ok: true; package: FontPackage | null; project: FontProject; rev: string; contentRev: string | null };
-  /** A package or project v2 opens directly; other old formats (draft, design bundle, design JSON, CSS text) go through the editor's file reader. */
+  /** A package or project v2 opens directly; other old formats (draft, design bundle, design JSON, CSS text) go through the editor's file reader.
+   * A design this editor cannot use does not refuse the file: the font CSS opens, `warnings` holds `DESIGN_NOT_APPLIED` (the reasons in
+   * `detail`), and saving writes the file's own design back until the design is edited. The same holds for drawings it cannot read
+   * (`DRAWINGS_NOT_READ`) and for a review from a newer version (`REVIEW_NOT_READ`). */
   load(project: FontPackage | FontProject | string | Record<string, unknown>, options?: { timeoutMs?: number }):
-    { ok: boolean; refused?: StudioRefusal[]; settled?: boolean; rev: string; kind?: string };
+    { ok: boolean; refused?: StudioRefusal[]; warnings?: StudioRefusal[]; settled?: boolean; rev: string; kind?: string };
   /** The editor's "저장": the whole font package to the current store. The first save of a shipped font needs `as`
    * (otherwise refused with SAVE_NEEDS_CHOICE and `choices`); `quiet` skips the success message (autosave). */
   save(options?: { as?: "new" | "same"; name?: string; force?: boolean | string; quiet?: boolean }):

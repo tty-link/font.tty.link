@@ -117,9 +117,10 @@
           <section class="writing" aria-label="문장 고치기">
             <div class="input-box">
               <textarea id="words" rows="1" maxlength="240" placeholder="한글을 입력해 보세요" spellcheck="false"
-                aria-label="미리보기 문장" aria-describedby="length">봄밤의 빵집</textarea>
+                aria-label="미리보기 문장" aria-describedby="length length-note">봄밤의 빵집</textarea>
               <span id="length"></span>
             </div>
+            <p class="note" id="length-note" hidden>편집 파일에 들어가는 원문은 240칸까지입니다. 분해한 한글과 이모지는 여러 칸을 씁니다(UTF-16).</p>
             <div class="examples" aria-label="예문 고르기">
               <button id="suggested"></button>
               <button>봄밤의 빵집</button><button>꼭꼭 숨은 짝꿍</button><button>가가가 나나나</button>
@@ -186,6 +187,7 @@
         </aside>
       </div>
       <p id="notice" role="status"></p>
+      <p id="spoken" role="status"></p>
       <section id="compare" aria-labelledby="compare-title" tabindex="-1">
         <div class="between">
           <h2 id="compare-title">같은 문장으로 비교하기</h2>

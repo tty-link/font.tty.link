@@ -441,10 +441,19 @@
       render();
       remember();
     }
-    search.oninput = event => { if (!event.isComposing) update(); };
-    search.oncompositionend = update;
+    // 조합 끝에 input이 없거나 같은 값으로 한 번 더 와도 목록은 한 번만 갱신한다.
+    let composing = false;
+    function searchChanged(event) {
+      if (!composing && !event.isComposing && search.value !== filters.search) update();
+    }
+    search.addEventListener("compositionstart", () => { composing = true; });
+    search.addEventListener("compositionend", event => {
+      composing = false;
+      searchChanged(event);
+    });
+    search.addEventListener("input", searchChanged);
     search.onkeydown = event => {
-      if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+      if (composing || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
       if (event.key === "Escape" && search.value) {
         event.preventDefault();
         search.value = "";

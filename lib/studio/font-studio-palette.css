@@ -83,6 +83,10 @@
   background: var(--studio-accent-soft);
 }
 
+.studio-palette-view {
+  min-inline-size: 0;
+}
+
 .studio-palette-preview {
   min-inline-size: 0;
   padding: 4px 6px;

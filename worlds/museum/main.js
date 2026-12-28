@@ -8,6 +8,36 @@ WorldStage.define("museum", ctx => {
   ];
   // 전시 순서는 임시 견본이다. 입력하거나 다른 세계에서 돌아오면 내 문장을 보인다.
   let index = 0;
+  const letters = ["엄마 고마워", "봄이 오면 만나"];
+  let letter = -1;
+  let letterSet = "product-three";
+
+  function readDrawing() {
+    // 이 동작을 골랐을 때만 소개 화면에 남겨 둔 ㅁ을 읽는다. 다른 칸과 원래 초안은 건드리지 않는다.
+    try {
+      const draft = JSON.parse(localStorage.getItem("font-kku:landing-draft"));
+      const cell = draft?.cells?.["ㅁ"];
+      const stroke = path => typeof path === "string" && /^M[-\d. ]+(?:L[-\d. ]+)+$/.test(path);
+      if (draft?.v !== 1 || !Array.isArray(draft.edited) || !draft.edited.includes("ㅁ") ||
+          !Array.isArray(cell?.box) || cell.box.length !== 4 || !cell.box.every(Number.isFinite) ||
+          !Array.isArray(cell.shapes) || !cell.shapes.length ||
+          !cell.shapes.every(stroke)) return false;
+      const sample = WorldStage.setOf("product-three");
+      WorldStage.register("museum-letter", {...sample.cells, "ㅁ":{box:cell.box, shapes:cell.shapes}},
+        sample.options, sample.width, {replace:true});
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function showLetter() {
+    const custom = letterSet === "museum-letter";
+    const word = ctx.show(letters[letter], {set:letterSet, label:custom ? "내가 그린 ㅁ" : "편지 견본"});
+    const marks = word.querySelectorAll('[data-cell="ㅁ"]');
+    for (const cell of marks) cell.style.color = "#a02b19";
+    ctx.example();
+    ctx.setAction("내 문장으로");
+    ctx.explain((custom ? "직접 그린 ㅁ" : "편지 견본의 ㅁ") + "을 " + marks.length + "곳에서 찾아보세요. 입력한 글은 그대로예요.");
+  }
   // ㆍ를 텍스트로 쓰면 시스템 글꼴의 점이 된다. 편집기에 쓰는 여덟 칸을 그대로 꺼내 놓는다.
   function displayCells() {
     const row = document.createElement("div");
@@ -38,11 +68,14 @@ WorldStage.define("museum", ctx => {
     if (index === 2) FontKku.upgradeAll(row);
   }
   function render(edited) {
-    if (edited) index = 0;
+    if (edited) { index = 0; letter = -1; }
+    compare.textContent = letter === 1 ? "첫 편지와 비교" : "다른 편지의 ㅁ 찾기";
+    toggle.hidden = letter !== -1;
+    frame.classList.toggle("upright", letter === -1 && !!state.upright);
     frame.dataset.exhibit = String(index);
+    if (letter !== -1) return showLetter();
     ctx.explain(exhibits[index][1]);
     ctx.setAction(["여덟 칸 펼치기","모음 만들기","음절로 모으기","내 문장으로"][index]);
-    frame.classList.toggle("upright", !!state.upright);
     if (index === 1 || index === 2) return displayCells();
     ctx.show(exhibits[index][0] || ctx.text);
     if (index) ctx.example();
@@ -75,8 +108,27 @@ WorldStage.define("museum", ctx => {
     render();
   });
   if (state.upright) toggle.textContent = "가로로 읽기";
+  const compare = ctx.control("다른 편지의 ㅁ 찾기", () => {
+    index = 0;
+    letter = letter === 1 ? 0 : 1;
+    render();
+  });
+  ctx.control("내가 그린 ㅁ 불러오기", () => {
+    if (!readDrawing()) {
+      ctx.explain("저장한 ㅁ이 없어요. ‘직접 ㅁ 그리기’에서 그린 뒤 이곳으로 돌아오세요.");
+      return;
+    }
+    letterSet = "museum-letter";
+    index = 0;
+    letter = 0;
+    render();
+  });
+  ctx.control("직접 ㅁ 그리기", () => {
+    location.href = "./about.html#world=museum&anchor=maker-draw&cell=" + encodeURIComponent("ㅁ");
+  });
   return {render,action() {
-    index = (index + 1) % exhibits.length;
+    if (letter !== -1) letter = -1;
+    else index = (index + 1) % exhibits.length;
     render();
     ctx.animate(ctx.slot,[{opacity:0},{opacity:1}],{duration:700});
   }};

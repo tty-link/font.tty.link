@@ -221,7 +221,12 @@
           "pieces",
           "origins"
         ],
-        "compositionPrecedence": "per-jamo design rules > page (--fy-vowel-depth/--fy-coda-depth > --fy-composition > --fy-jamo-depth) > design composition > font (longhand depth > --fy-font-composition > --fy-font-jamo-depth) > shape default (ADR-034 §3)"
+        "compositionPrecedence": "per-jamo design rules > page (--fy-vowel-depth/--fy-coda-depth > --fy-composition > --fy-jamo-depth) > design composition > font (longhand depth > --fy-font-composition > --fy-font-jamo-depth) > shape default (ADR-034 §3)",
+        "wrapUnits": [
+          "glyph",
+          "word",
+          "line"
+        ]
       }
     },
     "python": {
@@ -233,7 +238,7 @@
         "sebul",
         "gothic"
       ],
-      "customFonts": "per-call FontDefinition with trusted CSS and explicit metadata",
+      "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
         "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
@@ -290,8 +295,27 @@
             "pieces",
             "origins"
           ],
-          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML",
-          "squareSplitFit": "not run — a named font's non-default split keeps its font CSS places (the runtime with --fy-split-fit: none)"
+          "customPresetAttribute": "data-fy-composition-preset",
+          "handoff": {
+            "mode": "handoff",
+            "fragment": true,
+            "explicitAxesAttribute": "data-fy-composition-axes",
+            "values": ["none", "vowel", "coda", "both"],
+            "shorthandAttribute": "data-fy-jamo-depth",
+            "applies": "reapply explicit longhands, preset and shorthand on takeover, leaving unspecified axes to the page"
+          },
+          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML; COMPOSITION_OLD_HANGUL — old Hangul is drawn without the preset",
+          "squareSplitFit": "not run — a composition with another split than a named font's own draws the font's own split with data-fy-composition-status=\"COMPOSITION_SPLIT_UNSUPPORTED\"; depth options and FontDefinition keep the chosen split"
+        },
+        "wrapUnits": [
+          "glyph",
+          "word",
+          "line"
+        ],
+        "wrapUnit": {
+          "option": "wrap_unit=None",
+          "default": "word",
+          "applies": "data-fy-wrap-unit and data-wrap-unit on the host; the bundled core CSS breaks lines by them"
         }
       }
     },
@@ -304,7 +328,7 @@
         "sebul",
         "gothic"
       ],
-      "customFonts": "per-call FontDefinition with trusted CSS and explicit metadata",
+      "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
         "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
@@ -361,8 +385,27 @@
             "pieces",
             "origins"
           ],
-          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML",
-          "squareSplitFit": "not run — a named font's non-default split keeps its font CSS places (the runtime with --fy-split-fit: none)"
+          "customPresetAttribute": "data-fy-composition-preset",
+          "handoff": {
+            "mode": "handoff",
+            "fragment": true,
+            "explicitAxesAttribute": "data-fy-composition-axes",
+            "values": ["none", "vowel", "coda", "both"],
+            "shorthandAttribute": "data-fy-jamo-depth",
+            "applies": "reapply explicit longhands, preset and shorthand on takeover, leaving unspecified axes to the page"
+          },
+          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML; COMPOSITION_OLD_HANGUL — old Hangul is drawn without the preset",
+          "squareSplitFit": "not run — a composition with another split than a named font's own draws the font's own split with data-fy-composition-status=\"COMPOSITION_SPLIT_UNSUPPORTED\"; depth options and FontDefinition keep the chosen split"
+        },
+        "wrapUnits": [
+          "glyph",
+          "word",
+          "line"
+        ],
+        "wrapUnit": {
+          "option": "WithWrapUnit(unit)",
+          "default": "word",
+          "applies": "data-fy-wrap-unit and data-wrap-unit on the host; the bundled core CSS breaks lines by them"
         }
       }
     },
@@ -375,7 +418,7 @@
         "sebul",
         "gothic"
       ],
-      "customFonts": "per-call FontDefinition with trusted CSS and explicit metadata",
+      "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
         "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
@@ -432,8 +475,27 @@
             "pieces",
             "origins"
           ],
-          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML",
-          "squareSplitFit": "not run — a named font's non-default split keeps its font CSS places (the runtime with --fy-split-fit: none)"
+          "customPresetAttribute": "data-fy-composition-preset",
+          "handoff": {
+            "mode": "handoff",
+            "fragment": true,
+            "explicitAxesAttribute": "data-fy-composition-axes",
+            "values": ["none", "vowel", "coda", "both"],
+            "shorthandAttribute": "data-fy-jamo-depth",
+            "applies": "reapply explicit longhands, preset and shorthand on takeover, leaving unspecified axes to the page"
+          },
+          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML; COMPOSITION_OLD_HANGUL — old Hangul is drawn without the preset",
+          "squareSplitFit": "not run — a composition with another split than a named font's own draws the font's own split with data-fy-composition-status=\"COMPOSITION_SPLIT_UNSUPPORTED\"; depth options and FontDefinition keep the chosen split"
+        },
+        "wrapUnits": [
+          "glyph",
+          "word",
+          "line"
+        ],
+        "wrapUnit": {
+          "option": "HtmlOptions.wrap_unit",
+          "default": "word",
+          "applies": "data-fy-wrap-unit and data-wrap-unit on the host; the bundled core CSS breaks lines by them"
         }
       }
     },
@@ -446,7 +508,7 @@
         "sebul",
         "gothic"
       ],
-      "customFonts": "per-call FontDefinition with trusted CSS and explicit metadata",
+      "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
         "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
@@ -503,8 +565,27 @@
             "pieces",
             "origins"
           ],
-          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML",
-          "squareSplitFit": "not run — a named font's non-default split keeps its font CSS places (the runtime with --fy-split-fit: none)"
+          "customPresetAttribute": "data-fy-composition-preset",
+          "handoff": {
+            "mode": "handoff",
+            "fragment": true,
+            "explicitAxesAttribute": "data-fy-composition-axes",
+            "values": ["none", "vowel", "coda", "both"],
+            "shorthandAttribute": "data-fy-jamo-depth",
+            "applies": "reapply explicit longhands, preset and shorthand on takeover, leaving unspecified axes to the page"
+          },
+          "diagnostic": "data-fy-composition-status=\"COMPOSITION_UNSUPPORTED\" — the pieces levels keep the default strokes in static HTML; COMPOSITION_OLD_HANGUL — old Hangul is drawn without the preset",
+          "squareSplitFit": "not run — a composition with another split than a named font's own draws the font's own split with data-fy-composition-status=\"COMPOSITION_SPLIT_UNSUPPORTED\"; depth options and FontDefinition keep the chosen split"
+        },
+        "wrapUnits": [
+          "glyph",
+          "word",
+          "line"
+        ],
+        "wrapUnit": {
+          "option": "wrap_unit: nil",
+          "default": "word",
+          "applies": "data-fy-wrap-unit and data-wrap-unit on the host; the bundled core CSS breaks lines by them"
         }
       }
     }
@@ -533,6 +614,7 @@
       "whole"
     ],
     "material": "system; browser-only vector registration and automatic URL loading are unavailable in static HTML",
-    "precedence": "font_definition selects the font over font; per-call longhand depth overrides shorthand, then definition defaults"
+    "precedence": "font_definition selects the font over font; per-call longhand depth overrides shorthand, then definition defaults",
+    "omitted": "expression_mode, vowel_depth and coda_depth follow the last declaration in the CSS (--fy-expression-mode; --fy-font-vowel-depth and --fy-font-coda-depth > --fy-font-composition > --fy-font-jamo-depth), then sebeol and split; CSS that declares --fy-material: sprite is an error"
   }
 }

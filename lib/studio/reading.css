@@ -59,7 +59,7 @@ button, input, textarea, select {
   line-height: 1.4;
   background: white;
 }
-input, textarea, select { font-size: 1rem; }
+input, textarea, select { font-size: 1rem; border-color: #7f8c85; }
 button, select, summary, input[type=checkbox], input[type=range] { cursor: pointer; }
 button, select, a, summary { touch-action: manipulation; }
 button, summary, label, #mode-label { font-weight: 635; }

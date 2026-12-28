@@ -1,43 +1,26 @@
 # 일반 글꼴 그룹 목록
 
-> 상태: 현행 · 마지막 갱신 2026-10-31 · 관련 결정: [ADR-008](../ADR/ADR-008-font-contract-v2.md)
+> 상태: 현행 · 관련 결정: [ADR-008](../ADR/ADR-008-font-contract-v2.md)
 > Scope: 현재 일반 글꼴의 짜임 분류를 판단할 때 쓰는 그룹과 범주
 
-이 문서는 엔진이 노출하는 모든 원시 메타데이터를 다 설명하는 문서가 아니다.
-목표는 현재 일반 글꼴에서 쓰는 구조 분류 기준을 한 곳에 모아,
-어떤 글자가 어떤 짜임에 속하고 어디를 고쳐야 하는지 바로 찾게 하는 것이다.
-네모꼴 글꼴 CSS(`gothic`·`sebul`)를 고칠 때의 조회 기준이다. 세벌식 모양의 짜임 열쇠(`v`·`h`·`c` × 받침 `0`·`1`·`2`)는 코어가 생성한 모양 값이 쓰는 다른 분류다([글꼴 모양·재료·디자인](./shape-material-design.md#글꼴-모양), [용어집](../GLOSSARY.md) '짜임 열쇠').
-
-`profiles/gothic.css`는 의도적으로 이 문서보다 훨씬 단순하다.
-그 파일은 `sebul.css`와 같이 글꼴 레이어의 바탕 요소 블록(자리 변수)이 뼈대이고, 자모 레이어·문맥 레이어가 자모별·이웃 조건별 보정만 더한다. bucket·짜임 키 선택자는 쓰지 않으므로 여기 적힌 bucket·짜임 키 그룹은 CSS 선택자 표라기보다 현재 구조를 읽는 조회 기준에 가깝다. `profiles/gothic2.css`는 이제 `gothic.css`를 그대로 불러오는 별칭이다.
-
-핵심 원칙은 단순하다.
-
-1. 먼저 `data-fy-layout-bucket`으로 큰 구조를 찾는다.
-2. 그다음 `data-layout-key`로 받침 구조를 고른다.
-3. 그래도 부족할 때만 묶음 요소와 더 잘게 나뉜 자리 변수를 본다.
+네모꼴 글꼴의 자소를 고칠 때 같은 구조의 글자를 모아 보고, 어느 자리를 조정할지 찾는다. 세벌식 모양의 짜임 열쇠(`v`·`h`·`c` × 받침 `0`·`1`·`2`)는 코어가 모양 값을 고를 때 쓰는 다른 분류다([글꼴 모양](shape-material-design.md#글꼴-모양), [용어집](../GLOSSARY.md)).
 
 ## 현재 쓰는 선택자 축
 
-현재 기본 제공 일반 글꼴을 읽을 때 기본으로 보는 축은 아래뿐이다.
+먼저 [그린 DOM](framework-guide.md#자주-보게-되는-데이터-속성)에서 큰 짜임과 받침을 확인한다. **같은 짜임도 모음과 받침을 어떻게 나누느냐에 따라 다른 자리를 쓴다.**
 
-- 바탕 요소
-  - `data-font="gothic"`
-- 글자
-  - `data-fy-layout-bucket`
-  - `data-layout-key`
-  - `data-jung-layout`
-  - `data-jong-layout`
+1. 바탕 요소에서 `data-fy-font`로 해석한 글꼴, `data-fy-layout`으로 모양을 확인한다. 이름을 생략한 기본 세벌식도 `data-fy-font="sebul"`일 수 있다. 네모꼴의 포스터 세벌과 구분해야 한다.
+2. 한글 글자에서 `data-fy-layout-bucket`으로 큰 짜임을, `data-layout-key`로 홑받침과 겹받침을 구별한다. `data-jung-layout`과 `data-jong-layout`은 이 키의 앞뒤 값이다.
+3. 바탕 요소의 `data-fy-vowel-depth`와 `data-fy-coda-depth`를 보고, 자모에서 `data-fy-pos`와 `data-fy-role`을 확인한다. 선택자에서 고를 수 있는 값은 [제작 계약](public-surface.md#제작-계약)에 있다.
 
-즉 현재 일반 글꼴 구조는 `bucket -> layout key -> slot 변수` 순서로 읽으면 된다.
-엔진은 묶음 디스패치에 필요한 `data-fy-axis`, `data-fy-open`, `data-fy-jong-count`, `data-fy-role`도 함께 노출한다.
+아래의 자리와 묶음 예시는 [네모 고딕](../../profiles/gothic.css)처럼 모음과 받침을 모두 `split`으로 그렸을 때다. 이 글꼴에서 큰 짜임과 짜임 키는 구조를 찾는 데 유용하다. 모든 조합에 선택자를 따로 작성할 필요는 없다. 합친 모음과 받침, [포스터 세벌](../../profiles/sebul.css)의 기본 나누기는 [다른 나누기에서 찾는 법](#다른-나누기에서-찾는-법)을 본다.
 
 ## 1단계. 큰 짜임(layout bucket)
 
 이 단계가 가장 큰 그룹이다.
 현재 일반 글꼴은 글자를 아래 6개 bucket으로만 본다.
 
-| bucket | 뜻 | 대표 예시 | bucket이 직접 소유하는 자리 |
+| bucket | 뜻 | 대표 예시 | 첫소리·모음의 자리와 묶음 |
 | --- | --- | --- | --- |
 | `right-open` | 세로모음 · 민글자 | `가`, `저`, `비` | `tlo`, `tro` |
 | `right-closed` | 세로모음 · 받침 있음 | `한`, `길`, `장`, `밟`, `읽`, `닭` | `tlc`, `trc` |
@@ -46,16 +29,14 @@
 | `split-open` | 합자모음 · 민글자 | `과`, `왜`, `외`, `의` | `tls`, `ml`, `trs`, `jung-cluster` |
 | `split-closed` | 합자모음 · 받침 있음 | `왕`, `권`, `획`, `원`, `월`, `횔`, `괅`, `괆` | `ttl`, `mtl`, `ttr`, `jung-cluster` |
 
-중요한 점:
-
-- `울`, `늘`, `글`은 다른 짜임이 아니라 모두 `bottom-closed` 계열이다.
+- `울`·`늘`·`글`은 모두 `bottom-closed`에 속한다.
 - `장`은 `right-closed` 계열이다.
 - `닭`, `밟`, `읽`, `없`도 초중성 기준으로는 같은 `right-closed` 계열이다.
 
 ## 2단계. 짜임 키(layout key)
 
 이 단계는 받침 구조로 범위를 더 좁힌다.
-같은 bucket 안에서도 민글자·홑받침·겹받침이면 다른 키를 쓴다.
+같은 닫힌 짜임이라도 홑받침과 겹받침은 다른 키를 쓴다.
 
 | 짜임 키 | 뜻 | 대표 예시 | 추가로 봐야 하는 자리 | 메모 |
 | --- | --- | --- | --- | --- |
@@ -80,17 +61,31 @@
 
 ## 선택적 묶음 요소
 
-위 두 단계만으로 부족할 때는 복합 모음과 겹받침 묶음 요소를 같이 본다.
+한 역할에서 자모를 둘로 나눠 그릴 때 두 노드를 감싸는 묶음이 생긴다. 표에서 `jung-cluster`·`jong-cluster`는 묶음의 `data-fy-role`이다. 자모의 `data-fy-pos`와 구별한다.
 
-| 대상 | 기준 | 역할 |
+| 묶음의 `part` | 생기는 조건 | 역할 |
 | --- | --- | --- |
-| `jungseong-cluster` | `split-open`, `split-closed` | 복합 모음을 한 덩어리로 이동/축소 |
-| `jongseong-cluster` | `right:double`, `bottom:double`, `split-right:double` | 겹받침을 한 덩어리로 이동/축소 |
+| `jungseong-cluster` | 합자모음의 가로·세로 부분을 따로 그릴 때 | 두 부분을 한꺼번에 움직이거나 크기 조절 |
+| `jongseong-cluster` | 겹받침을 둘로 나눠 그릴 때 | 두 받침을 한꺼번에 움직이거나 크기 조절 |
+
+## 다른 나누기에서 찾는 법
+
+예를 들어 ‘괆’의 큰 짜임은 `split-closed`이고 짜임 키는 `split-right:double`이다. 아래의 여섯 경우에 이 두 값은 같다. `split-right`는 모음의 **짜임**을 가리킨다. 중성 노드 수는 별도로 고른 모음 깊이를 따른다.
+
+| 모음 / 받침 | ‘괆’에서 보이는 자리 | 묶음 |
+| --- | --- | --- |
+| `split / split` | `ttl` · `mtl` `ttr` · `bbl` `bbrd` | 모음과 받침 |
+| `split / whole` | `ttl` · `mtl` `ttr` · `bbw` | 모음 |
+| `whole / split` | `ttl` · `mtw` · `bbl` `bbrd` | 받침 |
+| `whole / whole` | `ttl` · `mtw` · `bbw` | 없음 |
+| `syllable / split` | `hts` · `ttr` · `bbl` `bbrd` | 받침 |
+| `syllable / whole` | `hts` · `ttr` · `bbw` | 없음 |
+
+`syllable`에서는 ‘고’를 머리 음절로 그리고 남은 모음 ㅏ를 오른쪽에 놓는다. 머리와 ㅏ를 함께 옮기려면 두 자리를 각각 확인한다. 다른 글자는 [배치표로 조회](framework-guide.md#배치표로-자리-확인하기)하거나 [자리별 교정 문구](font-authoring-and-calibration-guide.md#최소-스모크-세트)로 대조한다.
 
 ## 빠른 조회
 
-아래 표는 짜임 비교 페이지(사이트 저장소의 `src/shape-comparison.html`, 공개판 `https://font.tty.link/shape-comparison.html`)의 짜임 견본을 실제로 그려진 DOM의 data 속성 기준으로 나눈 것이다.
-즉 사람 손으로 붙인 섹션 제목이 아니라 실제 `data-fy-layout-bucket`과 `data-layout-key`를 기준으로 본다.
+사이트 저장소의 `src/shape-comparison.html`에서 쓰는 [짜임 비교](https://font.tty.link/shape-comparison.html) 문구를 위와 같은 조건으로 그린 뒤 `data-fy-layout-bucket`과 `data-layout-key`로 찾는다.
 
 | 글자 | bucket | 짜임 키 | 먼저 볼 곳 | 그다음 볼 곳 | 메모 |
 | --- | --- | --- | --- | --- | --- |
@@ -124,4 +119,5 @@
 그 다음 단계로 특정 글자만 고르는 선택자를 추가하는 것이 현재 방향이다.
 
 ## Change Log
+- 2026-12-27에 큰 짜임과 실제 나누기의 차이, 같은 겹받침 글자에 생기는 자리와 묶음의 여섯 경우를 보완했다.
 - 2026-10-31: 머리말을 공통 형식으로, 네모꼴 글꼴 CSS의 조회 기준이라는 범위와 세벌식 짜임 열쇠와의 구별을 적음(PLAN-DOCS-001)

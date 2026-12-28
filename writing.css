@@ -104,6 +104,37 @@
   text-decoration-color: var(--k-red);
 }
 
+.writing-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 .85rem;
+  color: var(--tool-muted);
+  font-size: .85rem;
+}
+
+.writing-selection .writing-quiet {
+  min-block-size: 2.65rem;
+  color: var(--tool-accent);
+}
+
+.writing-selection span {
+  flex: 1 1 12rem;
+}
+
+.kk-editor.is-picking .kk-caret {
+  opacity: 1;
+}
+
+.writing-preview .app-actions {
+  gap: .5rem 1rem;
+}
+
+[data-send-part].has-selection {
+  border-color: var(--tool-accent);
+  color: var(--tool-accent);
+}
+
 .writing-page .kk-editor-view {
   scrollbar-width: thin;
 }

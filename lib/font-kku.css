@@ -1,6 +1,10 @@
+/* clean-css ignore:start */
 @layer font-kku.font, font-kku.jamo, font-kku.context;
+/* clean-css ignore:end */
 /* 고정 글꼴 모양의 모양 값(생성 구간 layouts)과 그 위의 손 보정 — 글꼴 계층 셋 뒤(ADR-030 §2) */
+/* clean-css ignore:start */
 @layer font-kku.shape, font-kku.tune;
+/* clean-css ignore:end */
 
 /* Font contract v2 (docs/ADR/ADR-008-font-contract-v2.md)
  *
@@ -38,24 +42,59 @@
  * relative sheet path (./my-sprite.png) stays relative to the font file.
  * --fy-sprite-url-2x/-3x exist so multi-scale sheets can build
  * --fy-sprite-image: image-set(var(--fy-sprite-url) 1x, var(--fy-sprite-url-2x) 2x). */
+/* clean-css ignore:start */
 @property --fy-sprite-url { syntax: "<url> | none"; inherits: true; initial-value: none; }
 @property --fy-sprite-url-2x { syntax: "<url> | none"; inherits: true; initial-value: none; }
 @property --fy-sprite-url-3x { syntax: "<url> | none"; inherits: true; initial-value: none; }
+/* clean-css ignore:end */
+/* 굵기 보정 칸을 구운 자소판. 런타임은 바탕 요소의 --fy-sprite-url이 이 주소와 같을 때만 data-fy-sprite-weights를 찍는다(font-kku.js
+ * spriteWeightsOf) — 등록해 두어 두 값이 같은 절대 주소로 견주어진다. */
+/* clean-css ignore:start */
+@property --fy-sprite-weights-url { syntax: "<url> | none"; inherits: true; initial-value: none; }
+/* clean-css ignore:end */
+/* 그림 자소 노드의 1em을 화소로 굳힌 길이. 필터 획 보정(--fy-*-dilate)이 한 화소보다 작은 팽창을 농도로 바꾸는 데 쓴다
+ * (scripts/glyph_sprite_stroke.py shadow) — Firefox는 색의 농도 자리에서 em을 풀지 못한다. 등록한 길이라 덤으로 든 확대 배율(아래
+ * --fy-el-zoom)은 나눈다. */
+/* clean-css ignore:start */
+@property --fy-sprite-em { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* clean-css ignore:end */
 /* 원소 재료(ADR-024)의 획 굵기 — 바탕 요소에서 길이로 굳혀(글자 크기 기준) 물려준다. slot마다 글자 크기가
  * 달라도 한 음절 안의 획이 같은 굵기다. */
+/* clean-css ignore:start */
 @property --fy-el-w { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* clean-css ignore:end */
 /* 자모 보정의 획 두께(--fy-jamo-stroke + --fy-case-stroke + --fy-ctx-stroke + --fy-syl-stroke, ADR-030 §7·ADR-035)를 자모 노드에서 길이로 굳혀(노드 글자 크기 기준) 획 마디가 물려받는다 —
  * 원소·그림 재료의 획 굵기에 더한다. 런타임 굵기 맞춤도 이 값을 읽는다 */
+/* clean-css ignore:start */
 @property --fy-el-plus { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --fy-el-o { syntax: "<length>"; inherits: true; initial-value: 0px; }
+/* clean-css ignore:end */
+/* 위 세 값을 화면에 그릴 때 쓰는 짝. WebKit의 페이지 확대(와 Firefox의 CSS zoom)는 등록한 길이를 배율까지 곱해 굳히고, 그 값을 쓰는 속성에서
+ * 배율을 또 곱해 획만 배율만큼 더 굵어진다. 짝은 그 배율(--fy-el-zoom, 아래 '확대 배율' 규칙)로 미리 나눈다. 런타임과 도구는 나누지 않은
+ * 위 값을 읽는다(getComputedStyle은 배율을 뺀 값을 준다). 등록한 길이로 다른 등록한 길이를 만들면 배율이 한 번 더 든다 — 짝은 원래 식에서 셈한다 */
+/* clean-css ignore:start */
+@property --fy-el-pen { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fy-el-pen-plus { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fy-el-pen-o { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fy-el-px { syntax: "<length>"; inherits: true; initial-value: 1px; }
+@property --fy-el-zoom { syntax: "<number>"; inherits: true; initial-value: 1; }
+/* clean-css ignore:end */
+/* 작은 글씨 막대의 예전 상자를 쓸지(아래 '작은 글씨의 막대' 규칙) — 자모 노드에서 한 번 굳혀 획이 물려받는다 */
+/* clean-css ignore:start */
+@property --fy-el-keep { syntax: "<number>"; inherits: true; initial-value: 1; }
+/* clean-css ignore:end */
 /* 고리 올림 막기(--fy-el-up, 아래 고리 반올림 규칙)를 고리 노드에서 길이로 한 번 굳힌다. 등록하지 않으면 그 규칙의 여섯 속성이 저마다
  * var()를 펼쳐 --fy-el-nx·--fy-el-ny·--fy-el-tx 식을 다시 토큰화·파싱한다(고리 하나에 펼친 --fy-el-tx 66번, Chromium 홈 en→ko 약 +3ms —
  * docs/NOTES/style-invalidation.md §4). 결과에 닿는 값은 사실상 0 또는 기기 화소 반 이상이라 길이로 굳혀도 상자가 같다.
  * --fy-el-nx·--fy-el-ny는 등록하지 않는다 — 6자리로 직렬화되어 분수 배율에서 상자가 1/64px 뒤집힌다 */
+/* clean-css ignore:start */
 @property --fy-el-up { syntax: "<length>"; inherits: false; initial-value: 0px; }
+/* clean-css ignore:end */
 /* Firefox 칸 칠 규칙(런타임이 만든 스타일시트)이 이 트리에 있는가 — 원문 거울에서 그 스타일시트가 1로 둔다. 빠지면 거울
  * transition(아래 Gecko 블록)이 런타임을 불러 다시 붙인다. 등록해 두어 값이 늘 정수다(바뀌면 transition이 돈다) */
+/* clean-css ignore:start */
 @property --fy-sprite-cells { syntax: "<integer>"; inherits: false; initial-value: 0; }
+/* clean-css ignore:end */
 
 /* Autoload (ADR-019): while the runtime fetches the font CSS this host asked
  * for, the not-yet-placed jamo stay hidden (layout kept). The runtime removes
@@ -66,16 +105,60 @@
 }
 
 :where(font-kku, .font-kku)[data-fy-upgraded="true"] {
-  display: inline-block;
   font-size: var(--fy-size, 24px);
   line-height: 1;
-  vertical-align: top;
   font-family:
     var(--fy-font-family, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif);
 }
 
-:where(font-kku, .font-kku)[data-fy-wrap-unit="line"] {
+/* 기본 display는 명시도 0이라 층(@layer) 밖의 페이지 규칙이 이긴다(h1 { display: block }, 먼저 실린 .gone { display: none }).
+ * summary만 예외다(아래). hidden을 건 바탕 요소와 표의 칸·제목에는 주지 않는다 — 브라우저의 [hidden]·td 규칙은 어떤 페이지 규칙보다도
+ * 약해, 여기서 주면 숨긴 글이 드러나고 표의 열이 어긋난다 */
+:where(font-kku, .font-kku):where([data-fy-upgraded="true"]:not([hidden], td, th, caption)) {
+  display: inline-block;
+}
+
+:where(font-kku, .font-kku):where([data-fy-wrap-unit="line"]:not([hidden], td, th, caption)) {
   display: block;
+}
+
+/* 여러 초기화 CSS가 까는 summary { display: list-item }만은 이긴다 — 줄이 block이라 여닫는 세모가 글 위의 제 줄에 따로 선다 */
+:where(.font-kku)[data-fy-upgraded="true"]:where(summary:not([hidden], [data-fy-wrap-unit="line"])) {
+  display: inline-block;
+}
+
+/* 줄 안의 상자는 위를 맞춘다. 표의 칸은 칸끼리 가운데로 맞추는 브라우저 기본을 둔다 */
+:where(font-kku, .font-kku)[data-fy-upgraded="true"]:where(:not(td, th)) {
+  vertical-align: top;
+}
+
+/* hidden="until-found"는 상자를 남기고 속만 감춘다(페이지에서 찾으면 브라우저가 연다). 속 감추기는 inline 상자에 듣지 않고, 이 값을 모르는
+ * 브라우저는 display: none에 맡긴다 — 둘 다 여기서 준다. content-visibility도 모르는 브라우저는 그냥 숨긴다 */
+@supports (content-visibility: hidden) {
+  :where(font-kku, .font-kku):where([data-fy-upgraded="true"][hidden="until-found" i]) {
+    display: inline-block;
+    content-visibility: hidden;
+  }
+}
+
+/* 루비 — Firefox와 WebKit은 덧말을 <ruby>의 글자 크기로 바탕 글의 기준선에서 재어 놓는다. 바탕 요소가 위 맞춤이면 덧말이 글자에 겹친다.
+ * 위의 위 맞춤 규칙과 특이도가 같다 — 더 높이면 뒤에 온 페이지의 클래스가 정한 맞춤까지 이긴다 */
+:where(ruby) :where(font-kku, .font-kku):where(:not(rt *))[data-fy-upgraded="true"] {
+  vertical-align: baseline;
+}
+
+/* 문단의 첫 줄 들여쓰기를 줄 안의 바탕 요소가 물려받으면 두 번 들여 쓴다. 제 줄을 쓰는 것(wrap-unit="line")과 문단에 붙인 클래스는 둔다.
+ * 페이지가 display: block이나 float를 준 것은 CSS로 가릴 수 없다 — 페이지가 text-indent: inherit를 함께 준다 */
+:where(font-kku, a.font-kku, b.font-kku, em.font-kku, i.font-kku, mark.font-kku, span.font-kku, strong.font-kku):where(:not([data-fy-wrap-unit="line"])) {
+  text-indent: 0;
+}
+
+/* 원문 거울(아래 sr-source, position: absolute)의 기준 상자를 바탕 요소로 삼는다. 없으면 거울이 스크롤 상자를 벗어나 페이지 끝에 긴 빈
+ * 스크롤을 만들고, 낭독기의 자리도 글을 따라오지 않는다. position: relative로 주지 않는다 — 층(@layer)에 든 페이지의
+ * absolute·sticky(Tailwind 4의 유틸리티 등)를 이긴다. 링크는 뺀다 — ::after를 카드에 맞춰 늘려 누르는 자리를 넓히는 일이 많고(Bootstrap
+ * stretched-link), 바탕 요소가 기준이 되면 그 자리가 글자만큼으로 줄어든다 */
+:where(font-kku, .font-kku):where([data-fy-upgraded="true"]:not(a, .stretched-link)) {
+  will-change: position;
 }
 
 /* 인쇄 — 원소 획(background·box-shadow)과 그림 자소판 자모(background-image·mask)는 글자 잉크를 배경으로 칠한다. 브라우저 인쇄의
@@ -85,7 +168,8 @@
  * 바탕 요소 자신과 그 밖 노드에 페이지가 깐 배경은 인쇄 설정을 따른다. 선택 띠는 아래 '선택' 끝에서 인쇄하지 않는다(api-40) */
 :where(font-kku, .font-kku) [part="root"] [part="element"],
 :where(font-kku, .font-kku):not([data-fy-face="device"], [data-fy-face="mixed"]) [part="root"] [part~="jamo"],
-:where(font-kku, .font-kku)[data-fy-face="mixed"] [part="root"] [part~="jamo"]:not([data-fy-node-face="device"]) {
+:where(font-kku, .font-kku)[data-fy-face="mixed"] [part="root"] [part~="jamo"]:not([data-fy-node-face="device"]),
+:where(font-kku, .font-kku) [part="root"] [part="content"][data-sprite-jamo-kind] {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -98,6 +182,34 @@
   user-select: none;
 }
 
+/* 페이지에서 물려받으면 자모·획마다 따로 걸려 글자가 흩어지는 속성을 여기서 끊는다. 자모는 이어 쓴 글이 아니라 자리에 놓은 조각이다 —
+ * 오른쪽에서 왼쪽으로 쓰는 문단은 음절과 자모의 차례를 뒤집고, 강조점은 자모마다 찍히고, font-size-adjust는 자리를 그대로 두고 글자 크기만
+ * 바꾸고, SVG 속성은 그림 세트의 획을 끊거나 흐리거나 계단지게 한다. 줄 맞춤은 바탕 요소의 방향을 따른다(양쪽 맞춤의 마지막 줄만 왼쪽).
+ * 섞어 쓴 히브리어·아랍어도 왼쪽부터 서서 뒤집혀 보인다. 색·굵기·글자 사이·대문자 변환처럼 제작자의 뜻일 수 있는 것은 물려준다.
+ * 가림(-webkit-text-security)도 둔다 — 끊으면 숨긴 숫자와 영문이 드러난다.
+ * 끊는 목록과 물려주는 목록은 tests/test_css_isolation.py가 지킨다 */
+:where(font-kku, .font-kku) [part="root"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  text-emphasis: none;
+  font-size-adjust: none;
+  dominant-baseline: auto;
+  fill-opacity: 1;
+  fill-rule: nonzero;
+  stroke-opacity: 1;
+  stroke-dasharray: none;
+  stroke-miterlimit: 4;
+  shape-rendering: auto;
+}
+
+/* 자모와 획은 저를 담은 상자보다 클 수 있다 — 전역 * { max-width: 100% }가 줄이지 않게. 명시도는 '*'보다만 높다 */
+:where(font-kku, .font-kku) :where([part="root"]) span {
+  max-width: none;
+  max-height: none;
+}
+
 /* Visually hidden source-text mirror for screen readers — the only
  * accessible text of a host (ADR-003): the managed [part="root"] tree is
  * aria-hidden and the runtime writes no aria-label. white-space: pre keeps
@@ -107,6 +219,7 @@
   position: absolute;
   width: 1px;
   height: 1px;
+  margin-block-start: -1px; /* 마지막 줄 바로 밑에 서는 1px이 스크롤 상자를 늘리지 않게 */
   overflow: hidden;
   clip-path: inset(50%);
   white-space: pre;
@@ -145,7 +258,7 @@
 }
 
 :where(font-kku, .font-kku) [part="root"][data-fy-select]::selection,
-:where(font-kku, .font-kku) [part="root"][data-fy-select] ::selection {
+:where(font-kku, .font-kku) [part="root"][data-fy-select] :not(:where([part="hoek"], [part="element"]))::selection {
   background-color: transparent;
 }
 
@@ -239,13 +352,32 @@
   margin-inline-end: var(--fy-word-gap, 0);
 }
 
+/* 한 줄보다 긴 낱말은 안에서 줄을 바꾼다. 줄마다 문단의 맞춤(가운데·오른쪽)을 따르게 글처럼 흘린다. 줄 높이 0은 글자 칸만으로 줄을 세운다 */
 :where(font-kku, .font-kku)[data-fy-wrap-unit="glyph"] [part="word"] {
-  flex-wrap: wrap;
+  display: inline-block;
+  text-indent: 0;
+  line-height: 0;
 }
 
-:where(font-kku, .font-kku)[data-fy-wrap-unit="word"] [part="word"],
 :where(font-kku, .font-kku)[data-fy-wrap-unit="line"] [part="word"] {
   white-space: nowrap;
+}
+
+/* 낱말은 통째로 줄을 옮기고, 단보다 넓은 낱말만 단 끝에서 나뉜다. 폭을 max-content로 못 박아 가장 좁은 폭(min-content)은 낱말 그대로다 — 그래야
+ * 좁아진 flex·표의 칸에서 낱말이 한 글자씩 서지 않는다. 바탕 요소도 단보다 넓어지지 않게 묶되, 작은 아이콘에 매단 배지가 눌리지 않게 네 글자
+ * 폭은 남긴다. Firefox는 max() 안의 100%를 1/60px 작게 셈해 글에 딱 맞는 상자에서도 끝 낱말이나 끝 글자가 내려간다 — 바탕 요소에 0.05px을
+ * 더 준다. 줄 높이 0은 글자 칸만으로 줄을 세운다 */
+:where(font-kku, .font-kku):where([data-fy-wrap-unit="word"]) {
+  max-inline-size: max(100% + 0.05px, 4em);
+}
+
+:where(font-kku, .font-kku)[data-fy-wrap-unit="word"] [part="word"] {
+  display: inline-block;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  white-space: inherit;
+  text-indent: 0;
+  line-height: 0;
 }
 
 :where(font-kku, .font-kku)[data-fy-wrap-unit="line"] [part="line"] {
@@ -272,6 +404,7 @@
   content: " ";
   font-size: 0;
   letter-spacing: 0;
+  visibility: hidden; /* 밑줄·취소선은 글자 칸(inline-block)을 건너뛰어 이 공백 밑에만 토막으로 남는다(Firefox, 양쪽 맞춤의 WebKit) */
 }
 
 /* 음절 상자는 쓰기 방향과 상관없이 폭 × 높이다 — 세로쓰기(writing-mode: vertical-rl·vertical-lr)에서는 음절이 바로 선 채 높이만큼
@@ -284,6 +417,9 @@
   height: var(--fy-glyph-height, 1.2em);
   vertical-align: top;
   margin-inline-end: var(--fy-glyph-gap, 0);
+  /* 글자 칸마다 첫 줄이 새로 선다 — 문단의 들여쓰기와 전역 줄 높이(* { line-height })가 영문·숫자를 칸 안에서 밀지 않게 */
+  text-indent: 0;
+  line-height: 1;
 }
 
 /* 음절 안(자리·자모·획)은 늘 가로쓰기 좌표로 놓는다 — 자리 값은 논리 속성(inset-inline-start …)이고 변환은 물리 축이라,
@@ -413,6 +549,7 @@
   -webkit-text-stroke-width: calc(var(--fy-stroke, var(--fy-slot-stroke, var(--fy-role-stroke, var(--fy-font-stroke, 0px)))) + var(--fy-jamo-stroke, 0px) + var(--fy-case-stroke, 0px) + var(--fy-ctx-stroke, 0px) + var(--fy-syl-stroke, 0px));
   clip-path: var(--fy-clip, var(--fy-syl-clip, var(--fy-ctx-clip, var(--fy-case-clip, var(--fy-jamo-clip, var(--fy-slot-clip, var(--fy-role-clip, none)))))));
   --fy-el-plus: calc(var(--fy-jamo-stroke, 0px) + var(--fy-case-stroke, 0px) + var(--fy-ctx-stroke, 0px) + var(--fy-syl-stroke, 0px));
+  --fy-el-pen-plus: calc((var(--fy-jamo-stroke, 0px) + var(--fy-case-stroke, 0px) + var(--fy-ctx-stroke, 0px) + var(--fy-syl-stroke, 0px)) / var(--fy-el-zoom, 1));
   filter: var(--fy-glow, var(--fy-font-glow, none));
   line-height: 1;
   white-space: nowrap;
@@ -583,6 +720,16 @@
 :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="mixed"]) {
   --fy-el-w: var(--fy-element-width, var(--fy-font-element-width, 0.1em));
   --fy-el-o: var(--fy-element-outline, var(--fy-font-element-outline, 0px));
+  --fy-el-pen: calc(var(--fy-element-width, var(--fy-font-element-width, 0.1em)) / var(--fy-el-zoom, 1));
+  --fy-el-pen-o: calc(var(--fy-element-outline, var(--fy-font-element-outline, 0px)) / var(--fy-el-zoom, 1));
+}
+/* 확대 배율 — 1px도 등록한 길이라 배율만큼 커져 굳는다(WebKit 150%에서 1.5px, Chromium은 1px). 길이를 길이로 나누지 못하는 엔진(Safari 18.2
+ * 전, Firefox)은 처음 값 1을 쓴다 — 획이 배율만큼 굵어지는 0.1.7의 모양이 남는다 */
+@supports (width: calc(1px * (2px / 1px))) {
+  :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"], [data-fy-face="mixed"], [data-fy-material="sprite"], [data-fy-material="vector"]) {
+    --fy-el-px: 1px;
+    --fy-el-zoom: calc(var(--fy-el-px) / 1px);
+  }
 }
 :where(font-kku, .font-kku)[data-fy-face="element"]:not([data-fy-material]) [part~="jamo"]::before,
 :where(font-kku, .font-kku)[data-fy-face="mixed"]:not([data-fy-material]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="mixed"], [data-fy-node-face="sprite"])::before {
@@ -597,15 +744,15 @@
 }
 :where(font-kku, .font-kku)[data-fy-face="element"] [part="element"][data-element="line"],
 :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="element"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"] {
-  --fy-el-t: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
-  --fy-el-d: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-kd, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-t: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-d: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-kd, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
   position: absolute;
   inset-inline-start: var(--fy-el-x);
   inset-block-start: var(--fy-el-y);
   inline-size: calc(var(--fy-el-len) + (var(--fy-el-s) + var(--fy-el-e)) * var(--fy-el-d));
   block-size: var(--fy-el-t);
   background: var(--fy-element-fill, var(--fy-font-element-fill, currentColor));
-  box-shadow: inset 0 0 0 calc(var(--fy-el-o) / 2) currentColor, 0 0 0 calc(var(--fy-el-o) / 2) currentColor;
+  box-shadow: inset 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor, 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor;
   transform-origin: 0 0;
   rotate: var(--fy-el-angle);
   transform: translate(calc(-1 * var(--fy-el-s) * var(--fy-el-d)), calc(-0.5 * var(--fy-el-t)));
@@ -621,8 +768,8 @@
 }
 :where(font-kku, .font-kku)[data-fy-face="element"] [part="element"][data-element="ring"],
 :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="element"], [data-fy-node-face="mixed"]) [part="element"][data-element="ring"] {
-  --fy-el-tx: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-kx, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
-  --fy-el-ty: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-ky, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-tx: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-kx, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-ty: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-ky, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
   position: absolute;
   box-sizing: border-box;
   inset-inline-start: calc(var(--fy-el-cx) - var(--fy-el-rx) - var(--fy-el-tx) / 2);
@@ -634,9 +781,9 @@
   border-inline-width: var(--fy-el-tx);
   border-block-width: var(--fy-el-ty);
   border-radius: 50%;
-  outline: calc(var(--fy-el-o) / 2) solid currentColor;
-  outline-offset: calc(var(--fy-el-o) / -2);
-  box-shadow: 0 0 0 calc(var(--fy-el-o) / 2) currentColor, inset 0 0 0 calc(var(--fy-el-o) / 2) currentColor;
+  outline: calc(var(--fy-el-pen-o) / 2) solid currentColor;
+  outline-offset: calc(var(--fy-el-pen-o) / -2);
+  box-shadow: 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor, inset 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor;
 }
 /* SVG 재료(ADR-024) — 칸 계약 그림 세트(jamo-set)를 원소 재료와 같은 자리에 놓는다. 자모·조상 그림은 그 획들의
  * 상자([data-element="box"]), 원소 그림(@line·@dot·@ring)은 마디·원 자리에 들어가고(그 종류가 없으면 세트의 원형 그림 ㅡ·ㆍ·ㅇ —
@@ -656,6 +803,8 @@
 :where(font-kku, .font-kku)[data-fy-face="svg"] {
   --fy-el-w: var(--fy-element-width, var(--fy-font-element-width, 0.1em));
   --fy-el-o: var(--fy-element-outline, var(--fy-font-element-outline, 0px));
+  --fy-el-pen: calc(var(--fy-element-width, var(--fy-font-element-width, 0.1em)) / var(--fy-el-zoom, 1));
+  --fy-el-pen-o: calc(var(--fy-element-outline, var(--fy-font-element-outline, 0px)) / var(--fy-el-zoom, 1));
 }
 :where(font-kku, .font-kku)[data-fy-face="svg"]:not([data-fy-material]) [part~="jamo"]::before,
 :where(font-kku, .font-kku)[data-fy-face="mixed"]:not([data-fy-material]) [part~="jamo"][data-fy-node-face="svg"]::before {
@@ -670,23 +819,23 @@
 }
 :where(font-kku, .font-kku)[data-fy-face="svg"] [part="element"][data-element="line"],
 :where(font-kku, .font-kku)[data-fy-face="mixed"] [data-fy-node-face="svg"] [part="element"][data-element="line"] {
-  --fy-el-t: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
-  --fy-el-d: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-kd, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-t: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-d: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-kd, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
   position: absolute;
   inset-inline-start: var(--fy-el-x);
   inset-block-start: var(--fy-el-y);
   inline-size: calc(var(--fy-el-len) + (var(--fy-el-s) + var(--fy-el-e)) * var(--fy-el-d));
   block-size: var(--fy-el-t);
   background: var(--fy-element-fill, var(--fy-font-element-fill, currentColor));
-  box-shadow: inset 0 0 0 calc(var(--fy-el-o) / 2) currentColor, 0 0 0 calc(var(--fy-el-o) / 2) currentColor;
+  box-shadow: inset 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor, 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor;
   transform-origin: 0 0;
   rotate: var(--fy-el-angle);
   transform: translate(calc(-1 * var(--fy-el-s) * var(--fy-el-d)), calc(-0.5 * var(--fy-el-t)));
 }
 :where(font-kku, .font-kku)[data-fy-face="svg"] [part="element"][data-element="ring"],
 :where(font-kku, .font-kku)[data-fy-face="mixed"] [data-fy-node-face="svg"] [part="element"][data-element="ring"] {
-  --fy-el-tx: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-kx, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
-  --fy-el-ty: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-ky, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-tx: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-kx, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  --fy-el-ty: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-ky, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
   position: absolute;
   box-sizing: border-box;
   inset-inline-start: calc(var(--fy-el-cx) - var(--fy-el-rx) - var(--fy-el-tx) / 2);
@@ -698,9 +847,9 @@
   border-inline-width: var(--fy-el-tx);
   border-block-width: var(--fy-el-ty);
   border-radius: 50%;
-  outline: calc(var(--fy-el-o) / 2) solid currentColor;
-  outline-offset: calc(var(--fy-el-o) / -2);
-  box-shadow: 0 0 0 calc(var(--fy-el-o) / 2) currentColor, inset 0 0 0 calc(var(--fy-el-o) / 2) currentColor;
+  outline: calc(var(--fy-el-pen-o) / 2) solid currentColor;
+  outline-offset: calc(var(--fy-el-pen-o) / -2);
+  box-shadow: 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor, inset 0 0 0 calc(var(--fy-el-pen-o) / 2) currentColor;
 }
 /* 고리(원소·SVG 재료의 CSS 고리) 테두리 폭 반올림 — 세 엔진 모두 테두리 폭을 기기 화소로 내린다(0 초과 1 기기 화소 미만은
  * 1 기기 화소; Playwright device_scale_factor 흉내에서만 Chromium·Firefox가 CSS 화소로 내린다). 노드 배율을 되돌린 폭(예: 1.83px)이
@@ -742,6 +891,58 @@
   @media (min-resolution: 3.5dppx) { :where(font-kku, .font-kku) [part="element"][data-element="ring"] { --fy-el-dpx: 0.2857143px; } }
   @media (min-resolution: 4dppx) { :where(font-kku, .font-kku) [part="element"][data-element="ring"] { --fy-el-dpx: 0.25px; } }
 }
+/* 작은 글씨의 막대(원소·SVG 재료의 CSS 선) 굵기 — Chromium·WebKit은 상자 높이를 노드 배율을 곱하기 전에 정수로 맞춘다. 화면에서 모두
+ * 1.6px인 획도 노드 안 값이 1.48px이면 1px, 1.52px이면 2px이 되어, 16px 한 줄에서 '담'의 기둥은 1.07px이고 '가'의 기둥은 2.11px이었다
+ * (2026-12-22, scripts/glyph_small_stroke_audit.py). 획마다 다른 되돌림(--fy-el-k)과 밀도 계수를 상자가 아니라 배율로 준다. 상자는
+ * 요청한 굵기의 8배라 한 바탕 요소의 모든 획이 같은 높이이고, 정수로 맞춰도 똑같이 맞춰진다. 가장자리는 글자처럼 흐려지고
+ * 굵기는 계산값에 가깝다. 굵기 6px을 넘는 획(글자 약 60px부터)과 속 빈 획(--fy-el-o)은 예전 상자 그대로다(--fy-el-keep 1) — 큰 글씨는 한
+ * 화소 차이가 굵기를 흔들지 않고, 화소에 맞은 가장자리가 더 또렷하다. 빛 움직임(shine)은 상자 높이로 그라데이션 자리를 셈하므로 띠가 도는 동안만 뺀다. 이 값은
+ * 자모 노드에서 굳혀 획이 물려받는다 — 획마다 셈하면 300자 문장의 다시 그리기가 23% 늘었다. sign()을 모르는 엔진(Chrome 138·Firefox 118·
+ * Safari 15.4 전)은 위 선언을 쓴다 */
+@supports (transform: scale(1, calc(8 - sign(1px)))) {
+  :where(font-kku, .font-kku):where(:is([data-fy-face="element"], [data-fy-face="svg"], [data-fy-face="mixed"])) :is([part~="jamo"], [part="content"][data-fy-standalone]) {
+    --fy-el-keep: sign(max(0px, var(--fy-el-pen) + var(--fy-el-pen-plus) - 6px) + var(--fy-el-pen-o));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(font-kku, .font-kku)[data-fy-animate="shine"] :is([part~="jamo"], [part="content"][data-fy-standalone]) { --fy-el-keep: 1; }
+  }
+  :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])),
+  :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])) {
+    block-size: calc(var(--fy-el-keep) * var(--fy-el-t) + (1 - var(--fy-el-keep)) * 8 * (var(--fy-el-pen) + var(--fy-el-pen-plus)));
+    transform: translate(calc(-1 * var(--fy-el-s) * var(--fy-el-d)), calc(-0.5 * var(--fy-el-t))) scale(1, calc(var(--fy-el-keep) + (1 - var(--fy-el-keep)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1) / 8));
+  }
+  :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"])[data-fy-element-cap="round"] [part="element"][data-element="line"]:where(:not([data-element-drawing])),
+  :where(font-kku, .font-kku)[data-fy-face="mixed"][data-fy-element-cap="round"] :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])) {
+    border-radius: calc(var(--fy-el-t) / 2) / 50%;
+  }
+  /* 직결식(sebul-fixed-v1) 초성 ㄷ의 자리 — 브라우저는 막대 상자의 자리도 정수 화소로 맞춘다. 직결식 초성은 받침이 있든 없든 한 도장이라
+   * 배율 1, 글자 19.5–21.5px(획 굵기 1.95–2.15px)에서는 늘 밑선이 위로, 기둥이 아래로 밀려 다가 타로 보였다(2026-12-23). 이 크기에서만
+   * 상자를 원점에 두고 자리를 변환으로 옮긴다. sign() 두 개의 곱이 그 구간에서 1, 밖에서 0이고, 예전 상자를 쓰는 획(--fy-el-keep 1 — 속 빈
+   * 획·shine)은 뺀다. rotate 속성이 먼저 돌려 놓으므로 자리를 옮기는 동안만 각을 되돌린다.
+   * 좁게 켠 까닭: 맞춤을 끄면 모든 크기가 고르게 되므로 16·18px과 배율 2에서는 다/타가 오히려 가까워진다. ㅁ은 미/이가, ㄹ·ㅌ은
+   * 라/타가 가까워지고, 22px은 WebKit의 다/타가 가까워진다. 구간 밖에서는 위 선언과 같은 값이다 */
+  @media (resolution < 1.25dppx) {
+    :where(font-kku, .font-kku)[data-fy-layout="sebul-fixed-v1"]:is([data-fy-face="element"], [data-fy-face="svg"]) :where([part~="jamo"][data-jamo="ᄃ"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])),
+    :where(font-kku, .font-kku)[data-fy-layout="sebul-fixed-v1"][data-fy-face="mixed"] :where([part~="jamo"][data-jamo="ᄃ"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])) {
+      inset-inline-start: calc((1 - (1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen)))) * var(--fy-el-x));
+      inset-block-start: calc((1 - (1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen)))) * var(--fy-el-y));
+      transform: rotate(calc(-1 * (1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-angle))) translate(calc((1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-x)), calc((1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-y))) rotate(calc((1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-angle))) translate(calc(-1 * var(--fy-el-s) * var(--fy-el-d)), calc(-0.5 * var(--fy-el-t))) scale(1, calc(var(--fy-el-keep) + (1 - var(--fy-el-keep)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1) / 8));
+    }
+    @supports (-moz-appearance: none) or (-moz-orient: inline) {
+      :where(font-kku, .font-kku)[data-fy-layout="sebul-fixed-v1"]:is([data-fy-face="element"], [data-fy-face="svg"]) :where([part~="jamo"][data-jamo="ᄃ"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])),
+      :where(font-kku, .font-kku)[data-fy-layout="sebul-fixed-v1"][data-fy-face="mixed"] :where([part~="jamo"][data-jamo="ᄃ"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])) {
+        transform: rotate(calc(-1 * (1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-angle))) translate(calc((1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-x)), calc((1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-y))) rotate(calc((1 - var(--fy-el-keep)) * sign(max(0px, var(--fy-el-pen) - 1.95px)) * sign(max(0px, 2.15px - var(--fy-el-pen))) * var(--fy-el-angle))) translate(calc(-1 * var(--fy-el-s) * var(--fy-el-d)), calc(-0.5 * var(--fy-el-t))) rotate(calc(0.02deg * (1 - var(--fy-el-keep)))) scale(1, calc(var(--fy-el-keep) + (1 - var(--fy-el-keep)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1) / 8));
+      }
+    }
+  }
+  /* Firefox는 축에 나란한 상자를 화면 화소에 맞춘다 — 0.02도 기울이면(글자 크기 60px 획의 끝에서 0.02px) 맞추지 않는다 */
+  @supports (-moz-appearance: none) or (-moz-orient: inline) {
+    :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])),
+    :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"]:where(:not([data-element-drawing])) {
+      transform: translate(calc(-1 * var(--fy-el-s) * var(--fy-el-d)), calc(-0.5 * var(--fy-el-t))) rotate(calc(0.02deg * (1 - var(--fy-el-keep)))) scale(1, calc(var(--fy-el-keep) + (1 - var(--fy-el-keep)) * var(--fy-el-k, 1) * var(--fy-el-density, 1) * var(--fy-element-weight, 1) / 8));
+    }
+  }
+}
 :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"]) [part="element"][data-element="box"],
 :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="svg"], [data-fy-node-face="mixed"], [data-fy-node-face="sprite"]) [part="element"][data-element="box"] {
   position: absolute;
@@ -763,10 +964,12 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
+  max-width: none;  /* 되돌린 그림은 상자보다 크다 — 전역 svg { max-width: 100%; max-height: 100% }가 자른다 */
+  max-height: none;
   overflow: visible;
   fill: none;
   stroke: var(--fy-element-fill, var(--fy-font-element-fill, currentColor));
-  stroke-width: calc((var(--fy-el-w) + var(--fy-el-plus)) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
+  stroke-width: calc((var(--fy-el-pen) + var(--fy-el-pen-plus)) * var(--fy-el-density, 1) * var(--fy-element-weight, 1));
   transform-origin: 0 0;
 }
 :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"]) [part="element"][data-element="box"] > [part="vector"],
@@ -931,8 +1134,8 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="choseong"][data-jamo="ᄑ"] { --fy-shape-left: -3.7683%; --fy-shape-top: -6.1892%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 0.8649; --fy-shape-scale-y: 1.1563; --fy-shape-weight: 700; --fy-shape-stroke: 0.005em; --fy-shape-density: 0.8703; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="choseong"][data-jamo="ᄑ"] { --fy-shape-left: 8.9282%; --fy-shape-top: -5.4987%; --fy-shape-size: 0.7414em; --fy-shape-scale-x: 1.0232; --fy-shape-scale-y: 0.9772; --fy-shape-weight: 700; --fy-shape-stroke: 0.0192em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="choseong"][data-jamo="ᄑ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.4987%; --fy-shape-size: 0.7113em; --fy-shape-scale-x: 0.9817; --fy-shape-scale-y: 1.0185; --fy-shape-weight: 700; --fy-shape-stroke: 0.024em; --fy-shape-density: 0.917; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: 8.9282%; --fy-shape-top: -5.4987%; --fy-shape-size: 0.7414em; --fy-shape-scale-x: 1.0232; --fy-shape-scale-y: 0.9772; --fy-shape-weight: 700; --fy-shape-stroke: 0.0107em; --fy-shape-density: 0.8073; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.4987%; --fy-shape-size: 0.7113em; --fy-shape-scale-x: 0.9817; --fy-shape-scale-y: 1.0185; --fy-shape-weight: 700; --fy-shape-stroke: 0.015em; --fy-shape-density: 0.8073; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: 8.9282%; --fy-shape-top: -5.4987%; --fy-shape-size: 0.7414em; --fy-shape-scale-x: 1.0232; --fy-shape-scale-y: 0.9772; --fy-shape-weight: 700; --fy-shape-stroke: 0.0107em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.4987%; --fy-shape-size: 0.7113em; --fy-shape-scale-x: 0.9817; --fy-shape-scale-y: 1.0185; --fy-shape-weight: 700; --fy-shape-stroke: 0.015em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"])[data-jamo="ᅡ"] { --fy-shape-left: 24.9748%; --fy-shape-top: 5.9319%; --fy-shape-size: 0.7987em; --fy-shape-scale-x: 1.0732; --fy-shape-scale-y: 0.9317; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"]):is([data-jamo="ᅢ"], [data-jamo="ᅤ"]) { --fy-shape-left: 25.5738%; --fy-shape-top: 5.9319%; --fy-shape-size: 0.8919em; --fy-shape-scale-x: 1.1985; --fy-shape-scale-y: 0.8344; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"])[data-jamo="ᅣ"] { --fy-shape-left: 28.5688%; --fy-shape-top: 5.9319%; --fy-shape-size: 0.7987em; --fy-shape-scale-x: 1.0732; --fy-shape-scale-y: 0.9317; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
@@ -969,17 +1172,18 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆬ"] { --fy-shape-left: -8.217%; --fy-shape-top: 50.5615%; --fy-shape-size: 0.9095em; --fy-shape-scale-x: 1.2127; --fy-shape-scale-y: 0.8246; --fy-shape-weight: 700; --fy-shape-stroke: 0.0119em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᆬ"] { --fy-shape-left: -8.6872%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0.0134em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆬ"] { --fy-shape-left: -2.4362%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0.0134em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆭ"] { --fy-shape-left: -8.217%; --fy-shape-top: 50.5615%; --fy-shape-size: 0.9095em; --fy-shape-scale-x: 1.2127; --fy-shape-scale-y: 0.8246; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7583; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"]:is([data-jamo="ᆭ"], [data-jamo="ᆶ"]) { --fy-shape-left: -8.6872%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"]:is([data-jamo="ᆭ"], [data-jamo="ᆰ"], [data-jamo="ᆲ"], [data-jamo="ᆵ"]) { --fy-shape-left: -2.4362%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆭ"] { --fy-shape-left: -8.217%; --fy-shape-top: 50.1456%; --fy-shape-size: 0.9542em; --fy-shape-scale-x: 1.1559; --fy-shape-scale-y: 0.8651; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᆭ"] { --fy-shape-left: -8.6872%; --fy-shape-top: 51.3005%; --fy-shape-size: 0.9421em; --fy-shape-scale-x: 1.1708; --fy-shape-scale-y: 0.8542; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆭ"] { --fy-shape-left: -2.4362%; --fy-shape-top: 51.3005%; --fy-shape-size: 0.9421em; --fy-shape-scale-x: 1.1708; --fy-shape-scale-y: 0.8542; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"]:is([data-jamo="ᆮ"], [data-jamo="ᆷ"], [data-jamo="ᇁ"]) { --fy-shape-left: 5.1148%; --fy-shape-top: 51.7261%; --fy-shape-size: 0.8596em; --fy-shape-scale-x: 1.2034; --fy-shape-scale-y: 0.831; --fy-shape-weight: 700; --fy-shape-stroke: 0.0181em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"]:is([data-jamo="ᆮ"], [data-jamo="ᆷ"]) { --fy-shape-left: -4.3376%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0.0197em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"]:is([data-jamo="ᆮ"], [data-jamo="ᆷ"]) { --fy-shape-left: 6.1992%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0.0197em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆯ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 51.7261%; --fy-shape-size: 0.8596em; --fy-shape-scale-x: 1.2034; --fy-shape-scale-y: 0.831; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7813; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"]:is([data-jamo="ᆯ"], [data-jamo="ᇀ"]) { --fy-shape-left: -4.3376%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆯ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"]:is([data-jamo="ᆰ"], [data-jamo="ᆵ"], [data-jamo="ᆶ"]) { --fy-shape-left: -8.217%; --fy-shape-top: 50.5615%; --fy-shape-size: 0.9095em; --fy-shape-scale-x: 1.2127; --fy-shape-scale-y: 0.8246; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"]:is([data-jamo="ᆰ"], [data-jamo="ᆵ"]) { --fy-shape-left: -8.217%; --fy-shape-top: 50.5615%; --fy-shape-size: 0.9095em; --fy-shape-scale-x: 1.2127; --fy-shape-scale-y: 0.8246; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"]:is([data-jamo="ᆰ"], [data-jamo="ᆲ"], [data-jamo="ᆵ"]) { --fy-shape-left: -8.1091%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"]:is([data-jamo="ᆰ"], [data-jamo="ᆲ"], [data-jamo="ᆵ"]) { --fy-shape-left: -2.4362%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"]:is([data-jamo="ᆱ"], [data-jamo="ᆴ"]) { --fy-shape-left: -8.217%; --fy-shape-top: 50.5615%; --fy-shape-size: 0.9095em; --fy-shape-scale-x: 1.2127; --fy-shape-scale-y: 0.8246; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.789; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"]:is([data-jamo="ᆱ"], [data-jamo="ᆴ"]) { --fy-shape-left: -8.1091%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7585; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"]:is([data-jamo="ᆱ"], [data-jamo="ᆴ"]) { --fy-shape-left: -2.4362%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7585; }
@@ -987,7 +1191,9 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆳ"] { --fy-shape-left: -8.217%; --fy-shape-top: 50.5615%; --fy-shape-size: 0.9095em; --fy-shape-scale-x: 1.2127; --fy-shape-scale-y: 0.8246; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7881; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᆳ"] { --fy-shape-left: -10.9995%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7578; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆳ"] { --fy-shape-left: -8.217%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7578; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆶ"] { --fy-shape-left: -4.7485%; --fy-shape-top: 51.7164%; --fy-shape-size: 0.8968em; --fy-shape-scale-x: 1.2299; --fy-shape-scale-y: 0.8131; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆶ"] { --fy-shape-left: -8.217%; --fy-shape-top: 50.1456%; --fy-shape-size: 0.9542em; --fy-shape-scale-x: 1.1559; --fy-shape-scale-y: 0.8651; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.784; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᆶ"] { --fy-shape-left: -8.6872%; --fy-shape-top: 51.3005%; --fy-shape-size: 0.9421em; --fy-shape-scale-x: 1.1708; --fy-shape-scale-y: 0.8542; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7579; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆶ"] { --fy-shape-left: -4.7485%; --fy-shape-top: 51.3005%; --fy-shape-size: 0.9421em; --fy-shape-scale-x: 1.1708; --fy-shape-scale-y: 0.8542; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7579; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᆸ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 51.7261%; --fy-shape-size: 0.8596em; --fy-shape-scale-x: 1.2034; --fy-shape-scale-y: 0.831; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.8197; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᆸ"] { --fy-shape-left: -3.7954%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7865; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᆸ"] { --fy-shape-left: 7.2836%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7865; }
@@ -1012,9 +1218,9 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᇀ"] { --fy-shape-left: 6.1992%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᇁ"] { --fy-shape-left: -3.7954%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0.0198em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᇁ"] { --fy-shape-left: 4.0304%; --fy-shape-top: 52.8575%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0.0198em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 53.7642%; --fy-shape-size: 0.8596em; --fy-shape-scale-x: 1.2034; --fy-shape-scale-y: 0.831; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.796; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: -3.7954%; --fy-shape-top: 54.8956%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7732; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 54.8956%; --fy-shape-size: 0.8472em; --fy-shape-scale-x: 1.2211; --fy-shape-scale-y: 0.819; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7732; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 53.0879%; --fy-shape-size: 0.8903em; --fy-shape-scale-x: 1.1619; --fy-shape-scale-y: 0.8606; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: -3.7954%; --fy-shape-top: 54.2193%; --fy-shape-size: 0.8783em; --fy-shape-scale-x: 1.1779; --fy-shape-scale-y: 0.849; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: 5.1148%; --fy-shape-top: 54.2193%; --fy-shape-size: 0.8783em; --fy-shape-scale-x: 1.1779; --fy-shape-scale-y: 0.849; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"][data-jong-layout="none"] [part~="choseong"]:is([data-jamo="ᄀ"], [data-jamo="ᄂ"]) { --fy-shape-left: 8.9282%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7569em; --fy-shape-scale-x: 1.0023; --fy-shape-scale-y: 0.9976; --fy-shape-weight: 700; --fy-shape-stroke: 0.0335em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="choseong"]:is([data-jamo="ᄀ"], [data-jamo="ᄂ"]) { --fy-shape-left: -3.2261%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7261em; --fy-shape-scale-x: 0.9617; --fy-shape-scale-y: 1.0399; --fy-shape-weight: 700; --fy-shape-stroke: 0.0389em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"][data-jong-layout="none"] [part~="choseong"]:is([data-jamo="ᄁ"], [data-jamo="ᄄ"]) { --fy-shape-left: 8.9282%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7569em; --fy-shape-scale-x: 1.0023; --fy-shape-scale-y: 0.9976; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
@@ -1039,8 +1245,8 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄐ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7261em; --fy-shape-scale-x: 0.9617; --fy-shape-scale-y: 1.0399; --fy-shape-weight: 700; --fy-shape-stroke: 0.0057em; --fy-shape-density: 0.7965; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄑ"] { --fy-shape-left: 8.9282%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7569em; --fy-shape-scale-x: 1.0023; --fy-shape-scale-y: 0.9976; --fy-shape-weight: 700; --fy-shape-stroke: 0.0168em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄑ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7261em; --fy-shape-scale-x: 0.9617; --fy-shape-scale-y: 1.0399; --fy-shape-weight: 700; --fy-shape-stroke: 0.0215em; --fy-shape-density: 0.9171; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: 8.9282%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7569em; --fy-shape-scale-x: 1.0023; --fy-shape-scale-y: 0.9976; --fy-shape-weight: 700; --fy-shape-stroke: 0.0086em; --fy-shape-density: 0.8414; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7261em; --fy-shape-scale-x: 0.9617; --fy-shape-scale-y: 1.0399; --fy-shape-weight: 700; --fy-shape-stroke: 0.0128em; --fy-shape-density: 0.8414; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: 8.9282%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7569em; --fy-shape-scale-x: 1.0023; --fy-shape-scale-y: 0.9976; --fy-shape-weight: 700; --fy-shape-stroke: 0.0086em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: -3.2261%; --fy-shape-top: -5.9729%; --fy-shape-size: 0.7261em; --fy-shape-scale-x: 0.9617; --fy-shape-scale-y: 1.0399; --fy-shape-weight: 700; --fy-shape-stroke: 0.0128em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"][data-jong-layout="none"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"])[data-jamo="ᅡ"] { --fy-shape-left: 24.9748%; --fy-shape-top: 5.9082%; --fy-shape-size: 0.8141em; --fy-shape-scale-x: 1.0529; --fy-shape-scale-y: 0.9498; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"][data-jong-layout="none"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"]):is([data-jamo="ᅢ"], [data-jamo="ᅤ"]) { --fy-shape-left: 25.5738%; --fy-shape-top: 5.9082%; --fy-shape-size: 0.9092em; --fy-shape-scale-x: 1.1757; --fy-shape-scale-y: 0.8505; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"][data-jong-layout="none"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"])[data-jamo="ᅣ"] { --fy-shape-left: 28.5688%; --fy-shape-top: 5.9082%; --fy-shape-size: 0.8141em; --fy-shape-scale-x: 1.0529; --fy-shape-scale-y: 0.9498; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
@@ -1075,7 +1281,7 @@
   [data-fy-layout="sebul-fixed-v1"] [part~="choseong"][data-jamo="ᄏ"] { --fy-shape-left: -2.3317%; --fy-shape-top: -5.8325%; --fy-shape-size: 0.6938em; --fy-shape-scale-x: 0.9443; --fy-shape-scale-y: 1.0589; --fy-shape-weight: 700; --fy-shape-stroke: 0.0174em; --fy-shape-density: 0.7579; }
   [data-fy-layout="sebul-fixed-v1"] [part~="choseong"][data-jamo="ᄐ"] { --fy-shape-left: -2.3317%; --fy-shape-top: -5.8325%; --fy-shape-size: 0.6938em; --fy-shape-scale-x: 0.9443; --fy-shape-scale-y: 1.0589; --fy-shape-weight: 700; --fy-shape-stroke: 0.0187em; --fy-shape-density: 0.7665; }
   [data-fy-layout="sebul-fixed-v1"] [part~="choseong"][data-jamo="ᄑ"] { --fy-shape-left: -2.3317%; --fy-shape-top: -5.8325%; --fy-shape-size: 0.6938em; --fy-shape-scale-x: 0.9443; --fy-shape-scale-y: 1.0589; --fy-shape-weight: 700; --fy-shape-stroke: 0.03em; --fy-shape-density: 0.8426; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: -2.3317%; --fy-shape-top: -5.8325%; --fy-shape-size: 0.6938em; --fy-shape-scale-x: 0.9443; --fy-shape-scale-y: 1.0589; --fy-shape-weight: 700; --fy-shape-stroke: 0.0257em; --fy-shape-density: 0.8186; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="choseong"][data-jamo="ᄒ"] { --fy-shape-left: -2.3317%; --fy-shape-top: -5.8325%; --fy-shape-size: 0.6938em; --fy-shape-scale-x: 0.9443; --fy-shape-scale-y: 1.0589; --fy-shape-weight: 700; --fy-shape-stroke: 0.0257em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"])[data-jamo="ᅡ"] { --fy-shape-left: 21.9417%; --fy-shape-top: 5.1223%; --fy-shape-size: 0.8141em; --fy-shape-scale-x: 1.0529; --fy-shape-scale-y: 0.9498; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"]):is([data-jamo="ᅢ"], [data-jamo="ᅤ"]) { --fy-shape-left: 22.5649%; --fy-shape-top: 5.1223%; --fy-shape-size: 0.9092em; --fy-shape-scale-x: 1.1757; --fy-shape-scale-y: 0.8505; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jungseong"]:not([part~="jungseong-base"], [part~="jungseong-tail"])[data-jamo="ᅣ"] { --fy-shape-left: 25.681%; --fy-shape-top: 5.1223%; --fy-shape-size: 0.8141em; --fy-shape-scale-x: 1.0529; --fy-shape-scale-y: 0.9498; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
@@ -1102,21 +1308,21 @@
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆩ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.012em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆪ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0.0529em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆬ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0.0524em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆭ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7328; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆭ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 53.4652%; --fy-shape-size: 0.8748em; --fy-shape-scale-x: 1.1599; --fy-shape-scale-y: 0.8621; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"]:is([data-jamo="ᆮ"], [data-jamo="ᆷ"]) { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0557em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆯ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0182em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆰ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.7308; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"]:is([data-jamo="ᆱ"], [data-jamo="ᆲ"], [data-jamo="ᆴ"]) { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0.0161em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"]:is([data-jamo="ᆳ"], [data-jamo="ᆹ"]) { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0.016em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆵ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆶ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 54.262%; --fy-shape-size: 0.816em; --fy-shape-scale-x: 1.2435; --fy-shape-scale-y: 0.8042; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.6688; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆶ"] { --fy-shape-left: -5.9841%; --fy-shape-top: 53.4652%; --fy-shape-size: 0.8748em; --fy-shape-scale-x: 1.1599; --fy-shape-scale-y: 0.8621; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"]:is([data-jamo="ᆸ"], [data-jamo="ᆿ"]) { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0183em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆺ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0552em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"]:is([data-jamo="ᆻ"], [data-jamo="ᆼ"], [data-jamo="ᆽ"]) { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0555em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᆾ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 57.0956%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0178em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᇀ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0184em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᇁ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 55.0187%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0559em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 57.0956%; --fy-shape-size: 0.7808em; --fy-shape-scale-x: 1.2145; --fy-shape-scale-y: 0.8233; --fy-shape-weight: 700; --fy-shape-stroke: 0.0179em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong"][data-jamo="ᇂ"] { --fy-shape-left: -6.0361%; --fy-shape-top: 56.2341%; --fy-shape-size: 0.8192em; --fy-shape-scale-x: 1.1576; --fy-shape-scale-y: 0.8638; --fy-shape-weight: 700; --fy-shape-stroke: 0.013em; --fy-shape-density: 1; }
 }
 
 /* 새 음절 나누기(ADR-030 §4) — 통짜 모음·머리 음절(완성형 머리 글자)·머리 옆 모음·겹받침 낱자의 모양 값. 합친 노드 안 자모는 런타임이
@@ -1185,9 +1391,9 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="포"] { --fy-shape-left: 3.3642%; --fy-shape-top: 0.7135%; --fy-shape-size: 0.7205em; --fy-shape-scale-x: 0.7589; --fy-shape-scale-y: 1.3175; --fy-shape-weight: 700; --fy-shape-stroke: 0.027em; --fy-shape-density: 0.9175; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="푸"] { --fy-shape-left: 3.3642%; --fy-shape-top: 4.3685%; --fy-shape-size: 0.6521em; --fy-shape-scale-x: 0.8385; --fy-shape-scale-y: 1.1926; --fy-shape-weight: 700; --fy-shape-stroke: 0.0383em; --fy-shape-density: 0.9175; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="프"] { --fy-shape-left: 3.3642%; --fy-shape-top: 1.4971%; --fy-shape-size: 0.6733em; --fy-shape-scale-x: 0.8121; --fy-shape-scale-y: 1.2314; --fy-shape-weight: 700; --fy-shape-stroke: 0.0351em; --fy-shape-density: 0.9175; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="호"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.6983%; --fy-shape-size: 0.704em; --fy-shape-scale-x: 0.7642; --fy-shape-scale-y: 1.3086; --fy-shape-weight: 700; --fy-shape-stroke: 0.0126em; --fy-shape-density: 0.7855; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="후"] { --fy-shape-left: 3.4012%; --fy-shape-top: 3.9514%; --fy-shape-size: 0.6493em; --fy-shape-scale-x: 0.8285; --fy-shape-scale-y: 1.2068; --fy-shape-weight: 700; --fy-shape-stroke: 0.0207em; --fy-shape-density: 0.7846; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="흐"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.9689%; --fy-shape-size: 0.6604em; --fy-shape-scale-x: 0.8146; --fy-shape-scale-y: 1.2274; --fy-shape-weight: 700; --fy-shape-stroke: 0.0197em; --fy-shape-density: 0.7892; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="호"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.6983%; --fy-shape-size: 0.704em; --fy-shape-scale-x: 0.7642; --fy-shape-scale-y: 1.3086; --fy-shape-weight: 700; --fy-shape-stroke: 0.0126em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="후"] { --fy-shape-left: 3.4012%; --fy-shape-top: 3.9514%; --fy-shape-size: 0.6493em; --fy-shape-scale-x: 0.8285; --fy-shape-scale-y: 1.2068; --fy-shape-weight: 700; --fy-shape-stroke: 0.0207em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo="흐"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.9689%; --fy-shape-size: 0.6604em; --fy-shape-scale-x: 0.8146; --fy-shape-scale-y: 1.2274; --fy-shape-weight: 700; --fy-shape-stroke: 0.0197em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅡ"] { --fy-shape-left: 24.9748%; --fy-shape-top: 5.9224%; --fy-shape-size: 0.8049em; --fy-shape-scale-x: 1.0649; --fy-shape-scale-y: 0.939; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅢ"] { --fy-shape-left: 25.5738%; --fy-shape-top: 5.9224%; --fy-shape-size: 0.8989em; --fy-shape-scale-x: 1.1892; --fy-shape-scale-y: 0.8408; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅵ"] { --fy-shape-left: 24.527%; --fy-shape-top: 5.9295%; --fy-shape-size: 0.9664em; --fy-shape-scale-x: 1.0348; --fy-shape-scale-y: 0.7731; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
@@ -1207,12 +1413,12 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᆽ"] { --fy-shape-left: 33.9067%; --fy-shape-top: 52.7923%; --fy-shape-size: 0.6259em; --fy-shape-scale-x: 0.8966; --fy-shape-scale-y: 1.1154; --fy-shape-weight: 700; --fy-shape-stroke: 0.0595em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᆽ"]) { --fy-shape-left: 5.1693%; --fy-shape-top: 52.0521%; --fy-shape-size: 0.6591em; --fy-shape-scale-x: 0.9275; --fy-shape-scale-y: 1.0781; --fy-shape-weight: 700; --fy-shape-stroke: 0.0525em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᆽ"] { --fy-shape-left: 40.1577%; --fy-shape-top: 52.7923%; --fy-shape-size: 0.6259em; --fy-shape-scale-x: 0.8966; --fy-shape-scale-y: 1.1154; --fy-shape-weight: 700; --fy-shape-stroke: 0.0595em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 0.5643%; --fy-shape-top: 53.6775%; --fy-shape-size: 0.6242em; --fy-shape-scale-x: 0.8736; --fy-shape-scale-y: 1.1445; --fy-shape-weight: 700; --fy-shape-stroke: 0.0607em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 38.2068%; --fy-shape-top: 53.9129%; --fy-shape-size: 0.5986em; --fy-shape-scale-x: 0.8796; --fy-shape-scale-y: 1.1369; --fy-shape-weight: 700; --fy-shape-stroke: 0.026em; --fy-shape-density: 0.7583; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 0.0943%; --fy-shape-top: 54.6956%; --fy-shape-size: 0.6159em; --fy-shape-scale-x: 0.8854; --fy-shape-scale-y: 1.1295; --fy-shape-weight: 700; --fy-shape-stroke: 0.0628em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 37.7376%; --fy-shape-top: 54.975%; --fy-shape-size: 0.5902em; --fy-shape-scale-x: 0.8921; --fy-shape-scale-y: 1.1211; --fy-shape-weight: 700; --fy-shape-stroke: 0.0276em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 6.3453%; --fy-shape-top: 54.6956%; --fy-shape-size: 0.6159em; --fy-shape-scale-x: 0.8854; --fy-shape-scale-y: 1.1295; --fy-shape-weight: 700; --fy-shape-stroke: 0.0628em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 43.9886%; --fy-shape-top: 54.975%; --fy-shape-size: 0.5902em; --fy-shape-scale-x: 0.8921; --fy-shape-scale-y: 1.1211; --fy-shape-weight: 700; --fy-shape-stroke: 0.0276em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 0.5643%; --fy-shape-top: 53.7585%; --fy-shape-size: 0.6532em; --fy-shape-scale-x: 0.8348; --fy-shape-scale-y: 1.1979; --fy-shape-weight: 700; --fy-shape-stroke: 0.0538em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 38.2072%; --fy-shape-top: 53.8344%; --fy-shape-size: 0.628em; --fy-shape-scale-x: 0.8384; --fy-shape-scale-y: 1.1927; --fy-shape-weight: 700; --fy-shape-stroke: 0.03em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 0.0945%; --fy-shape-top: 54.777%; --fy-shape-size: 0.6454em; --fy-shape-scale-x: 0.845; --fy-shape-scale-y: 1.1834; --fy-shape-weight: 700; --fy-shape-stroke: 0.0556em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 37.739%; --fy-shape-top: 54.8967%; --fy-shape-size: 0.6201em; --fy-shape-scale-x: 0.8491; --fy-shape-scale-y: 1.1776; --fy-shape-weight: 700; --fy-shape-stroke: 0.0315em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 6.3455%; --fy-shape-top: 54.777%; --fy-shape-size: 0.6454em; --fy-shape-scale-x: 0.845; --fy-shape-scale-y: 1.1834; --fy-shape-weight: 700; --fy-shape-stroke: 0.0556em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 43.99%; --fy-shape-top: 54.8967%; --fy-shape-size: 0.6201em; --fy-shape-scale-x: 0.8491; --fy-shape-scale-y: 1.1776; --fy-shape-weight: 700; --fy-shape-stroke: 0.0315em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᆨ"]) { --fy-shape-left: -0.3337%; --fy-shape-top: 52.1087%; --fy-shape-size: 0.6236em; --fy-shape-scale-x: 0.9044; --fy-shape-scale-y: 1.1058; --fy-shape-weight: 700; --fy-shape-stroke: 0.0217em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᆨ"] { --fy-shape-left: 34.225%; --fy-shape-top: 49.6648%; --fy-shape-size: 0.6952em; --fy-shape-scale-x: 0.9067; --fy-shape-scale-y: 1.1028; --fy-shape-weight: 700; --fy-shape-stroke: 0.0449em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᆨ"]) { --fy-shape-left: -0.2939%; --fy-shape-top: 53.2182%; --fy-shape-size: 0.6172em; --fy-shape-scale-x: 0.9204; --fy-shape-scale-y: 1.0865; --fy-shape-weight: 700; --fy-shape-stroke: 0.0228em; --fy-shape-density: 0.75; }
@@ -1246,12 +1452,12 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇁ"] { --fy-shape-left: 36.142%; --fy-shape-top: 50.8506%; --fy-shape-size: 0.6386em; --fy-shape-scale-x: 0.8572; --fy-shape-scale-y: 1.1667; --fy-shape-weight: 700; --fy-shape-stroke: 0.0192em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇁ"]) { --fy-shape-left: 5.2422%; --fy-shape-top: 52.7719%; --fy-shape-size: 0.6348em; --fy-shape-scale-x: 0.9077; --fy-shape-scale-y: 1.1018; --fy-shape-weight: 700; --fy-shape-stroke: 0.0209em; --fy-shape-density: 0.7585; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇁ"] { --fy-shape-left: 41.8149%; --fy-shape-top: 50.8506%; --fy-shape-size: 0.6386em; --fy-shape-scale-x: 0.8572; --fy-shape-scale-y: 1.1667; --fy-shape-weight: 700; --fy-shape-stroke: 0.0192em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: -2.1034%; --fy-shape-top: 55.3869%; --fy-shape-size: 0.6267em; --fy-shape-scale-x: 0.9583; --fy-shape-scale-y: 1.0434; --fy-shape-weight: 700; --fy-shape-stroke: 0.0211em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 35.6433%; --fy-shape-top: 53.9129%; --fy-shape-size: 0.6338em; --fy-shape-scale-x: 0.9312; --fy-shape-scale-y: 1.0737; --fy-shape-weight: 700; --fy-shape-stroke: 0.0195em; --fy-shape-density: 0.7583; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: -2.6352%; --fy-shape-top: 56.3645%; --fy-shape-size: 0.6203em; --fy-shape-scale-x: 0.9742; --fy-shape-scale-y: 1.0266; --fy-shape-weight: 700; --fy-shape-stroke: 0.0223em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 34.8972%; --fy-shape-top: 54.975%; --fy-shape-size: 0.6268em; --fy-shape-scale-x: 0.9474; --fy-shape-scale-y: 1.0556; --fy-shape-weight: 700; --fy-shape-stroke: 0.0207em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 1.3034%; --fy-shape-top: 56.3645%; --fy-shape-size: 0.6203em; --fy-shape-scale-x: 0.9742; --fy-shape-scale-y: 1.0266; --fy-shape-weight: 700; --fy-shape-stroke: 0.0223em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 38.8359%; --fy-shape-top: 54.975%; --fy-shape-size: 0.6268em; --fy-shape-scale-x: 0.9474; --fy-shape-scale-y: 1.0556; --fy-shape-weight: 700; --fy-shape-stroke: 0.0207em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: -1.8791%; --fy-shape-top: 55.6154%; --fy-shape-size: 0.6485em; --fy-shape-scale-x: 0.9055; --fy-shape-scale-y: 1.1043; --fy-shape-weight: 700; --fy-shape-stroke: 0.0184em; --fy-shape-density: 0.7841; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 36.6492%; --fy-shape-top: 53.8344%; --fy-shape-size: 0.6575em; --fy-shape-scale-x: 0.8777; --fy-shape-scale-y: 1.1392; --fy-shape-weight: 700; --fy-shape-stroke: 0.0246em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: -2.4106%; --fy-shape-top: 56.5934%; --fy-shape-size: 0.6427em; --fy-shape-scale-x: 0.9194; --fy-shape-scale-y: 1.0876; --fy-shape-weight: 700; --fy-shape-stroke: 0.0194em; --fy-shape-density: 0.7578; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 35.9048%; --fy-shape-top: 54.8967%; --fy-shape-size: 0.6512em; --fy-shape-scale-x: 0.8918; --fy-shape-scale-y: 1.1214; --fy-shape-weight: 700; --fy-shape-stroke: 0.0257em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 1.528%; --fy-shape-top: 56.5934%; --fy-shape-size: 0.6427em; --fy-shape-scale-x: 0.9194; --fy-shape-scale-y: 1.0876; --fy-shape-weight: 700; --fy-shape-stroke: 0.0194em; --fy-shape-density: 0.7578; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 39.8435%; --fy-shape-top: 54.8967%; --fy-shape-size: 0.6512em; --fy-shape-scale-x: 0.8918; --fy-shape-scale-y: 1.1214; --fy-shape-weight: 700; --fy-shape-stroke: 0.0257em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆸ"]:has(+ [part~="jongseong-right"][data-jamo="ᆺ"]) { --fy-shape-left: -3.2924%; --fy-shape-top: 52.0309%; --fy-shape-size: 0.7153em; --fy-shape-scale-x: 0.9742; --fy-shape-scale-y: 1.0265; --fy-shape-weight: 700; --fy-shape-stroke: 0.0163em; --fy-shape-density: 0.852; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="right"] [part~="jongseong-left"][data-jamo="ᆸ"] + [part~="jongseong-right"][data-jamo="ᆺ"] { --fy-shape-left: 38.8089%; --fy-shape-top: 51.8381%; --fy-shape-size: 0.6359em; --fy-shape-scale-x: 0.8991; --fy-shape-scale-y: 1.1122; --fy-shape-weight: 700; --fy-shape-stroke: 0.0569em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="bottom"] [part~="jongseong-left"][data-jamo="ᆸ"]:has(+ [part~="jongseong-right"][data-jamo="ᆺ"]) { --fy-shape-left: -6.6529%; --fy-shape-top: 53.1359%; --fy-shape-size: 0.7054em; --fy-shape-scale-x: 0.9879; --fy-shape-scale-y: 1.0123; --fy-shape-weight: 700; --fy-shape-stroke: 0.0178em; --fy-shape-density: 0.8193; }
@@ -1318,9 +1524,9 @@
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="포"] { --fy-shape-left: 3.3642%; --fy-shape-top: 0.6254%; --fy-shape-size: 0.7285em; --fy-shape-scale-x: 0.7506; --fy-shape-scale-y: 1.3321; --fy-shape-weight: 700; --fy-shape-stroke: 0.0257em; --fy-shape-density: 0.9176; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="푸"] { --fy-shape-left: 3.3642%; --fy-shape-top: 4.3618%; --fy-shape-size: 0.6594em; --fy-shape-scale-x: 0.8293; --fy-shape-scale-y: 1.2057; --fy-shape-weight: 700; --fy-shape-stroke: 0.037em; --fy-shape-density: 0.9176; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="프"] { --fy-shape-left: 3.3642%; --fy-shape-top: 1.407%; --fy-shape-size: 0.682em; --fy-shape-scale-x: 0.8018; --fy-shape-scale-y: 1.2472; --fy-shape-weight: 700; --fy-shape-stroke: 0.0335em; --fy-shape-density: 0.9176; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="호"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.5708%; --fy-shape-size: 0.7122em; --fy-shape-scale-x: 0.7554; --fy-shape-scale-y: 1.3237; --fy-shape-weight: 700; --fy-shape-stroke: 0.0114em; --fy-shape-density: 0.8241; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="후"] { --fy-shape-left: 3.4012%; --fy-shape-top: 3.8765%; --fy-shape-size: 0.6568em; --fy-shape-scale-x: 0.8191; --fy-shape-scale-y: 1.2209; --fy-shape-weight: 700; --fy-shape-stroke: 0.0195em; --fy-shape-density: 0.8232; }
-  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="흐"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.8407%; --fy-shape-size: 0.6692em; --fy-shape-scale-x: 0.8039; --fy-shape-scale-y: 1.2439; --fy-shape-weight: 700; --fy-shape-stroke: 0.0183em; --fy-shape-density: 0.827; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="호"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.5708%; --fy-shape-size: 0.7122em; --fy-shape-scale-x: 0.7554; --fy-shape-scale-y: 1.3237; --fy-shape-weight: 700; --fy-shape-stroke: 0.0114em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="후"] { --fy-shape-left: 3.4012%; --fy-shape-top: 3.8765%; --fy-shape-size: 0.6568em; --fy-shape-scale-x: 0.8191; --fy-shape-scale-y: 1.2209; --fy-shape-weight: 700; --fy-shape-stroke: 0.0195em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo="흐"] { --fy-shape-left: 3.4012%; --fy-shape-top: 1.8407%; --fy-shape-size: 0.6692em; --fy-shape-scale-x: 0.8039; --fy-shape-scale-y: 1.2439; --fy-shape-weight: 700; --fy-shape-stroke: 0.0183em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅡ"] { --fy-shape-left: 24.9748%; --fy-shape-top: 5.9082%; --fy-shape-size: 0.8141em; --fy-shape-scale-x: 1.0529; --fy-shape-scale-y: 0.9498; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅢ"] { --fy-shape-left: 25.5738%; --fy-shape-top: 5.9082%; --fy-shape-size: 0.9092em; --fy-shape-scale-x: 1.1757; --fy-shape-scale-y: 0.8505; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-cases-v1"] [data-jung-layout="split-right"][data-jong-layout="none"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅵ"] { --fy-shape-left: 24.5266%; --fy-shape-top: 5.9154%; --fy-shape-size: 0.9775em; --fy-shape-scale-x: 1.023; --fy-shape-scale-y: 0.782; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
@@ -1388,9 +1594,9 @@
   [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="포"] { --fy-shape-left: 3.9603%; --fy-shape-top: 0.6293%; --fy-shape-size: 0.7015em; --fy-shape-scale-x: 0.7336; --fy-shape-scale-y: 1.3633; --fy-shape-weight: 700; --fy-shape-stroke: 0.0205em; --fy-shape-density: 0.8432; }
   [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="푸"] { --fy-shape-left: 3.9603%; --fy-shape-top: 4.3817%; --fy-shape-size: 0.635em; --fy-shape-scale-x: 0.8104; --fy-shape-scale-y: 1.2339; --fy-shape-weight: 700; --fy-shape-stroke: 0.0313em; --fy-shape-density: 0.8431; }
   [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="프"] { --fy-shape-left: 3.9603%; --fy-shape-top: 1.4273%; --fy-shape-size: 0.656em; --fy-shape-scale-x: 0.7845; --fy-shape-scale-y: 1.2748; --fy-shape-weight: 700; --fy-shape-stroke: 0.0281em; --fy-shape-density: 0.8432; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="호"] { --fy-shape-left: 3.9965%; --fy-shape-top: 1.6195%; --fy-shape-size: 0.6856em; --fy-shape-scale-x: 0.7385; --fy-shape-scale-y: 1.3542; --fy-shape-weight: 700; --fy-shape-stroke: 0.0169em; --fy-shape-density: 0.7984; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="후"] { --fy-shape-left: 3.9965%; --fy-shape-top: 3.9335%; --fy-shape-size: 0.6323em; --fy-shape-scale-x: 0.8008; --fy-shape-scale-y: 1.2489; --fy-shape-weight: 700; --fy-shape-stroke: 0.0254em; --fy-shape-density: 0.7975; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="흐"] { --fy-shape-left: 3.9965%; --fy-shape-top: 1.8951%; --fy-shape-size: 0.6435em; --fy-shape-scale-x: 0.7868; --fy-shape-scale-y: 1.271; --fy-shape-weight: 700; --fy-shape-stroke: 0.0243em; --fy-shape-density: 0.8019; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="호"] { --fy-shape-left: 3.9965%; --fy-shape-top: 1.6195%; --fy-shape-size: 0.6856em; --fy-shape-scale-x: 0.7385; --fy-shape-scale-y: 1.3542; --fy-shape-weight: 700; --fy-shape-stroke: 0.0169em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="후"] { --fy-shape-left: 3.9965%; --fy-shape-top: 3.9335%; --fy-shape-size: 0.6323em; --fy-shape-scale-x: 0.8008; --fy-shape-scale-y: 1.2489; --fy-shape-weight: 700; --fy-shape-stroke: 0.0254em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo="흐"] { --fy-shape-left: 3.9965%; --fy-shape-top: 1.8951%; --fy-shape-size: 0.6435em; --fy-shape-scale-x: 0.7868; --fy-shape-scale-y: 1.271; --fy-shape-weight: 700; --fy-shape-stroke: 0.0243em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅡ"] { --fy-shape-left: 21.9417%; --fy-shape-top: 5.1223%; --fy-shape-size: 0.8141em; --fy-shape-scale-x: 1.0529; --fy-shape-scale-y: 0.9498; --fy-shape-weight: 700; --fy-shape-stroke: 0.0213em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅢ"] { --fy-shape-left: 22.5649%; --fy-shape-top: 5.1223%; --fy-shape-size: 0.9092em; --fy-shape-scale-x: 1.1757; --fy-shape-scale-y: 0.8505; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="head"][data-jamo-base="ᅩ"] + [part~="jungseong-tail"][data-jamo="ᅵ"] { --fy-shape-left: 21.4753%; --fy-shape-top: 5.1296%; --fy-shape-size: 0.9775em; --fy-shape-scale-x: 1.023; --fy-shape-scale-y: 0.782; --fy-shape-weight: 700; --fy-shape-stroke: 0em; --fy-shape-density: 1; }
@@ -1402,8 +1608,8 @@
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆨ"] + [part~="jongseong-right"][data-jamo="ᆺ"] { --fy-shape-left: 31.9184%; --fy-shape-top: 55.8191%; --fy-shape-size: 0.5979em; --fy-shape-scale-x: 0.9857; --fy-shape-scale-y: 1.0146; --fy-shape-weight: 700; --fy-shape-stroke: 0.0687em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᆽ"]) { --fy-shape-left: 2.6991%; --fy-shape-top: 54.498%; --fy-shape-size: 0.559em; --fy-shape-scale-x: 0.8706; --fy-shape-scale-y: 1.1488; --fy-shape-weight: 700; --fy-shape-stroke: 0.1045em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᆽ"] { --fy-shape-left: 26.2933%; --fy-shape-top: 54.8702%; --fy-shape-size: 0.6299em; --fy-shape-scale-x: 0.9844; --fy-shape-scale-y: 1.0158; --fy-shape-weight: 700; --fy-shape-stroke: 0.0609em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 4.5792%; --fy-shape-top: 56.8087%; --fy-shape-size: 0.4926em; --fy-shape-scale-x: 0.7821; --fy-shape-scale-y: 1.2787; --fy-shape-weight: 700; --fy-shape-stroke: 0.1568em; --fy-shape-density: 1; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 29.9437%; --fy-shape-top: 57.2505%; --fy-shape-size: 0.5933em; --fy-shape-scale-x: 0.9965; --fy-shape-scale-y: 1.0036; --fy-shape-weight: 700; --fy-shape-stroke: 0.0247em; --fy-shape-density: 0.7328; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆫ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 4.579%; --fy-shape-top: 56.6687%; --fy-shape-size: 0.526em; --fy-shape-scale-x: 0.7325; --fy-shape-scale-y: 1.3654; --fy-shape-weight: 700; --fy-shape-stroke: 0.1568em; --fy-shape-density: 1; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆫ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 29.9432%; --fy-shape-top: 56.8996%; --fy-shape-size: 0.6361em; --fy-shape-scale-x: 0.9295; --fy-shape-scale-y: 1.0758; --fy-shape-weight: 700; --fy-shape-stroke: 0.0294em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᆨ"]) { --fy-shape-left: -0.0751%; --fy-shape-top: 55.63%; --fy-shape-size: 0.6084em; --fy-shape-scale-x: 1.007; --fy-shape-scale-y: 0.9929; --fy-shape-weight: 700; --fy-shape-stroke: 0.0254em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᆨ"] { --fy-shape-left: 39.5196%; --fy-shape-top: 53.4624%; --fy-shape-size: 0.5867em; --fy-shape-scale-x: 0.8746; --fy-shape-scale-y: 1.1434; --fy-shape-weight: 700; --fy-shape-stroke: 0.0942em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᆷ"]) { --fy-shape-left: 0.9015%; --fy-shape-top: 55.23%; --fy-shape-size: 0.5919em; --fy-shape-scale-x: 0.9405; --fy-shape-scale-y: 1.0634; --fy-shape-weight: 700; --fy-shape-stroke: 0.0354em; --fy-shape-density: 0.75; }
@@ -1416,8 +1622,8 @@
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇀ"] { --fy-shape-left: 35.4166%; --fy-shape-top: 54.262%; --fy-shape-size: 0.5896em; --fy-shape-scale-x: 0.8985; --fy-shape-scale-y: 1.113; --fy-shape-weight: 700; --fy-shape-stroke: 0.0423em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇁ"]) { --fy-shape-left: 1.9762%; --fy-shape-top: 55.23%; --fy-shape-size: 0.5582em; --fy-shape-scale-x: 0.887; --fy-shape-scale-y: 1.1276; --fy-shape-weight: 700; --fy-shape-stroke: 0.0514em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇁ"] { --fy-shape-left: 33.443%; --fy-shape-top: 53.468%; --fy-shape-size: 0.6017em; --fy-shape-scale-x: 0.8973; --fy-shape-scale-y: 1.1143; --fy-shape-weight: 700; --fy-shape-stroke: 0.0399em; --fy-shape-density: 0.75; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 0.1187%; --fy-shape-top: 58.3641%; --fy-shape-size: 0.5571em; --fy-shape-scale-x: 0.9659; --fy-shape-scale-y: 1.0351; --fy-shape-weight: 700; --fy-shape-stroke: 0.0384em; --fy-shape-density: 0.7419; }
-  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 32.3863%; --fy-shape-top: 57.2505%; --fy-shape-size: 0.5919em; --fy-shape-scale-x: 0.994; --fy-shape-scale-y: 1.006; --fy-shape-weight: 700; --fy-shape-stroke: 0.0253em; --fy-shape-density: 0.7328; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"]:has(+ [part~="jongseong-right"][data-jamo="ᇂ"]) { --fy-shape-left: 0.4213%; --fy-shape-top: 58.4191%; --fy-shape-size: 0.5851em; --fy-shape-scale-x: 0.8901; --fy-shape-scale-y: 1.1235; --fy-shape-weight: 700; --fy-shape-stroke: 0.0443em; --fy-shape-density: 0.75; }
+  [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆯ"] + [part~="jongseong-right"][data-jamo="ᇂ"] { --fy-shape-left: 33.7427%; --fy-shape-top: 56.8996%; --fy-shape-size: 0.6253em; --fy-shape-scale-x: 0.9136; --fy-shape-scale-y: 1.0944; --fy-shape-weight: 700; --fy-shape-stroke: 0.0336em; --fy-shape-density: 1; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆸ"]:has(+ [part~="jongseong-right"][data-jamo="ᆺ"]) { --fy-shape-left: 0.1992%; --fy-shape-top: 55.5302%; --fy-shape-size: 0.6012em; --fy-shape-scale-x: 0.9345; --fy-shape-scale-y: 1.0699; --fy-shape-weight: 700; --fy-shape-stroke: 0.0344em; --fy-shape-density: 0.75; }
   [data-fy-layout="sebul-fixed-v1"] [part~="jongseong-left"][data-jamo="ᆸ"] + [part~="jongseong-right"][data-jamo="ᆺ"] { --fy-shape-left: 34.5812%; --fy-shape-top: 55.0423%; --fy-shape-size: 0.5999em; --fy-shape-scale-x: 0.9555; --fy-shape-scale-y: 1.0465; --fy-shape-weight: 700; --fy-shape-stroke: 0.0732em; --fy-shape-density: 1; }
 }
@@ -1441,6 +1647,23 @@
   margin-inline-end: 0;
 }
 
+/* 지운 글 — 브라우저의 취소선은 글자 칸(inline-block)을 건너뛰어 <s> 안의 값이 멀쩡해 보인다. 글자 칸마다 다음 칸까지 이어 긋는다. 낱말 안에서
+ * 줄이 바뀌어도 줄마다 맞고, 테두리라 '배경 그래픽 끔'으로 인쇄해도 남는다. 페이지는 같은 선택자에 content: none을 주어 지운다.
+ * 이어 긋는 몫은 inset이 아니라 margin으로 준다 — 단위 없는 --fy-glyph-gap: 0은 calc()를 무효로 만드는데, inset은 auto로 돌아가 줄이 사라진다 */
+:where(font-kku, .font-kku):where(s, del, strike, s *, del *, strike *) [part="glyph"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 37%;
+  inset-inline: 0;
+  margin-inline-end: calc(-1 * var(--fy-glyph-gap, 0px));
+  border-block-start: max(1px, 0.09em) solid;
+  pointer-events: none;
+}
+
+:where(font-kku, .font-kku):where(s, del, strike, s *, del *, strike *) [part="glyph"][data-hangul="false"]::after {
+  margin-inline-end: 0;
+}
+
 /* [part="content"] is emitted only for non-Hangul glyphs. It is a static
  * line-height:1 box anchored at the glyph box top — exactly the same vertical
  * frame the jamo nodes are placed in — so punctuation lands on the Hangul
@@ -1448,11 +1671,14 @@
  * --fy-content-stroke (font or look) outlines non-Hangul text and standalone
  * jamo like the font's hollow Hangul (도면·외곽선). No fallback on purpose:
  * unset, the declaration is invalid at computed-value time and the stroke
- * width inherits as before. */
+ * width inherits as before.
+ * font-weight는 자모와 같은 값을 쓴다 — 원소 획은 페이지의 font-weight를 따르지 않아, 물려받으면
+ * 제목의 숫자는 한글보다 굵고 본문의 숫자는 가늘다. 굵기를 밝히지 않은 글꼴은 물려받은 그대로다. */
 :where(font-kku, .font-kku) [part="content"] {
   display: inline-block;
   padding-inline: var(--fy-content-side-bearing, 0);
   font: inherit;
+  font-weight: var(--fy-weight, var(--fy-font-weight, inherit));
   font-size: var(--fy-content-size, 1em);
   -webkit-text-stroke-width: var(--fy-content-stroke);
   line-height: 1;
@@ -1471,7 +1697,8 @@
  * --fy-sprite-url (registered above; or --fy-sprite-image for image-set()),
  * --fy-sprite-cell, --fy-sprite-cols, --fy-sprite-rows, the per-node
  * --fy-sprite-row, and stroke compensation through the slot chain
- * (--fy-<slot>-dilate → parent → role → font-level --fy-sprite-dilate).
+ * (--fy-<slot>-dilate → parent → role → font-level --fy-sprite-dilate) or
+ * through heavier cells of the sheet itself (--fy-sprite-weights-url).
  * --fy-sprite-rendering picks how the scaled sheet is resampled (auto, or
  * pixelated / crisp-edges for pixel-art sheets).
  * Page-only: --fy-sprite-filter and the --fy-optical-sprite-* presets win over
@@ -1495,6 +1722,20 @@
   filter: var(--fy-sprite-filter, var(--fy-optical-sprite-filter,
     var(--fy-slot-dilate, var(--fy-role-dilate, var(--fy-sprite-dilate, none)))));
   image-rendering: var(--fy-sprite-rendering, auto);
+  --fy-sprite-em: calc(1em / var(--fy-el-zoom, 1));
+}
+
+/* Font CSS puts the slot dilates on the host, so what they read must resolve
+ * there: --fy-sprite-em does not inherit. --fy-sprite-thicken switches the
+ * dilates of a font with baked weight cells: empty keeps them, initial makes
+ * each declaration invalid while those cells are drawn. A partial jamo set
+ * (vector) still paints the jamo it lacks from the sheet, so it needs both. */
+:where(font-kku, .font-kku):is([data-fy-material="sprite"], [data-fy-material="vector"]) {
+  --fy-sprite-em: calc(1em / var(--fy-el-zoom, 1));
+  --fy-sprite-thicken: ;
+}
+:where(font-kku, .font-kku)[data-fy-material="sprite"][data-fy-sprite-weights] {
+  --fy-sprite-thicken: initial;
 }
 
 /* The sheet paints the cell, so the node's own text is hidden. With mask
@@ -1575,39 +1816,53 @@
       calc(100% - 2 * max(1%, 0.5px, 0.5px / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))));
   }
 }
+/* 강제 색(Windows 대비 테마, Firefox 색 덮어쓰기)에서 칠할 색 — 브라우저가 그 자리의 보통 글자에 주는 색과 같게 고른다. currentColor는 쓰지
+ * 못한다(Chromium은 강제 조정을 끈 마디에 페이지의 원래 색을 물려준다). 페이지는 제가 칠한 바탕에 맞춰 --fy-forced-ink를 바탕 요소나 그
+ * 조상에 준다(고른 탭의 Highlight 위에는 HighlightText) */
+@media (forced-colors: active) {
+  :where(font-kku, .font-kku) { --fy-forced-paint: CanvasText; }
+  :where(font-kku, .font-kku):where(:any-link, :any-link *) { --fy-forced-paint: LinkText; }
+  :where(font-kku, .font-kku):where(button, button *) { --fy-forced-paint: ButtonText; }
+  :where(font-kku, .font-kku):where(button:disabled, button:disabled *) { --fy-forced-paint: GrayText; }
+  /* mark의 바탕은 제 글줄 높이만 칠한다 — 그보다 큰 글자의 위아래가 검은 바탕에 검게 묻히지 않게 바탕 요소도 칠한다. 영문·숫자는 Chromium이 까는
+   * Canvas 색 판이 MarkText를 가린다. 조정을 끈 글자에는 글꼴과 꾸밈이 정한 속 색과 테 색도 살아나므로 함께 돌려놓는다 */
+  :where(font-kku, .font-kku):where(mark, mark *) { --fy-forced-paint: MarkText; background-color: Mark !important; }
+  :where(font-kku, .font-kku):where(mark, mark *) [part="content"] { forced-color-adjust: none; color: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText)); -webkit-text-fill-color: currentColor; -webkit-text-stroke-color: currentColor; }
+}
 /* 강제 색(Windows 대비 테마, Firefox 색 덮어쓰기)은 칠 그라디언트를 none으로 바꿔 마스크 너머로 칠할 것이 없다 — 자기 글자가 크기
- * 0이라(위) 글자가 통째로 빈다. 강제 글자색(CanvasText)으로 칠한다 */
+ * 0이라(위) 글자가 통째로 빈다. 위에서 고른 색으로 칠한다 */
 @media (forced-colors: active) {
   :where(font-kku, .font-kku):is([data-fy-material="sprite"], [data-fy-material="vector"])[data-fy-sprite-paint="mask"][data-fy-sprite-kinds~="consonant"] [data-sprite-jamo-kind="consonant"]:not([data-fy-vector-cell]),
   :where(font-kku, .font-kku):is([data-fy-material="sprite"], [data-fy-material="vector"])[data-fy-sprite-paint="mask"][data-fy-sprite-kinds~="vowel"] [data-sprite-jamo-kind="vowel"]:not([data-fy-vector-cell]),
   :where(font-kku, .font-kku):is([data-fy-material="sprite"], [data-fy-material="vector"])[data-fy-sprite-paint="mask"][data-fy-sprite-kinds~="coda-cluster"] [data-sprite-jamo-kind="coda-cluster"]:not([data-fy-vector-cell]) {
     forced-color-adjust: none;
-    background-image: linear-gradient(CanvasText, CanvasText);
+    background-image: linear-gradient(var(--fy-forced-ink, var(--fy-forced-paint, CanvasText)), var(--fy-forced-ink, var(--fy-forced-paint, CanvasText)));
   }
 }
 /* 강제 색에서 원소 획(CSS 선은 background·box-shadow, 고리는 border·outline, 그림 세트는 SVG stroke)은 Canvas로 지워져 ㅇ 고리만
- * 남았다(matrix-21, 0.1.3–). 마디의 강제 조정을 끄고 강제 글자색(CanvasText)으로 칠한다 — 글꼴·페이지의 원소 칠 색은 강제 색이 덮는다.
+ * 남았다(matrix-21, 0.1.3–). 마디의 강제 조정을 끄고 위에서 고른 색으로 칠한다 — 글꼴·페이지의 원소 칠 색은 강제 색이 덮는다.
  * 기기 글꼴·꾸밈의 자모 글자는 Chromium이 글자 뒤에 까는 Canvas 색 판(backplate)이 한 글자 안에서 겹치는 자모끼리 서로 가렸다 — 자모
- * 노드·::before·::after·잎의 강제 조정을 끄고 글자색·외곽선 색을 CanvasText로 둔다(꾸밈·팔레트가 자모에 준 색보다 앞서도록 !important —
- * 링크 안 바탕 요소도 LinkText가 아니라 CanvasText다). 빛(filter)·글자 그림자는 UA가 text-shadow·box-shadow를 지우는 뜻대로 끈다
- * (neon은 CanvasText 외곽선만 남는다). 2026-11-08 */
+ * 노드·::before·::after·잎의 강제 조정을 끄고 글자색·외곽선 색도 그 색으로 둔다(꾸밈·팔레트가 자모에 준 색보다 앞서도록 !important).
+ * 빛(filter)·글자 그림자는 UA가 text-shadow·box-shadow를 지우는 뜻대로 끈다.
+ * 속 빈 글꼴과 꾸밈(neon·blueprint·outline)은 속을 채운다 — 빛과 색이 없으면 0.3px 외곽선만 남아 읽을 수 없다. 기기 글꼴 글자만 채운다(자소판 칸은
+ * 제 글자를 투명하게 숨긴다) */
 @media (forced-colors: active) {
   :where(font-kku, .font-kku)[data-fy-face="element"] [part="element"][data-element="line"],
   :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="line"] {
     forced-color-adjust: none;
-    background: CanvasText;
-    box-shadow: inset 0 0 0 calc(var(--fy-el-o) / 2) CanvasText, 0 0 0 calc(var(--fy-el-o) / 2) CanvasText;
+    background: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText));
+    box-shadow: inset 0 0 0 calc(var(--fy-el-pen-o) / 2) var(--fy-forced-ink, var(--fy-forced-paint, CanvasText)), 0 0 0 calc(var(--fy-el-pen-o) / 2) var(--fy-forced-ink, var(--fy-forced-paint, CanvasText));
   }
   :where(font-kku, .font-kku)[data-fy-face="element"] [part="element"][data-element="ring"],
   :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"][data-element="ring"] {
     forced-color-adjust: none;
-    border-color: CanvasText;
-    outline-color: CanvasText;
+    border-color: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText));
+    outline-color: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText));
   }
   :where(font-kku, .font-kku):is([data-fy-face="element"], [data-fy-face="svg"]) [part="element"] > [part="vector"],
   :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [part="element"] > [part="vector"] {
     forced-color-adjust: none;
-    stroke: CanvasText;
+    stroke: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText));
   }
   :where(font-kku, .font-kku)[data-fy-face="mixed"] :is([data-fy-node-face="sprite"], [data-fy-node-face="mixed"]) [part="element"][data-element="box"] {
     forced-color-adjust: none;
@@ -1616,9 +1871,20 @@
   :where(font-kku, .font-kku) [part~="jamo"]::before,
   :where(font-kku, .font-kku) [part~="jamo"]::after {
     forced-color-adjust: none;
-    color: CanvasText !important;
-    -webkit-text-stroke-color: CanvasText !important;
+    color: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText)) !important;
+    -webkit-text-stroke-color: var(--fy-forced-ink, var(--fy-forced-paint, CanvasText)) !important;
     text-shadow: none !important;
+    filter: none !important;
+  }
+  :where(font-kku, .font-kku)[data-fy-face="device"] :is([part~="jamo"], [part="leaf"]),
+  :where(font-kku, .font-kku)[data-fy-face="device"] [part~="jamo"]::before,
+  :where(font-kku, .font-kku)[data-fy-face="mixed"] [part~="jamo"][data-fy-node-face="device"],
+  :where(font-kku, .font-kku)[data-fy-face="mixed"] [part~="jamo"][data-fy-node-face="device"] [part="leaf"],
+  :where(font-kku, .font-kku)[data-fy-face="mixed"] [part~="jamo"][data-fy-node-face="device"]::before {
+    -webkit-text-fill-color: currentColor !important;
+  }
+  /* 꾸밈이 글자 칸에 건 빛과 테도 끈다 — 숫자는 글자 뒤 Canvas 색 판의 가장자리에 분홍 상자가 그려진다 */
+  :where(font-kku, .font-kku)[data-fy-look] [part="glyph"] {
     filter: none !important;
   }
 }
@@ -1641,6 +1907,17 @@
   :where(font-kku, .font-kku):is([data-fy-material="sprite"], [data-fy-material="vector"])[data-fy-sprite-paint="mask"][data-fy-sprite-kinds~="coda-cluster"] [data-sprite-jamo-kind="coda-cluster"]:not([data-fy-vector-cell]) {
     overflow: visible;
   }
+
+  /* 인쇄(PDF 저장)에서 WebKit은 마스크를 벡터로 적으면서 칠을 자르지 못해 자모마다 색 네모가 나온다. 글자 묶음에 filter가 걸리면 그
+   * 묶음을 그림 한 장으로 먼저 그려 마스크가 듣는다 — 눈에 보이지 않는 값(opacity .999) 하나로 그 길을 고른다. 화면은 그대로이고
+   * 종이의 글자는 외곽선이 아니라 그림이다. 꾸밈과 페이지가 묶음에 준 filter(이미 같은 길)가 이기도록 가장 낮은 레이어에 둔다 */
+  @media print {
+    @layer font-kku.font {
+      :where(font-kku, .font-kku)[data-fy-sprite-paint="mask"] [part="glyph"] {
+        filter: opacity(0.999);
+      }
+    }
+  }
 }
 
 /* Sprite cells (Firefox, Chromium). Gecko rasterizes a whole SVG image per
@@ -1651,7 +1928,7 @@
  * jamo 11s). In those engines the
  * runtime splits an SVG sheet into one small SVG per cell and stamps
  * --fy-sprite-cell-image on the node (font-kku.js paintSpriteCells — Gecko
- * splits only filtered sheets, Blink every sheet). In Gecko the rules
+ * splits filtered sheets and sheets taller than six rows, Blink every sheet). In Gecko the rules
  * that paint that cell live in a stylesheet the runtime constructs
  * (SPRITE_CELL_RULES), not here: Gecko loads the image of a var() with the
  * origin of the stylesheet that uses it, and this file may come from another
@@ -1735,16 +2012,6 @@
    * when that is so at paint time, and paints again when reduced motion
    * changes. The runtime keeps these transition events from reaching the
    * page. */
-  :where(font-kku, .font-kku)[data-fy-material="sprite"][data-fy-upgraded="true"] > [part="sr-source"] {
-    --fy-sprite-cells: 0;
-    transition: --fy-sprite-url 1ms step-end, --fy-sprite-image 1ms step-end, --fy-sprite-cols 1ms step-end, --fy-sprite-rows 1ms step-end, --fy-sprite-cells 1ms step-end !important;
-    transition-behavior: allow-discrete !important;
-  }
-  @starting-style {
-    :where(font-kku, .font-kku)[data-fy-material="sprite"][data-fy-upgraded="true"] > [part="sr-source"] {
-      --fy-sprite-url: none;
-    }
-  }
   @layer font-kku.font {
     :where(:where(font-kku, .font-kku)[data-fy-material="sprite"] [data-sprite-jamo-kind])::after {
       transition: --fy-sprite-url 1ms step-end, --fy-sprite-image 1ms step-end, --fy-sprite-row 1ms step-end !important;
@@ -1752,6 +2019,34 @@
     }
     :where(:where(font-kku, .font-kku)[data-fy-material="sprite"] [data-sprite-jamo-kind][data-fy-sprite-cell])::after {
       content: "" !important;
+    }
+  }
+}
+
+/* The mirror's watch runs in every engine that has discrete transitions: in
+ * WebKit (no cells) it tells the runtime that a page replaced the sheet of a
+ * font with baked weight cells, or took the replacement away again
+ * (data-fy-sprite-weights). */
+@supports (transition-behavior: allow-discrete) {
+  :where(font-kku, .font-kku)[data-fy-material="sprite"][data-fy-upgraded="true"] > [part="sr-source"] {
+    --fy-sprite-cells: 0;
+    transition: --fy-sprite-url 1ms step-end, --fy-sprite-image 1ms step-end, --fy-sprite-cols 1ms step-end, --fy-sprite-rows 1ms step-end, --fy-sprite-cells 1ms step-end !important;
+    transition-behavior: allow-discrete !important;
+  }
+  /* clean-css ignore:start */
+  @starting-style {
+    :where(font-kku, .font-kku)[data-fy-material="sprite"][data-fy-upgraded="true"] > [part="sr-source"] {
+      --fy-sprite-url: none;
+    }
+  }
+  /* clean-css ignore:end */
+  /* While the baked weight cells are on, every jamo node also watches its
+   * own sheet, so a sheet set on some nodes only takes the mark away. */
+  @layer font-kku.font {
+    :where(:where(font-kku, .font-kku)[data-fy-sprite-weights] [data-sprite-jamo-kind])::after {
+      content: "" !important;
+      transition: --fy-sprite-url 1ms step-end, --fy-sprite-image 1ms step-end, --fy-sprite-row 1ms step-end !important;
+      transition-behavior: allow-discrete !important;
     }
   }
 }
@@ -1847,17 +2142,18 @@
  * transforms. Timing/keyframes are a public authoring contract.
  * --------------------------------------------------------------------- */
 
+/* 끝난 뒤에는 잡아 두지 않는다(both가 아니라 backwards) — 잡아 두면 페이지가 글자 칸에 준 :hover의 transform과 opacity를 끝까지 덮는다 */
 :where(font-kku, .font-kku)[data-fy-animate="rise"] [part="glyph"] {
-  animation: fy-rise 360ms ease both;
+  animation: fy-rise 360ms ease backwards;
   animation-delay: calc(var(--fy-glyph-index, 0) * 20ms);
 }
 
 :where(font-kku, .font-kku)[data-fy-animate="fade"] [part="glyph"] {
-  animation: fy-fade 400ms ease both;
+  animation: fy-fade 400ms ease backwards;
 }
 
 :where(font-kku, .font-kku)[data-fy-animate="stagger"] [part="glyph"] {
-  animation: fy-fade 400ms ease both;
+  animation: fy-fade 400ms ease backwards;
   animation-delay: calc(var(--fy-glyph-index, 0) * 40ms);
 }
 
@@ -1875,6 +2171,14 @@
 :where(font-kku, .font-kku)[data-fy-animate="drift"] [part="glyph"] {
   animation: fy-drift 4s ease-in-out infinite;
   animation-delay: calc(var(--fy-glyph-index, 0) * -250ms);
+}
+
+/* WebKit은 투명도가 1보다 작은 상자를 제 테두리 상자만큼의 겹에 그려, 그 위로 나온 획을 자른다(닭이 낡으로 보인다). 변환이 있는 상자는 자르지
+ * 않으므로 움직이지 않는 변환을 준다(rise는 다 나타난 글자를 페이지가 옅게 할 때 쓰인다). 보이지 않는 그림자나 윤곽선으로 겹을 넓히면 WebKit이
+ * 줄 높이에 넣어 다단과 인쇄의 줄 나눔이 바뀐다. 명시도 0이라 페이지가 글자 칸에 준 translate가 이긴다. 다른 엔진은 자르지
+ * 않는다(-webkit-nbsp-mode는 WebKit만 받는다) */
+@supports (-webkit-nbsp-mode: space) {
+  :where(:where(font-kku, .font-kku):is([data-fy-animate="rise"], [data-fy-animate="fade"], [data-fy-animate="stagger"]) [part="glyph"]) { translate: 0; }
 }
 
 @keyframes fy-rise {
@@ -1904,11 +2208,34 @@
   75%      { transform: translate(-0.02em, -0.01em) rotate(1deg); }
 }
 
+/* 종이에는 다 나타난 글자로 — 열자마자 만든 PDF에서 아직 나타나지 않은 글자가 빠졌다. animation을 none으로 하면 화면으로 돌아올 때 처음부터
+ * 다시 돌므로 도는 횟수와 채움만 없앤다 */
+@media print {
+  :where(font-kku, .font-kku):is([data-fy-animate="rise"], [data-fy-animate="fade"], [data-fy-animate="stagger"]) [part="glyph"] {
+    animation-iteration-count: 0 !important;
+    animation-fill-mode: none !important;
+  }
+}
+
 /* Accessibility: honor reduced-motion preference across every animate hook. */
 @media (prefers-reduced-motion: reduce) {
   :where(font-kku, .font-kku)[data-fy-animate] [part="glyph"],
   :where(font-kku, .font-kku)[data-fy-animate] [part~="jamo"] {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Firefox로 인쇄할 때만 필터를 뗀다. macOS의 Firefox는 CSS filter가 걸린 요소를 종이·PDF에 아예 그리지 않아 빛 칠(neon), 그림 자소의 획
+ * 보정(sprite-example·sprite-system), 꾸밈 kku-look-*의 글자가 통째로 사라졌다. 필터로 그린 빛·테두리·그림자는 종이에서 빠진다. 글꼴·꾸밈
+ * 레이어와 움직임(animation), 페이지가 바탕 요소에 건 필터까지 끄도록 !important다 */
+@supports (-moz-appearance: none) or (-moz-orient: inline) {
+  @media print {
+    :where(font-kku, .font-kku),
+    :where(font-kku, .font-kku) *,
+    :where(font-kku, .font-kku) *::before,
+    :where(font-kku, .font-kku) *::after {
+      filter: none !important;
+    }
   }
 }

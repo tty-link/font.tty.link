@@ -18,7 +18,8 @@
 
   window.FontKkuDemo.renderNav("effects");
   var site = window.FontKkuSite;
-  var sets = window.FontKkuLandingSets;
+  var title = window.KkuTitleEffects;
+  var english = title.english;
   var cards = Array.prototype.slice.call(document.querySelectorAll("[data-fx]"));
 
   /* 앞뒤 빈 줄을 떼고 공통 들여쓰기를 걷어 낸다. */
@@ -65,32 +66,11 @@
     host.setAttribute(host.localName === "font-kku" ? "wrap-unit" : "data-wrap-unit", "glyph");
   }
 
-  function literal(value) {
-    return "{ " + Object.keys(value).map(function (key) { return key + ": " + JSON.stringify(value[key]); }).join(", ") + " }";
-  }
-
-  /* AI 8칸 세트의 등록 코드 — 이 페이지가 등록한 답의 칸 그대로(landing-ai-sets.js). */
-  function setCode(name) {
-    var set = sets && sets.byId(name);
-    var answer = set && sets.read(set);
-    if (!answer) return "";
-    return [
-      "<script>",
-      "  /* 8칸 그림 세트 「" + set.feel + "」 — 소개(https://font.tty.link/about.html#ai-answers)에 실은 AI 답을 고치지 않고 옮겼다.",
-      "     원형 8칸만 그렸고 나머지 자모는 폰꾸가 조립한다. 내 세트로 바꾸려면 칸만 바꾼다 */",
-      '  FontKku.registerJamo("' + name + '", {',
-      Object.keys(answer.cells).map(function (key) {
-        return "    " + JSON.stringify(key) + ": " + literal(answer.cells[key]);
-      }).join(",\n"),
-      "  }, " + literal(answer.options) + ");",
-      "</" + "script>"
-    ].join("\n");
-  }
-
   /* 가져가서 그대로 여는 HTML 한 장 — 런타임은 jsDelivr 주소로. */
   function snippet(card, text) {
     var id = card.getAttribute("data-fx");
     var css = piece('style[data-fx-css="' + id + '"]');
+    if (id === "scroll") css += "body { margin: 90vh 5vw; overflow-x: clip; }";
     var js = piece('script[data-fx-js="' + id + '"]');
     var html = sampleHtml(card, text);
     var jamoSets = card.getAttribute("data-fx-jamo-sets");
@@ -99,11 +79,12 @@
     var out = [
       "<!doctype html>",
       '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
       '<script src="' + site.RUNTIME + '" data-fonts="' + card.getAttribute("data-fx-fonts") + '"' +
         (addons ? ' data-addons="' + addons + '"' : "") +
         (jamoSets ? ' data-jamo-sets="' + jamoSets + '"' : "") + "></" + "script>"
     ];
-    if (aiSet) out.push(setCode(aiSet));
+    if (aiSet) out.push("<script>", title.setCode(aiSet), "</" + "script>");
     if (css) out.push("<style>", indent(css, "  "), "</style>");
     out.push("", html);
     if (js) out.push("", "<script>", indent(js, "  "), "</" + "script>");
@@ -142,16 +123,98 @@
   var textTimer = 0;
   var committed;
   function readText() { return textInput && textInput.value.trim() ? textInput.value : ""; }
-  if (textInput) {
-    window.FontKkuDemo.bindPhrase(textInput, function () {
-      // 앞서 예약한 그리기에서 조합 중인 글자를 읽지 않도록 확정한 문장만 보관한다.
-      committed = readText();
-      clearTimeout(textTimer);
-      textTimer = setTimeout(applyText, 250);
+  var status = document.getElementById("fx-status");
+  if (english) {
+    document.querySelectorAll("[data-en]").forEach(node => { node.textContent = node.dataset.en; });
+    textForm.querySelector("label").textContent = "Try your text";
+    textInput.placeholder = "Korean text";
+    document.getElementById("fx-text-note").textContent = "Select up to 80 characters to edit as a title. The preview shows the first 40.";
+    document.getElementById("fx-tail").textContent = "Animate the final M";
+    document.querySelector(".fx-apply p").textContent = "Apply an effect to your title or download a web example and open it online.";
+    const labels = { compose:"Syllables or letters", basic:"Letter motions", scroll:"Scroll to assemble", type:"Typing",
+      scatter:"Scatter", magnet:"Magnet", shuffle:"Shuffle", origin:"Hangul strokes" };
+    cards.forEach(card => {
+      const id = card.dataset.fx;
+      card.querySelector("h3").textContent = title.choices[id]?.en || labels[id];
     });
   }
+  var previous = KkuTools.takeReturn();
+  var incoming = previous?.incoming || location.hash.startsWith("#from=");
+  var composing = false;
+  function queueText() {
+    committed = readText();
+    clearTimeout(textTimer);
+    textTimer = setTimeout(applyText, 250);
+    document.querySelectorAll(".fx-apply [role=status], .fx-actions [role=status]").forEach(node => { node.textContent = ""; });
+  }
+  if (textInput) {
+    if (incoming) {
+      // 제목에서 건넨 개인 문장이 다른 견본 페이지의 공용 문장을 덮어쓰지 않게 한다.
+      try {
+        const data = previous || KkuTools.receive();
+        if (typeof data.text !== "string" || /[\r\n]/.test(data.text)) throw new Error("한 줄로 된 문장을 보내 주세요.");
+        textInput.value = data.text;
+      } catch (error) { status.textContent = error.message; }
+      const limit = textForm.querySelector("[data-phrase-limit]");
+      const update = () => { limit.hidden = FontKkuDemo.previewText(textInput.value) === textInput.value; };
+      update();
+      textInput.addEventListener("compositionstart", () => { composing = true; });
+      textInput.addEventListener("compositionend", () => { composing = false; queueText(); update(); });
+      textInput.addEventListener("input", event => {
+        if (!composing && !event.isComposing) { queueText(); update(); }
+      });
+    } else {
+      // 앞서 예약한 그리기에서 조합 중인 글자를 읽지 않도록 확정한 문장만 보관한다.
+      if (previous) textInput.value = previous.text;
+      window.FontKkuDemo.bindPhrase(textInput, queueText);
+    }
+  }
+  if (previous) textInput.setSelectionRange(previous.start, previous.end);
   committed = readText();
   var shown = committed;
+  function sendTitle(settings, sample, message) {
+    const selection = textInput.value === committed ? KkuLetters.selected(committed, textInput) : committed;
+    if (selection === null) {
+      message.textContent = english ? "Select whole characters, including every part of an emoji." : "한 글자가 나뉘었어요. 글자 전체를 선택해 주세요.";
+      return;
+    }
+    const text = selection || sample;
+    KkuTools.sendText("title.html", { text, ...settings }, error => { message.textContent = error; }, english,
+      () => KkuTools.remember({ text:textInput.value, incoming, start:textInput.selectionStart, end:textInput.selectionEnd }));
+  }
+  document.getElementById("fx-tail").addEventListener("click", () => sendTitle({ rule:"hop-tail" }, "마음", status));
+
+  function addDestination(card, actions, hint) {
+    const id = card.dataset.fx;
+    const ids = Object.keys(title.choices).filter(key => (title.choices[key].card || key) === id);
+    if (!ids.length) {
+      const download = button(english ? "Web example ↓" : "웹 전용 예제 받기 ↓", { "data-fx-download":id });
+      download.addEventListener("click", () => {
+        if (committed !== shown) { clearTimeout(textTimer); applyText(); }
+        const code = document.getElementById("fx-code-" + id).textContent;
+        KkuTools.download(new Blob([code], { type:"text/html;charset=utf-8" }), "font-kku-" + id + ".html");
+      });
+      actions.insertBefore(download, hint);
+      return;
+    }
+    const select = document.createElement("select");
+    if (ids.length > 1) {
+      select.setAttribute("aria-label", english ? "Motion for title" : "제목에 적용할 동작");
+      ids.forEach(key => select.add(new Option(english ? title.choices[key].en : title.choices[key].name, key)));
+      actions.insertBefore(select, hint);
+    }
+    const edit = button(english ? "Apply to title" : "제목에 적용", { "data-fx-title":id });
+    edit.classList.add("k-btn--primary");
+    const feedback = document.createElement("span");
+    feedback.setAttribute("role", "status");
+    edit.addEventListener("click", () => {
+      const effect = select.value || ids[0];
+      const original = hostsIn(card.querySelector("template[data-fx-html]").content)[ids.indexOf(effect)];
+      sendTitle({ effect }, original.textContent, feedback);
+    });
+    actions.insertBefore(edit, hint);
+    actions.append(feedback);
+  }
   cards.forEach(function (card) {
     var id = card.getAttribute("data-fx");
     var stage = card.querySelector("[data-fx-stage]");
@@ -166,12 +229,13 @@
     var actions = card.querySelector("[data-fx-actions]");
     var codeId = "fx-code-" + id;
     var hint = actions.querySelector(".fx-hint");
+    addDestination(card, actions, hint);
     if (card.hasAttribute("data-fx-replay")) {
-      var again = button("다시 재생", { "data-fx-again": "" });
+      var again = button(english ? "Replay" : "다시 재생", { "data-fx-again": "" });
       again.addEventListener("click", function () { replay(card); });
       actions.insertBefore(again, hint);
     }
-    actions.insertBefore(button("코드 복사", { "data-copy": "#" + codeId }), hint);
+    actions.insertBefore(button(english ? "Copy code" : "코드 복사", { "data-copy": "#" + codeId }), hint);
 
     var details = document.createElement("details");
     details.className = "fx-code";
@@ -263,10 +327,11 @@
   /* 움직임 멈추기 — data-kku-paused는 확장의 움직임과 상호작용을 그 자리에 세운다(타자는 다음
    * 걸음을 미룬다). 조리법 카드의 움직임은 effects.css가 세운다. */
   var pause = document.querySelector("[data-fx-pause]");
+  if (english) pause.textContent = "Pause";
   pause.addEventListener("click", function () {
     var paused = pause.getAttribute("aria-pressed") !== "true";
     pause.setAttribute("aria-pressed", String(paused));
-    pause.textContent = paused ? "움직임 다시 켜기" : "움직임 멈추기";
+    pause.textContent = english ? (paused ? "Resume" : "Pause") : paused ? "움직임 다시 켜기" : "움직임 멈추기";
     document.body.toggleAttribute("data-kku-paused", paused);
   });
 

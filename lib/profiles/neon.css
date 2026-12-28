@@ -218,9 +218,9 @@
     --fy-m-top: -14.9%;
     --fy-m-scale-y: 1.083;
     --fy-m-clip: inset(43% -1em -1em -1em);
-    --fy-mt-top: -24.72%;
+    --fy-mt-top: -21.1%;
     --fy-mt-scale-y: 1.022;
-    --fy-mt-clip: inset(47.7% -1em -1em -1em);
+    --fy-mt-clip: inset(45.8% -1em -1em -1em);
   }
 
   :where([data-fy-font="neon"]) [data-fy-pos="m"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
@@ -230,9 +230,9 @@
   }
 
   :where([data-fy-font="neon"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
-    --fy-mt-top: -11%;
+    --fy-mt-top: -15%;
     --fy-mt-scale-y: 1.088;
-    --fy-mt-clip: inset(-1em -1em 41.9% -1em);
+    --fy-mt-clip: inset(-1em -1em 39.4% -1em);
   }
 
   :where([data-fy-font="neon"]) [data-fy-pos="t"][data-jamo="ᄋ"] {
@@ -282,11 +282,6 @@
 
 @layer font-kku.context {
 
-  :where([data-fy-font="neon"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄋ"], [data-fy-jamos~="ᄒ"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-mt-top: -21.53%;
-    --fy-mt-clip: inset(47.7% -1em -1em -1em);
-  }
-
   :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄋ"] {
     --fy-t-top: -20.2%;
     --fy-t-scale-y: 1.229;
@@ -308,15 +303,15 @@
 
     --fy-m-top: -13.72%;
     --fy-m-scale-y: 1.062;
-    --fy-m-clip: inset(28.6% -1em -1em -1em);
-    --fy-mt-top: -22.17%;
+    --fy-m-clip: inset(34% -1em -1em -1em);
+    --fy-mt-top: -18.2%;
     --fy-mt-scale-y: 0.975;
-    --fy-mt-clip: inset(26.6% -1em -1em -1em);
+    --fy-mt-clip: inset(30.5% -1em -1em -1em);
   }
 
   :where([data-fy-font="neon"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄀ"], [data-fy-jamos~="ᄁ"], [data-fy-jamos~="ᄏ"]) [data-fy-pos="mt"][data-jamo="ᅭ"],
   :where([data-fy-font="neon"]) [part="glyph"][data-fy-jamos][data-fy-jamos~="ᄁ"] [data-fy-pos="mt"][data-jamo="ᅩ"] {
-    --fy-mt-clip: inset(47.5% -1em -1em -1em);
+    --fy-mt-clip: inset(44.5% -1em -1em -1em);
   }
 
   :where([data-fy-font="neon"]) [part="glyph"][data-fy-jamos][data-fy-jamos~="ᄁ"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄁ"] {
@@ -338,8 +333,82 @@
     --fy-trc-clip: inset(-1em -1em -1em 30.3%);
   }
 
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-m="ᅩ"] [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"]) {
+    --fy-t-clip: inset(-1em -1em 37% -1em);
+  }
+
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-jamos][data-fy-at-t="ᄏ"] [data-fy-pos="m"][data-jamo="ᅩ"] {
+    --fy-m-clip: inset(40% -1em -1em -1em);
+  }
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-jamos][data-fy-at-tt="ᄏ"] [data-fy-pos="mt"][data-jamo="ᅩ"] {
+    --fy-mt-clip: inset(35.1% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"] {
+    --fy-ctx-scale-y: 0.95;
+    --fy-ctx-dy: -0.021em;
+  }
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.87;
+    --fy-ctx-dy: -0.025em;
+  }
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="b"][data-jamo="ᆼ"] {
+    --fy-ctx-dy: 0.082em;
+  }
+
+  :where([data-fy-font="neon"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="neon"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 1.075;
+    --fy-ctx-dy: -0.032em;
+  }
+  :where([data-fy-font="neon"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="neon"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-dy: -0.079em;
+  }
+
+  :where([data-fy-font="neon"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-trc] [data-fy-pos="tlc"][data-jamo="ᄒ"],
+  :where([data-fy-font="neon"][data-fy-face="element"]) [part="glyph"][data-fy-at-trc] [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-x: 0.96;
+  }
+
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"]),
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"]) {
+    --fy-ctx-dx: -0.038em;
+    --fy-ctx-scale-x: 0.92;
+  }
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-tlo]:is([data-fy-at-tlo="ᄉ"], [data-fy-at-tlo="ᄊ"]) [data-fy-pos="tro"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]),
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-tlc]:is([data-fy-at-tlc="ᄉ"], [data-fy-at-tlc="ᄊ"]) [data-fy-pos="trc"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]) {
+    --fy-ctx-dx: 0.049em;
+  }
+
+  :where([data-fy-font="neon"][data-fy-face="device"]) [part="glyph"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -14.3%;
+    --fy-mt-clip: inset(-1em -1em 39.6% -1em);
+  }
+
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-dy: -0.022em;
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"] {
+    --fy-ctx-dy: 0.04em;
+    --fy-ctx-scale-y: 0.95;
+  }
   :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"][data-jamo="ᆼ"] {
-    --fy-ctx-dy: 0.095em;
+    --fy-ctx-dy: 0.135em;
+  }
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="bw"] {
+    --fy-ctx-dy: 0.08em;
+    --fy-ctx-scale-y: 0.95;
+  }
+
+  :where([data-fy-font="neon"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-mt="ᅩ"]) :is([data-fy-pos="t"], [data-fy-pos="tt"])[data-jamo="ᄀ"] {
+    --fy-ctx-dx: 0.03em;
+  }
+
+  :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-trs="ᅵ"] [data-fy-pos="hs"]:not([data-jamo-base="ᅮ"]) {
+    --fy-hs-scale-x: 0.93;
+    --fy-ctx-dx: 0.015em;
   }
 
   :where([data-fy-font="neon"]) [part="glyph"][data-fy-at-trs]:is([data-fy-at-trs="ᅢ"], [data-fy-at-trs="ᅦ"]) [data-fy-pos="hs"] {
@@ -358,19 +427,29 @@
  * sebul의 slot 외곽선 보정(0.026–0.047em)이다. 초성·받침은 분홍, 중성은 하늘색 관.
  * 페이지가 색을 바꾸려면 [part~="jamo"]의 color(빛)와 -webkit-text-stroke-color(관)를 덮는다.
  * 빛을 끄려면 바탕 요소에 --fy-glow: none.
+ * 작은 글씨: 빛 반경은 em에서 px 몇을 뺀 값이라 큰 글씨에서는 넓게 번지고 32px 아래에서는 획 사이를 메우기 전에 좁아진다. 심도
+ * 흐림이 0이 되어 관 속이 흰빛으로 꽉 찬다 — 24px에서 빛이 획 틈을 채워 의·외, 희·회가 얼룩으로 보였다(2026-12-23).
+ * 통짜 겹받침(닭·흙·값)과 합자 머리(의·쉬·확)는 노드 배율이 이웃과 달라 같은 값을 쓰면 관이 홑받침의 0.4배로 가늘고 심의 흐림도
+ * 사라져 속이 흰 덩어리로 보였다. 두 자리의 관 굵기(--fy-bw-stroke …)와 겹받침 심의 흐림을 노드 배율로 나눠 화면에서 달·흑과 같게
+ * 한다. 머리의 관은 30px 아래에서 예전 굵기로 돌아간다 — 굵은 관이 외·꽤의 꼭지 틈을 메웠다(2026-12-23).
  * 비한글 글자는 host의 칠(채운 분홍 + text-shadow 빛번짐)을 상속한다. */
 @layer font-kku.font {
   :where([data-fy-font="neon"]) {
     --fy-font-face: device; /* 글자 칠(외곽선·그림자)이 이 글꼴이라 기기 글꼴 재료로 그린다(ADR-024). 원소 재료로는 기반 글꼴 + kku-look-neon */
     color: #ffc2f1;
     text-shadow: 0 0 0.04em #fff, 0 0 0.12em #ff4fd8, 0 0 0.3em #ff2fb0, 0 0 0.6em #b0007a;
-    --fy-font-glow: drop-shadow(0 0 0.05em currentColor) drop-shadow(0 0 0.12em color-mix(in srgb, currentColor 80%, transparent)) drop-shadow(0 0 0.25em color-mix(in srgb, currentColor 55%, transparent));
+    --fy-font-glow: drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) currentColor) drop-shadow(0 0 max(0px, calc(0.15em - 3px)) color-mix(in srgb, currentColor 80%, transparent)) drop-shadow(0 0 max(1.5px, calc(0.3em - 5px)) color-mix(in srgb, currentColor 55%, transparent));
+    --fy-bw-stroke: 0.034em; --fy-brw-stroke: 0.034em; --fy-bbw-stroke: 0.034em;
+    --fy-hs-stroke: clamp(0.014em, calc(0.05em - 0.6px), 0.03em); --fy-hts-stroke: clamp(0.014em, calc(0.05em - 0.6px), 0.03em);
   }
   :where([data-fy-font="neon"]) [part~="jamo"] {
     color: #ff4fd8;
     -webkit-text-fill-color: transparent;
     -webkit-text-stroke-color: #ff6fdf;
-    text-shadow: 0 0 0.04em #fff;
+    text-shadow: 0 0 max(0px, calc(0.06em - 2px)) #fff;
+  }
+  :where([data-fy-font="neon"]) :is([data-fy-pos="bw"], [data-fy-pos="brw"], [data-fy-pos="bbw"]) {
+    text-shadow: 0 0 max(0px, calc(0.06em - 1.64px / var(--fy-slot-scale-y, 1))) #fff;
   }
   :where([data-fy-font="neon"]) [part~="jungseong"] {
     color: #3fd8ff;
@@ -385,13 +464,13 @@
     --fy-font-element-outline: 0px;
     --fy-font-element-width: max(calc(0.1em - 2 * 0.016em), 1.1px);
     --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
-    --fy-font-glow: drop-shadow(max(0.016em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.016em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.016em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.016em, 1.1px)) 0 currentColor) drop-shadow(0 0 0.05em currentColor) drop-shadow(0 0 0.16em color-mix(in srgb, currentColor 70%, transparent));
+    --fy-font-glow: drop-shadow(max(0.016em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.016em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.016em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.016em, 1.1px)) 0 currentColor) drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) currentColor) drop-shadow(0 0 max(1.5px, calc(0.2em - 3.5px)) color-mix(in srgb, currentColor 70%, transparent));
   }
   :where([data-fy-font="neon"][data-fy-face="mixed"]) {
     --fy-font-element-outline: 0px;
     --fy-font-element-width: max(calc(0.1em - 2 * 0.016em), 1.1px);
     --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
-    --fy-font-glow: drop-shadow(max(0.016em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.016em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.016em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.016em, 1.1px)) 0 currentColor) drop-shadow(0 0 0.05em currentColor) drop-shadow(0 0 0.16em color-mix(in srgb, currentColor 70%, transparent));
+    --fy-font-glow: drop-shadow(max(0.016em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.016em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.016em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.016em, 1.1px)) 0 currentColor) drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) currentColor) drop-shadow(0 0 max(1.5px, calc(0.2em - 3.5px)) color-mix(in srgb, currentColor 70%, transparent));
     text-shadow: none;
     -webkit-text-fill-color: color-mix(in srgb, currentColor 25%, #fff);
     -webkit-text-stroke-color: transparent;
@@ -405,12 +484,34 @@
     -webkit-text-fill-color: color-mix(in srgb, currentColor 25%, #fff);
     -webkit-text-stroke-color: transparent;
   }
+  :where([data-fy-font="neon"][data-fy-face="mixed"]) :is([data-fy-pos="bw"], [data-fy-pos="brw"], [data-fy-pos="bbw"]) {
+    text-shadow: none;
+  }
   :where([data-fy-font="neon"][data-fy-face="element"]) [part~="jungseong"], :where([data-fy-font="neon"][data-fy-face="svg"]) [part~="jungseong"] {
     color: #6ff4ff;
   }
   :where([data-fy-font="neon"][data-fy-face="mixed"]) [part~="jungseong"] {
     color: #6ff4ff;
     -webkit-text-stroke-color: transparent;
+  }
+  /* Firefox 인쇄 — 필터가 빠지거나 외곽선 색이 옅어 흰 종이에서 보이지 않는 글자를 어둡게 찍는다. 원본: spec/themes.json의 print와, 속 빈 꾸밈이 제 색으로 적은 외곽선. */
+  @supports (-moz-appearance: none) or (-moz-orient: inline) {
+    @media print {
+      :where([data-fy-font="neon"]) {
+        -webkit-text-fill-color: currentColor;
+        paint-order: stroke;
+      }
+      :where([data-fy-font="neon"][data-fy-face="element"]), :where([data-fy-font="neon"][data-fy-face="svg"]), :where([data-fy-font="neon"][data-fy-face="mixed"]) {
+        color: #616161;
+        --fy-font-element-fill: currentColor;
+        --fy-font-element-width: 0.1em;
+      }
+      :where([data-fy-font="neon"]) [part~="jamo"] {
+        color: inherit;
+        -webkit-text-fill-color: currentColor;
+        paint-order: stroke;
+      }
+    }
   }
 }
 /* END GENERATED: scripts/build_looks.js */

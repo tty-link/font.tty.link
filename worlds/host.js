@@ -237,7 +237,11 @@
       setText(value = phrase, userEdit = false) {
         find(".wh-unsaved").hidden = !unsaved;
         // 취소하면 이전 문장으로 돌아가고, 확정 뒤 같은 input이 와도 한 번만 그린다.
-        if (value === displayed) return;
+        if (value === displayed) {
+          // 저장한 문장을 다시 붙여넣어도 규칙 체험은 예문에서 내 문장으로 옮긴다.
+          if (userEdit) product.onPhrase(value, true);
+          return;
+        }
         displayed = value;
         // 긴 입력도 원문을 남긴다. 견본에 그리는 분량만 제한한다.
         const short = FontKkuDemo.previewText(value);
@@ -286,7 +290,7 @@
     try {
       const folder = "./worlds/" + world.id + "/";
       const [design] = await Promise.all([
-        previews.load(world), asset(folder + "style.css?v=20261220-1"), asset(previews.scriptPath(world, "main")),
+        previews.load(world), asset(folder + "style.css?v=" + encodeURIComponent(world.scriptRevision || "20261220-1")), asset(previews.scriptPath(world, "main")),
         world.handwriting && asset("./handwriting-pad.js"),
         world.handwriting && asset("./handwriting-principles.js")
       ]);

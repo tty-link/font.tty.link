@@ -1,0 +1,1251 @@
+/* hoero — 파생 폰트 (기하: sprite-system)
+ *
+ * 자모 배치는 profiles/sprite-system.css를 scripts/build_derived_fonts.js가 아래
+ * GENERATED 구간에 복사한 것이다. 구간은 다시 생성되므로 고치지 않는다 — 기반
+ * 폰트가 바뀌면 `node scripts/build_derived_fonts.js --write`로 따라간다. 이 폰트만의
+ * 꾸밈은 구간 아래 레이어 블록에 쓴다(같은 레이어에서 뒤 규칙이 이긴다).
+ */
+@layer font-kku.font, font-kku.jamo, font-kku.context;
+/* BEGIN GENERATED: scripts/build_derived_fonts.js — base profiles/sprite-system.css */
+@layer font-kku.font {
+  :where([data-fy-font="hoero"]) {
+    --fy-font-id: hoero;
+    --fy-contract: 2;
+    --fy-material: sprite;
+    --fy-expression-mode: general;
+    --fy-glyph-width: 1em;
+    --fy-glyph-height: 1.2em;
+    --fy-sprite-url: url("./hoero.svg");
+    --fy-sprite-cols: 21;
+    --fy-sprite-rows: 90;
+    --fy-sprite-kinds: consonant vowel coda-cluster;
+  }
+}
+
+@layer font-kku.font {
+  :where([data-fy-font="hoero"]) {
+
+    --fy-font-jamo-depth: composite;
+
+    --fy-space-width: 0.3em;
+  }
+  :where([data-fy-font="hoero"]) {
+
+    --fy-t-top: -0.29%; --fy-t-left: 0.6%; --fy-t-size: 1em; --fy-t-scale-x: 0.9957; --fy-t-scale-y: 1.0505;
+    --fy-tlo-top: 0%; --fy-tlo-left: 0%; --fy-tlo-size: 1em; --fy-tlo-scale-x: 1; --fy-tlo-scale-y: 1.011;
+    --fy-tlc-top: 0.7%; --fy-tlc-left: -0.3%; --fy-tlc-size: 1em; --fy-tlc-scale-x: 0.9954; --fy-tlc-scale-y: 0.6555;
+    --fy-tls-top: 1.1%; --fy-tls-left: 2.8%; --fy-tls-size: 1em; --fy-tls-scale-x: 1.086; --fy-tls-scale-y: 0.9948;
+    --fy-tt-top: -1.1%; --fy-tt-left: -0.1%; --fy-tt-size: 1em; --fy-tt-scale-x: 1.018; --fy-tt-scale-y: 0.6767;
+    --fy-ttl-top: 0.8%; --fy-ttl-left: 2%; --fy-ttl-size: 1em; --fy-ttl-scale-x: 1.0286; --fy-ttl-scale-y: 0.665;
+    --fy-tro-top: 0%; --fy-tro-left: 0%; --fy-tro-size: 1em; --fy-tro-scale-x: 1; --fy-tro-scale-y: 1;
+    --fy-trc-top: -0.2%; --fy-trc-left: 0%; --fy-trc-size: 1em; --fy-trc-scale-x: 1; --fy-trc-scale-y: 0.645;
+    --fy-trs-top: 0.8%; --fy-trs-left: 0%; --fy-trs-size: 1em; --fy-trs-scale-x: 1; --fy-trs-scale-y: 1.011;
+    --fy-ttr-top: -0.8%; --fy-ttr-left: 0%; --fy-ttr-size: 1em; --fy-ttr-scale-x: 1; --fy-ttr-scale-y: 1;
+    --fy-m-top: 0.89%; --fy-m-left: 0.2%; --fy-m-size: 1em; --fy-m-scale-x: 1.007; --fy-m-scale-y: 0.989;
+    --fy-ml-top: -3.6%; --fy-ml-left: -0.1%; --fy-ml-size: 1em; --fy-ml-scale-x: 0.7056; --fy-ml-scale-y: 0.9627;
+    --fy-mt-top: -21.08%; --fy-mt-left: 0%; --fy-mt-size: 1em; --fy-mt-scale-x: 0.992; --fy-mt-scale-y: 0.992;
+    --fy-mtl-top: -1.2%; --fy-mtl-left: -1.2%; --fy-mtl-size: 1em; --fy-mtl-scale-x: 0.9395; --fy-mtl-scale-y: 0.95;
+    --fy-mw-top: 0%; --fy-mw-left: 0%; --fy-mw-size: 1em; --fy-mw-scale-x: 1; --fy-mw-scale-y: 1;
+    --fy-mtw-top: -0.3%; --fy-mtw-left: 0%; --fy-mtw-size: 1em; --fy-mtw-scale-x: 1; --fy-mtw-scale-y: 0.661;
+    --fy-b-top: -6.2%; --fy-b-left: 0%; --fy-b-size: 1em; --fy-b-scale-x: 0.998; --fy-b-scale-y: 1.0952;
+    --fy-bw-top: -3.28%; --fy-bw-left: -1.2%; --fy-bw-size: 1em; --fy-bw-scale-x: 1.02; --fy-bw-scale-y: 1.051;
+    --fy-brw-top: 0%; --fy-brw-left: 0.8%; --fy-brw-size: 1em; --fy-brw-scale-x: 1; --fy-brw-scale-y: 1;
+    --fy-bbw-top: 1.1%; --fy-bbw-left: -2%; --fy-bbw-size: 1em; --fy-bbw-scale-x: 1; --fy-bbw-scale-y: 1;
+    --fy-bl-top: -2.78%; --fy-bl-left: 5.7%; --fy-bl-size: 1em; --fy-bl-scale-x: 0.493; --fy-bl-scale-y: 1.052;
+    --fy-blr-top: -3.08%; --fy-blr-left: 5.8%; --fy-blr-size: 1em; --fy-blr-scale-x: 0.5059; --fy-blr-scale-y: 1.0545;
+    --fy-br-top: -18.15%; --fy-br-left: 36.6%; --fy-br-size: 1em; --fy-br-scale-x: 0.506; --fy-br-scale-y: 1.251;
+    --fy-brs-top: -2.2%; --fy-brs-left: 0.8%; --fy-brs-size: 1em; --fy-brs-scale-x: 0.9687; --fy-brs-scale-y: 1.0302;
+    --fy-brd-top: -17.35%; --fy-brd-left: 40.2%; --fy-brd-size: 1em; --fy-brd-scale-x: 0.534; --fy-brd-scale-y: 1.251;
+    --fy-bbl-top: -0.78%; --fy-bbl-left: 4.6%; --fy-bbl-size: 1em; --fy-bbl-scale-x: 0.4578; --fy-bbl-scale-y: 1.0332;
+    --fy-bbrs-top: 3.3%; --fy-bbrs-left: 2.6%; --fy-bbrs-size: 1em; --fy-bbrs-scale-x: 0.9948; --fy-bbrs-scale-y: 0.9732;
+    --fy-bbrd-top: -16.15%; --fy-bbrd-left: 35.4%; --fy-bbrd-size: 1em; --fy-bbrd-scale-x: 0.491; --fy-bbrd-scale-y: 1.241;
+  }
+}
+
+@layer font-kku.jamo {
+  :where([data-fy-font="hoero"]) [data-fy-pos="m"][data-jamo="ᅳ"] {
+
+    --fy-m-top: -4.77%; --fy-m-left: -0.6%; --fy-m-scale-x: 1.007; --fy-m-scale-y: 1.088;
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: -1.7%; --fy-tls-left: 2.8%; --fy-tls-scale-x: 1.0556; --fy-tls-scale-y: 1.0133;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mw"][data-jamo="ᅬ"] {
+    --fy-mw-top: 0.8%; --fy-mw-left: 0%; --fy-mw-scale-x: 1; --fy-mw-scale-y: 1;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ttl-top: 0.3%; --fy-ttl-left: 1.9%; --fy-ttl-scale-x: 0.9922; --fy-ttl-scale-y: 0.5236;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅪ"] {
+    --fy-mtw-top: 0.9%; --fy-mtw-left: 0%; --fy-mtw-scale-x: 1; --fy-mtw-scale-y: 0.742;
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="tls"][data-jamo="ᄃ"] {
+    --fy-tls-top: -1.35%; --fy-tls-left: 3.86%; --fy-tls-scale-x: 1.0089; --fy-tls-scale-y: 0.7168;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mw"][data-jamo="ᅱ"] {
+    --fy-mw-top: 0.8%; --fy-mw-left: 0%; --fy-mw-scale-x: 1; --fy-mw-scale-y: 1;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-tlc-top: -0.8%; --fy-tlc-left: 0.1%; --fy-tlc-scale-x: 0.9947; --fy-tlc-scale-y: 0.8577;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="brs"][data-jamo="ᆫ"] {
+    --fy-brs-top: -1.9%; --fy-brs-left: 2.3%; --fy-brs-scale-x: 0.9969; --fy-brs-scale-y: 1.0302;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="b"][data-jamo="ᆫ"] {
+    --fy-b-top: -6%; --fy-b-left: -0.3%; --fy-b-scale-x: 1.0089; --fy-b-scale-y: 1.0952;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-tt-top: -2.1%; --fy-tt-left: 1.6%; --fy-tt-scale-x: 0.9682; --fy-tt-scale-y: 0.7598;
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="m"][data-jamo="ᅮ"],
+  :where([data-fy-font="hoero"]) [data-fy-pos="m"][data-jamo="ᅲ"] {
+
+    --fy-m-top: 7.5%; --fy-m-left: -0.6%; --fy-m-scale-x: 1.0151; --fy-m-scale-y: 0.9183;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+
+    --fy-mtw-top: -2.5%; --fy-mtw-left: 1.4%; --fy-mtw-scale-x: 0.984; --fy-mtw-scale-y: 0.86;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="bbrs"][data-jamo="ᆫ"] {
+    --fy-bbrs-top: 2%; --fy-bbrs-left: 0%; --fy-bbrs-scale-x: 1.044; --fy-bbrs-scale-y: 0.9732;
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="t"][data-jamo="ᄃ"] {
+    --fy-t-top: -0.29%; --fy-t-left: 1.1%; --fy-t-scale-x: 1.0181; --fy-t-scale-y: 1.0423;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="tls"][data-jamo="ᄋ"] {
+
+    --fy-tls-top: -0.2%; --fy-tls-left: 2.6%; --fy-tls-scale-x: 1.0345; --fy-tls-scale-y: 0.9989;
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="ttl"][data-jamo="ᄀ"] {
+    --fy-ttl-top: 1.6%; --fy-ttl-left: 3.2%; --fy-ttl-scale-x: 1.0455; --fy-ttl-scale-y: 0.6293;
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᅮ"], [data-fy-jamos~="ᅲ"]) [data-fy-pos="t"] {
+
+    --fy-t-top: -0.3%; --fy-t-left: -1%; --fy-t-scale-x: 1.0098; --fy-t-scale-y: 0.864;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t]:is([data-fy-at-t="ᄀ"], [data-fy-at-t="ᄁ"], [data-fy-at-t="ᄏ"]) [data-fy-pos="m"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+
+    --fy-m-top: 1.89%; --fy-m-scale-y: 0.9969;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc="ᅧ"] [data-fy-pos="tlc"][data-jamo="ᄑ"],
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro="ᅧ"] [data-fy-pos="tlo"][data-jamo="ᄑ"] {
+    --fy-ctx-scale-x: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc="ᅧ"] [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-x: 0.9;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro="ᅧ"] [data-fy-pos="tlo"][data-jamo="ᄒ"] {
+    --fy-ctx-dx: -0.022em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-brs="ᆨ"], [data-fy-at-brs="ᆩ"], [data-fy-at-brs="ᆿ"], [data-fy-at-brs="ᆷ"], [data-fy-at-brs="ᆻ"], [data-fy-at-brs="ᆼ"]) [data-fy-pos="trc"] {
+    --fy-ctx-scale-y: 0.94;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-brs="ᆮ"], [data-fy-at-brs="ᆽ"], [data-fy-at-brs="ᆾ"], [data-fy-at-brs="ᇁ"], [data-fy-at-brs="ᇂ"]) [data-fy-pos="trc"] {
+    --fy-ctx-scale-y: 0.91;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-brs="ᆯ"], [data-fy-at-brs="ᆸ"], [data-fy-at-brs="ᇀ"]) [data-fy-pos="trc"] {
+    --fy-ctx-scale-y: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-brw]:not([data-fy-at-tlc="ᄒ"]) [data-fy-pos="trc"] {
+    --fy-ctx-scale-y: 0.88;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tlc][data-fy-at-tlc="ᄒ"]:is([data-fy-at-brs][data-fy-at-brs="ᆫ"], [data-fy-at-brw]) [data-fy-pos="trc"] {
+    --fy-trc-top: 1.1%; --fy-trc-left: 0.3%; --fy-trc-scale-x: 1; --fy-trc-scale-y: 0.824;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+
+    --fy-tls-top: 1.79%; --fy-tls-left: 1.33%; --fy-tls-scale-x: 0.871; --fy-tls-scale-y: 0.5245;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅬ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-tls-scale-y: 0.9989; --fy-ctx-scale-y: 0.7;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-tls-top: 0%; --fy-tls-left: -1.17%; --fy-tls-scale-x: 1.0274; --fy-tls-scale-y: 0.8764; --fy-ctx-scale-y: 0.71;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅪ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-tls-top: 1.64%; --fy-tls-left: 0.96%; --fy-tls-scale-x: 1.0547; --fy-tls-scale-y: 0.6534;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄀ"] [data-fy-pos="mtw"][data-jamo="ᅪ"] {
+
+    --fy-mtw-top: -0.4%; --fy-mtw-left: -0.8%; --fy-mtw-scale-x: 1; --fy-mtw-scale-y: 0.661;
+  }
+}
+
+@layer font-kku.context {
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅰ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+
+    --fy-tls-top: 0.5%; --fy-tls-left: 1.77%; --fy-tls-scale-x: 0.7135; --fy-tls-scale-y: 0.6288;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+
+    --fy-ttl-top: 1.02%; --fy-ttl-left: 1.86%; --fy-ttl-scale-x: 0.7036; --fy-ttl-scale-y: 0.616;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+
+    --fy-tls-top: 1.58%; --fy-tls-left: -0.83%; --fy-tls-scale-x: 0.7178; --fy-tls-scale-y: 0.7656;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+
+    --fy-ttl-top: 0.03%; --fy-ttl-left: 0.68%; --fy-ttl-scale-x: 0.6911; --fy-ttl-scale-y: 0.5807;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄁ"] {
+    --fy-tls-left: -0.1%; --fy-tls-scale-x: 0.6418;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄁ"] {
+    --fy-ttl-left: 1.38%; --fy-ttl-scale-x: 0.6072;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄈ"] {
+    --fy-tlo-left: 0.8%; --fy-tlo-scale-x: 0.8;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄈ"] {
+    --fy-tlc-left: 1.1%; --fy-tlc-scale-x: 0.7967;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-tls-top: 1.52%; --fy-tls-left: 3.16%; --fy-tls-scale-x: 1.023; --fy-tls-scale-y: 0.6674;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="bw"] {
+    --fy-bw-top: 1.83%; --fy-bw-scale-y: 0.98;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅬ"] {
+    --fy-mtw-top: 0.38%; --fy-mtw-scale-y: 0.815;
+    --fy-mtw-clip: inset(0 0 30.9% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅫ"] {
+    --fy-mtw-top: 0.38%; --fy-mtw-scale-y: 0.8;
+    --fy-mtw-clip: inset(0 0 29.5% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅯ"] [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ttl-scale-y: 0.4611;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄒ"] {
+    --fy-t-scale-y: 1.0505; --fy-ctx-scale-y: 0.92;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.93;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅮ"], [data-fy-at-m="ᅲ"]) [data-fy-pos="t"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.91;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw="ᅴ"] [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.94;
+  }
+}
+
+@layer font-kku.jamo {
+  :where([data-fy-font="hoero"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-mt-top: -19.88%; --fy-mt-scale-y: 0.992; --fy-mt-clip: inset(57.8% 0 0 0);
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -4.27%; --fy-mt-scale-y: 0.992;
+    --fy-mt-clip: inset(0 0 39.4% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"]) {
+    --fy-tt-top: -0.83%; --fy-tt-scale-y: 0.5842;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="tt"][data-jamo="ᄏ"] {
+    --fy-tt-top: -0.92%; --fy-tt-scale-y: 0.6157;
+  }
+}
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"], [data-jamo="ᅳ"]) {
+    --fy-ctx-dy: -0.038em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"] [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"], [data-jamo="ᅳ"]) {
+    --fy-ctx-dy: 0.041em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-mt-top: -22.69%;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -7.22%; --fy-mt-clip: inset(0 0 35.8% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄅ"], [data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄐ"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-mt-top: -18.38%;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄅ"], [data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄐ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -3.44%; --fy-mt-clip: inset(0 0 40.4% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"]) [data-fy-pos="mt"][data-jamo="ᅳ"] {
+    --fy-mt-top: -25.68%;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄅ"], [data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄐ"]) [data-fy-pos="mt"][data-jamo="ᅳ"] {
+    --fy-mt-top: -18.56%;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-mt-top: -14.1%;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -1.77%; --fy-mt-clip: inset(0 0 39.4% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-dy: -0.03em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-dy: 0.02em; --fy-mt-clip: inset(0 0 33.8% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"][data-fy-at-tt]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-clip: inset(0 0 30.3% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"][data-fy-at-tt]:is([data-fy-at-tt="ᄅ"], [data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄐ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-clip: inset(0 0 34.9% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-clip: inset(0 0 33.3% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-dy: 0em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"]) [data-fy-pos="tt"]:is([data-jamo="ᄅ"], [data-jamo="ᄎ"], [data-jamo="ᄐ"]) {
+    --fy-tt-scale-y: 0.6299;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-tt-scale-y: 0.6916;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="mt"][data-jamo="ᅳ"] {
+    --fy-mt-top: -15.1%;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t]:not([data-fy-at-t="ᄀ"], [data-fy-at-t="ᄁ"]) [data-fy-pos="m"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-m-clip: inset(45.9% 0 0 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-tt]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"]) [data-fy-pos="mt"][data-jamo="ᅳ"] {
+    --fy-ctx-dy: -0.018em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄅ"], [data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄐ"]) [data-fy-pos="b"][data-jamo="ᇂ"] {
+    --fy-b-top: 7.05%; --fy-b-scale-y: 0.9216;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="b"] {
+    --fy-b-top: 8.82%; --fy-b-scale-y: 0.8878;
+  }
+}
+
+@layer font-kku.jamo {
+  :where([data-fy-font="hoero"]) [data-fy-pos="b"][data-jamo="ᇂ"] {
+    --fy-b-top: 3.71%; --fy-b-scale-y: 0.9632;
+  }
+
+  :where([data-fy-font="hoero"]) [data-fy-pos="brs"][data-jamo="ᇂ"] {
+    --fy-brs-top: 9.48%; --fy-brs-scale-y: 0.8689;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="brw"][data-jamo="ᆭ"] {
+    --fy-brw-top: 14.48%; --fy-brw-scale-y: 0.8;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="brw"][data-jamo="ᆶ"] {
+    --fy-brw-top: 21.76%; --fy-brw-scale-y: 0.702;
+  }
+}
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"][data-jamo="ᇂ"] {
+    --fy-b-top: 10.29%; --fy-b-scale-y: 0.8759;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-b][data-fy-at-b="ᇂ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-dy: -0.048em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="b"][data-jamo="ᇂ"] {
+    --fy-b-top: 13.9%; --fy-b-scale-y: 0.8263;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"])[data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"], [data-fy-at-mt="ᅳ"]) [data-fy-pos="b"][data-jamo="ᇂ"] {
+    --fy-b-top: -2.07%; --fy-b-scale-y: 1.0426;
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 24.36%; --fy-bbrs-scale-y: 0.6809;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅫ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 28.49%; --fy-bbrs-scale-y: 0.6239;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅴ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 9.29%; --fy-bbrs-scale-y: 0.8905;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅴ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 17.07%; --fy-bbrs-scale-y: 0.7823;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 20.86%; --fy-bbrs-scale-y: 0.7301;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 13.63%; --fy-bbrs-scale-y: 0.8305;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"] {
+    --fy-bbrs-top: 21.63%; --fy-bbrs-scale-y: 0.7193;
+  }
+}
+
+@layer font-kku.jamo {
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅬ"] {
+    --fy-mtw-top: 3.56%; --fy-mtw-scale-y: 0.661;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅰ"] {
+    --fy-mtw-top: 5.85%; --fy-mtw-scale-y: 0.661;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅱ"] {
+    --fy-mtw-top: 5.92%; --fy-mtw-scale-y: 0.661;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅫ"] {
+    --fy-mtw-top: 2.16%; --fy-mtw-scale-y: 0.661;
+  }
+  :where([data-fy-font="hoero"]) [data-fy-pos="mtw"][data-jamo="ᅴ"] {
+    --fy-mtw-top: 3.2%; --fy-mtw-scale-y: 0.661;
+  }
+}
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-tls-top: 0.98%; --fy-tls-left: 0.42%; --fy-tls-scale-x: 0.7363; --fy-tls-scale-y: 0.8612;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-tls-top: 1.23%; --fy-tls-left: 0.01%; --fy-tls-scale-x: 0.6321; --fy-tls-scale-y: 0.8373;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-tls-top: -0.53%; --fy-tls-left: 2.57%; --fy-tls-scale-x: 0.7026; --fy-tls-scale-y: 0.7591;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-tls-top: 1.15%; --fy-tls-left: 0.79%; --fy-tls-scale-x: 0.5984; --fy-tls-scale-y: 0.7157;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-tls-top: 1.52%; --fy-tls-left: 1.4%; --fy-tls-scale-x: 0.7178; --fy-tls-scale-y: 0.8351;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-ttl-top: -0.14%; --fy-ttl-left: 2.18%; --fy-ttl-scale-x: 0.6817; --fy-ttl-scale-y: 0.6861;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-ttl-top: -0.12%; --fy-ttl-left: 2.95%; --fy-ttl-scale-x: 0.6705; --fy-ttl-scale-y: 0.6216;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: -1.75%; --fy-tls-left: 2.8%; --fy-tls-scale-x: 0.9948; --fy-tls-scale-y: 0.7765;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: 0.9%; --fy-tls-left: 1.47%; --fy-tls-scale-x: 0.856; --fy-tls-scale-y: 0.6733;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅯ"] [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: -1.37%; --fy-tls-left: 3.8%; --fy-tls-scale-x: 0.9948; --fy-tls-scale-y: 0.7095;
+    --fy-ctx-scale-y: 0.81;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅱ"] [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: -1.37%; --fy-tls-left: 3.8%; --fy-tls-scale-x: 0.9948; --fy-tls-scale-y: 0.7232;
+    --fy-ctx-scale-y: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: -2.2%; --fy-tls-left: 2.8%; --fy-tls-scale-x: 0.7906; --fy-tls-scale-y: 0.644;
+    --fy-ctx-scale-y: 0.99;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄒ"] {
+    --fy-tls-top: -0.03%; --fy-tls-left: 3.75%; --fy-tls-scale-x: 1.0002; --fy-tls-scale-y: 0.8362;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ttl-top: -1.28%; --fy-ttl-left: 3.36%; --fy-ttl-scale-x: 0.9463; --fy-ttl-scale-y: 0.5894;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ttl-top: -1.36%; --fy-ttl-left: 3.78%; --fy-ttl-scale-x: 0.9608; --fy-ttl-scale-y: 0.5983;
+    --fy-ctx-scale-y: 0.83;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-ttl-top: 0.08%; --fy-ttl-left: 2.31%; --fy-ttl-scale-x: 0.5971; --fy-ttl-scale-y: 0.6572;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-ttl-top: 0.61%; --fy-ttl-left: 2.68%; --fy-ttl-scale-x: 0.5849; --fy-ttl-scale-y: 0.5749;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"] [data-fy-pos="ttl"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"]) {
+
+    --fy-ttl-top: -0.37%; --fy-ttl-left: 1.03%; --fy-ttl-scale-x: 0.718; --fy-ttl-scale-y: 0.6737;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ttl-top: -0.97%; --fy-ttl-left: 2.36%; --fy-ttl-scale-x: 0.804; --fy-ttl-scale-y: 0.655;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.75;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ttl-top: -1.05%; --fy-ttl-left: 3.78%; --fy-ttl-scale-x: 0.8095; --fy-ttl-scale-y: 0.576;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"] [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ttl-top: -2.28%; --fy-ttl-left: 3.69%; --fy-ttl-scale-x: 0.923; --fy-ttl-scale-y: 0.6616;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-tls-top: 0.09%; --fy-tls-left: 3.04%; --fy-tls-scale-x: 1.0397; --fy-tls-scale-y: 0.591;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+
+    --fy-mtw-top: 2.97%; --fy-mtw-scale-y: 0.7872;
+    --fy-mtw-clip: inset(0 0 37.7% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅱ"] {
+
+    --fy-mtw-top: 2.97%; --fy-mtw-scale-y: 0.787;
+    --fy-mtw-clip: inset(0 0 37.7% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"]:is([data-jamo="ᅯ"], [data-jamo="ᅱ"]) {
+    --fy-ctx-dy: 0.035em; --fy-mtw-clip: inset(0 0 27.6% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.9;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ttl-top: 0.95%; --fy-ttl-left: 3.65%; --fy-ttl-scale-x: 0.858; --fy-ttl-scale-y: 0.4272;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl]:is([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]) [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+    --fy-mtw-top: 0.7%;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl]:not([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]) [data-fy-pos="mtw"] {
+    --fy-ctx-dy: -0.035em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl]:is([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]) [data-fy-pos="mtw"]:is([data-jamo="ᅬ"], [data-jamo="ᅰ"], [data-jamo="ᅱ"], [data-jamo="ᅴ"]) {
+    --fy-ctx-dy: -0.037em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅴ"] {
+    --fy-mtw-top: 6.53%;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"][data-fy-jamos~="ᆫ"] [data-fy-pos="mtw"][data-jamo="ᅴ"] {
+    --fy-ctx-dy: 0.063em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"]:is([data-jamo="ᅫ"], [data-jamo="ᅰ"], [data-jamo="ᅯ"], [data-jamo="ᅱ"]) {
+    --fy-ctx-dy: 0em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-jamos~="ᆫ"][data-fy-at-ttl]:not([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"], [data-fy-at-ttl="ᄒ"]) [data-fy-pos="mtw"] {
+    --fy-ctx-dy: 0.032em;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw])[data-fy-at-ttl]:not([data-fy-at-ttl="ᄒ"]) [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+    --fy-mtw-clip: inset(0 0 33.2% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw])[data-fy-at-ttl]:not([data-fy-at-ttl="ᄒ"]) [data-fy-pos="mtw"][data-jamo="ᅰ"] {
+    --fy-mtw-clip: inset(0 0 28.2% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw])[data-fy-at-ttl]:not([data-fy-at-ttl="ᄒ"]) [data-fy-pos="mtw"][data-jamo="ᅱ"] {
+    --fy-mtw-clip: inset(0 0 28.3% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl]:is([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]):is([data-fy-at-bbrs], [data-fy-at-bbw]) [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+    --fy-mtw-clip: inset(0 0 40.4% 0);
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-brw] [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-tlc-top: -2.29%; --fy-tlc-left: 2.64%; --fy-tlc-scale-x: 0.8668; --fy-tlc-scale-y: 0.7788;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tlc][data-fy-at-tlc="ᄒ"][data-fy-at-brw] [data-fy-pos="trc"] {
+    --fy-trc-clip: inset(0 0 40.9% 0);
+  }
+}
+
+@layer font-kku.context {
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-brs="ᆫ"]:not([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-tlc-scale-x: 0.9947; --fy-tlc-scale-y: 0.8577;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-brs]:not([data-fy-at-brs="ᆫ"]) [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-tlc-top: -1.2%; --fy-tlc-scale-y: 0.708;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ttl-scale-y: 0.424;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ttl-scale-x: 0.6205;
+    --fy-ttl-clip: inset(0 0 50% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ttl-clip: inset(0 0 56% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw][data-fy-at-mtw="ᅱ"] [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ttl-clip: inset(0 0 52% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅰ"] {
+    --fy-mtw-clip: inset(0 0 27% 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅥ"], [data-fy-at-tro="ᅧ"]) [data-fy-pos="tlo"][data-jamo="ᄈ"] {
+    --fy-tlo-left: 0.8%; --fy-tlo-scale-x: 0.8;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅥ"], [data-fy-at-trc="ᅧ"]) [data-fy-pos="tlc"][data-jamo="ᄈ"] {
+    --fy-tlc-left: 1.1%; --fy-tlc-scale-x: 0.7967;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄍ"] {
+    --fy-tlo-left: 0.89%; --fy-tlo-scale-x: 0.7;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄍ"] {
+    --fy-tlc-left: 1.24%; --fy-tlc-scale-x: 0.6818;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄊ"] {
+    --fy-tls-left: 0.15%; --fy-tls-scale-x: 0.581;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄍ"] {
+    --fy-tls-left: 0.07%; --fy-tls-scale-x: 0.556;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"]) {
+    --fy-tls-left: 0.39%; --fy-tls-scale-x: 0.5875;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄁ"] {
+    --fy-tls-left: 2.55%; --fy-tls-scale-x: 0.619;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄍ"] {
+    --fy-tls-left: 0.83%; --fy-tls-scale-x: 0.568;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄊ"] {
+    --fy-tls-left: 0.84%; --fy-tls-scale-x: 0.5832;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄊ"] {
+    --fy-ttl-left: 2.57%; --fy-ttl-scale-x: 0.5193;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄍ"] {
+    --fy-ttl-left: 2.4%; --fy-ttl-scale-x: 0.5193;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"]) {
+    --fy-ttl-left: 2.66%; --fy-ttl-scale-x: 0.5549;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄊ"] {
+    --fy-ttl-left: 2.9%; --fy-ttl-scale-x: 0.5149;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄍ"] {
+    --fy-ttl-left: 2.75%; --fy-ttl-scale-x: 0.5149;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"]) {
+    --fy-ttl-left: 2.94%; --fy-ttl-scale-x: 0.556;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄂ"] {
+    --fy-tlo-left: 1.20%; --fy-tlo-scale-x: 0.825;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄃ"] {
+    --fy-tlo-left: 1.53%; --fy-tlo-scale-x: 0.777;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄅ"] {
+    --fy-tlo-left: 1.06%; --fy-tlo-scale-x: 0.846;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄉ"] {
+    --fy-tlo-left: 0.27%; --fy-tlo-scale-x: 0.855;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄌ"] {
+    --fy-tlo-left: 0.32%; --fy-tlo-scale-x: 0.829;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄎ"] {
+    --fy-tlo-left: 0.30%; --fy-tlo-scale-x: 0.838;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄏ"] {
+    --fy-tlo-left: 0.35%; --fy-tlo-scale-x: 0.92;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄐ"] {
+    --fy-tlo-left: 1.06%; --fy-tlo-scale-x: 0.846;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄑ"] {
+    --fy-tlo-left: 0.70%; --fy-tlo-scale-x: 0.777;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄒ"] {
+    --fy-tlo-left: 0.45%; --fy-tlo-scale-x: 0.855;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄂ"] {
+    --fy-tlc-left: 0.89%; --fy-tlc-scale-x: 0.8308;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄃ"] {
+    --fy-tlc-left: 1.31%; --fy-tlc-scale-x: 0.7734;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄅ"] {
+    --fy-tlc-left: 0.81%; --fy-tlc-scale-x: 0.8425;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄉ"] {
+    --fy-tlc-left: 0.11%; --fy-tlc-scale-x: 0.8513;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄌ"] {
+    --fy-tlc-left: 0.08%; --fy-tlc-scale-x: 0.825;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄎ"] {
+    --fy-tlc-left: 0.06%; --fy-tlc-scale-x: 0.8337;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄏ"] {
+    --fy-tlc-left: 0.08%; --fy-tlc-scale-x: 0.9156;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄐ"] {
+    --fy-tlc-left: 0.81%; --fy-tlc-scale-x: 0.8425;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄑ"] {
+    --fy-tlc-left: 0.47%; --fy-tlc-scale-x: 0.7734;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-tlc-left: 0.45%; --fy-tlc-scale-x: 0.8508;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄄ"] {
+    --fy-tlo-left: 1.4%; --fy-tlo-scale-x: 0.75;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄄ"] {
+    --fy-tlc-left: 1.18%; --fy-tlc-scale-x: 0.7471;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄊ"] {
+    --fy-tlo-left: 0.53%; --fy-tlo-scale-x: 0.72;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄊ"] {
+    --fy-tlc-left: 0.32%; --fy-tlc-scale-x: 0.7169;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄁ"] {
+    --fy-tlo-left: 0.25%; --fy-tlo-scale-x: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄁ"] {
+    --fy-tlc-left: -0.01%; --fy-tlc-scale-x: 0.8659;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t]:is([data-fy-at-t="ᄃ"], [data-fy-at-t="ᄆ"], [data-fy-at-t="ᄋ"]) [data-fy-pos="m"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-m-clip: inset(50.7% 0 0 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t]:is([data-fy-at-t="ᄇ"], [data-fy-at-t="ᄑ"]) [data-fy-pos="m"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-m-clip: inset(52.7% 0 0 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t]:is([data-fy-at-t="ᄅ"], [data-fy-at-t="ᄐ"]) [data-fy-pos="m"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-m-clip: inset(54.5% 0 0 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t][data-fy-at-t="ᄒ"] [data-fy-pos="m"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-m-clip: inset(58.2% 0 0 0);
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄁ"] {
+    --fy-t-scale-x: 0.9144;
+    --fy-t-clip: inset(0 0 53% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-t][data-fy-at-t="ᄁ"] [data-fy-pos="m"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
+    --fy-m-clip: inset(52.4% 0 0 0);
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"]:is([data-jamo="ᄂ"], [data-jamo="ᄃ"], [data-jamo="ᄆ"], [data-jamo="ᄇ"], [data-jamo="ᄑ"]) {
+    --fy-ctx-scale-y: 0.94;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"]:is([data-jamo="ᄅ"], [data-jamo="ᄋ"], [data-jamo="ᄐ"]) {
+    --fy-ctx-scale-y: 0.91;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"], [data-jamo="ᄊ"], [data-jamo="ᄍ"]) {
+    --fy-ctx-scale-y: 0.83;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m="ᅭ"] [data-fy-pos="t"][data-jamo="ᄎ"] {
+    --fy-ctx-scale-y: 0.86;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄃ"], [data-jamo="ᄄ"], [data-jamo="ᄆ"]) {
+    --fy-ctx-scale-y: 0.93;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄅ"], [data-jamo="ᄐ"]) {
+    --fy-ctx-dy: -0.028em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"][data-jamo="ᄑ"] {
+    --fy-ctx-scale-y: 0.95; --fy-ctx-dy: -0.012em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄇ"], [data-jamo="ᄈ"], [data-jamo="ᄊ"], [data-jamo="ᄍ"]) {
+    --fy-ctx-scale-y: 0.90;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄁ"], [data-jamo="ᄋ"]) {
+    --fy-ctx-scale-y: 0.85;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw="ᆰ"], [data-fy-at-bw="ᆱ"], [data-fy-at-bw="ᆲ"], [data-fy-at-bw="ᆳ"], [data-fy-at-bw="ᆴ"], [data-fy-at-bw="ᆵ"], [data-fy-at-bw="ᆶ"], [data-fy-at-bw="ᆹ"]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄂ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw="ᆰ"], [data-fy-at-bw="ᆱ"], [data-fy-at-bw="ᆲ"], [data-fy-at-bw="ᆳ"], [data-fy-at-bw="ᆴ"], [data-fy-at-bw="ᆵ"], [data-fy-at-bw="ᆶ"], [data-fy-at-bw="ᆹ"]) [data-fy-pos="tt"]:is([data-jamo="ᄃ"], [data-jamo="ᄄ"], [data-jamo="ᄅ"], [data-jamo="ᄆ"], [data-jamo="ᄐ"]) {
+    --fy-ctx-scale-y: 0.86; --fy-ctx-dy: -0.018em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw="ᆰ"], [data-fy-at-bw="ᆱ"], [data-fy-at-bw="ᆲ"], [data-fy-at-bw="ᆳ"], [data-fy-at-bw="ᆴ"], [data-fy-at-bw="ᆵ"], [data-fy-at-bw="ᆶ"], [data-fy-at-bw="ᆹ"]) [data-fy-pos="tt"]:is([data-jamo="ᄇ"], [data-jamo="ᄈ"], [data-jamo="ᄊ"], [data-jamo="ᄍ"], [data-jamo="ᄑ"]) {
+    --fy-ctx-scale-y: 0.85; --fy-ctx-dy: -0.018em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw="ᆰ"], [data-fy-at-bw="ᆱ"], [data-fy-at-bw="ᆲ"], [data-fy-at-bw="ᆳ"], [data-fy-at-bw="ᆴ"], [data-fy-at-bw="ᆵ"], [data-fy-at-bw="ᆶ"], [data-fy-at-bw="ᆹ"]) [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.88;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw="ᆰ"], [data-fy-at-bw="ᆱ"], [data-fy-at-bw="ᆲ"], [data-fy-at-bw="ᆳ"], [data-fy-at-bw="ᆴ"], [data-fy-at-bw="ᆵ"], [data-fy-at-bw="ᆶ"], [data-fy-at-bw="ᆹ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.81; --fy-ctx-dy: -0.016em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw="ᆰ"], [data-fy-at-bw="ᆱ"], [data-fy-at-bw="ᆲ"], [data-fy-at-bw="ᆳ"], [data-fy-at-bw="ᆴ"], [data-fy-at-bw="ᆵ"], [data-fy-at-bw="ᆶ"], [data-fy-at-bw="ᆹ"]) [data-fy-pos="tt"][data-jamo="ᄁ"] {
+    --fy-ctx-scale-y: 0.73;
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-brs="ᆯ"], [data-fy-at-brs="ᆸ"], [data-fy-at-brs="ᇀ"], [data-fy-at-brs="ᇁ"], [data-fy-at-brw]:not([data-fy-at-tlc="ᄒ"])) [data-fy-pos="trc"] {
+    --fy-ctx-scale-y: 0.855;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tt="ᄋ"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw]) [data-fy-pos="tt"] {
+    --fy-ctx-scale-y: 0.775;
+    --fy-ctx-scale-x: 0.916;
+    --fy-ctx-dx: 0.036em;
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅬ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.63;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.67;
+    --fy-ctx-scale-x: 0.955;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅪ"] [data-fy-pos="tls"][data-jamo="ᄋ"],
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.90;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.74;
+    --fy-ctx-scale-x: 0.91;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"][data-jamo="ᄁ"],
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"][data-jamo="ᄁ"] {
+    --fy-ctx-scale-y: 0.725;
+    --fy-ctx-dy: -0.020em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅰ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-x: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-y: 0.84;
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-brs="ᆨ"], [data-fy-at-brs="ᆩ"], [data-fy-at-brs="ᆮ"], [data-fy-at-brs="ᆷ"], [data-fy-at-brs="ᆻ"], [data-fy-at-brs="ᆼ"], [data-fy-at-brs="ᆽ"], [data-fy-at-brs="ᆾ"], [data-fy-at-brs="ᆿ"], [data-fy-at-brs="ᇂ"]) [data-fy-pos="trc"] {
+    --fy-ctx-scale-y: 0.91;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-brs="ᆾ"], [data-fy-at-brs="ᇂ"]) [data-fy-pos="trc"]:is([data-jamo="ᅢ"], [data-jamo="ᅤ"], [data-jamo="ᅦ"], [data-jamo="ᅨ"]) {
+    --fy-ctx-scale-y: 0.81;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄉ"], [data-jamo="ᄌ"]) {
+    --fy-ctx-scale-y: 0.90;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"], [data-jamo="ᄊ"], [data-jamo="ᄍ"]) {
+    --fy-ctx-scale-y: 0.825;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅮ"], [data-fy-at-m="ᅲ"]) [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-y: 0.79;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-m="ᅮ"], [data-fy-at-m="ᅲ"]) [data-fy-pos="t"]:is([data-jamo="ᄎ"], [data-jamo="ᄒ"]) {
+    --fy-ctx-scale-y: 0.91;
+  }
+
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:not([data-jamo="ᄀ"], [data-jamo="ᄂ"], [data-jamo="ᄉ"], [data-jamo="ᄌ"], [data-jamo="ᄎ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-y: 0.855;
+    --fy-ctx-dy: 0em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw]) [data-fy-pos="tt"]:not([data-jamo="ᄉ"], [data-jamo="ᄌ"], [data-jamo="ᄎ"]) {
+    --fy-ctx-scale-y: 0.77;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"], [data-fy-at-mt="ᅳ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-y: 0.845;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"], [data-fy-at-mt="ᅳ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw]) [data-fy-pos="tt"]:is([data-jamo="ᄋ"], [data-jamo="ᄌ"]) {
+    --fy-ctx-scale-y: 0.91;
+  }
+}
+
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl]:is([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]):is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw]) [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+    --fy-ctx-dy: -0.037em; --fy-mtw-clip: inset(0 0 37.4% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw="ᅯ"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ttl-clip: inset(0 0 52% 0);
+  }
+}
+
+@layer font-kku.font {
+  :where([data-fy-font="hoero"]) [data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 1; }
+  :where([data-fy-font="hoero"]) [part~="jongseong"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 2; }
+  :where([data-fy-font="hoero"]) [data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 3; }
+  :where([data-fy-font="hoero"]) :is([data-fy-pos="t"], [data-fy-pos="tt"])[data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="bbl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 86; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="bbl"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 87; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="bbrd"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 74; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="bbrd"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 75; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="bl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 74; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="bl"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 75; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="blr"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 74; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="blr"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 75; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="br"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 74; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="br"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 75; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brd"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 74; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brd"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 75; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="ml"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 49; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 13; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="trc"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 13; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tt"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 16; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+}
+@layer font-kku.jamo {
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="ttl"][data-jamo="ᄋ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 18; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="mtw"][data-jamo="ᅪ"][data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 7; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tls"][data-jamo="ᄃ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 6; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tlc"][data-jamo="ᄒ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 0; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tt"][data-jamo="ᄋ"][data-fy-pos="tt"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 10; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="m"][data-jamo="ᅮ"][data-fy-pos="m"][data-sprite-jamo-kind="vowel"], :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="m"][data-jamo="ᅲ"][data-fy-pos="m"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 1; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="mtw"][data-jamo="ᅯ"][data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 1; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="ttl"][data-jamo="ᄀ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"])[data-fy-pos="tt"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 16; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="tt"][data-jamo="ᄏ"][data-fy-pos="tt"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 16; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brs"][data-jamo="ᇂ"][data-fy-pos="brs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 2; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brs"][data-jamo="ᇂ"][data-fy-pos="brs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 3; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brw"][data-jamo="ᆭ"][data-fy-pos="brw"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 8; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brw"][data-jamo="ᆭ"][data-fy-pos="brw"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 9; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brw"][data-jamo="ᆶ"][data-fy-pos="brw"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 14; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [data-fy-pos="brw"][data-jamo="ᆶ"][data-fy-pos="brw"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 15; }
+}
+@layer font-kku.context {
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-jamos~="ᅮ"], [data-fy-jamos~="ᅲ"]) [data-fy-pos="t"][data-fy-pos="t"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tlc][data-fy-at-tlc="ᄒ"]:is([data-fy-at-brs][data-fy-at-brs="ᆫ"], [data-fy-at-brw]) [data-fy-pos="trc"][data-fy-pos="trc"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 7; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄋ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 18; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw="ᅬ"] [data-fy-pos="tls"][data-jamo="ᄋ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄋ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅪ"] [data-fy-pos="tls"][data-jamo="ᄋ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅰ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 36; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄁ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 48; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄁ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄈ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄈ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄋ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅬ"][data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 7; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅫ"][data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 7; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅯ"] [data-fy-pos="ttl"][data-jamo="ᄋ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 24; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"]) [data-fy-pos="tt"]:is([data-jamo="ᄅ"], [data-jamo="ᄎ"], [data-jamo="ᄐ"])[data-fy-pos="tt"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 16; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"]) [data-fy-pos="tt"][data-jamo="ᄋ"][data-fy-pos="tt"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 16; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="b"][data-fy-pos="b"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 2; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="b"][data-fy-pos="b"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 3; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"][data-jamo="ᇂ"][data-fy-pos="b"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 2; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"][data-jamo="ᇂ"][data-fy-pos="b"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 3; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="b"][data-jamo="ᇂ"][data-fy-pos="b"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 8; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tt][data-fy-at-tt="ᄒ"] [data-fy-pos="b"][data-jamo="ᇂ"][data-fy-pos="b"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 9; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 14; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 15; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅫ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 14; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅫ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 15; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅴ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 2; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅴ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 3; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅴ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 8; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅴ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 9; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 8; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 9; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 8; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 9; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 8; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="bbrs"][data-jamo="ᇂ"][data-fy-pos="bbrs"][data-sprite-jamo-kind="coda-cluster"] { --fy-sprite-row: 9; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 54; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 54; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 54; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 36; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"][data-jamo="ᄒ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 6; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄒ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅯ"] [data-fy-pos="tls"][data-jamo="ᄒ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 18; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅱ"] [data-fy-pos="tls"][data-jamo="ᄒ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄒ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄒ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 6; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"][data-jamo="ᄒ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"][data-jamo="ᄒ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 18; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 66; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"] [data-fy-pos="ttl"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄒ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄒ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"][data-jamo="ᄋ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅯ"][data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 7; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅱ"][data-fy-pos="mtw"][data-sprite-jamo-kind="vowel"] { --fy-sprite-row: 7; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄋ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 24; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-brw] [data-fy-pos="tlc"][data-jamo="ᄒ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 6; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-brs="ᆫ"]:not([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄒ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 0; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-brs]:not([data-fy-at-brs="ᆫ"]) [data-fy-pos="tlc"][data-jamo="ᄒ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"][data-jamo="ᄋ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 24; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅥ"], [data-fy-at-tro="ᅧ"]) [data-fy-pos="tlo"][data-jamo="ᄈ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅥ"], [data-fy-at-trc="ᅧ"]) [data-fy-pos="tlc"][data-jamo="ᄈ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄍ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 48; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄍ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 60; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄊ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 48; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄍ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 72; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"])[data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 48; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄁ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 48; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄍ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 72; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"][data-jamo="ᄊ"][data-fy-pos="tls"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 48; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄊ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 78; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄍ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 78; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 78; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄊ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 78; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"][data-jamo="ᄍ"][data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 78; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:is([data-jamo="ᄄ"], [data-jamo="ᄈ"])[data-fy-pos="ttl"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 78; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄂ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄃ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄅ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄉ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄌ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄎ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄐ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄑ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄒ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄂ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄃ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄅ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄉ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄌ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄎ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄏ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄐ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄑ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄒ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄄ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄄ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄊ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 30; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄊ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 42; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅢ"], [data-fy-at-tro="ᅤ"], [data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"][data-jamo="ᄁ"][data-fy-pos="tlo"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 0; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅢ"], [data-fy-at-trc="ᅤ"], [data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"][data-jamo="ᄁ"][data-fy-pos="tlc"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 12; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄁ"][data-fy-pos="t"][data-sprite-jamo-kind="consonant"] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-tls][data-fy-at-tls="ᄋ"], [data-fy-at-tls][data-fy-at-tls="ᄒ"], [data-fy-at-tls][data-fy-at-tls="ᄃ"], [data-fy-at-ttl][data-fy-at-ttl="ᄋ"], [data-fy-at-ttl][data-fy-at-ttl="ᄒ"], [data-fy-at-ttl][data-fy-at-ttl="ᄃ"]) [data-fy-pos="mw"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos], :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-tls][data-fy-at-tls="ᄋ"], [data-fy-at-tls][data-fy-at-tls="ᄒ"], [data-fy-at-tls][data-fy-at-tls="ᄃ"], [data-fy-at-ttl][data-fy-at-ttl="ᄋ"], [data-fy-at-ttl][data-fy-at-ttl="ᄒ"], [data-fy-at-ttl][data-fy-at-ttl="ᄃ"]) [data-fy-pos="mtw"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 5; }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-tls="ᄆ"], [data-fy-at-tls="ᄇ"], [data-fy-at-tls="ᄅ"], [data-fy-at-tls="ᄐ"], [data-fy-at-tls="ᄑ"]) [data-fy-pos="mw"]:is([data-jamo="ᅪ"], [data-jamo="ᅫ"], [data-jamo="ᅬ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos], :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-ttl="ᄆ"], [data-fy-at-ttl="ᄇ"], [data-fy-at-ttl="ᄅ"], [data-fy-at-ttl="ᄐ"], [data-fy-at-ttl="ᄑ"]) [data-fy-pos="mtw"]:is([data-jamo="ᅪ"], [data-jamo="ᅫ"], [data-jamo="ᅬ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 5; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅰ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"] [data-fy-pos="ttl"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 4; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tls]:not([data-fy-at-tls="ᄀ"], [data-fy-at-tls="ᄁ"], [data-fy-at-tls="ᄏ"]) [data-fy-pos="mw"]:is([data-jamo="ᅯ"], [data-jamo="ᅰ"], [data-jamo="ᅱ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos], :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl]:not([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]) [data-fy-pos="mtw"]:is([data-jamo="ᅯ"], [data-jamo="ᅰ"], [data-jamo="ᅱ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 5; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅯ"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 5; }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅱ"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 5; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-tls][data-fy-at-tls="ᄋ"], [data-fy-at-tls][data-fy-at-tls="ᄒ"], [data-fy-at-tls][data-fy-at-tls="ᄃ"], [data-fy-at-ttl][data-fy-at-ttl="ᄋ"], [data-fy-at-ttl][data-fy-at-ttl="ᄒ"], [data-fy-at-ttl][data-fy-at-ttl="ᄃ"]) [data-fy-pos="mtw"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 17; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-ttl="ᄆ"], [data-fy-at-ttl="ᄇ"], [data-fy-at-ttl="ᄅ"], [data-fy-at-ttl="ᄐ"], [data-fy-at-ttl="ᄑ"]) [data-fy-pos="mtw"]:is([data-jamo="ᅪ"], [data-jamo="ᅫ"], [data-jamo="ᅬ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 17; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅰ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 46; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 64; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 40; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 64; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 34; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 58; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 58; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅰ"] [data-fy-pos="tls"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 58; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mw][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 40; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 64; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 64; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 64; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅰ"] [data-fy-pos="ttl"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 70; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-mtw][data-fy-at-mtw="ᅴ"] [data-fy-pos="ttl"]:not([data-jamo="ᄋ"], [data-jamo="ᄒ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 46; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl]:not([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]) [data-fy-pos="mtw"]:is([data-jamo="ᅯ"], [data-jamo="ᅰ"], [data-jamo="ᅱ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 17; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅯ"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 11; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅱ"][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 11; }
+}
+@layer font-kku.context {
+  :where([data-fy-font="hoero"]) [part="glyph"] :is([data-fy-pos="trc"], [data-fy-pos="tro"]):is([data-jamo="ᅢ"], [data-jamo="ᅤ"], [data-jamo="ᅥ"], [data-jamo="ᅧ"], [data-jamo="ᅦ"], [data-jamo="ᅨ"]) {
+    --fy-ctx-dx: 0.033em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"] :is([data-fy-pos="tlc"], [data-fy-pos="tlo"]):is([data-jamo="ᄉ"], [data-jamo="ᄊ"], [data-jamo="ᄃ"], [data-jamo="ᄄ"]) {
+    --fy-ctx-scale-x: 0.92;
+  }
+
+  /* 쫘·꽤·꿰는 오른 기둥 앞을, 회·쐬는 짧은 ㅗ 위를 비운다. */
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw] [data-fy-pos="ttl"] {
+    --fy-ctx-scale-y: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅰ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄒ"]) {
+    --fy-ctx-scale-x: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅪ"] [data-fy-pos="tls"]:is([data-jamo="ᄊ"], [data-jamo="ᄍ"]) {
+    --fy-ctx-scale-x: 0.92;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"][data-jamo="ᄒ"],
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.83;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 0.735;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"], [data-jamo="ᄌ"], [data-jamo="ᄍ"], [data-jamo="ᄎ"]) {
+    --fy-ctx-scale-y: 0.71;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄋ"], [data-jamo="ᄒ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅫ"] [data-fy-pos="tls"][data-jamo="ᄅ"],
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄏ"] {
+    --fy-ctx-scale-y: 0.83;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄏ"], [data-jamo="ᄁ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:not([data-jamo="ᄒ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw] [data-fy-pos="ttl"]:is([data-jamo="ᄁ"], [data-jamo="ᄏ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄅ"], [data-jamo="ᄐ"], [data-jamo="ᄊ"], [data-jamo="ᄍ"], [data-jamo="ᄋ"], [data-jamo="ᄑ"]) {
+    --fy-ctx-scale-y: 0.78;
+  }
+
+  /* 관·궐에서 ㄱ의 윗획이 가늘어지지 않도록 전체 높이를 살려 위로 옮긴다. */
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw] [data-fy-pos="ttl"][data-jamo="ᄀ"] {
+    --fy-ctx-scale-y: 0.855;
+    --fy-ctx-dy: -0.026em;
+  }
+
+  /* 궐·퀄·꿜 — 이 글꼴들은 받침을 더 내려 머리가 0.59em 아래에 있다. 기둥도 0.575em까지 내려 겹선·물결 가지가 잘리지 않게 한다.
+   * 홱·횃의 두 기둥은 끝 장식이 조각으로 남지 않게 0.605em까지 내리고, 머리가 높은 받침 위에서는 장식 앞(0.552em)에서 자른다. */
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl]:is([data-fy-at-ttl="ᄀ"], [data-fy-at-ttl="ᄁ"], [data-fy-at-ttl="ᄏ"]):is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw]) [data-fy-pos="mtw"][data-jamo="ᅯ"] {
+    --fy-mtw-clip: inset(0 0 29.8% 0);
+  }
+  /* 이 글꼴들은 초성을 이미 줄여 ㄱ의 다리가 막대에 닿지 않는다. 끝 장식이 조각나지 않게 자르지 않고 0.012em만 더 올린다. */
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw="ᅯ"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw]) [data-fy-pos="ttl"][data-jamo="ᄀ"] {
+    --fy-ttl-clip: none; --fy-ctx-dy: -0.038em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-mtw="ᅯ"]:is([data-fy-at-bbrs]:not([data-fy-at-bbrs="ᆫ"]), [data-fy-at-bbw]) [data-fy-pos="ttl"]:is([data-jamo="ᄁ"], [data-jamo="ᄏ"]) {
+    --fy-ttl-clip: none; --fy-ctx-dy: -0.012em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅫ"] {
+    --fy-mtw-clip: inset(0 0 24.8% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-jamos~="ᆯ"], [data-fy-jamos~="ᆰ"], [data-fy-jamos~="ᆱ"], [data-fy-jamos~="ᆲ"], [data-fy-jamos~="ᆳ"], [data-fy-jamos~="ᆴ"], [data-fy-jamos~="ᆵ"], [data-fy-jamos~="ᆶ"], [data-fy-jamos~="ᆹ"], [data-fy-jamos~="ᆾ"], [data-fy-jamos~="ᇀ"], [data-fy-jamos~="ᇂ"])[data-fy-at-ttl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtw"][data-jamo="ᅫ"] {
+    --fy-mtw-clip: inset(0 0 31.5% 0);
+  }
+
+  /* 왤의 ㅇ 아래에는 푸딩 방울이 들어갈 여백을 둔다. */
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw="ᅫ"] [data-fy-pos="ttl"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.7;
+  }
+
+  /* 가로 모음은 ㅛ·ㅠ의 짧은 두 획과 ㅈ·ㅊ의 다리를 함께 살린다. */
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"], [data-fy-at-mt="ᅳ"]) [data-fy-pos="tt"]:not([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄒ"]) {
+    --fy-ctx-scale-y: 0.86;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"], [data-jamo="ᄏ"], [data-jamo="ᄌ"]) {
+    --fy-ctx-scale-y: 0.8;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"]:is([data-jamo="ᄌ"], [data-jamo="ᄎ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mw="ᅴ"] [data-fy-pos="tls"][data-jamo="ᄒ"],
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m="ᅲ"] [data-fy-pos="t"][data-jamo="ᄌ"],
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m="ᅳ"] [data-fy-pos="t"][data-jamo="ᄏ"] {
+    --fy-ctx-scale-y: 0.93;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m="ᅭ"] [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"]) {
+    --fy-ctx-scale-y: 0.87;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m="ᅭ"] [data-fy-pos="t"][data-jamo="ᄀ"] {
+    --fy-ctx-dx: 0.034em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-m="ᅭ"] [data-fy-pos="t"]:is([data-jamo="ᄊ"], [data-jamo="ᄍ"]),
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"])[data-fy-at-b="ᆫ"] [data-fy-pos="tt"]:is([data-jamo="ᄊ"], [data-jamo="ᄍ"], [data-jamo="ᄋ"]) {
+    --fy-ctx-scale-y: 0.8;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"])[data-fy-at-tt="ᄁ"] [data-fy-pos="tt"][data-jamo="ᄁ"] {
+    --fy-ctx-scale-y: 0.72;
+  }
+
+  /* 받침 윗획이 긴 겹받침은 더 내린다. ㄴ은 왼쪽에만 세로획이 있다. */
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-tlc] :is([data-fy-pos="brs"], [data-fy-pos="brw"]) {
+    --fy-ctx-dy: 0.046em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw] [data-fy-pos="bbrs"],
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mt] :is([data-fy-pos="b"], [data-fy-pos="bw"]) {
+    --fy-ctx-dy: 0.074em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mt]:not([data-fy-at-mt="ᅳ"]) [data-fy-pos="bw"],
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-mtw] [data-fy-pos="bbw"] {
+    --fy-ctx-dy: 0.077em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"]:is([data-jamo="ᆮ"], [data-jamo="ᆾ"], [data-jamo="ᆷ"], [data-jamo="ᆸ"]) {
+    --fy-ctx-dy: 0.092em;
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"]:is([data-fy-at-mt], [data-fy-at-mtw]) :is([data-fy-pos="b"], [data-fy-pos="bbrs"], [data-fy-pos="bbw"], [data-fy-pos="bw"]):is([data-jamo="ᆫ"], [data-jamo="ᆪ"], [data-jamo="ᆬ"], [data-jamo="ᆳ"], [data-jamo="ᆻ"]) {
+    --fy-ctx-dy: 0.055em;
+  }
+
+  /* 눈·군·훈의 ㅜ 기둥은 바탕 글꼴이 초성마다 드러낸다. 끝이 넓은 획과 방울이 ㄴ의 기둥에 닿지 않게 0.025em만 덜 내린다. */
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-b="ᆫ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-clip: inset(0 0 36.3% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-b="ᆫ"]:is([data-fy-at-tt="ᄀ"], [data-fy-at-tt="ᄁ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-clip: inset(0 0 32.8% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-b="ᆫ"]:is([data-fy-at-tt="ᄅ"], [data-fy-at-tt="ᄎ"], [data-fy-at-tt="ᄐ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-clip: inset(0 0 37.4% 0);
+  }
+  :where([data-fy-font="hoero"]) [part="glyph"][data-fy-at-b="ᆫ"][data-fy-at-tt="ᄒ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-ctx-clip: inset(0 0 35.8% 0);
+  }
+}
+@layer font-kku.context {
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-m="ᅮ"], [data-fy-at-m="ᅲ"]) [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 16; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-m="ᅮ"], [data-fy-at-m="ᅲ"]) [data-fy-pos="t"]:is([data-jamo="ᄏ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 10; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"], [data-fy-at-mt="ᅳ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos], :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw]) [data-fy-pos="tt"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 22; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):not([data-fy-at-b="ᆫ"]) [data-fy-pos="tt"]:is([data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 22; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]):is([data-fy-at-b="ᆯ"], [data-fy-at-b="ᆾ"], [data-fy-at-b="ᇀ"], [data-fy-at-b="ᇂ"], [data-fy-at-bw]) [data-fy-pos="tt"]:is([data-jamo="ᄂ"], [data-jamo="ᄃ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 22; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 70; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 46; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"])[data-fy-at-b="ᆫ"] [data-fy-pos="tt"]:is([data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 22; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 70; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅰ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄀ"], [data-jamo="ᄁ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 70; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mtw="ᅯ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄂ"], [data-jamo="ᄃ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 70; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mw="ᅪ"], [data-fy-at-mw="ᅬ"]) [data-fy-pos="tls"]:is([data-jamo="ᄌ"], [data-jamo="ᄎ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 46; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mw="ᅯ"], [data-fy-at-mw="ᅱ"]) [data-fy-pos="tls"]:is([data-jamo="ᄋ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 18; }
+  :where([data-fy-font="hoero"][data-fy-material="sprite"]) [part="glyph"]:is([data-fy-at-mtw="ᅪ"], [data-fy-at-mtw="ᅫ"], [data-fy-at-mtw="ᅬ"], [data-fy-at-mtw="ᅱ"]) [data-fy-pos="ttl"]:is([data-jamo="ᄋ"])[data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos][data-fy-pos] { --fy-sprite-row: 24; }
+}
+/* END GENERATED: scripts/build_derived_fonts.js */
+
+/* 회로 기판 — 두 번 꺾인 배선과 네모난 접점. */
+@layer font-kku.font {
+  :where([data-fy-font="hoero"]) {
+    --fy-sprite-paint: mask;
+    color: #075875;
+  }
+}

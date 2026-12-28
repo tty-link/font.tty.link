@@ -1,0 +1,143 @@
+/* 작품이 보이면 이름을 가려도 현재 글꼴을 알 수 있다. 뒤쪽 문서 전체를 가린다. */
+.font-compare [hidden] { display: none !important; }
+.font-compare::backdrop { background: var(--studio-bg, #f8f6f1); }
+.font-compare {
+  inline-size: min(56rem, calc(100vw - 32px));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 32px);
+  padding: 0 22px 22px;
+  color: var(--studio-ink);
+  background: var(--studio-surface);
+  box-shadow: var(--studio-shadow-lg);
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--studio-radius-lg);
+  font: 14px/1.5 var(--studio-sans);
+  overscroll-behavior: contain;
+}
+.font-compare header,
+.font-compare-row,
+.font-compare label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.font-compare header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  justify-content: space-between;
+  padding-block: 12px 6px;
+  background: var(--studio-surface);
+  border-block-end: 1px solid var(--studio-border);
+}
+.font-compare h2 { margin: 0; font-size: 20px; }
+.font-compare p { margin: 8px 0; color: var(--studio-ink-soft); }
+.font-compare p:empty { margin: 0; }
+.font-compare [data-compare-limit]:not(:empty) { color: var(--studio-accent); }
+.font-compare-row,
+.font-compare-picks { margin-block: 8px; }
+.font-compare label { min-inline-size: 0; gap: 4px 8px; font-weight: 600; }
+.font-compare button,
+.font-compare select,
+.font-compare input:not([type=checkbox]) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--studio-field-border);
+  border-radius: var(--studio-radius-sm);
+  font: inherit;
+  font-weight: 450;
+  color: var(--studio-ink);
+  background: var(--studio-surface);
+}
+.font-compare button {
+  background: var(--studio-surface-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* WebKit의 기본 선택 상자는 최소 높이가 있어도 24px로 줄어든다. */
+.font-compare select {
+  appearance: none;
+  padding-inline-end: 24px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 13px center, right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  .font-compare select { appearance: auto; background-image: none; }
+}
+.font-compare button:hover { background: var(--studio-accent-soft); }
+.font-compare button[data-compare-recommend] {
+  background: var(--studio-ink);
+  color: var(--studio-surface);
+}
+.font-compare input[type=number] { inline-size: 5.9em; }
+.font-compare input[type=checkbox] { margin: 0; inline-size: 18px; block-size: 18px; accent-color: var(--studio-accent); }
+.font-compare label:has(input[type=checkbox]) { cursor: pointer; min-block-size: 44px; }
+.font-compare-words,
+.font-compare-words input { flex: 1 1 12rem; }
+.font-compare-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.font-compare-picks select { flex: 1 1 0; }
+.font-compare-picks small { flex-basis: 100%; font-size: 13px; font-weight: 400; color: var(--studio-muted); }
+.font-compare-viewport {
+  overflow: auto;
+  max-block-size: max(260px, 56dvh);
+  border: 1px solid var(--studio-border-strong);
+  border-radius: var(--studio-radius-sm);
+}
+.font-compare-lanes { display: grid; inline-size: max-content; min-inline-size: 100%; gap: 1px; background: var(--studio-border); }
+.font-compare-lane { display: flex; flex-direction: column; background: var(--studio-surface); }
+.font-compare-lane b {
+  position: sticky;
+  inset-inline-start: 0;
+  align-self: flex-start;
+  z-index: 1;
+  padding: 6px 12px;
+  background: var(--studio-surface-muted);
+  color: var(--studio-ink-soft);
+}
+.font-compare-lane:first-child b { background: var(--studio-accent-soft); color: var(--studio-accent); }
+.font-compare-lane:last-child b { background: #eaeef9; color: var(--studio-accent-2); }
+.font-compare-sample {
+  padding: max(10px, calc(var(--studio-sample-size) * 0.25));
+  white-space: pre;
+  line-height: 1;
+}
+.font-compare-sample[data-mono] { background: white !important; }
+.font-compare-viewport[aria-busy=true] .font-compare-sample { visibility: hidden; }
+
+/* 가로는 두 줄, 세로는 두 열을 한 화면에서 함께 민다. 어느 방향에서도 글을 줄이거나 접지 않는다. */
+.font-compare-viewport[data-writing^=vertical] .font-compare-lanes { grid-template-columns: repeat(2, 1fr); }
+.font-compare-viewport[data-writing=vertical-rl] .font-compare-lane:first-child { grid-area: 1 / 2; }
+.font-compare-viewport[data-writing^=vertical] .font-compare-lane b { inset-block-start: 0; align-self: stretch; }
+.font-compare-viewport[data-writing^=vertical] [data-compare-lane] { display: flex; justify-content: center; }
+
+@media (max-width: 670px) {
+  .font-compare {
+    inline-size: 100%;
+    max-block-size: 100dvh;
+    padding: 0 12px 16px;
+    border: none;
+    border-radius: 0;
+  }
+  .font-compare header { padding-block: 8px; }
+  .font-compare-sample { padding-inline: max(8px, calc(var(--studio-sample-size) * 0.12)); }
+  .font-compare input:not([type=checkbox]), .font-compare select { font-size: 16px; }
+  .font-compare-words { flex-basis: 100%; }
+  .font-compare-picks { align-items: start; }
+  .font-compare-picks small { font-size: 12px; }
+  .font-compare-row { gap: 6px; }
+  .font-compare button { padding-inline: 6px; }
+  .font-compare input[type=number] { inline-size: 5.1em; padding-inline: 4px; }
+  .font-compare label { column-gap: 4px; }
+  .font-compare button[data-compare-swap] { padding-inline: 4px; }
+  .font-compare-row label { flex: 1 1 auto; }
+  .font-compare-row button { flex: 1 1 auto; }
+  .font-compare-row select { flex: 1 1 auto; }
+  .font-compare-viewport [data-compare-label] { font-size: 12px; }
+}

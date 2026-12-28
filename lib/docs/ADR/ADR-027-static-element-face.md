@@ -156,7 +156,7 @@ Accepted — 일부 대체: ADR-028, ADR-030. 원소 획을 표로 굽고 네 �
 - Plan: 한글 조립 디자인 리팩토링 계획(저장소 전용 `docs/PLAN/hangul-composition-refactor.md`) F
 - ADR: [ADR-026](ADR-026-sebul-fixed-layout.md)(세벌 고정·도장), [ADR-025](ADR-025-hangul-composition-design.md) §11(정적 출력),
   [ADR-024](ADR-024-hangul-principle-rendering.md)(원소 재료), [ADR-023](ADR-023-device-face-fit.md)(표준 잉크 상자), [ADR-022](ADR-022-npm-name-and-versioning.md)(버전)
-- Spec: [element-layer.json](../../spec/element-layer.json), [capabilities.json](../../spec/capabilities.json)
+- Spec: `spec/element-layer.json`, [capabilities.json](../../spec/capabilities.json)
 
 ## Change Log
 - 2026-11-14: 생성기가 빌리는 것을 순수 함수로 좁혔다(PLAN-SIMPLIFY-001 R4b). 런타임이 노드 하나의 획 셈을 `elementStrokePlan`으로 가르고

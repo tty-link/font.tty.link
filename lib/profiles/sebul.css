@@ -325,8 +325,8 @@
   /* ㅗ/ㅛ — 가로 막대는 ㅡ와 같은 두께 0.100em(기준 글꼴 실측 0.093~0.097em, 문맥 무관)이다.
    * 2026-10 이전에는 표준 ᅩ의 긴 꼭지를 세로로 눌러(0.361/0.409) 막대가 0.040em으로 얇았다
    * — 그 옆의 그·글은 0.100em이라 한 줄에서 굵기가 두 배 차이 났다(획 굵기 감사 B 41~54%).
-   * 이제 ㅡ처럼 거의 눌리지 않게 두고(막대 = 그의 ㅡ [0.44,0.54], 글의 ㅡ [0.317,0.417] 높이),
-   * 길어진 꼭지는 slot clip의 위쪽만 잘라 예전 꼭지 끝(0.333em / 받침 글자 0.223em)에서
+   * 이제 ㅡ처럼 거의 눌리지 않게 두고(막대 = 그의 ㅡ [0.44,0.54], 받침이 있을 때는 꼭지와 받침 사이),
+   * 길어진 꼭지는 slot clip의 위쪽만 잘라 꼭지 끝(0.291em / 받침 글자 0.245em)에서
    * 시작하게 한다. 나머지 세 변은 -1em으로 열어 둔다 — 0으로 두면 꾸밈의 빛번짐·그림자까지
    * 노드 상자에 갇혀 네모로 잘린다. 굵기 보상 외곽선(0.04em)도 필요 없어 font 기본으로 돌린다.
    * 받침 없는 m 자리 꼭지는 0.29em에서 시작한다(막대 위로 0.14em, 2026-10-21) — 예전 0.333em(0.10em)은 16–24px에서
@@ -337,9 +337,9 @@
     --fy-m-top: -14.9%;
     --fy-m-scale-y: 1.083;
     --fy-m-clip: inset(43% -1em -1em -1em);
-    --fy-mt-top: -24.72%;
+    --fy-mt-top: -21.1%;
     --fy-mt-scale-y: 1.022;
-    --fy-mt-clip: inset(47.7% -1em -1em -1em);
+    --fy-mt-clip: inset(45.8% -1em -1em -1em);
   }
 
   /* ㅜ/ㅠ — 막대 두께는 ㅡ와 같은 0.100em. 2026-10 이전 값(0.56)은 막대를 0.053em으로 눌러
@@ -350,15 +350,12 @@
     --fy-m-scale-y: 1.05;
     --fy-m-clip: inset(-1em -1em 35.4% -1em);
   }
-  /* ㅜ/ㅠ + 받침 — 소스 ᅮ의 내림획이 기준(0.07em)보다 5배 이상 길어, 균일 스케일로는
-   * "bar를 제 높이에 두면 내림획이 받침을 관통"하는 딜레마가 생긴다. bar 높이·두께를
-   * 실측(bar [0.427,0.527], 두께 0.100em)에 맞춘 뒤 내림획만 slot clip으로 잘라낸다.
-   * 내림획 끝은 받침 윗선(b ≈0.64em)에 밀착 — 31%(끝 0.78em)는 받침 윗획을 뚫었다
-   * (육·휵 mt×b 30%). 자를 y 0.655em, 노드 원점 -0.009em, 높이 1.142em → 41.9%. */
+  /* ㅜ/ㅠ + 받침 — 막대를 0.047em 올리고, 아래 자르는 선은 0.018em만 올린다.
+   * 아래 다리가 약 0.12em 남는다. 굵기는 ㅡ와 같게 두고 받침과의 틈은 문맥에서 나눈다. */
   :where([data-fy-font="sebul"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
-    --fy-mt-top: -11%;
+    --fy-mt-top: -15%;
     --fy-mt-scale-y: 1.088;
-    --fy-mt-clip: inset(-1em -1em 41.9% -1em);
+    --fy-mt-clip: inset(-1em -1em 39.4% -1em);
   }
 
   /* 둥근 초성(ㅇ/ㅎ)의 bottom 조합 — J 실측: 오의 ㅇ은 작은 원(x[0.285,0.595] y[0,0.47]),
@@ -412,12 +409,6 @@
 }
 
 @layer font-kku.context {
-  /* ㅇ/ㅎ 초성 + 받침 있는 ㅗ/ㅛ — 링이 길어(받침 글자의 tt ㅇ 끝 0.293em) 막대를 [0.357,0.457]로 조금
-   * 내리고, 꼭지는 링 아랫선(0.26em)에서 시작하게 위쪽만 자른다. 세로 배율(두께)은 자모 규칙 그대로다. */
-  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄋ"], [data-fy-jamos~="ᄒ"]) [data-fy-pos="mt"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-mt-top: -21.53%;
-    --fy-mt-clip: inset(47.7% -1em -1em -1em);
-  }
   /* 초성 + 받침 없는 ㅗ/ㅛ — 초성 밑이 꼭지 자리(막대 위 0.14em)까지 내려오는 ㅇ·ㅎ·ㄹ·ㅌ은 초성을 세로로 줄여 밑을
    * 다른 초성 밑선(ㄴ·ㅅ 0.245–0.255em)에 맞추고, 꼭지는 일반 ㅗ처럼 막대 위 0.14em(0.29em)에서 시작한다(2026-10-23).
    * 예전에는 초성을 그대로 두고 꼭지를 0.10em만 남겨(ㅇ·ㅎ은 막대도 0.01em 내림) 16–24px에서 1–2px 토막이
@@ -425,7 +416,7 @@
    * ㅇ은 세로로 긴 고리(0.345 × 0.43em)가 둥근 고리(0.345 × 0.345em)가 된다. ㄹ·ㅌ도 밑을 0.25em에 맞춘다(2026-10-23 둘째) —
    * 처음에는 가로획 셋 사이 틈을 아껴 덜 줄이고(밑 0.26–0.265em) 꼭지를 0.30em에서 시작했으나(따로 둔 m-clip 44%) 꼭지가
    * 0.13em라 Firefox 100px에서 12px로 탐침 문턱(records-14)과 같았다. 이제 꼭지는 노·도와 같은 자리(일반 ㅗ 규칙)다.
-   * 르·트·으·흐(ㅡ)·우·루(ㅜ)의 초성과 받침 있는 롱·옹은 그대로다.
+   * 르·트·으·흐(ㅡ)·우·루(ㅜ)의 초성은 그대로다.
    * 원소 재료는 줄여도 획 굵기를 되돌린다 — 다만 ㄹ·ㅌ은 가로획 셋 사이 틈이 좁아 밀도 굵기 계수가 틈(0.0575em)을 지키고 획을
    * 가늘게 한다(르의 ㄹ 0.100em → 로 0.090em, 트 0.101 → 토 0.088). 기기 글꼴 재료는 가로획이 7–18% 가늘어진다(획 굵기 감사 통과). */
   :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-m]:is([data-fy-at-m="ᅩ"], [data-fy-at-m="ᅭ"]) [data-fy-pos="t"][data-jamo="ᄋ"] {
@@ -448,22 +439,22 @@
   /* ㄱ/ㅋ 초성 + ㅗ/ㅛ — J의 고/곡은 기둥이 길게 올라가 ㄱ 내림획과 나란히 선다
    * (인터리브). ㄱ 중앙이 비어 있어 관통이 없고, 압축이 불필요해 bar도 두껍다. */
   :where([data-fy-font="sebul"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄀ"], [data-fy-jamos~="ᄁ"], [data-fy-jamos~="ᄏ"]) :is([data-fy-pos="m"], [data-fy-pos="mt"]):is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    /* 막대는 다른 ㅗ와 같은 자리·두께(0.100em), 꼭지는 위쪽만 잘라 ㄱ 내림획 옆(0.143 / 0.013em)에서 시작 */
+    /* 막대는 다른 ㅗ와 같은 자리·두께(0.100em), 꼭지는 위쪽만 잘라 ㄱ 내림획 옆(0.21 / 0.10em)에서 시작 */
     --fy-m-top: -13.72%;
     --fy-m-scale-y: 1.062;
-    --fy-m-clip: inset(28.6% -1em -1em -1em);
-    --fy-mt-top: -22.17%;
+    --fy-m-clip: inset(34% -1em -1em -1em); /* 꼭지 0.21em부터(2026-12-23, 전에는 0.143em) — 긴 꼭지가 ㄱ 내림획과 나란히 서 괘·고가 꽤·꼬처럼 보였다 */
+    --fy-mt-top: -18.2%;
     --fy-mt-scale-y: 0.975;
-    --fy-mt-clip: inset(26.6% -1em -1em -1em);
+    --fy-mt-clip: inset(30.5% -1em -1em -1em);
   }
   /* 인터리브는 기둥 하나가 ㄱ 속 빈자리에 설 때만 성립한다. ㅛ의 오른 기둥은 ㄱ 내림획과,
    * ㄲ 속 ㅗ 기둥은 앞 ㄱ 내림획과 포개진다(쿅 26%, 굑 20%, 쿄 23%, 꼬 18%). 두꺼운 bar는
    * 두고 기둥 윗부분만 잘라 초성 밑에서 시작하게 한다 — 같은 specificity라 위 규칙 뒤에 둔다.
-   * 받침 자리(mt)만 여기서 자른다 — 자를 y 0.227em(노드 원점·배율은 위 ㄱ 문맥 규칙). 받침 없는 m 자리는 아래 ㄲ·ㄱ·ㅋ 규칙이
+   * 받침 자리(mt)만 여기서 자른다 — 자를 y 0.243em(노드 원점·배율은 위 ㄱ 문맥 규칙). 받침 없는 m 자리는 아래 ㄲ·ㄱ·ㅋ 규칙이
    * 내림획을 자르고 꼭지를 0.29em에서 시작한다(2026-10-23 전에는 여기서 0.343em에서 잘랐다). */
   :where([data-fy-font="sebul"]) [part="glyph"][data-fy-jamos]:is([data-fy-jamos~="ᄀ"], [data-fy-jamos~="ᄁ"], [data-fy-jamos~="ᄏ"]) [data-fy-pos="mt"][data-jamo="ᅭ"],
   :where([data-fy-font="sebul"]) [part="glyph"][data-fy-jamos][data-fy-jamos~="ᄁ"] [data-fy-pos="mt"][data-jamo="ᅩ"] {
-    --fy-mt-clip: inset(47.5% -1em -1em -1em);
+    --fy-mt-clip: inset(44.5% -1em -1em -1em);
   }
   /* ㄲ 초성 + 받침 없는 ㅗ/ㅛ — 앞 ㄱ 내림획(x 0.35–0.45em)이 꼭지와 같은 열에서 막대 0.03em 위(0.40em)까지 내려와
    * 꼭지가 내림획에 묻혔다 — 꼬가 끄로 읽혔다(16–32px, 120px에서도 내림획이 막대에 닿은 끄 꼴, 헷갈리는 짝 감사 rel 0.00–0.22).
@@ -493,11 +484,100 @@
     --fy-trc-clip: inset(-1em -1em -1em 30.3%);
   }
 
-  /* ㅜ/ㅠ + 받침 ㅇ — 받침 ㅇ은 b 자리에서 bar 바로 밑(0.56em)에 매달려, 잘라낸 내림획
-   * (끝 0.655em)이 링 윗획과 포개진다(흉·융 21%). 내림획 끝까지 링을 내린다 — 링 밑선이
-   * 다른 가로모음 받침(≈1.02em)과 같아진다. */
+  /* ㅗ 오른쪽의 긴 내림획을 막대 앞에서 멈춘다. */
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-m="ᅩ"] [data-fy-pos="t"]:is([data-jamo="ᄀ"], [data-jamo="ᄏ"]) {
+    --fy-t-clip: inset(-1em -1em 37% -1em);
+  }
+  /* ㅋ의 가운데 가로획을 지나서 ㅗ 꼭지를 시작한다(코·콕). ㄱ은 빈 곳이 넓어 그대로 둔다. */
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-jamos][data-fy-at-t="ᄏ"] [data-fy-pos="m"][data-jamo="ᅩ"] {
+    --fy-m-clip: inset(40% -1em -1em -1em);
+  }
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-jamos][data-fy-at-tt="ᄏ"] [data-fy-pos="mt"][data-jamo="ᅩ"] {
+    --fy-mt-clip: inset(35.1% -1em -1em -1em);
+  }
+
+  /* 받침 있는 ㅗ·ㅛ의 꼭지 양옆에 빈 곳을 남긴다. 초성 밑선을 조금 올리고 막대는
+   * 받침과의 사이로 내린다. 고리 ㅇ은 초성일 때 키를 줄이고 받침일 때 조금 더 내린다.
+   * ㄱ·ㅋ과 ㅗ가 서로 엇갈려 설 때는 위의 긴 꼭지를 살린다. */
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"] {
+    --fy-ctx-scale-y: 0.95;
+    --fy-ctx-dy: -0.021em;
+  }
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.87;
+    --fy-ctx-dy: -0.025em;
+  }
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="b"][data-jamo="ᆼ"] {
+    --fy-ctx-dy: 0.082em;
+  }
+
+  /* 원소 ㅎ은 두 가로획 사이와 고리 속을 벌리면 세로로 좁은 자리에서 획이 가늘어진다.
+   * ㅗ·ㅛ의 꼭지가 설 자리를 남기면서 위쪽 여백을 더 써서 고리 양옆의 무게를 지킨다.
+   * sebul을 밝힌 정적 HTML은 원소 도장이 없어도 같은 자모 자리를 쓴다(ADR-027). */
+  :where([data-fy-font="sebul"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="sebul"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-y: 1.075;
+    --fy-ctx-dy: -0.032em;
+  }
+  :where([data-fy-font="sebul"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="sebul"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅩ"], [data-fy-at-mt="ᅭ"]) [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-dy: -0.079em;
+  }
+
+  /* 한·힘처럼 세로 모음과 받침이 함께 붙을 때 납작한 고리의 너비를 줄인다. */
+  :where([data-fy-font="sebul"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-trc] [data-fy-pos="tlc"][data-jamo="ᄒ"],
+  :where([data-fy-font="sebul"][data-fy-face="element"]) [part="glyph"][data-fy-at-trc] [data-fy-pos="tlc"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-x: 0.96;
+  }
+
+  /* ㅅ의 오른쪽 다리와 ㅔ·ㅖ의 가로획 사이에 틈을 남긴다(세·셈·셊).
+   * 다른 세로 모음과 글자 폭을 맞추기 위해 초성과 모음에 나눠 적용한다. */
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-tro]:is([data-fy-at-tro="ᅦ"], [data-fy-at-tro="ᅨ"]) [data-fy-pos="tlo"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"]),
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-trc]:is([data-fy-at-trc="ᅦ"], [data-fy-at-trc="ᅨ"]) [data-fy-pos="tlc"]:is([data-jamo="ᄉ"], [data-jamo="ᄊ"]) {
+    --fy-ctx-dx: -0.038em;
+    --fy-ctx-scale-x: 0.92;
+  }
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-tlo]:is([data-fy-at-tlo="ᄉ"], [data-fy-at-tlo="ᄊ"]) [data-fy-pos="tro"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]),
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-tlc]:is([data-fy-at-tlc="ᄉ"], [data-fy-at-tlc="ᄊ"]) [data-fy-pos="trc"]:is([data-jamo="ᅦ"], [data-jamo="ᅨ"]) {
+    --fy-ctx-dx: 0.049em;
+  }
+
+  /* 기기 글꼴의 ㅜ·ㅠ 막대는 원소보다 아래까지 굵게 찍힌다. 다리가 막대 밑으로 0.12em 드러나게 막대를 올린다. */
+  :where([data-fy-font="sebul"][data-fy-face="device"]) [part="glyph"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -14.3%;
+    --fy-mt-clip: inset(-1em -1em 39.6% -1em);
+  }
+
+  /* ㅜ와 ㅠ의 다리를 받침과 떨어뜨린다(국·꿈·율·굵). 낮게 걸리는 초성 ㅇ은
+   * 아랫선만 들어 올리고, 받침은 자모 크기에 맞춰 같은 양만큼 내린다. 작은 받침 ㅇ은
+   * 원래 자리가 높아 더 내린다. 글줄 밑으로 삐져나오지 않게 받침의 키도 조금 줄인다. */
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-dy: -0.022em;
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"] {
+    --fy-ctx-dy: 0.04em;
+    --fy-ctx-scale-y: 0.95;
+  }
   :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"][data-jamo="ᆼ"] {
-    --fy-ctx-dy: 0.095em;
+    --fy-ctx-dy: 0.135em;
+  }
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="bw"] {
+    --fy-ctx-dy: 0.08em;
+    --fy-ctx-scale-y: 0.95;
+  }
+
+  /* 고·곡 — ㅗ 꼭지와 ㄱ 내림획 사이가 0.03em뿐이라 폭을 좁히는 괘의 머리에서는 둘이 한 덩어리로 붙었다. ㄱ을 0.03em 오른쪽으로 옮겨
+   * 꼭지와 띄운다(2026-12-23). */
+  :where([data-fy-font="sebul"]) [part="glyph"]:is([data-fy-at-m="ᅩ"], [data-fy-at-mt="ᅩ"]) :is([data-fy-pos="t"], [data-fy-pos="tt"])[data-jamo="ᄀ"] {
+    --fy-ctx-dx: 0.03em;
+  }
+
+  /* 의·외·희·회 — 머리(으·오)의 막대 오른끝이 ㅣ 기둥에 붙고, 왼끝은 앞 글자의 ㅣ와 0.03em만 떨어져 ‘의외’가 한 덩어리로 보였다. 머리를
+   * 조금 좁혀 양쪽을 띄운다(2026-12-23). ㅟ의 머리는 자모 규칙이 이미 좁힌다. */
+  :where([data-fy-font="sebul"]) [part="glyph"][data-fy-at-trs="ᅵ"] [data-fy-pos="hs"]:not([data-jamo-base="ᅮ"]) {
+    --fy-hs-scale-x: 0.93;
+    --fy-ctx-dx: 0.015em;
   }
 
   /* ㅙ/ㅞ — tail ㅐ/ㅔ가 넓어 head가 tail 첫 기둥까지 덮는다(괘·뽸 hs×trs 23%, 괭·뾓

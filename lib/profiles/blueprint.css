@@ -153,7 +153,7 @@
   }
 
   :where([data-fy-font="blueprint"]) [data-fy-pos="ml"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-ml-top: 0.61%;
+    --fy-ml-top: 3.75%;
     --fy-ml-left: -2.3%;
     --fy-ml-size: 0.728em;
     --fy-ml-scale-y: 1.103;
@@ -315,6 +315,11 @@
     --fy-trs-left: 44.29%;
     --fy-trs-scale-x: 0.771;
   }
+
+  :where([data-fy-font="blueprint"]) [data-fy-pos="trs"][data-jamo="ᅡ"] {
+    --fy-trs-left: 34.5%;
+    --fy-trs-scale-x: 0.835;
+  }
   :where([data-fy-font="blueprint"]) [data-fy-pos="trs"][data-jamo="ᅢ"] {
     --fy-trs-left: 32.87%;
     --fy-trs-scale-x: 0.909;
@@ -452,12 +457,12 @@
   }
 
   :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-jamos~="ᄎ"]:is([data-fy-at-trs="ᅡ"], [data-fy-at-trs="ᅵ"]) [data-fy-pos="ml"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-ml-top: 2.44%;
+    --fy-ml-top: 5.58%;
     --fy-ml-clip: inset(34% -1em -1em -1em);
   }
 
   :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-jamos~="ᄌ"][data-fy-at-trs="ᅵ"] [data-fy-pos="ml"]:is([data-jamo="ᅩ"], [data-jamo="ᅭ"]) {
-    --fy-ml-top: 1.99%;
+    --fy-ml-top: 5.13%;
     --fy-ml-clip: inset(32.8% -1em -1em -1em);
   }
 
@@ -677,6 +682,11 @@
     --fy-tt-scale-y: 0.67;
   }
 
+  :where([data-fy-font="blueprint"][data-fy-host="static"]:not([data-fy-layout])) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"],
+  :where([data-fy-font="blueprint"][data-fy-face="element"]) [part="glyph"][data-fy-at-mt] [data-fy-pos="tt"][data-jamo="ᄒ"] {
+    --fy-ctx-scale-x: 0.94;
+  }
+
   :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-trs]:is([data-fy-at-trs="ᅢ"], [data-fy-at-trs="ᅦ"]), [data-fy-at-mw]:is([data-fy-at-mw="ᅫ"], [data-fy-at-mw="ᅰ"])) [data-fy-pos="tls"][data-jamo="ᄁ"] {
     --fy-tls-left: -5.2%;
     --fy-tls-scale-x: 0.982;
@@ -751,6 +761,87 @@
     --fy-ttl-left: -4.2%;
     --fy-ttl-scale-x: 0.943;
   }
+
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mtl] [data-fy-pos="bbl"] {
+    --fy-bbl-top: 32%;
+    --fy-bbl-scale-y: 0.99;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mtl] [data-fy-pos="bbrd"] {
+    --fy-bbrd-top: 32%;
+    --fy-bbrd-scale-y: 1;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-bbl][data-fy-at-mtl="ᅮ"] [data-fy-pos="mtl"] {
+    --fy-mtl-top: -3.6%;
+    --fy-mtl-clip: inset(-1em -1em 40.8% -1em);
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-bbl][data-fy-at-mtl="ᅩ"]:not([data-fy-at-ttl="ᄒ"], [data-fy-at-ttl="ᄋ"]) [data-fy-pos="mtl"] {
+    --fy-mtl-top: -15%;
+    --fy-mtl-clip: inset(49.5% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-bbl][data-fy-at-mtl="ᅩ"][data-fy-at-ttl="ᄒ"] [data-fy-pos="ttl"] {
+    --fy-ctx-scale-y: 0.9;
+    --fy-ctx-dy: -0.012em;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-bbl][data-fy-at-ttl="ᄒ"] [data-fy-pos="mtl"][data-jamo="ᅩ"] {
+    --fy-mtl-top: -13.4%;
+  }
+
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-t="ᄌ"], [data-fy-at-t="ᄎ"]) [data-fy-pos="m"][data-jamo="ᅩ"] {
+    --fy-m-clip: inset(35.6% -1em -1em -1em);
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-tls="ᄌ"], [data-fy-at-tls="ᄎ"]) [data-fy-pos="ml"][data-jamo="ᅩ"] {
+    --fy-ml-clip: inset(34% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-tls="ᄂ"], [data-fy-at-tls="ᄃ"], [data-fy-at-tls="ᄄ"], [data-fy-at-tls="ᄅ"], [data-fy-at-tls="ᄆ"], [data-fy-at-tls="ᄇ"], [data-fy-at-tls="ᄈ"], [data-fy-at-tls="ᄐ"], [data-fy-at-tls="ᄑ"]) [data-fy-pos="ml"][data-jamo="ᅩ"] {
+    --fy-ml-clip: inset(37.5% -1em -1em -1em);
+  }
+
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -12.1%;
+    --fy-mt-clip: inset(-1em -1em 39.4% -1em);
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"] {
+    --fy-ctx-scale-y: 0.95;
+    --fy-ctx-dy: 0.024em;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"]:is([data-jamo="ᆯ"], [data-jamo="ᆺ"], [data-jamo="ᆻ"]) {
+    --fy-ctx-dy: 0.034em;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="b"]:is([data-jamo="ᆽ"], [data-jamo="ᆾ"], [data-jamo="ᇂ"]) {
+    --fy-ctx-scale-y: 0.92;
+    --fy-ctx-dy: 0.044em;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"])[data-fy-at-tt="ᄋ"] [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -10.9%;
+    --fy-mt-clip: inset(-1em -1em 40.6% -1em);
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"][data-jamo="ᄋ"] {
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) [data-fy-pos="mt"]:is([data-jamo="ᅮ"], [data-jamo="ᅲ"]) {
+    --fy-mt-top: -8.2%;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]) [data-fy-pos="tt"]:is([data-jamo="ᄒ"], [data-jamo="ᄎ"]) {
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-mt]:is([data-fy-at-mt="ᅮ"], [data-fy-at-mt="ᅲ"]):is([data-fy-at-tt="ᄒ"], [data-fy-at-tt="ᄎ"]) [data-fy-pos="b"]:not([data-jamo="ᆼ"]) {
+    --fy-ctx-scale-y: 0.88;
+    --fy-ctx-dy: 0.07em;
+  }
+
+  :where([data-fy-font="blueprint"]) [part="glyph"] :is([data-fy-pos="bl"], [data-fy-pos="blr"]) {
+    --fy-ctx-scale-x: 0.92;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"] [data-fy-pos="br"] {
+    --fy-ctx-scale-x: 0.96;
+    --fy-ctx-dx: 0.05em;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"] [data-fy-pos="brd"] {
+    --fy-ctx-scale-x: 0.96;
+    --fy-ctx-dx: 0.025em;
+  }
 }
 /* END GENERATED: scripts/build_derived_fonts.js */
 
@@ -759,27 +850,55 @@
  * 쓴다. 선 폭은 폰트 레벨 획 보상(--fy-font-stroke)이다 — gothic은 slot 외곽선을 쓰지 않아
  * 이 값이 모든 자모에 닿는다. 비한글 글자와 낱자(ㅋㅋ)도 host 칠로 같은 흰 선 글자다 — 옅게 비치는
  * 속(-webkit-text-fill-color)에 한글과 같은 선 폭(--fy-content-stroke, 2026-10-13. 그 전에는 속 찬 흰
- * 글자였다). 채운 비한글을 원하면 페이지가 바탕 요소에 --fy-content-stroke: 0px. */
+ * 글자였다). 선 폭은 0.55px 아래로 내려가지 않는다 — 24px 아래에서 0.4px 선이 바탕에 묻혔다. 작은 글씨에서는 두 선이 맞닿아 속 찬
+ * 글자처럼 또렷해진다(2026-12-23). 채운 비한글을 원하면 페이지가 바탕 요소에 --fy-content-stroke: 0px. */
 @layer font-kku.font {
   :where([data-fy-font="blueprint"]) {
     --fy-font-face: device; /* 글자 칠(외곽선·그림자)이 이 글꼴이라 기기 글꼴 재료로 그린다(ADR-024). 원소 재료로는 기반 글꼴 + kku-look-blueprint */
-    --fy-font-stroke: 0.018em;
+    --fy-font-stroke: max(0.018em, 0.55px);
     --fy-content-stroke: var(--fy-font-stroke, 0.018em);
     color: #f2f8ff;
-    -webkit-text-fill-color: rgb(242 248 255 / 0.2);
+    -webkit-text-fill-color: rgb(242 248 255 / 0.3);
     -webkit-text-stroke-color: #f2f8ff;
   }
   :where([data-fy-font="blueprint"]) [part~="jamo"] {
-    -webkit-text-fill-color: rgb(242 248 255 / 0.2);
+    -webkit-text-fill-color: rgb(242 248 255 / 0.3);
     -webkit-text-stroke-color: #f2f8ff;
   }
   :where([data-fy-font="blueprint"]) [part~="jungseong"] {
-    -webkit-text-fill-color: rgb(125 211 252 / 0.22);
+    -webkit-text-fill-color: rgb(125 211 252 / 0.32);
     -webkit-text-stroke-color: #7dd3fc;
   }
   :where([data-fy-font="blueprint"]) [part~="jongseong"] {
-    -webkit-text-fill-color: rgb(255 214 102 / 0.22);
+    -webkit-text-fill-color: rgb(255 214 102 / 0.32);
     -webkit-text-stroke-color: #ffd666;
+  }
+}
+
+/* ㅚ·ㅢ, ㅗ·ㅡ — 속 빈 선 글자는 꼭지가 두 줄 선이라 24px 아래에서 초성 밑선과 막대 윗선에 묻혀 뇌가 늬, 되가 듸로 보였다. 도면에서만
+ * 밑이 막힌 초성의 키를 조금 줄이고 막대를 내려 꼭지를 0.04–0.06em 더 드러낸다. 받침 없는
+ * ㅗ의 막대는 초성을 가리지 않고 같은 높이로 내린다(2026-12-23). */
+@layer font-kku.context {
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-tls="ᄂ"], [data-fy-at-tls="ᄃ"], [data-fy-at-tls="ᄄ"], [data-fy-at-tls="ᄅ"], [data-fy-at-tls="ᄆ"], [data-fy-at-tls="ᄇ"], [data-fy-at-tls="ᄈ"], [data-fy-at-tls="ᄐ"], [data-fy-at-tls="ᄑ"])[data-fy-at-ml="ᅩ"] [data-fy-pos="ml"][data-jamo="ᅩ"] {
+    --fy-ctx-dy: 0.035em;
+    --fy-ml-clip: inset(33% -1em -1em -1em);
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-tls="ᄂ"], [data-fy-at-tls="ᄃ"], [data-fy-at-tls="ᄄ"], [data-fy-at-tls="ᄅ"], [data-fy-at-tls="ᄆ"], [data-fy-at-tls="ᄇ"], [data-fy-at-tls="ᄈ"], [data-fy-at-tls="ᄐ"], [data-fy-at-tls="ᄑ"])[data-fy-at-ml="ᅩ"] [data-fy-pos="tls"] {
+    --fy-ctx-scale-y: 0.92;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"][data-fy-at-m="ᅩ"] [data-fy-pos="m"] {
+    --fy-ctx-dy: 0.02em;
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-t="ᄂ"], [data-fy-at-t="ᄃ"], [data-fy-at-t="ᄄ"], [data-fy-at-t="ᄅ"], [data-fy-at-t="ᄆ"], [data-fy-at-t="ᄇ"], [data-fy-at-t="ᄈ"], [data-fy-at-t="ᄐ"], [data-fy-at-t="ᄑ"])[data-fy-at-m="ᅩ"] [data-fy-pos="t"] {
+    --fy-ctx-scale-y: 0.95;
+  }
+  /* 받침이 있는 자리(될·뵐·된·돨)도 같다. 세 층이 겹쳐 비울 데가 적으므로 ㅗ를 받침 쪽으로 조금만 내리고 덜 자른다. */
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-ttl="ᄂ"], [data-fy-at-ttl="ᄃ"], [data-fy-at-ttl="ᄄ"], [data-fy-at-ttl="ᄅ"], [data-fy-at-ttl="ᄆ"], [data-fy-at-ttl="ᄇ"], [data-fy-at-ttl="ᄈ"], [data-fy-at-ttl="ᄐ"], [data-fy-at-ttl="ᄑ"])[data-fy-at-mtl="ᅩ"] [data-fy-pos="mtl"] {
+    --fy-ctx-dy: 0.04em;
+    --fy-mtl-clip: inset(43% -1em -1em -1em);
+  }
+  :where([data-fy-font="blueprint"]) [part="glyph"]:is([data-fy-at-ttl="ᄂ"], [data-fy-at-ttl="ᄃ"], [data-fy-at-ttl="ᄄ"], [data-fy-at-ttl="ᄅ"], [data-fy-at-ttl="ᄆ"], [data-fy-at-ttl="ᄇ"], [data-fy-at-ttl="ᄈ"], [data-fy-at-ttl="ᄐ"], [data-fy-at-ttl="ᄑ"])[data-fy-at-mtl="ᅩ"] [data-fy-pos="ttl"] {
+    --fy-ctx-scale-y: 0.86;
   }
 }
 
@@ -789,15 +908,15 @@
   :where([data-fy-font="blueprint"][data-fy-face="element"]), :where([data-fy-font="blueprint"][data-fy-face="svg"]) {
     --fy-font-element-outline: 0px;
     --fy-font-element-width: max(calc(0.072em - 2 * 0.014em), 1.1px);
-    --fy-font-element-fill: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
     --fy-font-glow: drop-shadow(max(0.014em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.014em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.014em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.014em, 1.1px)) 0 currentColor);
   }
   :where([data-fy-font="blueprint"][data-fy-face="mixed"]) {
     --fy-font-element-outline: 0px;
     --fy-font-element-width: max(calc(0.072em - 2 * 0.014em), 1.1px);
-    --fy-font-element-fill: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
     --fy-font-glow: drop-shadow(max(0.014em, 1.1px) 0 0 currentColor) drop-shadow(calc(-1 * max(0.014em, 1.1px)) 0 0 currentColor) drop-shadow(0 max(0.014em, 1.1px) 0 currentColor) drop-shadow(0 calc(-1 * max(0.014em, 1.1px)) 0 currentColor);
-    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 30%, #0f3d7a);
     -webkit-text-stroke-color: transparent;
   }
   :where([data-fy-font="blueprint"][data-fy-face="element"]) [part~="jamo"], :where([data-fy-font="blueprint"][data-fy-face="svg"]) [part~="jamo"] {
@@ -805,7 +924,7 @@
   }
   :where([data-fy-font="blueprint"][data-fy-face="mixed"]) [part~="jamo"] {
     color: #f2f8ff;
-    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 30%, #0f3d7a);
     -webkit-text-stroke-color: transparent;
   }
   :where([data-fy-font="blueprint"][data-fy-face="element"]) [part~="jungseong"], :where([data-fy-font="blueprint"][data-fy-face="svg"]) [part~="jungseong"] {
@@ -813,7 +932,7 @@
   }
   :where([data-fy-font="blueprint"][data-fy-face="mixed"]) [part~="jungseong"] {
     color: #7dd3fc;
-    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 30%, #0f3d7a);
     -webkit-text-stroke-color: transparent;
   }
   :where([data-fy-font="blueprint"][data-fy-face="element"]) [part~="jongseong"], :where([data-fy-font="blueprint"][data-fy-face="svg"]) [part~="jongseong"] {
@@ -821,8 +940,21 @@
   }
   :where([data-fy-font="blueprint"][data-fy-face="mixed"]) [part~="jongseong"] {
     color: #ffd666;
-    -webkit-text-fill-color: color-mix(in srgb, currentColor 20%, #0f3d7a);
+    -webkit-text-fill-color: color-mix(in srgb, currentColor 30%, #0f3d7a);
     -webkit-text-stroke-color: transparent;
+  }
+  /* Firefox 인쇄 — 필터가 빠지거나 외곽선 색이 옅어 흰 종이에서 보이지 않는 글자를 어둡게 찍는다. 원본: spec/themes.json의 print와, 속 빈 꾸밈이 제 색으로 적은 외곽선. */
+  @supports (-moz-appearance: none) or (-moz-orient: inline) {
+    @media print {
+      :where([data-fy-font="blueprint"]) {
+        -webkit-text-fill-color: currentColor;
+        paint-order: stroke;
+      }
+      :where([data-fy-font="blueprint"]) [part~="jamo"] {
+        -webkit-text-fill-color: currentColor;
+        paint-order: stroke;
+      }
+    }
   }
 }
 /* END GENERATED: scripts/build_looks.js */

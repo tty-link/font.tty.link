@@ -495,6 +495,10 @@ a {
   margin-top: 0;
 }
 
+.demo-stack > .demo-panel {
+  min-inline-size: 0;
+}
+
 /* ── Cards & Panels ────────────────────────────────────── */
 
 .demo-panel {
@@ -819,6 +823,11 @@ code {
   padding-right: 0.5rem;
 }
 
+[data-demo-scroll]:focus-visible {
+  outline: 3px solid var(--demo-ink);
+  outline-offset: 3px;
+}
+
 .demo-code-block-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -985,6 +994,7 @@ pre.demo-code::before {
 
 .demo-poster {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   text-align: center;
   min-block-size: 24rem;
@@ -993,6 +1003,12 @@ pre.demo-code::before {
     linear-gradient(160deg, #172623 0%, #2c3a34 40%, #6f4826 100%);
   color: #fdf3de;
   box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.25);
+}
+
+.demo-poster .demo-frame-inner {
+  min-inline-size: 0;
+  inline-size: 100%;
+  container-type: inline-size;
 }
 
 .demo-poster small {
@@ -1019,6 +1035,7 @@ pre.demo-code::before {
 /* ── Specimen (shape-comparison) ──────────────────────── */
 .demo-specimen-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 2rem;
 }
@@ -1041,6 +1058,7 @@ pre.demo-code::before {
 
 .demo-specimen-topology {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   padding: 1.5rem 1.5rem 1.75rem;
   border: 1px solid var(--demo-border);
@@ -1098,6 +1116,9 @@ pre.demo-code::before {
 .demo-specimen-pair {
   --specimen-frame-size: 140px;
   display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  justify-content: center;
   gap: 0.5rem;
   padding: 0.6rem 0.7rem 0.75rem;
   border: 1px solid var(--demo-border);
@@ -1154,6 +1175,8 @@ pre.demo-code::before {
 
 .demo-specimen-sentence {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 0.35rem;
   padding: 0.85rem 1rem 1rem;
   border-radius: var(--demo-radius-sm);
@@ -1171,6 +1194,7 @@ pre.demo-code::before {
 
 .demo-specimen-sentence-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin-top: 1rem;
 }
@@ -1185,13 +1209,15 @@ pre.demo-code::before {
 
 .demo-specimen-problem {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 0.9rem;
   margin-top: 1rem;
 }
 
 .demo-specimen-problem-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 0.5rem;
   padding: 0.85rem 0.95rem 1rem;
   border: 1px solid var(--demo-border);
@@ -1401,7 +1427,9 @@ pre.demo-code::before {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
-    transition-duration: 0.01ms !important;
+    /* 평소 전환이 없던 자모에까지 전환을 만들지 않는다. */
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
@@ -1465,4 +1493,8 @@ pre.demo-code::before {
   .demo-specimen-pair {
     --specimen-frame-size: 110px;
   }
+}
+
+@media (max-width: 355px) {
+  .demo-specimen-topology { padding-inline: .8rem; }
 }

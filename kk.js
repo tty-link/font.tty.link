@@ -17,7 +17,7 @@
 (function () {
   "use strict";
 
-  var CDN = "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.7/";
+  var CDN = "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/";
   var SKILL_PATH = "skill/SKILL.md";
   var SKILL_URL = "https://font.tty.link/lib/skill/SKILL.md";
   /* 공개 사이트 — 사이트가 뿌리라 사례 템플릿은 SITE_URL + "examples/<파일>"이다(scripts/build.py). */
@@ -26,22 +26,28 @@
   /* 배포 빌드가 CDN을 사이트 lib/로 바꾸면(--base) 그곳에는 즉석 압축본이 없어 원본 이름을 쓴다. */
   var RUNTIME = CDN + (/^https:\/\/cdn\.jsdelivr\.net\//.test(CDN) ? "font-kku.min.js" : "font-kku.js");
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, button) {
+    // 열린 대화 상자 밖의 요소는 선택할 수 없다. 요청이 시작된 창이 닫혔다면 다른 창의 선택을 건드리지 않는다.
+    if (button && !button.isConnected) return false;
+    var previous = document.activeElement;
+    var root = button?.closest("dialog[open]") || previous?.closest("dialog[open]") || document.body;
     var area = document.createElement("textarea");
     area.value = text;
     area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    var ok = false;
+    area.style.inset = "0 auto auto 0";
+    root.appendChild(area);
     try {
-      ok = document.execCommand("copy");
+      area.focus({ preventScroll: true });
+      area.select();
+      return document.activeElement === area && document.execCommand("copy");
     } catch (error) {
-      ok = false;
+      return false;
+    } finally {
+      area.remove();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     }
-    document.body.removeChild(area);
-    return ok;
   }
 
   function flash(button, message) {
@@ -58,14 +64,29 @@
 
   /* 비보안 문맥(http로 연 사내·tailnet 주소)에는 clipboard API가 없다 — execCommand로 폴백. */
   function copyText(text, button) {
+    var manual = button?.closest("[data-copy-assist]")?.querySelector("[data-copy-manual]");
+    if (manual) manual.hidden = true;
     function done(ok) {
+      if (button && !button.isConnected) return;
+      if (!ok && manual) {
+        var field = manual.querySelector("textarea");
+        field.value = text;
+        manual.hidden = false;
+        field.focus();
+        field.select();
+        return;
+      }
       flash(button, ok ? "복사됨" : "복사 실패");
     }
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
-    } else {
-      done(fallbackCopy(text));
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text, button)); });
+        return;
+      }
+    } catch (_) {
+      // 브라우저 설정에 따라 클립보드 접근 자체가 막힐 수 있다.
     }
+    done(fallbackCopy(text, button));
   }
 
   function download(name, text, button) {
@@ -84,7 +105,18 @@
    * CDN 주소로 바꾼다 — 가져간 HTML 한 장이 저장소 밖에서도 열리게. 런타임 `font-kku.js`만 RUNTIME으로 —
    * 직접 적은 CSS·확장은 이름 그대로 둔다(런타임이 받는 `.min`과 겹쳐 받지 않게). */
   function toCdn(html) {
-    return String(html).replace(
+    html = String(html);
+    // 후보 꾸러미와 공개 꾸러미가 같은 번호일 때만 빌드가 이 표를 넣는다.
+    // 스크립트의 입력값·본문·그림 이름까지 바꾸지 않고 글꼴 속성만 고친다.
+    var tag = /<meta name="font-kku-copy-fonts" content="([a-z: -]+)">/.exec(html);
+    if (tag) {
+      var fonts = new Map(tag[1].split(" ").map(function (pair) { return pair.split(":"); }));
+      html = html.replace(tag[0], "").replace(/ (data-fonts?|data-demo-font|font)="([a-z0-9 -]+)"/g, function (_, attr, value) {
+        var list = value.split(" ").map(function (name) { return fonts.get(name) || name; });
+        return " " + attr + '="' + Array.from(new Set(list)).join(" ") + '"';
+      });
+    }
+    return html.replace(
       /((?:src|href)=["'])(?:\.\.\/)+(?:lib\/)?((?:font-kku(?:-fx|-ime|-export)?\.m?js)|(?:font-kku(?:-looks|-motion)?\.css)|(?:profiles\/[a-z0-9-]+\.(?:css|svg|jamo\.js)))(["'])/g,
       function (match, attr, file, quote) {
         return attr + (file === "font-kku.js" ? RUNTIME : CDN + file) + quote;
@@ -178,6 +210,7 @@
     if (button) {
       var path = button.getAttribute("data-template");
       fetchText(path).then(function (text) {
+        if (!button.isConnected) return;
         var html = toCdn(text);
         if (button.hasAttribute("data-template-download")) {
           download(path.split("/").pop(), html, button);

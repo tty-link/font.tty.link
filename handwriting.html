@@ -11,14 +11,14 @@
     <meta property="og:title" content="내 손글씨로 만들기 — 폰꾸 font-kku" />
     <meta property="og:description" content="가로선과 동그라미로 한글 11,172자를 쓰고 원하는 자모와 글자를 직접 그려 보세요. 손글씨를 글꼴 파일로 받거나 메모장과 전광판에 쓸 수 있어요." />
     <meta property="og:image" content="https://font.tty.link/tool-covers/handwriting.png" />
-    <meta property="og:image:alt" content="그리기 칸에 손으로 쓴 ㅁ, ㅇ, ㅅ을 글꼴로 만듭니다." />
+    <meta property="og:image:alt" content="손으로 그린 가로선과 동그라미를 모아 ‘으’를 만듭니다." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script src="lib/font-kku.js" data-fonts="sebul"></script>
     <link rel="stylesheet" href="./site.css" />
-    <link rel="stylesheet" href="./tool-page.css" />
-    <link rel="stylesheet" href="./handwriting.css" />
+    <link rel="stylesheet" href="./tool-page.css?v=20261228-1" />
+    <link rel="stylesheet" href="./handwriting.css?v=20261228-1" />
     <link rel="stylesheet" href="./handwriting-principles.css" />
   </head>
   <body>
@@ -37,6 +37,7 @@
         <div>
           <h1>내 손글씨로 만들기<span>.</span></h1>
           <p>가로선 하나, 동그라미 하나. 그릴수록 내 글씨를 닮아가요.</p>
+          <p class="tool-route"><a href="./ai-font.html" target="_blank" rel="noopener">AI로 밑그림 가져오기<span class="tool-new"> (새 탭)</span></a>에서 자모를 확인하고 손글씨로 다듬을 수도 있어요.</p>
         </div>
         <div class="hw-row hw-menu">
           <button id="hw-start-demo" class="hw-soft">▷ 그리는 과정 보기</button>
@@ -204,7 +205,7 @@
       <dialog id="hw-export" aria-labelledby="hw-export-title">
         <div class="hw-stack">
           <div class="hw-row"><h2 id="hw-export-title">글꼴 받기</h2><button data-close aria-label="닫기">×</button></div>
-          <p>한글 글꼴을 다른 앱에서 쓰거나 웹에서 불러올 수 있어요. 다시 그리려면 편집 파일도 따로 저장하세요.</p>
+          <p>문서에 설치할 TTF와 웹에 쓸 WOFF를 만들어요. 다시 그리려면 ‘편집 파일’에서 원본도 따로 저장하세요.</p>
           <label class="hw-field">글꼴 이름<input id="hw-family" maxlength="60" /></label>
           <label class="hw-field">글자 범위
             <select id="hw-coverage">
@@ -373,12 +374,12 @@
         </nav>
       </div>
     </footer>
-    <script src="./demo.js"></script>
-    <script src="./kk.js"></script>
+    <script src="./demo.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-1"></script>
     <script src="./lib/font-kku-export.js"></script>
     <script src="./lib/authoring/font-studio-util.js"></script>
     <script src="./lib/authoring/font-studio-draw-model.js"></script>
-    <script src="./tool-kit.js"></script>
+    <script src="./tool-kit.js?v=20261228-1"></script>
     <script src="./pen-kit.js"></script>
     <script src="./handwriting-frequencies.js"></script>
     <script src="./handwriting-pad.js"></script>

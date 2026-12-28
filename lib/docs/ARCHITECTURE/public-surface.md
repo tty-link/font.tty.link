@@ -1,6 +1,6 @@
 # 공개 표면 지도 — 쓰는 계약 · 제작 계약 · 내부
 
-> 상태: 현행 · 마지막 갱신 2026-11-14 · 관련 결정: [ADR-038](../ADR/ADR-038-public-surface-tiers.md), [ADR-007](../ADR/ADR-007-css-variable-registry-and-editor-codegen.md), [ADR-008](../ADR/ADR-008-font-contract-v2.md), [ADR-022](../ADR/ADR-022-npm-name-and-versioning.md)
+> 상태: 현행 · 관련 결정: [ADR-038](../ADR/ADR-038-public-surface-tiers.md), [ADR-007](../ADR/ADR-007-css-variable-registry-and-editor-codegen.md), [ADR-008](../ADR/ADR-008-font-contract-v2.md), [ADR-022](../ADR/ADR-022-npm-name-and-versioning.md)
 >
 > 요약: 바깥에서 보이는 이름(변수, 속성, part, API, 진단 코드, 꾸러미 파일)이 세 층 가운데 어디에 드는지 한 장에 모은다. 페이지에 붙여 쓰려면 '쓰는 계약'만 보면 된다. 이름마다의 뜻과 값은 [DOM 계약 문서](../../skills/font-kku/references/dom-contract.md)와 변수 등록부가 다룬다.
 
@@ -39,7 +39,7 @@
 | --- | --- |
 | 붙이기 | `<font-kku>` · `.font-kku` · 한 줄 설치 `data-fonts` · `data-addons` · `data-jamo-sets` · `data-autoload` |
 | 속성·JS 옵션 9개 | `font` · `size` · `spacing` · `wrap-unit` · `animate` · `seed` · `jamo-seeds` · `jamo-set` · `stroke-depth` |
-| 페이지 변수 28개(펼치면 39) | `--fy-jamo-depth` · `--fy-vowel-depth` · `--fy-coda-depth` · `--fy-composition` · `--fy-split-fit` · `--fy-sprite-filter` · `--fy-vector-stroke` · `--fy-stroke-depth` · `--fy-hoek-dx` · `--fy-hoek-dy` · `--fy-hoek-rotate` · `--fy-hoek-scale-x` · `--fy-hoek-scale-y` · `--fy-glow` · `--fy-ink-boxes` · `--fy-face` · `--fy-layout` · `--fy-design` · `--fy-element-width` · `--fy-element-cap` · `--fy-element-fill` · `--fy-selection` · `--fy-element-outline` · `--fy-element-weight` · `--fy-optical-sprite-zoom` · `--fy-optical-sprite-crop-x` · `--fy-optical-sprite-crop-y` · `--fy-optical-sprite-filter` |
+| 페이지 변수 29개(펼치면 40) | `--fy-jamo-depth` · `--fy-vowel-depth` · `--fy-coda-depth` · `--fy-composition` · `--fy-split-fit` · `--fy-sprite-filter` · `--fy-vector-stroke` · `--fy-stroke-depth` · `--fy-hoek-dx` · `--fy-hoek-dy` · `--fy-hoek-rotate` · `--fy-hoek-scale-x` · `--fy-hoek-scale-y` · `--fy-glow` · `--fy-ink-boxes` · `--fy-face` · `--fy-layout` · `--fy-design` · `--fy-element-width` · `--fy-element-cap` · `--fy-element-fill` · `--fy-selection` · `--fy-forced-ink` · `--fy-element-outline` · `--fy-element-weight` · `--fy-optical-sprite-zoom` · `--fy-optical-sprite-crop-x` · `--fy-optical-sprite-crop-y` · `--fy-optical-sprite-filter` |
 | 런타임이 적어 주는 읽기 값 12개 | `--fy-size` · `--fy-space-count` · `--fy-glyph-index` · `--fy-seed` · `--fy-line-index` · `--fy-word-index` · `--fy-jamo-index` · `--fy-jamo-seed` · `--fy-sprite-jamo-index` · `--fy-hoek-index` · `--fy-hoek-order` · `--fy-ink-visibility` |
 | part 12개 | `glyph` · `jamo` · `choseong` · `jungseong` · `jongseong` · `head` · `word` · `line` · `space` · `content` · `sr-source` · `hoek` |
 | 바탕 요소 표시 | 고른 값 `data-fy-font` · `data-fy-size` · `data-fy-spacing` · `data-fy-wrap-unit` · `data-fy-animate` · `data-fy-seed` · `data-fy-jamo-seeds`, `data-fy-upgraded` · `data-fy-host` · `data-source`, 진단 `data-fy-jamo-set-status` · `data-fy-layout-status` · `data-fy-face-status` · `data-fy-design-status` · `data-fy-composition-status` |
@@ -53,10 +53,10 @@
 
 | 갈래 | 이름 |
 | --- | --- |
-| 글꼴 쪽 변수(펼치면 816) | 계층마다 font 117 · slot 552 · role 96 · jamo 11 · context 33 · tune 7 — 낱말은 `spec/css-variables.json` |
+| 글꼴 쪽 변수(펼치면 817) | 계층마다 font 118 · slot 552 · role 96 · jamo 11 · context 33 · tune 7 — 낱말은 `spec/css-variables.json` |
 | 레이어 | `font-kku.font` · `font-kku.jamo` · `font-kku.context` · `font-kku.shape` · `font-kku.tune` |
 | part 11개 | `root` · `glyph-body` · `cluster` · `jungseong-cluster` · `jongseong-cluster` · `jungseong-base` · `jungseong-tail` · `jongseong-left` · `jongseong-right` · `leaf` · `vector` |
-| 바탕 요소 표시(푼 값) | `data-fy-jamo-set` · `data-fy-stroke-depth` · `data-fy-layout` · `data-fy-face` · `data-fy-design` · `data-fy-composition` · `data-fy-vowel-depth` · `data-fy-coda-depth` · `data-fy-glow` · `data-fy-element-cap` · `data-fy-material` · `data-fy-sprite-kinds` · `data-fy-sprite-paint` |
+| 바탕 요소 표시(푼 값) | `data-fy-jamo-set` · `data-fy-stroke-depth` · `data-fy-layout` · `data-fy-face` · `data-fy-design` · `data-fy-composition` · `data-fy-vowel-depth` · `data-fy-coda-depth` · `data-fy-glow` · `data-fy-element-cap` · `data-fy-material` · `data-fy-sprite-kinds` · `data-fy-sprite-paint` · `data-fy-sprite-weights` |
 | 노드 속성 27개 | `data-fy-pos` · `data-fy-role` · `data-jung-layout` · `data-jong-layout` · `data-layout-key` · `data-fy-layout-bucket` · `data-fy-axis` · `data-fy-open` · `data-fy-jong-count` · `data-fy-at-*` · `data-fy-jamos` · `data-jamo-base` · `data-leaf-source` · `data-leaf-path` · `data-fy-glyph-text` · `data-fy-glyph-candidate` · `data-fy-glyph-mapped` · `data-fy-material-jamo` · `data-fy-material-root` · `data-fy-material-role` · `data-fy-material-path` · `data-fy-material-source` · `data-hoek-drawing` · `data-element-drawing` · `data-fy-root` · `data-fy-sr` · `data-empty` |
 | API 17개 | `registerJamo` · `jamoSets` · `layoutProfiles` · `layoutStability` · `splitFit` · `placementTables` · `compositionPresets` · `resolveComposition` · `registerDesign`(실험) · `validateDesign`(실험) · `unregisterDesign`(실험) · `designs`(실험) · `planJamo`(실험) · `traceOf`(실험) · `stagePreview`(실험) · `authoringProgress`(실험) · `registerSpriteSheet`(실험) |
 | 진단 코드 | `DESIGN_*`(실험) · `COMPOSE_SOURCE_MISSING`(실험) · `RECIPE_DEPTH`(실험) · `SOURCE_FALLBACK`(실험) · `SOURCE_MISSING`(실험) · `DYNAMIC_*`(실험) · `SPRITE_*`(실험) · `HEAD_SOURCE_CONFLICT`(실험) · `RECIPE_CYCLE`(실험) |
@@ -67,11 +67,11 @@
 | 갈래 | 이름 |
 | --- | --- |
 | 런타임이 노드에 적는 배관 값 33개 | `--fy-sprite-cell-image` · `--fy-sprite-cells` · `--fy-vector-stroke-cells` · `--fy-face-glyph` · `--fy-face-size` · `--fy-face-x` · `--fy-face-y` · `--fy-face-scale-x` · `--fy-face-scale-y` · `--fy-leaf-size` · `--fy-leaf-x` · `--fy-leaf-y` · `--fy-leaf-scale-x` · `--fy-leaf-scale-y` · `--fy-leaf-rotate` · `--fy-face-width` · `--fy-el-x` · `--fy-el-y` · `--fy-el-len` · `--fy-el-angle` · `--fy-el-s` · `--fy-el-e` · `--fy-el-k` · `--fy-el-kd` · `--fy-el-cx` · `--fy-el-cy` · `--fy-el-rx` · `--fy-el-ry` · `--fy-el-kx` · `--fy-el-ky` · `--fy-el-density` · `--fy-el-bw` · `--fy-el-bh` |
-| 코어 CSS가 셈하는 값(dispatch) 14개(펼치면 38) | `--fy-shape-density` · `--fy-shape-stroke` · `--fy-shape-weight` · `--fy-el-w` · `--fy-el-plus` · `--fy-el-o` · `--fy-el-t` · `--fy-el-d` · `--fy-el-tx` · `--fy-el-ty` · `--fy-el-nx` · `--fy-el-ny` · `--fy-el-up` · `--fy-el-dpx` |
+| 코어 CSS가 셈하는 값(dispatch) 23개(펼치면 47) | `--fy-sprite-em` · `--fy-sprite-thicken` · `--fy-shape-density` · `--fy-shape-stroke` · `--fy-shape-weight` · `--fy-forced-paint` · `--fy-el-w` · `--fy-el-plus` · `--fy-el-o` · `--fy-el-pen` · `--fy-el-pen-plus` · `--fy-el-pen-o` · `--fy-el-px` · `--fy-el-zoom` · `--fy-el-t` · `--fy-el-keep` · `--fy-el-d` · `--fy-el-tx` · `--fy-el-ty` · `--fy-el-nx` · `--fy-el-ny` · `--fy-el-up` · `--fy-el-dpx` |
 | part | `element` |
-| 바탕 요소 표시 | `data-fy-look` · `data-fy-font-pending` · `data-font-kku-loader`(받는 동안의 가리개 `<style>` 표시) |
+| 바탕 요소 표시 | `data-fy-composition-preset` · `data-fy-composition-axes` · `data-fy-jamo-depth` · `data-fy-look` · `data-fy-font-pending` · `data-font-kku-loader`(받는 동안의 가리개 `<style>` 표시) |
 | 노드 속성 15개 | `data-fy-standalone` · `data-fy-draw` · `data-fy-leaves` · `data-fy-probe` · `data-fy-material-probe` · `data-fy-glyph-slice` · `data-fy-sprite-cell` · `data-fy-vector-cell` · `data-fy-select` · `data-fy-selected` · `data-fy-copy-shadow` · `data-element` · `data-cell` · `data-fill` · `data-fy-node-face` |
-| 꾸러미 파일 | `spec/render-plan.json` · `spec/tables.json` · `spec/test-cases.json` · `spec/html-cases.json` · `spec/element-layer.json` · `spec/resolver-cases.json` · `spec/capabilities.json` — 꾸러미에는 그대로 싣는다 |
+| 꾸러미 파일 | `spec/render-plan.json` · `spec/tables.json` · `spec/test-cases.json` · `spec/html-cases.json` · `spec/capabilities.json` — 꾸러미에는 그대로 싣는다 |
 
 ### 폐기 예고
 
