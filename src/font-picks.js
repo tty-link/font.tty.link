@@ -130,19 +130,37 @@
 
     // 긴 목록을 펼칠 때 뒤쪽 글꼴의 CSS부터 함께 요청한다. 네 칸을 그릴 때마다
     // 늦게 도착한 스타일로 이전 견본까지 다시 해석하는 일을 줄인다.
+    const listStyles = new Map();
     function requestListStyles(items) {
       const known = new Set(Array.from(document.head.querySelectorAll('link[rel~="stylesheet"]'), link => link.href));
       const links = document.createDocumentFragment();
       for (const sheet of items) {
         if (sheet.id === "auto") continue;
-        const href = profileUrl(sheet.id);
+        const id = sheet.id;
+        const href = profileUrl(id);
         if (known.has(href)) continue;
         known.add(href);
         const link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = href;
-        // 준비에 실패한 링크는 제거해 해당 칸을 그릴 때 loadFont가 다시 시도하게 한다.
-        link.addEventListener("error", () => link.remove(), { once:true });
+        const pending = { link };
+        listStyles.set(href, pending);
+        function settled(event) {
+          link.removeEventListener("load", settled);
+          link.removeEventListener("error", settled);
+          if (event.type === "error") link.remove();
+          if (listStyles.get(href) !== pending) return;
+          listStyles.delete(href);
+          // 코어가 도착한 스타일을 함께 반영한 뒤에도 글꼴이 빠진 칸만 다시 시도한다.
+          // 그동안 검색이나 선택이 바뀌었으면 지금 목록에서 이미 그린 칸만 찾는다.
+          if (pending.needed) requestAnimationFrame(function () {
+            sheets.forEach(function (item) {
+              if (item.id === id && !item.host.classList.contains("fp-wait")) ensureFont(item);
+            });
+          });
+        }
+        link.addEventListener("load", settled);
+        link.addEventListener("error", settled);
         links.append(link);
       }
       document.head.append(links);
@@ -152,7 +170,14 @@
     function ensureFont(sheet) {
       if (sheet.id !== "auto" && !window.FontKku.fontInfo(sheet.host)?.loaded) {
         var host = sheet.host;
-        window.FontKku.loadFont(profileUrl(sheet.id)).catch(function () {
+        const href = profileUrl(sheet.id);
+        const pending = listStyles.get(href);
+        // 미리 요청한 링크에 loadFont까지 연결하면 CSS마다 문서 전체를 다시 맞춘다.
+        if (pending?.link.isConnected) {
+          pending.needed = true;
+          return;
+        }
+        window.FontKku.loadFont(href).catch(function () {
           if (host.isConnected && sheet.host === host && !window.FontKku.fontInfo(host)?.loaded) {
             sheet.node.querySelector(".fp-use").textContent = "글꼴을 불러오지 못했습니다.";
           }

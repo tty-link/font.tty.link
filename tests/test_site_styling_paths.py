@@ -384,6 +384,52 @@ def test_styling_prepares_only_the_requested_list_and_retries_a_missing_style(sc
     expect(page.locator("[data-pick-id=blueprint] .fp-use")).to_have_text("꾸러미 · 기기 글꼴")
 
 
+def test_styling_waits_for_the_style_already_requested_by_the_list(screen, server_url):
+    """늦게 온 CSS를 재사용하고 화면 밖의 마지막 견본까지 그린다."""
+    page = screen
+    page.goto(urljoin(server_url, "fonts.html?font=auto"))
+    held = []
+    pattern = "**/lib/profiles/blueprint.css"
+
+    def hold(route):
+        held.append(route)
+
+    page.route(pattern, hold)
+    try:
+        # 마지막 CSS 하나를 보류한다. 다른 견본을 그리는 동안 해당 링크에
+        # loadFont도 걸면 응답이 올 때 문서 전체를 한 번 더 맞추게 된다.
+        with page.expect_request(pattern):
+            result = page.evaluate("""async () => {
+              const original = FontKku.loadFont;
+              let calls = 0;
+              FontKku.loadFont = function (url, ...args) {
+                if (String(url).endsWith('/blueprint.css')) calls++;
+                return original.call(this, url, ...args);
+              };
+              try {
+                document.querySelector('[data-picks-preset=all]').click();
+                const start = performance.now();
+                while (document.querySelector('.fp-wait') && performance.now() - start < 5000) {
+                  await new Promise(requestAnimationFrame);
+                }
+                const host = document.querySelector('[data-pick-id=blueprint] .fp-stage > span');
+                return {calls, loaded: FontKku.fontInfo(host)?.loaded, waiting: !!document.querySelector('.fp-wait')};
+              } finally {
+                FontKku.loadFont = original;
+              }
+            }""")
+    finally:
+        for route in held:
+            route.continue_()
+        page.unroute(pattern, hold)
+    assert len(held) == 1
+    assert result == {"calls": 0, "loaded": False, "waiting": False}
+    page.wait_for_function("""() => FontKku.fontInfo(
+      document.querySelector('[data-pick-id=blueprint] .fp-stage > span'))?.loaded""")
+    expect(page.locator('link[href$="/blueprint.css"]')).to_have_count(1)
+    expect(page.locator("[data-pick-id=blueprint] .fp-use")).to_have_text("꾸러미 · 기기 글꼴")
+
+
 def test_styling_choices_clear_the_fixed_actions(screen, server_url):
     page = screen
     page.set_viewport_size({"width": 320, "height": 568})

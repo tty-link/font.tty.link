@@ -3,6 +3,7 @@
 from io import BytesIO
 import json
 import random
+import re
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from PIL import Image
@@ -52,7 +53,14 @@ def result_link(page, *, with_pen=False, tool_only=False):
     if not panel.evaluate("el => el.open"):
         panel.locator("summary").click()
     if with_pen:
-        panel.locator("[data-share-pen]").check()
+        consent = panel.locator("[data-share-pen]")
+        consent.check()
+        # 원본을 보내기로 바꾸면 이전 주소가 사라지고 복사 단추에도 새 범위가 표시돼야 한다.
+        expect(consent).to_be_checked()
+        expect(panel.locator("[data-share-result]")).to_be_hidden()
+        expect(panel.locator("[data-share-url]")).to_have_value("")
+        expect(panel.locator("[data-share-open][href]")).to_have_count(0)
+        expect(panel.locator("[data-share]")).to_have_text(re.compile("^(손글씨 포함 링크 복사|Copy with drawings)$"))
     page.evaluate("window.copiedText = null")
     panel.locator("[data-share-tool]" if tool_only else "[data-share]").click()
     page.wait_for_function("!!window.copiedText")
