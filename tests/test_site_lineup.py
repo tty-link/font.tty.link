@@ -44,9 +44,23 @@ def load_copy(page, server_url, code, runtime, *, local=False):
         assert runtime in code and 'src="./lib/font-kku.js"' not in code
         html = code.replace(runtime, server_url.replace("index.html", "lib/font-kku.js"))
     address = server_url.replace("index.html", "lineup-copy.html")
-    page.route(address, lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=html), times=1)
-    page.goto(address)
-    page.wait_for_function("() => window.FontKku?.fontInfo(document.querySelector('font-kku'))?.loaded")
+    # 일회용 경로가 본문을 보낸 직후 사라지면 Chromium에서 다음 스크립트가
+    # 응답을 받지 못할 때가 있다. 글꼴까지 읽은 뒤 이 문서의 경로만 해제한다.
+    requests = []
+
+    def respond(route):
+        requests.append(route.request.url)
+        route.fulfill(content_type="text/html; charset=utf-8", body=html)
+
+    page.route(address, respond)
+    try:
+        response = page.goto(address)
+        assert response is not None and response.status == 200
+        assert response.body() == html.encode("utf-8")
+        page.wait_for_function("() => window.FontKku?.fontInfo(document.querySelector('font-kku'))?.loaded")
+        assert requests == [address]
+    finally:
+        page.unroute(address, respond)
     return page.locator("font-kku")
 
 
