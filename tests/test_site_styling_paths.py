@@ -240,18 +240,28 @@ def test_styling_exported_effects_reapply_and_reduce(page, server_url):
     page.locator("#cr-code").evaluate("el=>{el.open=true}")
     cases = page.evaluate("Object.keys(KkuTitleEffects.choices)")
     assert len(cases) == 16
-    measure = """host=>({
-      text:host.dataset.source, font:host.dataset.fyFont, face:host.dataset.fyFace,
-      color:getComputedStyle(host).color, composition:host.dataset.fyComposition,
-      motion:host.dataset.fyAnimate, depth:host.dataset.fyStrokeDepth,
-      names:[...new Set(host.getAnimations({subtree:true}).map(item=>item.animationName))],
-      duration:host.getAnimations({subtree:true})[0]?.effect.getTiming().duration
-    })"""
+    # 글꼴을 바꿀 때 자소판의 주소와 칸을 감지하는 1ms 전환도 getAnimations()에 섞인다.
+    # 그 전환이 끝나면 미리보기와 저장한 파일에서 재생 중인 효과 이름과 길이를 모두 비교한다.
+    measure = """async host=>{
+      const animations = () => host.getAnimations({subtree:true});
+      await Promise.allSettled(animations().filter(item =>
+        item instanceof CSSTransition && item.transitionProperty.startsWith("--fy-sprite-")
+      ).map(item => item.finished));
+      const effects = animations();
+      return {
+        text:host.dataset.source, font:host.dataset.fyFont, face:host.dataset.fyFace,
+        color:getComputedStyle(host).color, composition:host.dataset.fyComposition,
+        motion:host.dataset.fyAnimate, depth:host.dataset.fyStrokeDepth,
+        names:[...new Set(effects.map(item=>item.animationName))],
+        durations:[...new Set(effects.map(item=>item.effect.getTiming().duration))]
+      };
+    }"""
     for key in cases:
         page.select_option("#title-effect", key)
         host = page.locator("#title-host")
         expected = host.evaluate(measure)
         assert expected["text"] == phrase and expected["names"], (key, expected)
+        assert all(expected["names"]) and all(expected["durations"]), (key, expected)
         source = page.locator("#cr-snippet").text_content()
         with page.context.browser.new_page() as out:
             standalone(out, source)
@@ -296,23 +306,50 @@ def test_styling_public_and_local_font_choices(page, server_url):
     local = page.evaluate("""() => Object.keys(FontKkuThemes.fonts).filter(FontKkuFontNames.localOnly)""")
     assert page.evaluate("""() => ['auto','sebeolsik','sebul','default','gothic2','neon','sprite-system','chalk']
       .every(id=>!FontKkuFontNames.localOnly(id))""")
-    if not local:
-        assert not page.locator('[data-picks-preset="new"]:visible').count()
+    # 새 글꼴은 전시 분류다. 배포 여부는 그 판의 CDN 주소로 확인한다.
+    listed = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
+    preset = page.locator('[data-picks-preset="new"]')
+    if not listed:
+        assert not local
+        expect(preset).to_be_hidden()
         return
-    assert set(local) == set(page.evaluate("FontKkuThemes.lineup.groups.new"))
-    page.fill("[data-picks-search]", local[-1])
-    page.fill("[data-picks-text]", "로컬 글꼴")
-    expect(page.locator("[data-picks-scope]")).to_contain_text("개발판")
+    expect(preset).to_have_text(f"새 글꼴 {len(listed)}종")
+    preset.click()
+    if local:
+        assert set(local) == set(listed)
+    font = (local or listed)[-1]
+    runtime = page.evaluate("FontKkuSite.RUNTIME")
+    page.fill("[data-picks-search]", font)
+    page.fill("[data-picks-text]", "내 글씨")
+    scope = page.locator("[data-picks-scope]")
+    if local:
+        expect(scope).to_contain_text("개발판")
+    else:
+        expect(scope).not_to_contain_text("개발판")
     page.evaluate("""Object.defineProperty(navigator, 'clipboard', {configurable:true,
       value:{writeText:async text=>window.result=text}})""")
     page.click("[data-picks-copy]")
     code = page.evaluate("window.result")
-    assert 'src="./lib/font-kku.js"' in code and "개발판" in code
     page.click("[data-picks-create]")
-    expect(page.locator("[data-builder-fonts]")).to_have_value(local[-1])
-    expect(page.locator("[data-builder-out]")).to_contain_text(local[-1])
-    expect(page.locator("[data-ready-download]")).to_be_disabled()
-    expect(page.locator("[data-ready-html]")).to_have_text("")
+    expect(page.locator("[data-builder-fonts]")).to_have_value(font)
+    expect(page.locator("[data-builder-out]")).to_contain_text(font)
+    download = page.locator("[data-ready-download]")
+    html = page.locator("[data-ready-html]")
+    if local:
+        assert 'src="./lib/font-kku.js"' in code and "개발판" in code
+        expect(download).to_be_disabled()
+        expect(html).to_have_text("")
+    else:
+        assert runtime.startswith("https://cdn.jsdelivr.net/npm/@tty.link/font-kku@")
+        assert runtime in code and "개발판" not in code
+        expect(download).to_be_enabled()
+        expect(html).to_contain_text(runtime)
+        with page.context.browser.new_page() as out:
+            requests = intercept_package(out)
+            out.set_content(html.text_content())
+            expect(out.locator("h1 font-kku")).to_have_attribute("data-fy-font", font)
+            expect(out.locator("h1 font-kku")).to_have_attribute("data-source", "내 글씨")
+            assert "font-kku.js" in requests
 
 
 def test_styling_partial_clusters_keep_selection(screen, server_url):

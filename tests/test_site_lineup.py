@@ -67,7 +67,7 @@ def test_groups_and_exact_matches(page, server_url):
     assert ids(page) == SHORTCUTS
     assert page.locator(".fp-use").all_text_contents() == ["꾸러미 · 기기 글꼴"] * len(SHORTCUTS)
     available = page.evaluate("Object.keys(FontKkuThemes.fonts)")
-    # 공개판에는 새 묶음이 없다. 이후 묶음은 앞에 붙고, 이미 실린 글꼴은 순서대로 남는다.
+    # 0.1.7 공개판에는 새 묶음이 없다. 이후 묶음은 앞에 붙고, 이미 실린 글꼴은 순서대로 남는다.
     listed = page.evaluate("FontKkuThemes.lineup?.groups.new || []")
     assert len(set(listed)) == len(listed)
     assert set(listed) <= set(available).difference(FEATURED, MAKING, TEXTURE, ["sebul"])
