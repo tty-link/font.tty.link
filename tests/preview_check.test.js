@@ -4,6 +4,7 @@
  * - HOSTS_JS('덜 그려짐'): 원고지 빈칸처럼 원문(data-source)이 빈 바탕 요소는 세지 않고, 원문이 있는데 음절이 없거나,
  *   글꼴을 기다리거나, 업그레이드 전이거나, 원문 기록이 아예 없으면 센다.
  * - LAZY_FRAMES_JS: 훑어 내리는 동안 열리지 않은 지연 iframe을 하나씩 화면에 데려와 열고, 끝내 안 열린 것을 돌려준다.
+ * - GALLERY_FRAMES_JS: 화면 밖 카드가 닫힌 뒤 문서 목록이 안정되고 보이는 모든 작품이 열려야 한다.
  * - SPRITES_JS: 그릴 차례(rAF)가 오지 않는 화면 밖 iframe(WebKit은 10초에 한 번)에서도 오래 붙잡히지 않는다. */
 
 const test = require("node:test");
@@ -15,6 +16,7 @@ const script = fs.readFileSync(path.join(__dirname, "../scripts/site_preview_che
 const pick = (name) => new RegExp(`^${name} = """([\\s\\S]*?)"""`, "m").exec(script)[1];
 const HOSTS_JS = pick("HOSTS_JS");
 const LAZY_FRAMES_JS = pick("LAZY_FRAMES_JS");
+const GALLERY_FRAMES_JS = pick("GALLERY_FRAMES_JS");
 const SPRITES_JS = pick("SPRITES_JS");
 
 function host({ upgraded = true, pending = false, glyph = false, source, font = "crayon", text = "" } = {}) {
@@ -73,6 +75,43 @@ function frame({ src = "./examples/cafe-menu.html", visible = true, opensOnView 
     scrollIntoView() { calls.scrolled += 1; if (opensOnView) setTimeout(() => { url = src; }, 30); },
   };
 }
+
+function settleGallery(cards, timeout = 2000) {
+  let clock = 0;
+  const wait = (resolve, ms) => { clock += ms; resolve(); };
+  const document = { querySelectorAll: () => cards(() => clock) };
+  const run = new Function("document", "innerHeight", "performance", "setTimeout", `return (${GALLERY_FRAMES_JS})`);
+  return run(document, 800, { now: () => clock }, wait)(timeout).then((missing) => ({ missing, clock }));
+}
+
+function card(name, top, getFrame) {
+  return { dataset: { case: name }, getBoundingClientRect: () => ({ width: 200, height: 150, top, bottom: top + 150 }),
+           querySelector: getFrame };
+}
+
+test("gallery measurements wait for the last retiring preview and its replacement", async () => {
+  const ready = { src: "menu.html", contentDocument: { URL: "menu.html", readyState: "complete" } };
+  const { clock, missing } = await settleGallery(now => [
+    card("menu.html", 20, () => now() < 500 ? null : ready),
+    card("poster.html", 1250, () => now() < 900 ? ready : null),
+  ]);
+  assert.deepEqual(missing, []);
+  assert.ok(clock >= 1400 && clock < 2000);
+});
+
+test("missing and blank visible previews fail, detached offscreen previews do not", async () => {
+  const blank = { src: "menu.html", contentDocument: { URL: "about:blank", readyState: "complete" } };
+  const { missing } = await settleGallery(() => [
+    card("missing.html", 10, () => null),
+    card("menu.html", 205, () => blank),
+    card("poster.html", 1250, () => null),
+  ]);
+  assert.deepEqual(missing, ["missing.html", "menu.html"]);
+});
+
+test("a gallery that never settles cannot produce a passing measurement", async () => {
+  await assert.rejects(settleGallery(() => [card("changing", 1250, () => ({}))]), /안정/);
+});
 
 function openLazy(frames, timeout = 2000) {
   const document = { querySelectorAll: () => frames };
