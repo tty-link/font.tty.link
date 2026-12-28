@@ -1,11 +1,27 @@
 """홈의 임시 예문, 전환 타이머와 입력 보존을 검증한다."""
 
 from io import BytesIO
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 from PIL import Image
 from playwright.sync_api import expect
 from playwright_smoke import start_experience
+
+
+@pytest.mark.parametrize("entry", ["index.html", "about.html"])
+def test_home_reuses_preloaded_scripts(page, server_url, entry):
+    """미리 읽은 스크립트를 실행할 때 버전까지 같은 주소를 써야 한 번만 받는다."""
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.goto(urljoin(server_url, entry))
+    preloads = page.locator('link[rel~="preload"][as="script"]').evaluate_all("nodes => nodes.map(n => n.href)")
+    scripts = page.locator("script[src]").evaluate_all("nodes => nodes.map(n => n.src)")
+    assert preloads
+    for address in preloads:
+        assert address in scripts
+        path = urlsplit(address).path
+        assert [url for url in requests if urlsplit(url).path == path] == [address]
 
 
 @pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
