@@ -70,6 +70,31 @@ LAZY_FRAMES_JS = """async (timeout) => {
   scrollTo(0, 0); await new Promise((r) => setTimeout(r, 200));
   return { revisited: due.length, unopened: due.filter(blank).map((f) => f.getAttribute('src')) };
 }"""
+# 갤러리는 스크롤이 멈추고 450ms 뒤에 멀어진 카드의 iframe을 닫는다(showcase.js).
+# 문서 목록이 바뀌는 동안 낡은 Frame을 붙들지 않는다. 보이는 카드의 문서는 전부 검사한다.
+GALLERY_FRAMES_JS = """async (timeout) => {
+  const start = performance.now();
+  let changed = start, previous = [];
+  for (;;) {
+    const cards = [...document.querySelectorAll('.sc-card[data-case]')];
+    const frames = cards.map(c => c.querySelector('iframe'));
+    const now = performance.now();
+    if (frames.length !== previous.length || frames.some((f, i) => f !== previous[i])) changed = now;
+    previous = frames;
+    const missing = cards.filter((card, i) => {
+      const box = card.getBoundingClientRect();
+      if (!box.width || !box.height || box.bottom <= 0 || box.top >= innerHeight) return false;
+      const f = frames[i], doc = f?.contentDocument;
+      return !doc || doc.URL === 'about:blank' || doc.URL !== f.src || doc.readyState !== 'complete';
+    }).map(c => c.dataset.case);
+    if (cards.length && !missing.length && now - changed >= 600) return [];
+    if (now - start >= timeout) {
+      if (missing.length) return missing;
+      throw new Error('갤러리 미리보기 목록이 안정되지 않았습니다.');
+    }
+    await new Promise(r => setTimeout(r, 100));
+  }
+}"""
 # 다 그려진 바탕 요소: 업그레이드가 끝났고 글꼴을 기다리지 않으며, 음절이 그려졌거나 원문(data-source)이 비어 있다.
 # 원고지 빈칸처럼 일부러 비운 바탕 요소는 그릴 글자가 없으니 덜 그려짐으로 세지 않는다.
 HOSTS_JS = """() => { const hs = [...document.querySelectorAll('font-kku, .font-kku')];
@@ -211,6 +236,8 @@ def run_chunk(chunk: list[dict], shots: Path, lib: Path) -> list[dict]:
                 page.evaluate(SCROLL_JS)
                 lazy = page.evaluate(LAZY_FRAMES_JS, 8000)
                 row.update(revisited=lazy["revisited"], unopened=lazy["unopened"])
+                if job["site"] == "font" and job["page"] == "showcase.html":
+                    row["unopened"].extend(page.evaluate(GALLERY_FRAMES_JS, 8000))
                 for frame in loaded_frames(page):
                     frame.evaluate(SPRITES_JS, 6000)
                 page.wait_for_timeout(700)
