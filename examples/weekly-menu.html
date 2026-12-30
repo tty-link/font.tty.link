@@ -183,7 +183,7 @@
       const source = document.documentElement.cloneNode(true);
       // 글꼴을 읽는 동안의 임시 가림막을 저장하면 다음 파일의 글자도 계속 숨는다.
       source.querySelectorAll("base, head link, head style[data-font-kku-loader]").forEach(node => node.remove());
-      source.querySelector("script[data-fonts]").src = 'https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js';
+      source.querySelector("script[data-fonts]").src = 'https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js';
 
       const name = document.getElementById("bread-name");
       const price = document.getElementById("bread-price");

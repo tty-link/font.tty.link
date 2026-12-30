@@ -375,8 +375,12 @@
     return s.bg !== "auto" && themes && themes.inkFor ? themes.inkFor(font.id, toneFor(s) || "light") : null;
   }
 
+  function countLetters(text) {
+    return Array.from(KkuLetters.letters(text.replace(/\s+/g, ""))).length;
+  }
+
   function buildHtml(s, css) {
-    var size = s.t.replace(/\s+/g, "").length <= 6 ? 96 : 64;
+    var size = countLetters(s.t) <= 6 ? 96 : 64;
     var bg = { dark: "#12121c", pink: "#ffd6e5", paper: "#f7f0e1", board: "#24392f", blueprint: "#0f3d7a", linen: "#efe6d4" }[toneFor(s)] || "#ffffff";
     // 미리보기가 바탕에 맞춰 칠했으면 내보내는 태그에도 같은 칠 — 그래야 받은 페이지가 미리보기처럼 읽힌다
     var ink = forcedInk(s);
@@ -562,7 +566,7 @@
       '<div class="kku-main">' +
       '<section class="kku-preview" aria-label="미리보기">' +
       '<div class="kku-preview-tools">' +
-      '<input class="k-input" type="text" maxlength="40" autocomplete="off" data-kku-text aria-label="미리볼 문장" />' +
+      '<input class="k-input" type="text" data-max-letters="40" autocomplete="off" data-kku-text aria-label="미리볼 문장" />' +
       '<div class="k-chips" role="group" aria-label="미리보기 바탕">' +
       '<button type="button" data-kku-bg="auto" aria-pressed="true">권장 바탕</button>' +
       '<button type="button" data-kku-bg="light" aria-pressed="false">흰 바탕</button>' +
@@ -570,7 +574,6 @@
       "</div>" +
       '<button type="button" class="k-btn k-btn--small" data-kku-replay>다시 그리기</button>' +
       "</div>" +
-      '<p class="kku-hint" data-kku-local hidden>복사한 HTML 옆에 같은 개발판의 lib 폴더를 두세요.</p>' +
       '<p class="kku-hint kku-ink-note" data-kku-ink-note hidden>이 바탕은 권장 바탕과 밝기가 반대라 미리보기 글자를 바탕의 글자색으로 칠했습니다. 이 칠은 CSS에는 들어가지 않고 HTML 복사의 태그에만 들어갑니다. 내 페이지에서는 태그에 <code>color</code>와 <code>--fy-sprite-paint: mask</code>를 함께 주세요.</p>' +
       '<figure class="k-stage kku-stage" data-kku-stage><font-kku data-kku-live></font-kku><figcaption class="kku-label">내 꾸밈 · <code data-kku-class></code></figcaption></figure>' +
       '<figure class="k-stage kku-stage kku-stage--base" data-kku-stage-base><font-kku data-kku-original></font-kku><figcaption class="kku-label">기반 글꼴 그대로</figcaption></figure>' +
@@ -578,6 +581,7 @@
       '<section class="kku-output" aria-label="결과">' +
       '<div class="k-code"><div class="k-code-bar"><span data-kku-file>kku.css</span><button type="button" data-kku-action="css">CSS 복사</button></div>' +
       '<pre class="kku-code"><code data-kku-css></code></pre></div>' +
+      '<p class="kku-hint" data-kku-local hidden>이 글꼴은 공개판에 없습니다. 복사한 HTML 옆에 같은 개발판의 lib 폴더를 두세요.</p>' +
       '<div class="kku-actions">' +
       '<button type="button" class="k-btn k-btn--small k-btn--primary" data-kku-action="html">HTML 복사</button>' +
       '<button type="button" class="k-btn k-btn--small" data-kku-action="download">CSS 내려받기</button>' +
@@ -603,6 +607,11 @@
     styleNode.setAttribute("data-kku-style", "");
     document.head.appendChild(styleNode);
 
+    var sentence = $("[data-kku-text]");
+    KkuLetters.bind(sentence, function () {
+      state.t = sentence.value.trim() || font.displayName;
+      render();
+    });
     dialog.addEventListener("input", onInput);
     dialog.addEventListener("change", onInput);
     dialog.addEventListener("click", onClick);
@@ -623,6 +632,7 @@
     var sprite = isSprite(font);
     $("[data-kku-base-id]").innerHTML = font.id ? "<code>" + escapeHtml(font.id) + "</code>" : escapeHtml(font.displayName) + " (<code>auto</code>)";
     $("[data-kku-title]").textContent = font.displayName + " 꾸미기";
+    $("[data-kku-local]").hidden = !window.FontKkuFontNames.localOnly(font.id);
     $("[data-kku-text]").value = state.t;
     $('[data-kku="n"]').value = state.n.replace(/^kku-/, "");
     $('[data-kku="p"]').value = state.p;
@@ -710,7 +720,7 @@
   }
 
   function sizeFor(text, base) {
-    var glyphs = text.replace(/\s+/g, "").length;
+    var glyphs = countLetters(text);
     var px = glyphs <= 3 ? 104 : glyphs <= 6 ? 84 : glyphs <= 10 ? 60 : 44;
     if (base) px = Math.round(px * 0.5);
     return "min(" + px + "px, " + (base ? 5 : 9) + "vw)";
@@ -747,7 +757,6 @@
       }
     });
     $("[data-kku-ink-note]").hidden = !ink;
-    $("[data-kku-local]").hidden = !window.FontKkuFontNames.localOnly(font.id);
 
     var live = $("[data-kku-live]");
     var original = $("[data-kku-original]");
@@ -776,9 +785,7 @@
   function onInput(event) {
     var target = event.target;
     var key = target.getAttribute("data-kku");
-    if (target.hasAttribute("data-kku-text")) {
-      state.t = target.value.trim() || font.displayName;
-    } else if (key === "n") {
+    if (key === "n") {
       if (event.type !== "change" && !target.value) return;
       state.n = slug(target.value, font.id);
       if (event.type === "change") target.value = state.n.replace(/^kku-/, "");
@@ -1046,6 +1053,7 @@
     opener = trigger || document.activeElement;
     syncControls();
     if (!dialog.open) {
+      if (config.beforeOpen) config.beforeOpen();
       hashBefore = /^#kku=/.test(location.hash) ? "" : location.hash;
       dialog.showModal();
       document.documentElement.classList.add("kku-open");
@@ -1058,6 +1066,7 @@
   function init(options) {
     config = {
       fonts: options.fonts,
+      beforeOpen: options.beforeOpen,
       text: options.text || function () { return ""; },
       skillUrl: options.skillUrl,
       copyText: options.copyText

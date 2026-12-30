@@ -17,7 +17,7 @@
 (function () {
   "use strict";
 
-  var CDN = "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/";
+  var CDN = "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/";
   var SKILL_PATH = "skill/SKILL.md";
   var SKILL_URL = "https://font.tty.link/lib/skill/SKILL.md";
   /* 공개 사이트 — 사이트가 뿌리라 사례 템플릿은 SITE_URL + "examples/<파일>"이다(scripts/build.py). */
@@ -224,11 +224,12 @@
   });
 
   // 작업실에서 한 번만 읽는다. 소개 페이지의 기존 요청에는 손글씨 설정을 넣지 않는다.
-  function sendDrawing(cells, width, text, pen) {
+  function sendDrawing(cells, width, text, pen, cap) {
     try {
       window.localStorage.setItem("font-kku:studio-handoff", JSON.stringify({
         v: 1, from: pen ? "handwriting" : "landing", width: width, text: text, cells: cells, at: Date.now(),
-        name: pen && pen.name, stroke: pen && pen.stroke
+        name: pen && pen.name, stroke: pen && pen.stroke,
+        cap: !pen && (cap === "butt" || cap === "round") ? cap : undefined
       }));
       return true;
     } catch (_) {

@@ -24,7 +24,7 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 
 이 파일은 목차다. 전체 그림과 꼭 지킬 것은 여기 있고, 자세한 내용은 할 일에 맞는 파일을 하나둘 더 열어 읽는다. 모든 파일은 이 파일과 같은 폴더에 있다.
 
-설명서 폴더: `https://font.tty.link/lib/skill/` (사이트가 쓰는 판이다. 폴더 주소만으로는 열리지 않으니 파일 이름까지 적는다). 판에 고정된 사본은 npm 패키지 안 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/skills/font-kku-use/`
+설명서 폴더: `https://font.tty.link/lib/skill/` (사이트가 쓰는 판이다. 폴더 주소만으로는 열리지 않으니 파일 이름까지 적는다). 판에 고정된 사본은 npm 패키지 안 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/skills/font-kku-use/`
 
 | 파일 | 담은 것 | 이럴 때 읽는다 |
 |---|---|---|
@@ -34,8 +34,8 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 | [styling.md](https://font.tty.link/lib/skill/styling.md) | 페이지 CSS로 초성·중성·받침 색 바꾸기, 네온 색·빛, 씨앗(매번 다르게 · 언제나 같게), 고르기와 복사(자모 단위 강조, 원문 복사, 강조 색) | 색을 바꾸거나 자모마다 다르게 할 때, 고르기·복사가 궁금할 때 |
 | [custom-font.md](https://font.tty.link/lib/skill/custom-font.md) | 기반 글꼴 위에 꾸밈 CSS 한 파일로 만드는 나만의 글꼴, 재료 표(기본 원소 획과 기기 글꼴에서 각각 듣는 속성) | "우리 브랜드 글꼴", "나만의 글꼴" |
 | [draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md) | 자모를 SVG로 그려 그림 자소 글꼴 만들기(칸과 자리 상자, 코드로 그리기, SVG 자소판, 획 깊이), 세벌·고딕에 그림 세트 걸기(원소 3·원형 8·24·40자만 그리고 조립), 디자인 API(실험 — 세트·글꼴 섞기, 조립식, 글꼴 모양, 검사·교체·진단), 글꼴 작업실에서 그리고 디자인 만들기, 글꼴 파일(TTF) 내보내기, 확인 문장 | "붓글씨·크레용 느낌 글꼴을 그려줘", 디자인 JSON, 글꼴 파일로 받기 |
-| [examples.md](https://font.tty.link/lib/skill/examples.md) | 완성 HTML 한 장, 사례 템플릿(주소·쓴 글꼴·볼거리, 요청 글 하나로 AI에게 받은 페이지 둘) | 처음 만들 때 본보기 |
-| [terminal.md](https://font.tty.link/lib/skill/terminal.md) | 봇·터미널에서 한글을 2줄 평문으로 풀어 쓰기, 서버에서 JS 없는 정적 HTML(`render_html`) | 슬랙·디스코드 메시지, 로그, 배너, 서버 렌더 |
+| [examples.md](https://font.tty.link/lib/skill/examples.md) | 완성 HTML, 한글과 고정폭 숫자를 넣은 좌석표, 사례 템플릿(주소·쓴 글꼴·볼거리, 요청 글 하나로 AI에게 받은 페이지 둘) | 처음 만들 때 본보기 |
+| [terminal.md](https://font.tty.link/lib/skill/terminal.md) | 봇·터미널에서 한글을 2줄 평문으로 풀어 쓰기, 서버에서 JS 없는 정적 HTML(`render_html`) | 슬랙·디스코드 메시지, 행사 시간표, 로그, 배너, 서버 렌더 |
 | [no-hangul-device.md](https://font.tty.link/lib/skill/no-hangul-device.md) | 한글 글꼴·입력기 없는 기기에서 한글 보이기와 쓰기(입력기) | 키오스크, 외국 컴퓨터, 최소 설치 리눅스 |
 | [troubleshooting.md](https://font.tty.link/lib/skill/troubleshooting.md) | 자모가 흩어져 보일 때, 글꼴을 못 받을 때, 그림자·굵기가 안 먹을 때, 디자인 진단(`DESIGN_*`), 0.1.0에서 올린 뒤 모양이 바뀌었을 때, 미리보기 화면에서 안 보일 때 | 결과가 이상할 때 |
 
@@ -46,7 +46,7 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 <!-- example: title-minimal -->
 ```html
 <meta charset="utf-8">
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <h1 class="font-kku" data-size="56">봄날</h1>
 ```
 
@@ -72,11 +72,11 @@ description: 웹페이지·블로그·포스터·발표 화면·초대장 같은
 
 ## 주소
 
-- 런타임: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js` — jsDelivr가 즉석으로 만든 압축본이다. 기본 CSS와 글꼴 CSS(`profiles/<글꼴>.css`)·확장은 런타임이 이 주소를 기준으로 `.min` 압축본으로 받는다. 스크립트 주소를 바꾸지 않는다. 소스를 읽을 때만 `.min`을 뺀 `font-kku.js`를 연다.
-- npm 패키지: `@tty.link/font-kku` — 번들러를 쓰는 프로젝트(React·Vue 등)는 `npm install --save-exact @tty.link/font-kku@0.1.8` 뒤 setup.md의 'npm / 번들러'와 'React·Vue·Svelte에서 쓰기'를 따른다(바뀌는 글을 넘기는 방법이 프레임워크마다 다르다). 위 주소는 같은 패키지의 파일이다.
+- 런타임: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js` — jsDelivr가 즉석으로 만든 압축본이다. 기본 CSS와 글꼴 CSS(`profiles/<글꼴>.css`)·확장은 런타임이 이 주소를 기준으로 `.min` 압축본으로 받는다. 스크립트 주소를 바꾸지 않는다. 소스를 읽을 때만 `.min`을 뺀 `font-kku.js`를 연다.
+- npm 패키지: `@tty.link/font-kku` — 번들러를 쓰는 프로젝트(React·Vue 등)는 `npm install --save-exact @tty.link/font-kku@0.1.9` 뒤 setup.md의 'npm / 번들러'와 'React·Vue·Svelte에서 쓰기'를 따른다(바뀌는 글을 넘기는 방법이 프레임워크마다 다르다). 위 주소는 같은 패키지의 파일이다.
 - 확장: 꾸밈·자모 움직임·상호작용은 `data-addons="looks motion fx"`로 붙인다. 입력기 `font-kku-ime.js`, 글꼴 파일 내보내기 `font-kku-export.js`는 스크립트를 따로 넣는다.
 - 정본 데이터: 테마 목록 `spec/themes.json`, 그림 자소 칸 자리 `spec/sprite-layout.json`, 획순 `spec/strokes.json`, 글꼴 목록 `spec/fonts.json`, 조립식 `spec/jamo-recipes.json`, 디자인 JSON 형식 `spec/design.schema.json` (모두 런타임과 같은 폴더 아래).
-- 전체 설명서(README): `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/README.md`
+- 전체 설명서(README): `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/README.md`
 - 데모와 사례: `https://font.tty.link/` — 글꼴 보기 `fonts.html`, 사례 `showcase.html`, 효과 `effects.html`, 문서 `docs.html`, 글꼴 작업실 `font-studio.html`(첫 화면의 "디자인" 칸에서 선·원/직접 그린 그림/기존 글꼴로 디자인을 만들고 페이지용 코드를 복사한다 — draw-jamo.md).
 
 ## 결과를 낼 때

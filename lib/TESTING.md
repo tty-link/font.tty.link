@@ -22,6 +22,10 @@
 
 ## 라이브러리와 사이트 시험의 경계
 
+**매번 확인할 범위**는 바꾼 곳에 따라 정한다. 라이브러리를 고칠 때는 `npm run verify:fast`와 해당 동작의 스모크(`-k`, `-n 1`)를 실행한다. 여러 기능을 합친 뒤에는 `npm run verify`를 한 번 실행한다. npm에 새 판을 올릴 때는 최종 공개 커밋에서 `npm run verify:release`를 실행한다. [공개 절차](docs/ADR/ADR-022-npm-name-and-versioning.md)의 시트와 판정 근거를 같은 판의 사이트 배포에서도 쓴다.
+
+**이미 공개한 패키지를 그대로 쓰고 사이트만 고칠 때**는 사이트 저장소의 고정 의존성으로 빌드하고 `npm run check`와 `npm test`, 바뀐 화면의 브라우저 시험을 실행한다. 여러 영역을 바꾸면 사이트 브라우저 시험 전체를 실행한다. 배포할 때는 등록된 패키지와 대조하고 운영 주소에서 확인한다. 같은 런타임을 쓰는 도구마다 라이브러리 공개 검사를 되풀이할 필요는 없다.
+
 **복사한 예시를 대조할 때**는 같은 판의 JS와 CSS로 빈 페이지를 열고, 글자 크기와 문장을 맞춘다. 홈의 ‘마음’에서는 `fontInfo(host).layout`과 첫소리·받침의 위치를 함께 보고, ‘봄날’에서는 움직이는 받침 수와 `animation-iteration-count`를 비교한다. `data-fy-font`가 둘 다 `sebul`이어도 글꼴을 생략한 경우와 직접 고른 경우의 배치가 다르다. 이 대조는 수동 점검이다.
 
 두 저장소를 함께 바꾼 경우 사이트의 고정 의존성으로 먼저 검증하고, 라이브러리의 `npm pack` 결과도 사이트의 `scripts/build.py --package-tarball`로 별도 폴더에 조립한다. 이 미리보기에서 소개 화면의 문장과 여덟 칸을 작업실로 가져오고, 글꼴 비교에서 고른 글꼴과 문장이 고치기 화면에 열리는지 확인한다. 첫 글꼴 응답을 늦추는 회귀 시험은 `tests/test_studio_s1_lifecycle.py`에 있다.
@@ -43,11 +47,14 @@
 - 문서 변환기는 마크다운과 HTML에서 나온 평문, 복사·TXT·새 브라우저에서 연 결과를 대조한다. 원본 포함 여부, 여러 칸을 합친 표의 열 관계, 긴 주소와 저장소 제한, 편집 중 잘못 들어온 링크를 확인한다.
 - 갤러리에서 받기와 작품 안에서 직접 받기를 각각 시험한다. 빵집 메뉴의 제목·빵 이름·가격을 바꾸고, 새 문서에서 내려받은 HTML을 열어 한 번 더 저장한다. 원문·가격 이외에 실제 그린 글자의 `visibility`와 잉크도 확인한다. 글꼴을 기다리는 동안만 쓰는 `style[data-font-kku-loader]`가 파일에 누적되는지 살핀다.
 - 사이트의 `tests/test_site_preserve.py`와 `tests/test_site_projects.py`는 저장본 재편집, 조건에 맞는 HTML, 한글 입력, 동작 줄이기, 새 세 작품의 전달·인쇄와 글꼴 파일을 확인한다. 설명표는 A4 100%에서 두 폭과 눈금을, 책갈피는 문장판과 전체판의 문자표 차이를, 자막은 정정문까지 키보드로 조작하는 과정을 본다. 종이에 인쇄한 실제 크기는 별도다.
+- `tests/test_site_preserve.py -k 'diary or print_a4 or cluster'`에서 그림일기 제목을 띄어쓰기 없는 한글 14자로 바꾼다. 공개 꾸러미와 개발 꾸러미 각각에서 제목 칸 안의 글자 경계를 재고, 사이트에서 받은 HTML은 공개판 주소를 같은 판의 보관 파일로 응답해 그림과 제목이 남았는지 본다. 자산을 넣은 별도 검수본은 외부 요청을 막고 연다. 768px처럼 가로 스크롤 없이 글자만 넘치는 경우도 검사한다.
 - 320px와 390px에서 접힌 목록까지 열고, 문서의 가로 넘침과 개별 견본의 잘림을 따로 확인한다. 포스터 마지막 글자와 ‘과각’ 비교 칸이 가림 영역 안에 들어오는지 본다. 한글 학습 예시는 같은 ‘한글’을 완성형과 분해형으로 넣어 표시, 글자 수, 자모 풀이를 함께 본다.
 
 라이브러리 브라우저 회귀 시험은 `tests/fixtures/runtime/`의 최소 호스트와 `studio/index.html`을 사용한다. 선택형 작업실 삽입 시험은 `tests/test_studio_mount.py`에서 HTTP·로컬 파일·ESM·다른 출처·인스턴스 격리를 확인한다. 사이트 원본과 실제 페이지의 메뉴·사례·웹 앱·문서·비교 화면 시험은 사이트 저장소로 이전했다. 기존 판정과 기준선은 유지한다.
 
 빠른 층의 `Distribution assets`는 실제 npm 파일 목록에서 선택형 제작 모듈·독립 작업실·공개 문서와 상대 참조를 확인한다. 사이트의 링크 검사와 생성 폴더 보호는 사이트 저장소의 `npm test`·`npm run test:browser`가 담당한다. 라이브러리에서 종료한 `build_pages.py`의 무쓰기 보호는 계속 시험한다. 독립 저장소 전환의 근거는 [ADR-029](docs/ADR/ADR-029-library-authoring-and-site.md)다.
+
+CSS나 JS를 직접 축소해서 쓸 때는 원본만 사용한 쪽과 JS만 축소한 쪽, 코어 CSS도 축소한 쪽을 나눠 시험한다. 원소 획과 그림 자소판에서 같은 문구를 그리고 `@property --fy-sprite-url`과 `@starting-style`, `profiles/pixel.svg`와 `profiles/chalk.svg`의 요청 주소, 각 줄의 실제 그림을 대조한다. [그림을 받지 못했을 때](docs/ARCHITECTURE/image-sprite-fonts.md#그림을-받지-못했을-때)의 공개판 0.1.7 사례는 코어 CSS 원본을 남긴 대조군이 필요하다.
 
 ## Bootstrap
 
@@ -376,7 +383,7 @@ file 모드도 돈다(아래 '모드').
 글꼴 작업실 흐름(`assert_font_studio`, `assert_font_studio_material`, `assert_font_studio_globals`)도 여기서 돌며,
 결과 CSS를 글꼴 계약 v2 검사로 확인한다.
 
-라이브러리 수명과 입력 회귀 시험은 브라우저 스모크에 함께 들어간다. `tests/test_runtime_options_review.py`는 재연결한 요소의 자모 경로, 재사용한 CSS 링크의 소속·주소·용도와 Promise 완료, 자소판 교체 후 실제 그림 주소의 해제를 확인한다. 엔진이 같은 CSS를 메모리에서 쓸 수 있으므로 요청 횟수 대신 교체된 링크와 적용 결과를 본다. `tests/test_fx_lifecycle.py`는 세 엔진에서 움직임 줄이기 전환, 그림자 트리 이동·제거, 확정 글자의 삭제를 검사한다. `tests/test_framework_hosts.py`는 프레임워크가 바탕 요소에 부르는 DOM 연산(글·`style`·`class` 바꾸기, 열쇠로 옮기기, 떼었다 붙이기, 화면 통째 바꾸기, 겹친 바탕 요소)을 세 엔진에서 흉내 낸다. `tests/test_page_loading.py`는 세 엔진에서 한 줄 설치가 CSS를 기다리는 동안과 받지 못했을 때의 화면, 코어 CSS를 빠뜨린 쪽의 경고, Trusted Types를 거는 쪽의 스크립트 받기를 검사한다. `tests/test_page_output.py`는 세 엔진에서 고른 글을 끌어 놓을 때 실리는 글과 Firefox 인쇄에서 필터를 떼는 규칙과 필터로만 보이던 꾸밈을 어둡게 칠하는 규칙(자모마다 흰 종이와의 대비), 인쇄에서 아직 나타나지 않은 글자가 온전한지를 검사한다(PDF 그림은 자동으로 견주지 않는다). `tests/test_runtime_cost.py`는 세 엔진에서 글을 고쳤을 때 바뀐 글자의 획만 다시 맞추는지, 고친 나무가 새로 그린 나무와 같은지, 되풀이하는 움직임(cycle·shine)이 화면 밖에서만 쉬고 박자를 지키는지, `transition: all`이 걸린 글의 획이 끝난 뒤의 굵기에 맞는지 본다. `tests/test_studio_s0_sheet_review.py`는 부분 누락 보고를 실제 글꼴 부품과 비교한다. `tests/test_studio_composition.py`는 지원표 갱신·닫기에서 렌더 횟수와 임시 디자인 정리를 검사한다. 강제 메모리 회수와 경과 시간은 관찰용으로만 쓴다.
+라이브러리 수명과 입력 회귀 시험은 브라우저 스모크에 함께 들어간다. `tests/test_runtime_options_review.py`는 재연결한 요소의 자모 경로, 재사용한 CSS 링크의 소속·주소·용도와 Promise 완료, 자소판 교체 후 실제 그림 주소의 해제를 확인한다. 엔진이 같은 CSS를 메모리에서 쓸 수 있으므로 요청 횟수 대신 교체된 링크와 적용 결과를 본다. `tests/test_fx_lifecycle.py`는 세 엔진에서 움직임 줄이기 전환, 그림자 트리 이동·제거, 확정 글자의 삭제를 검사한다. `tests/test_framework_hosts.py`는 프레임워크가 바탕 요소에 부르는 DOM 연산(글·`style`·`class` 바꾸기, 열쇠로 옮기기, 떼었다 붙이기, 화면 통째 바꾸기, 겹친 바탕 요소)을 세 엔진에서 흉내 낸다. `tests/test_page_loading.py`는 세 엔진에서 한 줄 설치가 CSS를 기다리는 동안과 받지 못했을 때의 화면, 코어 CSS를 빠뜨린 쪽의 경고, Trusted Types를 거는 쪽의 스크립트 받기를 검사한다. `tests/test_page_output.py`는 세 엔진에서 고른 글을 끌어 놓을 때 실리는 글과 Firefox 인쇄에서 필터를 떼는 규칙과 필터로만 보이던 꾸밈을 어둡게 칠하는 규칙(자모마다 흰 종이와의 대비), 인쇄에서 아직 나타나지 않은 글자가 온전한지를 검사한다(PDF 그림은 자동으로 견주지 않는다). `tests/test_runtime_cost.py`는 세 엔진에서 한 글자만 고치거나 이전 문장으로 돌아왔을 때 미리 맞춘 획을 다시 쓰지 않는지, 글을 비우거나 자모 배율을 바꾼 뒤에는 새 값을 따르는지, 고친 나무가 새로 그린 나무와 같은지, 되풀이하는 움직임(cycle·shine)이 화면 밖에서만 쉬고 박자를 지키는지, `transition: all`이 걸린 글의 획이 끝난 뒤의 굵기에 맞는지 본다. `tests/test_studio_s0_sheet_review.py`는 부분 누락 보고를 실제 글꼴 부품과 비교한다. `tests/test_studio_composition.py`는 지원표 갱신·닫기에서 렌더 횟수와 임시 디자인 정리를 검사한다. 강제 메모리 회수와 경과 시간은 관찰용으로만 쓴다.
 
 `tests/test_ink_guards.py`는 화면 회귀의 장면과 한도(글자 그림 0.05%, 작업실 화면 0.5%)가 놓치는 글자 고장을 좁게 본다. 그림 자소판(`sprite-system`과 그 파생 글꼴)의 모든 행에서
 ㅌ·ㅋ·ㅑ·ㅕ·ㅛ·ㅠ에 ㄷ·ㄱ·ㅏ·ㅓ·ㅗ·ㅜ에는 없는 획이 있는지, `sebul`·`gothic`·`jikgyeol`의 받침 없는 ㅗ·ㅛ 꼭지가 초성 밑에서 보이는지 잰다.
@@ -641,6 +648,22 @@ FONT_KKU_DEVICE_ENGINES=chromium,firefox,webkit .venv/bin/python -B -m pytest te
 
 `--before`를 생략하면 현재 코어만 쓸 때부터 비교한다. 순서를 번갈아 짧은 문장, 반복 문장과 여러 줄을 같은 창 크기에서 그린다. 첫 프레임까지와 맞춤 완료까지의 픽셀 읽기 횟수, 추가 요청, 다시 쓰기 시간의 중앙값과 상위 95% 지점, 임시 글꼴 잔류와 바깥 상자 변화를 본다. 기기와 부하를 함께 적는다. 관찰값을 통과 임계나 읽기 품질 판정으로 쓰지 않는다.
 
+### 글꼴을 갈아 끼우거나 다른 창에서 다시 그릴 때
+
+```sh
+FONT_KKU_DEVICE_ENGINES=chromium,firefox,webkit .venv/bin/python -m pytest -n 1 tests/test_device_fit.py tests/test_glyph_mapping.py -k 'web_face or device_web_font or dynamic_shape_inside or local_weight_change or read_all_dynamic or quiet_settle or custom_element_events_unchanged'
+.venv/bin/python -m pytest -n 1 tests/test_framework_hosts.py -k 'two_window_owners or window_closes'
+.venv/bin/python -m pytest -n 1 tests/test_framework_hosts.py tests/test_host_text.py -k 'another_window or line_breaks_in_one_wrapper or nested'
+```
+
+- 정상적으로 받은 면과 받지 못한 면에 각각 같은 이름으로 새 면을 넣는다. 프레임을 옮기거나 가린 본문을 보인 다음에도 제목 하나만 다시 맞추고, 같은 문서에서 처음부터 그린 대조군과 낱자의 치수를 비교한다. 치수만 달라지면 `refreshAll`이 빈 배열을 돌려줄 수 있다.
+- 기기 글꼴을 섞은 디자인에서 한 자모나 조각에만 굵기와 기울임을 바꾼다. 전부 다시 맞추기 전과 후를 확인하고 그 다음에 글꼴을 교체해 비교한다. 그대로인 자모의 잎을 쓸데없이 새로 만들거나 자모마다 읽기와 쓰기를 섞지 않는지도 살핀다.
+- 후보 글자를 잘못 지정하고, 없는 후보를 고르거나, 획 애니메이션을 요청한 다음 같은 값으로 다시 갱신한다. `tests/test_glyph_mapping.py`와 `tests/test_engine_runtime.py`에서 `-n 1 -k 'glyph_warning or previous_glyph_status'`를 쓴다. 같은 진단의 재기록, 앞 자모의 진단을 보는 뒤 자모와 오류를 없앨 때 남는 글꼴을 구분한다.
+- 창마다 독립된 코어를 놓고 같은 제목을 번갈아 고친다. 즉시 읽은 원문, 관찰 알림 뒤의 원문, 골라 복사한 글을 비교한다. 타자 효과는 안쪽 제목, 복제한 그림과 마지막 `<br>` 뒤에 이은 글까지 확인한다.
+- 같은 편집 영역에 두 창이 그린 제목을 놓고 사이에 일반 글을 끼운다. 두 제목 안쪽을 끝점으로 잡아 평문과 서식의 원문을 대조한다. 잘라낸 뒤에는 두 제목과 사이의 글이 모두 남아야 한다. 한 창이 그린 대조군에서는 양쪽에 남는 글자를 확인한다. 그림자 안의 제목 전체를 포함할 때와 편집 직후에는 [선택 조건별 기대값](docs/ARCHITECTURE/text-segmentation-model.md#편집-영역에서-주의할-경우)을 쓴다.
+- 사이에 넣은 그림자 트리 안쪽의 제목을 프레임이 그린 다음 프레임을 제거하거나 다른 문서를 연다. 바깥쪽에서 고른 글의 일부만 복사·삭제하지 않아야 한다. 같은 요소를 살아 있는 창에 하나씩 넘긴 대조군과 비교한다. `pagehide`를 직접 만든 사건으로 대체하지 않는다.
+- `tests/test_framework_hosts.py`에서 `-k 'another_window_stops_queueing or another_window_copy_checks'`로 부모 문서의 제목·시트를 참조한 프레임과 이름이 `childNodes`인 입력 칸이 들어 있는 양식을 확인한다. 창을 닫은 뒤 새로 넣고 뗀 노드를 관찰자가 계속 쌓는지와 선택한 범위 밖의 요소까지 찾는지를 구별한다.
+
 ### 글꼴 메뉴와 기존 출력의 검수
 
 PLAN-FONTS-001(저장소 전용 `docs/PLAN/font-lineup.md`)에서 선을 고치거나 목록을 바꾼 뒤에는 먼저 영향을 받는 항목만 고른다.
@@ -763,6 +786,10 @@ USE(저장소 전용 `docs/PLAN/practical-use.md`) 회귀 시험은 `Browser smo
 ```
 
 - `test_package_examples.py`는 문서 코드 블록을 그대로 떼어 새 폴더에 설치한 tarball로 실행한다. CDN 주소는 같은 판의 패키지 파일로 응답한다. esbuild를 쓰는 예제는 `esbuild@0.25.12`가 npm 캐시에 있어야 한다. 캐시가 비면 설치가 필요한 시험의 건너뜀 사유를 `-rs`로 확인한다.
+- 설치한 예제만 좁혀 보려면 `.venv/bin/python -m pytest tests/test_package_examples.py -q -n 1 -k 'device_check or cafe_heading or seat_table or package_seal or keyboard'`을 쓴다. [기기 글꼴 보정](docs/ARCHITECTURE/shape-material-design.md#기기-글꼴-보정-결과-읽기)은 두 CSS와 두 JS를 하나씩 빼고 열어 본다. 파일 누락 때는 원문과 경로 안내가 남는다. 정상일 때는 음절마다 `inspect`가 돌려준 상태와 사유를 표시하고, 보정을 끄면 `off / off`로 돌아간다. 실제 획의 굵기는 기기에 설치한 글꼴에 따라 다르다.
+- ‘가을 신메뉴’의 원래 제목과 한 줄로 바꾼 예제는 320·390·960px에서 확인한다. 시간표는 고정폭을 쓰는 두 시각의 쌍점을 대조한다. 코어를 받지 못해도 제목과 뜻이 있는 표가 남아야 한다.
+- 같은 파일의 `-k keyboard`는 영문 자판 키로 ‘가나’를 쓰고 지울 때의 원문과 초점을 확인한다. 입력기만 읽은 경우, 입력기 파일만 빠진 경우, 스타일을 읽지 못한 경우를 구분한다. 브라우저 없는 Node에서도 `createComposer`의 조합 중 글과 `typingFrames`의 중간 글, `transitionFrames`가 보존하는 앞부분의 길이를 비교한다.
+- [봄날 도장](skill/compose.md#같은-글씨로-도장-두-판-비교하기)은 `-k package_seal`로 시험한다. 키보드로 자모를 흩었다 모으고 8번 판을 고른 뒤 처음 판을 마우스로 누르면 7번의 모든 자모 색이 돌아와야 한다. 꾸밈·글꼴 CSS나 효과 JS가 빠져도 ‘봄날’을 한 번 읽을 수 있어야 한다.
 - `test_studio_practical_use.py`는 작업실 단추로 받은 HTML을 네트워크 없이 열고 TTF·WOFF를 새 문서에 싣는다. 같은 원본으로 만든 웹 코드 둘을 양쪽 순서로 넣어 자모 경로와 높이가 각각 유지되는지 본다. 터치로 획을 마치기, 전체 한글 범위와 문장별 제외 안내, 묶음과 CLI의 이름·윤곽, 초안 충돌과 복사 실패도 확인한다.
 - `test_studio_package_export.py`는 묶음의 그림·CSS·자소판을 복원해 TTF로 만들고, 의존성이 빠지면 거절하는지 본다. 순수 디자인 JSON 입력도 함께 시험한다. 작업실에서 ‘가나’의 초성을 위로 옮겨 저장한 뒤에는 변환한 TTF와 WOFF2의 윤곽·초과 거리를 작업실 파일과 명령줄 안내에 대조한다.
 
@@ -773,6 +800,21 @@ USE(저장소 전용 `docs/PLAN/practical-use.md`) 회귀 시험은 `Browser smo
 - Ruby gem: 풀어 놓은 payload와 격리 `GEM_HOME` 설치
 - Rust crate: 패키징된 자산과 외부 오프라인 소비자
 - 그림 자소 fixture: 다중 배율 PNG 크기, 빈 칸 보고서, SHA-256와 CSS `image-set()`
+
+Rust 정적 렌더러의 최소 지원 버전은 1.73이다(저장소 전용 `renderers/rust/Cargo.toml`의 `rust-version`). 저장소 루트에서 다음과 같이 확인한다.
+`rustc --version`이 1.73.0인 환경에서 외부 개발 의존성 없이 라이브러리와 내부 시험을 실행할 수 있다.
+CSS 값과 문서 제목 앞뒤의 공백 처리도 포함한다. 일상 검증의 `cargo test`와 외부 소비자 시험은 따로 돈다.
+
+```sh
+mkdir -p tmp
+rustc --edition=2021 --crate-name font_kku --test renderers/rust/src/lib.rs -o tmp/font-kku-rust-173
+tmp/font-kku-rust-173
+```
+
+개발 의존성이 준비돼 있으면 Cargo 1.73과 현재 버전에서 각각
+`(cd renderers/rust && cargo test --locked --offline)`과 패키지 스모크 24번으로 확인한다.
+개발용 잠금 파일(저장소 전용 `renderers/rust/Cargo.lock`)은 두 버전이 읽을 수 있는 형식 3이다.
+의존성이 바뀌지 않았는데도 옛 Cargo에서 빌드가 시작되지 않으면 파일 맨 위의 형식 번호를 확인한다.
 
 Go 모듈은 source manifest version 대신 git tag가 배포 버전이다. 배포 시
 `renderers/go/v<version>` 태그를 별도 릴리스 절차로 만든다.
@@ -822,17 +864,65 @@ mkdir -p tmp/engine
 .venv/bin/python scripts/engine_runtime_probe.py studio --base "${BASE:?}" --rounds 4 --samples 25 --memory --out tmp/engine/analysis.json
 .venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --pixels --out tmp/engine/render.json
 .venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --pixels --reuse --out tmp/engine/reuse.json
+.venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --compare-css --reuse-glyphs --plain-only --edit insert --lengths 90 --rounds 6 --samples 16 --pixels --out tmp/engine/reuse-glyphs.json
+.venv/bin/python scripts/engine_runtime_probe.py profile --base HEAD --compare-css --reuse-glyphs --plain-only --edit last --lengths 90 --engines chromium --out tmp/engine/kept.json
 .venv/bin/python scripts/engine_runtime_probe.py profile --base "$BASE" --out tmp/engine/paint.json
+.venv/bin/python scripts/engine_runtime_probe.py studio --base "$BASE" --designs base many context --lengths 60 480 --rounds 4 --samples 12 --out tmp/engine/rules.json
+.venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --pixels --plain-only --font malang --composition pieces --edit restyle --lengths 120 --rounds 6 --samples 18 --out tmp/engine/restyle.json
+.venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --compare-css --plain-only --lengths 60 --rounds 4 --samples 25 --pixels --out tmp/engine/edit.json
+.venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --compare-css --plain-only --edit insert --lengths 60 --rounds 4 --samples 50 --pixels --out tmp/engine/insert.json
+for edit in cycle fresh; do
+  .venv/bin/python scripts/engine_runtime_probe.py render --base "$BASE" --compare-css --plain-only --font gothic --edit "$edit" --lengths 60 --rounds 6 --samples 18 --pixels --out "tmp/engine/gothic-$edit.json"
+done
+.venv/bin/python scripts/engine_runtime_probe.py profile --base "$BASE" --compare-css --plain-only --font gothic --edit disjoint --lengths 60 --out tmp/engine/gothic.json
+.venv/bin/python scripts/probe_engine_sprite.py --base "$BASE" --font crayon --length 60 --edit middle --rounds 4 --samples 25 --pixels --out tmp/engine/crayon.json
+.venv/bin/python scripts/probe_engine_sprite.py --base "$BASE" --font crayon --length 7 --edit titles --rounds 6 --samples 18 --pixels --out tmp/engine/titles.json
+.venv/bin/python scripts/probe_engine_sprite.py --base "$BASE" --font gothic --length 7 --edit first-titles --rounds 6 --samples 18 --pixels --out tmp/engine/first-titles.json
+.venv/bin/python scripts/probe_engine_sprite.py --base "$BASE" --font crayon --jamo-set sprite-system --stroke --edit cycle --pixels --out tmp/engine/vector.json
+node --expose-gc scripts/probe_engine_text.js --base "$BASE" --full --rounds 4 --samples 25 --out tmp/engine/text.json
 .venv/bin/python scripts/engine_runtime_static.py --engines chromium firefox webkit
 node scripts/probe_engine_geometry.js --out tmp/engine/geometry
 .venv/bin/python scripts/probe_engine_geometry.py --layout square-context-v1 --size 16 --out tmp/engine/square-16
 .venv/bin/python scripts/probe_engine_export.py --browser firefox --font pixel --batches 240 96 --full
+.venv/bin/python scripts/probe_engine_export.py --font sebul --compare-root "${BEFORE_TREE:?}" --sample-size 240 --repeat 10
+.venv/bin/python scripts/probe_engine_export.py --browser chromium --font crayon --check-sheet-rows
+.venv/bin/python scripts/probe_engine_export.py --check-layout-points
 ```
 
+- `probe_engine_sprite.py`는 그림 자소판과 네모꼴에서 첫 그리기와 반복 편집을 나눠 잰다. 기준판 두 벌과 작업판을 HTTP 캐시를 허용한 별도 문서에 싣고 순서를 바꾼다. 각 판의 JS와 CSS를 함께 쓴다. 그림 글꼴은 같은 판의 SVG도 쓴다.
+  - `middle`은 가운데, `last`는 마지막 한 글자를 바꾼다. `replace`는 두 문장, `cycle`은 네 문장을 번갈아 쓴다. `fresh`는 현대 한글 완성 음절을 107자 간격으로 골라 순환한다. 11,172자까지는 같은 음절이 없다.
+  - `titles`는 서로 다른 제목 24개를 매번 새 바탕에 넣고 `upgradeAll`을 부른다. `--length 7`이면 각 제목의 원문을 쓴다. 짧으면 자르고 길면 반복한다. 일반 텍스트를 격자에 놓는 시간은 제외한다. 같은 제목을 두 번 그린 다음부터 반복 표본에 넣는다. 첫 그리기는 따로 남긴다. 명령 예의 `--font crayon`을 `--font gothic`, `--font sebul` 또는 `--font malang`으로 바꾸면 그림 대신 원소 획을 확인할 수 있다. `elements`가 실제 원소 획 수다.
+  - `first-titles`는 같은 제목 묶음을 그릴 때마다 문서를 다시 읽고, 표본마다 새 문단과 새 런타임이 맞는지 확인한다. 준비 두 번 뒤의 `samples`와 `edits`는 모두 문서 첫 배치다. `first`는 회차마다 새 브라우저에서 처음 그린 값이다. 네트워크와 탭을 여는 시간은 포함하지 않는다.
+  - 글자 크기는 페이지 CSS에서 32px로 정한다. `--inline-size`로 바탕의 `style`에도 같은 크기를 지정해 비교한다. 같은 크기도 브라우저의 스타일 재계산 비용이 다를 수 있다.
+  - `--jamo-set sprite-system` 또는 `--jamo-set pixel`을 주면 각 판의 벡터 자소 모듈도 함께 싣는다. `--stroke`는 세트에 획 나누기를 요청한다. `vectors`와 `strokes`로 실제 그린 벡터와 획 수를 확인한다. 벡터가 모든 자모를 그리면 원본 자소판을 청할 필요가 없다.
+  - `layoutMs`는 배치까지의 중앙값과 p95다. `first`는 매 회차 첫 그리기 하나다. `edits`는 각 문장을 한 번씩 그리고 첫 문장으로 돌아온 뒤의 표본이다. `fresh`는 세 번을 그린 뒤부터 잰다. 원자료에서 `ready`는 칸 대기 표시가 사라질 때까지, `frame2`는 그 뒤 두 번째 프레임 콜백까지 누적한 시간이다. 칸을 쓰지 않는 WebKit에서는 원본 그림이 더 늦게 도착할 수 있다.
+  - `firstRequests`와 `requests`는 첫 그리기와 전체에서 브라우저가 시작한 원본 SVG 요청 수다. 취소된 요청도 포함한다. DOM과 위치·행, 글꼴 정보, 추적, 칸의 실제 SVG를 대조하고 `--pixels`를 주면 화면도 비교한다.
+- `FONT_KKU_RUNTIME_ENGINES=chromium,webkit,firefox python -m pytest -n 1 tests/test_engine_runtime.py -k 'repeated_strokes or stroke_plans or glyph_reuse_builds or edited_stamp or moved_stroke or moved_preview or reuse_probe_records'`로 첫 제목 묶음과 뒤이은 편집에서 복제한 획과 각각 그린 획, 보정 횟수와 첫 사본에서 복제하는지, 편집할 때 새 칸 안에서만 복제하는지, 다른 바탕으로 옮긴 원소, 작업실의 내부 호출과 재료 실험의 출처를 대조한다. 붙인 뒤에는 자리마다 굵기가 달라지는 경우와 숨겼다 다시 맞추는 경우도 본다.
+- `tests/test_runtime_cost.py -k stroke_scale_restore`는 세 브라우저에서 두 줄을 가로 또는 세로로 누른 뒤 `refreshAll`과 `render`로 복구한다. 문서·바탕·줄·낱말의 스크롤 영역과 HTML이 돌아오고 페이지 전환 효과가 시작되지 않아야 한다. 두 줄의 상자를 두 개까지만 건드리고, 다시 맞췄을 때 같은 상자에 추가로 쓰지 않는지도 본다.
 - `studio`는 작업실 분석 함수, `render`는 입력 뒤 배치를 읽는 데까지, `profile`은 Chromium의 메인 스레드와 칠 이벤트를 잰다. `--reuse`는 대조군 소스에 후보를 메모리에서만 적용한다. 두 기준 실행의 흔들림과 결과·잔류 객체를 함께 본다. 화면 표시 완료 시간으로 환산하지 않는다.
+- `--reuse-glyphs`는 비교할 모든 창에서 런타임을 읽기 전에 `FontKkuConfig.reuseGlyphs`를 켠다. `--reuse`와는 함께 쓸 수 없다. `profile`의 `glyphCount`는 편집 뒤의 전체 글자 칸 수, `keptGlyphs`는 편집 전과 같은 노드인 칸 수다. `madeGlyphs`는 실제로 새 칸을 만든 횟수라서, 그렸다가 버린 칸이 있으면 두 수의 차이보다 커진다. `--edit insert`는 넣기와 빼기를 나눠 보고, `--edit disjoint`는 남길 글자가 없는 경우를 잰다.
+- `render`와 `profile`은 기본으로 지금 사본의 CSS를 쓴다. `--compare-css`를 주면 기준판을 재는 페이지에서 그 판의 CSS도 함께 읽는다. `profile`은 지정한 기준판 한 판만 계측하므로 변경판은 `--base HEAD`로 따로 잰다. `lateStyleNodes`는 바탕을 뺀 자손 중 문서에 붙인 뒤 동기 호출 중에 인라인 스타일을 쓴 요소 수다.
+- `--designs`에서 `base`는 규칙이 없고 `many`는 자모와 역할별 67개다. `context`는 같은 원천을 고르도록 모음 배치와 받침 유무를 더 구체적으로 지정한 237개를 보태 304개로 만든다. `profile`에서 `lookups`는 선택을 요청한 횟수다. 요청마다 디자인 전체 규칙 수를 합한 `rules`와 같은 자모의 규칙 수를 합한 `sameJamo`를 실제 살핀 규칙 수 `candidates`와 구별한다.
+- `--plain-only`는 혼합 디자인을 제외한다. `--font`를 생략한 기본 배치와 이름을 준 `sebul`은 다르다. `--edit phrase`는 문장 두 개를 번갈아 넣고, `last`는 끝 음절 하나를 바꾸고, `disjoint`는 겹치지 않는 두 음절 묶음을 번갈아 쓴다. `--pixels`는 준비 실행에서 바탕의 HTML·글꼴 정보·추적과 함께 두 문장의 화면까지 견준다.
+- `profile`에서 원소 획을 미리 놓을 때와 붙인 뒤 맞출 때의 횟수를 합한다. 원소가 있는 자모를 처리한 횟수 `strokeTargets`, 그 아래에 그리는 원소 수의 합 `strokeElements`를 각각 실제로 배치와 굵기를 계산한 `strokePlans`, 굵기 보정값을 계산한 `strokeCorrections`와 견준다. 두 번 맞춘 자모는 두 번 센다. 인라인 스타일을 쓴 횟수와 구별한다.
+- `--composition`은 글꼴 CSS가 있는 문서에서 바탕을 붙이기 전에 조립 프리셋을 지정한다. `--edit restyle`은 길이나 디자인이 바뀔 때 첫 문장을 준비 회차에 그린다. 이후 같은 문장에 `FontKku.refreshAll(host)`을 호출하고 관리 root가 그대로인지 확인한다. 입력 이벤트로 문장을 바꾸는 시간과 분리한다. 같은 말랑에서 `--composition pieces`를 빼면 기본 조립과 비교할 수 있다.
+- 네모꼴에서 지난 음절의 측정값을 다시 쓰는 비용은 `--edit cycle`과 `--edit fresh`로 나눠 본다. 전자는 네 문장을 한 바퀴 그린 다음 두 번째 바퀴의 네 문장을 모두 대조한다. 후자는 현대 한글 11,172자를 한 번씩 쓸 때까지 매회 새 음절을 넣고, 끝에 이르면 같은 순서로 순환한다. 준비 실행도 음절 수에 넣어 계산한다.
+- 길이가 바뀌는 시험은 방향마다 따로 읽는다. `--edit insert`는 문장 가운데에 한 글자를 끼우고(`insert`) 뺀다(`remove`). `--edit append`는 같은 길이의 다른 문장을 끝에 덧붙이고(`append`) 다시 지운다(`truncate`). 매 회차 첫 방향을 바꾼다. 양방향을 합친 수가 `--samples`이므로 네 회차에 50회씩 재면 방향마다 100회가 된다.
+- `probe_engine_text.js`는 Node 프로세스 하나에서 회차마다 기준판 두 벌과 작업 사본의 런타임을 새로 만든다. `--full`은 한글 11,172자의 분해와 문장 모델을 여섯 깊이에서 대조한다. 각 작업의 처음 다섯 번을 빼고 순서를 바꿔 잰다. 분해는 한글 전체 한 바퀴와 같은 3,500글자 반복을 구별한다. 평문은 출력 배열을 줄바꿈으로 합치고 UTF-8 길이를 읽기까지다. 긴 안내문(`plainParagraph`), 한글 전체를 한 낱말로 넣은 모델(`modelLong`), 편집한 평문과 같은 글의 모델을 차례로 청한 값(`plainThenModel`)도 따로 잰다. `--expose-gc`를 주면 별도 런타임에서 짧은 글로 준비한 뒤 한글 전체를 나누고 회수를 요청해 JS 힙 증가량도 기록한다. 브라우저나 프로세스 전체의 메모리는 포함하지 않는다.
+- 같은 도구에서 배치·도장·조립식 표와 글자 분해 결과, 짧은 문장 모델의 값과 키 순서를 대조한다. `init`은 이미 컴파일한 코드를 한 번 초기화하는 시간이다. `--expose-gc`를 주면 `moduleBytes`에 같은 코드를 여덟 번 더 초기화한 뒤 한 벌당 남은 JS 힙 증가량, `retainedBytes`에 한글 전체를 분해한 뒤의 증가량을 각각 바이트로 담는다.
+- 글자 분해 뒤 늘어난 배열 버퍼는 `retainedBufferBytes`에 따로 담는다. `modelBytes`는 다른 사본에서 나누기를 바꿔 가며 서로 다른 256자 문장 64개를 조회한 뒤의 증가량이다. `heapUsed`와 `arrayBuffers`가 각각 JS 힙과 배열 버퍼다. 두 값의 합을 같은 Node 판에서 비교한다. 이는 회수 뒤의 변화량이며 프로세스의 최대 메모리는 별도로 잰다.
+- `sliceBytes`는 긴 글 64개에서 짧은 부분만 잘라 썼을 때의 증가량이다. 글자 분해(`glyph`), 제목 모델(`title`)과 평문 출력(`plain`)을 새 사본에서 따로 잰다. 각 원문의 앞부분은 5만 자다. 원문을 공유하는 방식과 회수 시점은 엔진마다 다르므로 같은 실행 파일로 견준다.
 - 정적 출력은 저장소의 Python·Go·Rust·Ruby 실행 환경을 사용한다. 원본의 분해형, 미완성 입력, 옛한글 채움 문자와 방점까지 유지하는지 본다.
 - 기하 비교는 `sebul-cases-v1`·`sebul-fixed-v1`·`square-context-v1`과 16·64px를 번갈아 쓴다. 선분이 없는 재료까지 통과한 것으로 보지 않는다. 사람이 읽는 검수와 기존의 획·틈 관문을 유지한다.
 - 파일은 `sebul`, `pixel`, `--font sprite-system --jamo-set sprite-system`을 세 엔진에서 비교한다. `--root`에 다른 판의 디렉터리를 주면 같은 절차로 비교할 수 있다. 파일 내부의 글리프 번호나 시간 대신 문자별 실제 점·윤곽 끝·플래그·폭·이름을 대조한다. `--full`이 없으면 짧은 표본만 본다.
+- `BEFORE_TREE`는 기준판의 런타임과 프로필을 갖춘 디렉터리다. `--compare-root`로 같은 입력을 두 판에서 번갈아 내보낸다. 같은 범위와 묶음은 TTF·WOFF 바이트, 보고서와 진행 내역도 대조한다. `--sample-size`는 현대 한글에서 고르게 뽑은 글자를 더한다. 반복 측정은 `--repeat`로 지정한다. 진행 콜백 사이의 간격과 화면에 표시되는 시각은 구별한다.
+- 자소판 행을 제한하는 로컬 내보내기는 `scripts/export_font_file.py`의 `CHECKED_ROWS`에서 원본을 확인한다. 확인한 SVG를 다시 만들었거나 브라우저를 바꿨으면 해당 글꼴에 `--check-sheet-rows`를 쓴다. 전체 캔버스와 마지막 행을 달리한 89가지 그리기에서 64·128·256px 칸의 알파값을 모두 대조한다. 기본 Chromium은 캔버스 높이도 줄이며 결과의 `compact`가 참이다. 크기 하나라도 확인하지 못한 원본에는 전체 그리기를 쓴다. 시험 도구는 확인 목록과 그림을 바꾸지 않는다.
+- 픽셀·크레용·분필·자수·도장의 긴 입력은 로컬 명령에서만 `CHECKED_SHEET_CSS`와 `CHECKED_ROWS`로 원본을 확인하고 바로 쓸 수 있다. `python -m pytest -n 1 tests/test_engine_export.py -k 'plain_local_sheet or only_paints_through or releases_sheet'`에서 고유 한글 1,439자와 1,440자, 반복·분해 입력, 다른 CSS나 그림, 취소와 해제를 확인한다. 전 글자는 `scripts/export_font_file.py --font pixel --compare --cell-size 256 --out tmp/engine/pixel.ttf`로 두 판에서 각각 별도 파일을 만든다. TTF와 보고서를 대조한다. `--woff2`까지 썼다면 압축을 풀고 작성 시각과 그에 딸린 체크섬을 구분한다.
+- 로컬 전체 글꼴에서 조합이나 자소판 열을 나눠 읽는 방법을 바꿀 때도 아래의 위치 표식 대조를 전부 다시 한다. `python -m pytest -n 1 tests/test_engine_export.py -k local_verified_points`로 같은 줄과 다음 줄에서 재사용한 마디의 좌표, 취소, 그림판 한도에 걸릴 때의 전체 그리기와 해제를 본다. WOFF2의 성분 기록을 고치면 같은 저장 시각의 파일을 일반 저장 결과와 바이트 단위로 대조하고, 버전이 다를 때와 쓰기 오류가 났을 때도 확인한다. 고정한 시각으로 비교한 결과와 실제 명령의 소요 시간을 구분한다.
+- 전체 파일에서 위치 표식을 줄이는 조건을 바꿀 때는 기본 Playwright Chromium에서 `--check-layout-points`를 실행한다. 글꼴 생략과 명시 세벌식, 픽셀·크레용·분필·자수·도장을 각각 64·128·256px에서 본다. 한 조건을 조사할 때만 `--font default`(이름 생략)나 `--font sebul` 등을 붙인다. 각 쌍은 새 문서에 11,223자를 넣어 마디·칸의 세 점, 조립 결과, 칸 이름과 알파, TTF·WOFF, 보고와 진행 순서의 SHA-256을 비교한다. 두 쪽 다 개별 측정으로 돌아가면 실패한다.
+- 이 탐침은 코어와 세벌식 CSS의 현재 바이트를 해당 프로세스에서만 후보로 놓는다. 자소판 CSS와 SVG는 명령에서 검증한 원본을 쓴다. 소스와 기준선을 덮어쓰지 않는다. 한 쌍이라도 실패하면 `scripts/export_font_file.py`의 `CHECKED_ELEMENT_SOURCES`를 갱신하지 않는다. 코어를 바꿀 때는 21쌍을 확인하고 바뀐 파일의 지문만 반영한다. 이어 `python -m pytest -n 1 tests/test_engine_export.py -k 'point_audit or local_element_points or local_sheet_points or local_verified_points'`로 적용 범위와 원본이 다를 때의 동작을 확인하고, 실제 명령의 파일과 비교 그림을 앞선 판과 대조한다. 계측 결과로 생성 시간을 보고하지 않는다.
+- 파일 전체를 생성할 때와 긴 `--text`로 글자마다 `--compare`를 할 때를 구분한다. 전자는 기본 표본을 비교하고 후자는 원문에 있는 글자를 비교한다. `python -m pytest -n 1 tests/test_engine_export.py -k 'local_compare or local_vector or local_export_can_collect'`로 긴 시트의 원래 위치, 순환 이동 비교와 회수 요청을 확인한다. 두 판에 같은 입력을 줄 때는 960행과 1,008행 전후, 마지막 줄의 마스크도 대조한다. 반올림한 출력이 같아도 개별 점수가 다를 수 있다.
+- 파일 생성 시간은 브라우저에서 돌려받기까지와 명령 전체를 따로 잰다. 한 탭에서 이어 만드는 실험은 새 창 실험과 구분한다. 각 탭에서 렌더러의 최고 상주량·사용 시간·회수 뒤의 잔량을 함께 본다. 보통 작업을 재는 중에 측정용 회수를 끼워 넣지 않는다.
 - ENGINE E7 위치 시험(저장소 전용 `tests/test_engine_export.py`)은 `sprite-example`의 자소판·벡터 두 경로에서 ‘값’과 ‘곽’을 단독으로 내보내고 문장 앞뒤에 두어 비교한다. 이 예제는 겹받침을 낱자로 조립할 수 있지만 겹받침 낱글자 11자는 시트에 없다. 전체 파일에서는 개편 전후 미수록 목록도 대조한다. 누락을 거절하는 `probe_engine_export.py --full`의 조건은 그대로 둔다.
 - 지연 로드 시험(저장소 전용 `tests/test_studio_s1_lifecycle.py`)은 두 편집 창에서 요청을 차단하고 다시 열어 본다. 페이지를 바꾼 뒤 늦게 온 실패 안내는 요청한 쪽에만 남아야 한다. 특징 편집 시험(저장소 전용 `tests/test_engine_traits.py`)은 이전 창의 `close` 사건이 오기 전 다시 열고, 닫은 뒤 미리보기 감시가 남지 않는지 검사한다.
 - 독립 사본(저장소 전용 `tests/fixtures/studio-f-bundle/right-mieum.fkk-bundle.json`)을 작업실에서 열고 ‘맘삶밤품 젊음’을 입력한다. ㅁ 그림을 고쳐 ‘삶·젊’만 달라지는지 확인한다. 되돌리기, 다시 하기, 편집 원본 다운로드, 새 탭에서 재개봉 순으로 확인한다. 사본 시험(저장소 전용 `tests/test_engine_composition.py`)은 통짜·조립, 명시적 오른쪽, 역할 지정도 비교한다.
@@ -864,7 +954,14 @@ node scripts/check_css_contract.js --check
   `gothic`과 `sebul`도 0.05em을 넘어 1로 끝나므로 고치기 전에 한 번 돌려 값을 적어 둔다
 - 시각 기준선을 바꿔야 한다면 먼저 전후 시트를 비교한다. 사용자 결정 뒤 `.venv/bin/python tests/visual_regression.py --update`로 갱신하고 이미지 차이를 다시 검토한다.
 - 작업실 화면 기준선(S6): `tests/studio_screens.py`가 네 페이지 × 쉬운·정밀 × 1440·390 16장을 `tests/baselines/<환경>/studio/`와 견준다. 화면을 일부러 바꿨으면 `--out <폴더>`로 찍어 전후 시트를 보고 `--update`로 다시 쓴다(기준선이 없으면 exit 2)
-- 작업실 성능 재기(S6): `scripts/measure_studio_perf.py --root <판>`이 값 고침(sync·첫 프레임·두 프레임·settled)과 페이지마다 처음 싣는 JS gzip을 JSON으로 낸다(`--profile`은 CPU 프로필). 부하가 섞이면 기준·고친 판을 번갈아 여러 번 재고 중앙값을 쓴다
+- 작업실 성능은 `scripts/measure_studio_perf.py --root <판> --edit --engine chromium --fonts gothic,crayon --ways nudge,letter,check --runs 25`로 잰다. 동기 호출과 첫째·둘째 프레임, `settled()`까지를 구분한다. `--text`로 미리보기 글을 정하고, `--globals`로 전역 설정 판을 연다. `--layout`은 높이를 읽어 배치를 마치는 비용까지 잰다. Chromium에서만 쓰는 `--metrics`는 배치·스타일 재계산 횟수와 작업 시간, `--profile`은 CPU 프로필을 얻는다. `--first-js`는 페이지마다 처음 싣는 JS의 gzip 크기를 낸다. 부하가 섞이면 기준·고친 판을 번갈아 여러 번 재고 중앙값과 p95를 함께 본다.
+
+- 원문을 바꾼 직후와 같은 원문을 다시 해석할 때를 나눠 본다. `node --test tests/font_studio_model.test.js tests/font_lint.test.js`로 반환한 문서의 수정과 선언 위치, 진단 순서가 다음 편집에 영향을 주지 않는지 확인한다.
+- `python -m pytest -n 1 tests/test_studio_s6_perf.py -k two_axis_nudge`로 위치 선언의 순서와 중복, 낡은 편집 위치, 되돌리기와 다시 실행, 한 축과 두 축 이동, 방향키, 그리기와 선택 알림 중에 고친 미리보기를 확인한다. Chromium에서는 그림 자소를 고른 뒤 원문 입력창으로 포커스를 옮겼다가 방향키를 누른다. 옮기지 않은 다른 글자 칸을 찍고, 미리보기를 가렸다가 다시 보인 뒤 같은 칸의 좌표와 화면을 대조한다.
+- `python -m pytest -n 1 tests/test_studio_s6_perf.py -k 'reach_shares or parts_picker or firefox_large_sheet_history or reopened_sheet'`로 범위를 세는 동안의 탐색과 위치별 일치, 자모 목록의 값과 선택, Firefox에서 칸을 읽고 원본으로 돌아오는 경우를 확인한다. Chromium에서는 같은 자소판 프로젝트를 다시 열고 주소를 비운 그림을 약한 참조로 기록한다. 다음 화면 갱신을 거쳐 수거를 두 번 요청한 뒤 판 전체와 칸 그림을 모두 놓았는지 본다.
+- `python -m pytest -n 1 tests/test_studio_s6_perf.py -k 'overlap_reuses or large_webkit_grid'`는 겹침 검사의 읽기 횟수와 WebKit에서 큰 격자 그림을 바꿔야 할 때를 확인한다. 칸 선택, 직후에 그린 첫 획, 확대, 격자 크기 변경과 초안 저장은 따로 잰다.
+- `python -m pytest -n 1 tests/test_studio_svg_sheet.py -k shared_noise`로 기본 크레용·분필·도장의 원문 검산값과 WebKit의 전체 자소판 화소, 저장 원문과 재열기를 확인한다. 기본 원본을 바꿀 때는 검산값을 갱신하기 전에 기존 경로와 바뀐 경로의 화소부터 대조한다.
+- `python -m pytest -n 1 tests/test_studio_s6_perf.py -k 'preview_png or native_sheet_preview or retired_sheet or firefox_cell_sheet or large_webkit_sheet or firefox_large_sheet'`로 PNG를 한 번만 만들 수 있는 경우와 다시 만들어야 할 때를 나눠 확인한다. 문장을 지웠다가 다시 넣은 첫 겹침 검사, 칸 그림이 늦게 오는 경우와 비트맵 생성에 실패하는 경우도 본다.
 
 측정 하네스(`scripts/glyph_fit_lib.py`)는 모든 글자 측정 도구가 공유한다. 요청한 기준 family가
 실제로 그려지는지 폭 대조로 검증하고, 기준 family를 주지 않으면 native stack이 실제로 풀린
@@ -899,6 +996,7 @@ family를 stderr에 기록한다. 대체 글꼴로 떨어지면 측정하지 않
 - 전 한글 음절 11,172자를 기본 제공 글꼴 × 깊이(글꼴 기본, atomic, composite,
   syllable)로 실브라우저에서 그리고, 자모 노드마다 글자 기준 상자와 그리기 관련 계산
   스타일을 비교한다. `snapshot --fonts`로 대상 글꼴을 좁힐 수 있다.
+- 기본 스냅샷은 한 설정의 11,172자를 한 바탕에 함께 놓는다. 각 설정을 JSON으로 읽은 뒤 다음 설정을 시작하기 전에 바탕의 노드를 비우고 메모리 회수를 요청한다. 한 번에 그리는 글자 수와 비교하는 필드는 같다.
 - 전후의 설정 목록은 같아야 한다. 먼저 표본이 비었는지, 그린 글의 수와 차례가 입력과 맞는지 확인한다.
   설정이 한쪽에만 있거나 원문·속성 목록·노드의 필드 수가 다르면 비교를 통과하지 못한다.
   새 글꼴을 더한 판에서 기존 것만 비교할 때는 양쪽에 같은 `--fonts`나 `--only`를 지정한다.

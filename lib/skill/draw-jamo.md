@@ -90,8 +90,8 @@ console.log(pkg.preview.text, saved.contentRev);
   body { display: grid; justify-items: center; gap: 1rem; margin: 12vh 1rem; color: #245343; background: #fffbf2; }
   button { font: inherit; padding: .5em 1em; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku-export.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku-export.js"></script>
 <h1 class="font-kku" data-size="56" style="--fy-design: maeum">마음과 값</h1>
 <button id="get-font" disabled>TTF 받기</button>
 <output id="status"></output>
@@ -169,7 +169,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 - 칸 키는 `r<행>-<호환 자모>`, 칸 하나는 100×100 좌표다.
 - 행: 0 초성(세로 모음 옆 — 가·거의 ㄱ), 1 중성(합자 모음은 통짜), 2 받침, 3 겹받침, 4 초성(가로 모음 위 — 고·그의 ㄱ), 5 합자 모음(키 큰 초성 옆 — 와·위의 ㅘ).
 - 자모: 자음 `ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ`, 모음 `ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ`, 겹받침 `ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ`(3행). 받침 행에 ㄸ·ㅃ·ㅉ는 없고, 5행은 합자 모음만 있다.
-- **칸은 음절 상자를 그대로 줄인 것이다.** 자모를 칸 가운데가 아니라 음절 안 제자리에 그린다. 칸마다 그릴 자리(잉크 상자 `[x0, y0, x1, y1]`, 두 짝 자음·겹받침·합자 모음은 짝 상자 `parts`)는 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/spec/sprite-layout.json`의 `layouts.system`에 있다. 대표값:
+- **칸은 음절 상자를 그대로 줄인 것이다.** 자모를 칸 가운데가 아니라 음절 안 제자리에 그린다. 칸마다 그릴 자리(잉크 상자 `[x0, y0, x1, y1]`, 두 짝 자음·겹받침·합자 모음은 짝 상자 `parts`)는 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/spec/sprite-layout.json`의 `layouts.system`에 있다. 대표값:
 
 | 칸 | 자리 상자 | 뜻 |
 |---|---|---|
@@ -180,7 +180,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 | `r4-ㄱ` | `[11.7, 9.4, 71.1, 60.2]` | 가로 모음 위 초성은 위쪽, 넓게 |
 
 - 칸 경계에서 2만큼 안쪽에만 그린다. 굵기는 칸 100 기준 6–9가 읽기 좋다.
-- 본보기 획: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/profiles/sprite-system.jamo.js` (칸 하나가 한 줄)
+- 본보기 획: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/sprite-system.jamo.js` (칸 하나가 한 줄)
 
 ## 코드로 그리기 (권장)
 
@@ -193,7 +193,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>세로 모음 옆과 받침의 자모 그리기</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sprite-system"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sprite-system"></script>
 <script>
   FontKku.registerJamo("brush", {
     "r0-ㄱ": "M5 12 H45 V28 Q45 54 11 65",          // 경로 문자열 = 획 중심선
@@ -248,7 +248,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>같은 그림 세트의 두 배치</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <script>
   FontKku.registerJamo("my-hand", {
     "@line": { box: [10, 45, 90, 55], shapes: ["M10 50 C30 46 70 54 90 50"] },
@@ -282,7 +282,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>그림 세트 두 가지 섞기</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul" data-jamo-sets="pilgi-box dunggeun-box"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul" data-jamo-sets="pilgi-box dunggeun-box"></script>
 <script>
   FontKku.registerDesign("mix", {
     version: "1.2",
@@ -328,7 +328,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>모음에 다른 글꼴 쓰기</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <script>
   FontKku.registerDesign("palette", {
     version: "1.2",
@@ -359,7 +359,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 - 글꼴 CSS 저장: 기본 제공 글꼴(`sebul`·`gothic` 등)을 고치면 같은 이름으로는 내보내지 않는다 — 처음 **저장**할 때 새 이름을 주면(쉬운 모드는 `my-<글꼴>`로 바로) 파생 글꼴 CSS가 된다(머리말에 바탕 글꼴·판, 바탕을 새 이름으로 옮긴 `BEGIN/END GENERATED` 구간, 그 아래 고친 것). 바탕이 새 판이 되면 **바탕 새 판 받기**가 구간만 바꾸고, **통째로 풀어 저장**은 구간 표시 없는 한 파일로 내보낸다. AI가 받은 이 CSS는 다른 글꼴 CSS처럼 `<link>`로 싣고 `font="<새 이름>"`으로 쓴다 — 고칠 때는 구간이 아니라 그 아래에 쓴다.
 - 가져가기: **내보내기 ▾ › 내 페이지에 쓰기**(CSS + 그림 세트 `<script>` + `registerDesign`·`--fy-design` 한 덩어리), **글꼴 묶음 파일**(디자인·그림·자소판·검수까지 한 파일), 정밀 모드의 **디자인 JSON 저장**과 **묶음**(`<이름>.fkk-bundle.json` — 디자인과 직접 그린 그림, 그림 세트는 `.jamo.js`로도).
 - AI가 작업실에 넣을 자모를 그려 줄 때: 자모마다 `<svg data-jamo="ㄱ" viewBox="0 0 100 100">` 하나씩 답한다(문맥 칸은 `ㄱ@bar`·`ㄱ@jong`). 획은 중심선 `fill="none" stroke="#000"`, 도형은 path·line·polyline·polygon·rect·circle·ellipse·g만 — 작업실이 이 이름으로 칸마다 나눠 넣는다.
-- AI가 할 일: 사용자가 작업실에서 복사한 페이지용 코드나 디자인 JSON을 받으면 런타임 `<script>`(위 주소) 뒤에 넣고 `validateDesign`으로 검사한다. 직접 그린 세트(`studio-draw-…`)를 쓰는 디자인은 묶음 칸의 페이지용 코드(그림 세트 줄이 함께 든다)나 내보낸 `.jamo.js`를 함께 싣는다. 코드에 `profiles/<세트>.jamo.js` 줄이 있으면 기본 제공 세트다 — 런타임이 필요할 때 받으므로 지우거나, 남기려면 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/profiles/<세트>.jamo.js`로 바꾼다.
+- AI가 할 일: 사용자가 작업실에서 복사한 페이지용 코드나 디자인 JSON을 받으면 런타임 `<script>`(위 주소) 뒤에 넣고 `validateDesign`으로 검사한다. 직접 그린 세트(`studio-draw-…`)를 쓰는 디자인은 묶음 칸의 페이지용 코드(그림 세트 줄이 함께 든다)나 내보낸 `.jamo.js`를 함께 싣는다. 코드에 `profiles/<세트>.jamo.js` 줄이 있으면 기본 제공 세트다 — 런타임이 필요할 때 받으므로 지우거나, 남기려면 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/<세트>.jamo.js`로 바꾼다.
 
 ## 획 깊이 — 자모를 획으로
 
@@ -368,7 +368,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 - 획에는 획순 차례(`data-hoek`, `--fy-hoek-order`)와 종류(`data-hoek-kind`: `h` `v` `hv` `vh` `lf` `rf` `dot` `ring`), 제자원리 역할(`data-hoek-role`: 기본자 `base`·가획 `added`·이체 `variant`·천 `heaven`·지 `earth`·인 `person`)이 붙는다.
 - 획만 옮기려면 `--fy-hoek-dx`·`--fy-hoek-dy`(칸 0–100 단위)·`--fy-hoek-rotate`.
 - 획순대로 긋는 움직임은 `animate="draw"`(`data-addons="motion"`, 속성으로 주면 획 깊이도 저절로 켜진다), 획마다 흔들리는 변주는 `class="kku-vary-hoek"`.
-- 직접 등록한 세트는 칸 도형을 획순대로 그리고 `registerJamo(…, { hoek: true })`로 알려야 종류·역할이 붙는다(획순 정본: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/spec/strokes.json`).
+- 직접 등록한 세트는 칸 도형을 획순대로 그리고 `registerJamo(…, { hoek: true })`로 알려야 종류·역할이 붙는다(획순 정본: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/spec/strokes.json`).
 - 기본 원소 획(글꼴을 비운 세벌식, `sebul`·`gothic`)은 `stroke-depth` 없이도 획마다 `part="hoek"` 노드이고 같은 `data-hoek-role`·`data-hoek-kind`가 붙는다 — 아래 예의 가획 칠하기는 `<font-kku class="edu">ㄱㅋ ㄴㄷㅌ</font-kku>`에서도 된다. 다만 `draw`는 자모 단위로 나타난다.
 - 기기 글꼴·자소판은 쪼갤 수 없어 자모 단위로 그린다.
 
@@ -379,7 +379,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>가획만 색칠하기</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sprite-system" data-jamo-sets="sprite-system"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sprite-system" data-jamo-sets="sprite-system"></script>
 <style>.edu [data-hoek-role="added"] { color: #e63946; }</style>  <!-- 가획만 빨갛게 -->
 </head>
 <body>
@@ -392,14 +392,14 @@ import "@tty.link/font-kku/profiles/sebul.css";
 
 한 장의 SVG에 자모를 모두 넣는 방식이다. 먼저 본보기 파일로 경로를 확인한 뒤 직접 그린 자소판으로 바꿔 본다.
 
-1. [기본 자소판 예제](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/profiles/sprite-system.svg)을 SVG 그대로 저장한다. npm으로 설치했다면 `node_modules/@tty.link/font-kku/profiles/sprite-system.svg`를 복사해도 된다.
+1. [기본 자소판 예제](https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/sprite-system.svg)을 SVG 그대로 저장한다. npm으로 설치했다면 `node_modules/@tty.link/font-kku/profiles/sprite-system.svg`를 복사해도 된다.
 2. 이 사본의 이름을 `kku-brush.svg`로 바꾸고 아래 HTML을 같은 폴더의 `index.html`에 저장한다. `./kku-brush.svg`는 이 문서 안의 스타일에서 읽는 상대 경로다. CSS를 별도 파일로 옮기면 그 CSS 파일을 기준으로 경로를 맞춘다.
 3. 두 파일을 둔 폴더에서 [글꼴 파일로 내보내기](#글꼴-파일로-내보내기)에 나온 서버 명령을 실행하고 브라우저에서 예제 페이지를 연다. ‘붓으로 쓴 제목’이 기본 자소판 모양으로 보이면 사본의 획을 고치거나 같은 규격의 자소판으로 교체한다. 그림이 안 보이면 브라우저에서 `kku-brush.svg` 주소를 직접 열어 본다.
 
 직접 그릴 때는 다음 규격을 지킨다.
 
 - `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 600" width="2688" height="768">` — 21열 × 6행. 칸마다 `<g id="r행-자모" transform="translate(열×100 행×100)">` 안에 칸 기준 0–100 좌표로 그린다(열 = 위 자모 순서의 번호).
-- 굵기·색·질감은 `<style>`과 `<filter>`로 준다. 본보기: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/profiles/sprite-system.svg`(획), 같은 폴더의 `dojang.svg`(인주 필터), `pixel.svg`(도트).
+- 굵기·색·질감은 `<style>`과 `<filter>`로 준다. 본보기: `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/sprite-system.svg`(획), 같은 폴더의 `dojang.svg`(인주 필터), `pixel.svg`(도트).
 - 질감 필터는 **칸마다** 건다: `<filter id="t" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">`를 두고 칸 안쪽을 `<g id="r0-ㄱ" transform="translate(0 0)"><g filter="url(#t)">…</g></g>`로 싼다. 자소판 전체를 감싼 그룹 하나에 걸면 Safari·iPhone(WebKit)이 큰 글자에서 그 그룹을 통째로 그리지 않고(필터 영역이 버퍼 한계를 넘는다), 작아도 첫 그리기에 수십 초 멈춘다.
 - Firefox는 필터가 있는 SVG 자소판을 런타임이 칸 하나씩 든 작은 SVG로 나눠 그린다(크기가 여럿인 페이지의 첫 그리기 멈춤을 피한다). 그러려면 칸 `<g id="r행-자모" transform="translate(x y)">`를 `<svg>` 바로 아래(또는 속성 없는 `<g>` 안)에 두고, 칸이 함께 쓰는 것(`<style>`·`<defs>` 등)은 `<svg>` 바로 아래 두며(칸 문서마다 그대로 실린다), 칸 안 `url(#…)`·`href="#…"`는 그 칸이나 맨 위에 있는 id만 가리킨다. 뿌리 `<svg>`에는 `xmlns`·`width`·`height`·`viewBox`(와 `preserveAspectRatio`)만 두고 칠(fill·stroke·class·style)은 `<style>`이나 칸 안에 둔다. 다른 출처에서 내려받는 자소판은 CORS가 있어야 하고, CSP가 있는 페이지는 connect-src와 img-src `blob:`을 허락해야 한다. 규약을 벗어나거나 받지 못하면 예전처럼 자소판 통째로 그린다(그려지기는 하나 Firefox에서 느리다).
 - 도트처럼 화소에 맞출 그림은 `shape-rendering: crispEdges`를 `<style>` 안 `@media (min-width: 840px) { … }`에 둔다(자소판이 칸 40px 이상으로 그려질 때만). 작은 글자에서 화소에 맞추면 한 화소보다 작은 도트 줄이 통째로 빠진다.
@@ -411,7 +411,7 @@ import "@tty.link/font-kku/profiles/sebul.css";
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SVG 자소판 바꿔 보기</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sprite-system"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sprite-system"></script>
 <style>
   .kku-brush { --fy-sprite-url: url("./kku-brush.svg"); --fy-sprite-filter: none; }
 </style>

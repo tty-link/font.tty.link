@@ -8,9 +8,10 @@
     <!-- 글꼴을 비운 글(기본 세벌식)도 sebul 글꼴 CSS 위에 짓는다(setup.md) -->
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <link rel="stylesheet" href="lib/profiles/gothic.css" />
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -23,9 +24,10 @@
         <nav class="demo-nav" data-demo-nav aria-label="데모 페이지"></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
       <section class="demo-hero">
         <span class="demo-kicker">줄바꿈</span>
-        <h1 class="demo-title">줄바꿈 단위와 <em>포스터</em> 스케일</h1>
+        <h1 class="demo-title" id="demo-title" tabindex="-1">줄바꿈 단위와 <em>포스터</em> 스케일</h1>
         <p class="demo-copy">
           좁은 프레임에서는 <code>wrap-unit</code>이 줄바꿈을 결정하고, 큰 <code>size</code>에 <code>wrap-unit="line"</code>을 더하면 포스터·현수막 같은 대형 조판이 된다.
           이 페이지에서 둘을 이어서 본다. 글꼴을 적지 않은 글은 기본 세벌식으로 그린다.
@@ -120,6 +122,7 @@
           </p>
         </article>
       </section>
+      </main>
     </div>
 
     <script src="lib/font-kku.js"></script>

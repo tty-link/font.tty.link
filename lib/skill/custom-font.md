@@ -26,7 +26,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>딸기 우유 · 꾸밈 전후</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
   <link rel="stylesheet" href="./my-font.css">
   <style>
     body { margin: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
@@ -66,6 +66,8 @@
 | 입체 그림자 | `[part="glyph"] { filter: drop-shadow(0.02em 0.02em 0 색) drop-shadow(0.02em 0.02em 0 색); }` — 겹칠수록 두껍다 | 같다(또는 겹친 `text-shadow`) |
 | 손맛 흔들림 | `seed` + `jamo-seeds` 속성 + 변주 클래스 `class="kku-vary-tilt kku-vary-bob"`(꾸밈 확장 `data-addons="looks"`, 겹침 검사를 거친 폭). 굵기·너비·색조·농담은 `kku-vary-weight`·`kku-vary-width`·`kku-vary-hue`·`kku-vary-ink`(굵기는 그림 자소 글꼴에서 듣지 않는다) — [compose.md](https://font.tty.link/lib/skill/compose.md) | 같다 |
 | 움직임 | `animate` 속성 — compose.md | 같다 |
+
+기기 글꼴의 굵기를 자모별로 비교하려면 [보정 결과 읽기](../docs/ARCHITECTURE/shape-material-design.md#기기-글꼴-보정-결과-읽기)를 참고한다. 제작용 선택 모듈 `FontKkuDevice`의 `preview`는 해당 요소에 붙인 보정을 교체하므로 따로 마련한 견본에서 쓴다. `inspect`로 음절별 결과를 읽고 `detach`로 원래 맞춤을 되돌린다. 이 예제에는 보정판 등록이나 저장이 필요 없다.
 
 **굵기를 바꾸는 변수는 재료마다 다르다.** 맞지 않는 변수를 주면 한글은 그대로이고 알림도 없다(`--fy-weight`는 어느 재료에서나 숫자·영문의 굵기만은 바꾼다). 글꼴이나 재료를 바꿨으면 `FontKku.fontInfo(요소).weightVariables`가 돌려주는 이름 가운데 고른다(빈 배열이면 굵기 변수가 없는 글꼴이고, `null`이면 글꼴 CSS가 아직 닿지 않았다). 모두 바탕 요소에 준다. 재료마다의 이름은 아래와 같다.
 

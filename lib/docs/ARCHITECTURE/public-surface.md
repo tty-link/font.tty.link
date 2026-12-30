@@ -89,6 +89,10 @@
 - API `placementTable` — `placementTables`를 쓴다(결정 D9의 C5)
 <!-- END GENERATED public-surface -->
 
+### 제작 모듈 안에서 공개하는 이름
+
+위 표의 API 개수는 코어에 붙은 이름을 센다. `authoring/` 안에서 따로 내보내는 함수도 제작 계약에 속한다. 0.1.9는 CSS에 적은 자소판의 주소 하나를 읽는 [`Model.readUrlValue`](../../authoring/README.md#css에서-자소판-경로-읽기)를 제작 모듈과 그 타입 선언에 추가했다. 코어에는 같은 이름을 넣지 않았다.
+
 ## 바꾸는 절차
 
 - 쓰는 계약과 제작 계약의 이름·뜻을 바꾸는 일은 사용자 결정이다(AGENTS.md(개발 기록) '사용자 결정이 필요한 것'). 기본 출력의 모양도 쓰는 계약이다.

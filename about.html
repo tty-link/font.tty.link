@@ -22,11 +22,11 @@
     <script src="lib/font-kku.js" data-fonts="sebul" data-addons="looks motion"></script>
     <script src="lib/font-kku-fx.js"></script>
     <script src="./landing-ai-sets.js"></script>
-    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./site.css?v=20261228-3" />
     <link rel="stylesheet" href="./landing.css" />
-    <link rel="preload" as="script" href="./worlds/registry.js" />
+    <link rel="preload" as="script" href="./worlds/registry.js?v=20261220-1" />
     <link rel="stylesheet" href="./worlds/preview.css" />
-    <link rel="stylesheet" href="./about.css?v=20261228-3" />
+    <link rel="stylesheet" href="./about.css?v=20261228-4" />
     <link rel="stylesheet" href="./handwriting-principles.css" />
     <link rel="stylesheet" href="./font-files.css" />
   </head>
@@ -194,6 +194,11 @@
           <summary>내 컴퓨터의 글꼴도 바뀌나요?</summary>
           <p>기기의 글꼴 파일은 그대로 두고 웹페이지 안에서 자모의 자리를 바꿔요. 한글 자모를 그릴 서체가 없는 기기에서는 <a href="./type.html">그림 자소와 한글 입력기</a>를 이용하세요.</p>
         </details>
+        <details id="mixed-sources">
+          <summary>첫소리와 모음을 서로 다른 재료로 그릴 수 있나요?</summary>
+          <p><a href="lib/studio/mixed-example.html">역할별 원천 섞기 실험</a>에서 ‘봉선화 밭’을 보세요. 첫소리는 기기 글꼴에서 빌리고, 모음은 직접 그린 그림으로, 받침은 선과 원으로 짜요.</p>
+          <p>‘선’의 ㅓ는 처음에 그림이 비어 있어 기본 획으로 그려요. <strong>내 그림 세트에 ‘ㅓ’ 채우기</strong>를 누르면 표에서 어떤 그림을 썼는지 확인할 수 있어요. 이 <a href="./docs.html#mixed-sources">혼합 디자인</a>은 웹에서 실험할 수 있어요. TTF나 WOFF로 받을 수는 없어요.</p>
+        </details>
         <details>
           <summary>다른 사람에게 보내거나 문서에 쓰려면요?</summary>
           <p>기기 글꼴은 웹용 코드나 편집 작업으로 나눠요. 요청한 서체가 같아도 일부 자모를 다른 글꼴로 표시할 수 있어요. 모든 기기에서 같은 모양이 필요하면 그림 자소로 시작하세요. 문서에 설치할 파일은 <a href="./handwriting.html">내 손글씨</a>나 <a href="./font-file.html">원소 획 등 지원하는 재료</a>로 만들 수 있어요.</p>
@@ -243,6 +248,7 @@
           <!-- 증명(접어 둠): 자모 40개 지도 · 칸마다 글자 수 · 11,172자 모두 그려 보기 — landing-maker.js가 조립 계획으로 그린다 -->
           <details class="k-proof" data-proof>
             <summary><strong>조립이 정말 되나 — 증명 보기</strong><span>자모 40개 지도 · 칸마다 바뀌는 글자 수 · 11,172자 모두 그려 보기</span></summary>
+            <p class="k-note" data-proof-empty hidden>먼저 한 칸 이상 그려 주세요. 그린 획이 어느 글자에 들어가는지 여기서 확인할 수 있어요.</p>
             <div class="k-jamomap" data-jamomap>
               <h3 class="k-sub">8칸에서 40자모, 40자모에서 11,172자</h3>
               <p class="k-note" data-jamomap-note>
@@ -255,7 +261,7 @@
               </div>
             </div>
 
-            <div class="k-split k-make-proof">
+            <div class="k-split k-make-proof" data-make-proof>
               <div class="k-stack">
                 <h3 class="k-sub">칸 하나가 들어가는 글자 수</h3>
                 <p class="k-note">칸을 고치면 이만큼이 한꺼번에 바뀝니다. 위 세트의 조립 계획으로 이 브라우저가 11,172자를 세었습니다.</p>
@@ -305,12 +311,15 @@
               <p class="k-note">AI가 링크를 열지 못하면 <button type="button" class="k-inline-btn" data-copy-skill>설명서 전체 복사</button>로 통째로 붙여 넣으세요. 자세한 순서는 <a href="./docs.html#ai">문서 · AI와 쓰기</a>에 있습니다.</p>
             </div>
             <div class="k-answers-stage">
-              <div class="k-answer-stage">
+              <div class="k-answer-stage k-stage--wrap">
                 <font-kku data-answer-host wrap-unit="glyph" jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(26px, 4.5vw, 60px)">다람쥐 헌 쳇바퀴에 타고파</font-kku>
                 <font-kku data-answer-host-2 jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(20px, 2.6vw, 34px)">같은 부탁, 느낌만 다르게</font-kku>
               </div>
               <p class="k-answer-pick" data-answer-meta></p>
-              <button class="k-btn k-btn--small ab-answer-file" type="button" data-answer-file>이 필체로 글꼴 파일 만들기 ↓</button>
+              <div class="ab-answer-actions">
+                <button class="k-btn k-btn--small ab-answer-file" type="button" data-answer-file>이 필체로 글꼴 파일 만들기 ↓</button>
+                <a class="k-btn k-btn--small" href="./ai-font.html?answer=claude-marker-1" data-answer-edit>여덟 칸 고치기 →</a>
+              </div>
               <!-- 받은 답 원문 — 고치지 않은 HTML 그대로, 같은 문장으로 나란히. 다른 페이지가 #ai-answers로 온다 -->
               <details class="k-answers" data-ai-result="set" id="ai-answers">
                 <summary><strong>받은 답 <span data-ai-count>6</span>개 원문</strong><span>같은 문장으로 나란히 — 답 HTML을 고치지 않고 그 안의 등록 코드를 그대로 돌려 그렸습니다</span></summary>
@@ -318,6 +327,7 @@
                   여기 실린 답은 모두 Claude Code가 이 설명서를 읽고 그려 보기 전에 한 번에 쓴 것입니다. 같은 부탁을 한 번 더 하면 비슷하지만 다른 답이 나오고(마커 둘), 느낌을 바꾸면 다른 글꼴이 나옵니다.
                   ChatGPT·Claude.ai 대화창에서 받은 답은 아직 싣지 않았습니다. 답을 받은 프롬프트는 제목 태그에 <code>font="sebul"</code>을 적게 한 예전 것이라 아래 줄은 <code>sebul</code> 글꼴로 그리고, 이 페이지의 다른 견본은 같은 8칸을 기본 세벌식에 겁니다(<a href="#make-shape">모양 × 재료</a>).
                 </p>
+                <p class="k-note">한 답을 골라 <strong>여덟 칸 고치기</strong>를 누르세요. 그 답의 그림과 펜 굵기로 시작해 자모를 고치고, <strong>글꼴 작업실로</strong> 여덟 칸을 한 번에 넘길 수 있어요. 따로 받은 SVG는 <a href="./ai-font.html#ai-review-title">받은 그림 검토</a>에 붙여 넣으세요.</p>
                 <div data-ai-answers></div>
               </details>
             </div>
@@ -369,7 +379,7 @@
                 <figure><font-kku class="k-cho-paint" jamo-set="claude-marker-1" style="--fy-layout: square-context-v1; --fy-element-width: 0.13em; --fy-glyph-gap: 0.22em" size="clamp(22px, 1.9vw, 27px)" data-follow-set>과각</font-kku><figcaption>네모꼴</figcaption></figure>
               </div>
               <strong>글꼴 모양 × 재료</strong>
-              <span>세벌식·직결식·네모꼴 어느 모양에나 그린 8칸·원소 획·기기 글꼴을 겁니다. 위 세 칸도 고른 8칸을 따라갑니다.</span>
+              <span>세벌식·직결식·네모꼴 어느 모양에나 그린 8칸·원소 획·기기 글꼴을 겁니다. 위 세 칸도 고른 그림을 따라갑니다. 모두 비우면 기본 획을 씁니다.</span>
               <a href="./fonts.html#layout">셋 견주기 →</a>
             </li>
             <li class="k-tile" data-compose>
@@ -380,7 +390,7 @@
               </div>
               <strong>짓는 방식</strong>
               <span>글자를 몇 덩이로 지을지 CSS 한 줄로 고릅니다. 고르지 않아도 됩니다.</span>
-              <a href="./docs.html#fonts-composition">짓는 방식 →</a>
+              <span class="k-tile-links"><a href="#drawn-composition">내 그림으로 칠하기 →</a><a href="./docs.html#fonts-composition">짓는 방식 →</a></span>
             </li>
             <li class="k-tile k-tile--dark">
               <div class="k-tile-stage" data-tile-replay><font-kku class="kku-look-neon" animate="flicker" size="clamp(34px, 3vw, 42px)">네온 간판</font-kku></div>
@@ -413,6 +423,24 @@
               <a href="#font-files">글꼴 파일 받기 ↓</a>
             </li>
           </ul>
+          <details class="ab-hwa" id="drawn-composition">
+            <summary>지금 그린 ‘화’에서 ㅗ만 칠하려면?</summary>
+            <p>위에서 고른 글씨로 ‘화’를 세 번 지었어요. 자모를 하나 고르고, 어느 부분까지 함께 칠해지는지 보세요.</p>
+            <fieldset>
+              <legend>칠할 자모</legend>
+              <label><input type="radio" name="hwa" value="ㅎ" /> ㅎ</label>
+              <label><input type="radio" name="hwa" value="ㅗ" checked /> ㅗ</label>
+              <label><input type="radio" name="hwa" value="ㅏ" /> ㅏ</label>
+            </fieldset>
+            <div class="ab-hwa-grid" data-hwa-grid></div>
+            <p class="ab-hwa-reading" data-hwa-reading role="status"></p>
+            <div data-hwa-controls>
+              <p class="k-note"><strong data-hwa-label></strong> · 비교표의 획 굵기는 <span data-hwa-width></span>예요. 굵은 선은 이 표에서만 0.075em까지 가늘게 그려요.</p>
+              <button type="button" class="k-btn k-btn--small" data-hwa-save>이 비교표 HTML 받기 ↓</button>
+              <span class="k-note">받은 파일에서도 ㅎ·ㅗ·ㅏ를 다시 고를 수 있어요. 열 때 인터넷이 필요해요.</span>
+            </div>
+            <a href="./docs.html#fonts-composition">짓는 방식을 고르는 CSS와 여섯 가지 설정 →</a>
+          </details>
         </div>
       </section>
 
@@ -433,7 +461,7 @@
           <div class="k-split k-web">
             <div class="k-stack">
               <h3 class="k-sub">내 문장을 웹에 붙이려면</h3>
-              <p class="k-note">코드에는 여덟 칸과 입력한 문장이 함께 담겨요. <a href="#maker-line">문장과 꾸밈 고치기</a></p>
+              <p class="k-note">내 그림과 문장을 함께 담아요. 파일을 열면 인터넷에서 공개판 폰꾸를 불러와요. 이 화면과 공개판의 자모 배치가 다를 수 있어요. <a href="#maker-line">문장과 꾸밈 고치기</a></p>
               <details class="ab-fold" data-about-code>
                 <summary>내 페이지에 넣을 HTML 보기</summary>
                 <div class="k-code">
@@ -444,12 +472,12 @@
               <p class="k-note" data-web-size></p>
             </div>
             <div class="k-stack" aria-label="위 코드의 결과">
-              <div class="k-stage k-web-stage"><font-kku jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(26px, 4vw, 48px)" data-web-host wrap-unit="glyph" data-follow-set>다람쥐 헌 쳇바퀴에 타고파</font-kku></div>
+              <div class="k-stage k-stage--wrap k-web-stage"><font-kku jamo-set="claude-marker-1" style="--fy-element-width: 0.13em" size="clamp(26px, 4vw, 48px)" data-web-host wrap-unit="glyph" data-follow-set>다람쥐 헌 쳇바퀴에 타고파</font-kku></div>
               <p class="k-note" data-web-limit hidden>앞 40자만 미리 보여요. 코드에는 문장 전체가 들어갑니다.</p>
               <ul class="k-ways">
                 <li><strong>작업실</strong> 그리기·고치기·자소판·검수. '내보내기'로 붙일 코드와 글꼴 CSS를 받습니다. <a href="./font-studio.html">열기</a> · <a href="./docs.html#make-studio">문서</a></li>
                 <li><strong>글꼴 파일</strong> 웹에서 고정된 모양의 글꼴을 쓰려면 <a href="#font-files">WOFF 받기</a></li>
-                <li><strong>설치</strong> <code>npm install --save-exact @tty.link/font-kku@0.1.8</code> — 이 페이지의 코드와 같은 판. <a href="./docs.html#start">문서 · 설치</a></li>
+                <li><strong>설치</strong> <code>npm install --save-exact @tty.link/font-kku@0.1.9</code> — 이 페이지의 코드와 같은 판. <a href="./docs.html#start">문서 · 설치</a></li>
               </ul>
             </div>
           </div>
@@ -513,7 +541,8 @@
           </div>
           <div class="ab-finish">
             <h3>이제 내 글씨로 만들어 보세요.</h3>
-            <p>지금 고른 여덟 칸과 굵기, 문장을 작업실로 가져갈 수 있어요.</p>
+            <p>그린 칸과 문장을 작업실로 가져가세요. 빈 작업실에서는 여기서 고른 굵기와 획 끝을 이어 씁니다. 작업 중이라면 쓰던 펜 설정을 유지해요. 그림과 펜 설정을 보관하려면 위에서 페이지 코드를 복사하세요.</p>
+            <p>작업실과 굵기를 비교할 때는 <a href="#maker-line">내 문장으로 보기</a>에 같은 글을 넣으세요. 여덟 단추의 작은 그림은 칸마다 크기를 맞추고, 맨 위 제목은 획이 뭉치지 않도록 최대 굵기를 제한해요.</p>
             <div>
               <a class="k-btn k-btn--red" href="./font-studio.html#draw" data-about-studio>작업실에서 이어 그리기 ↗</a>
               <a class="k-btn" href="./showcase.html">갤러리 둘러보기</a>
@@ -542,10 +571,10 @@
             <div class="k-stack">
               <div class="k-code">
                 <div class="k-code-bar"><span>index.html</span><button type="button" data-copy="#english-code">Copy</button></div>
-                <pre id="english-code"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
+                <pre id="english-code"><code>&lt;script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"&gt;&lt;/script&gt;
 &lt;h1&gt;&lt;font-kku size="48"&gt;안녕, 폰꾸&lt;/font-kku&gt;&lt;/h1&gt;</code></pre>
               </div>
-              <p class="k-note">The documentation is in Korean. AI agents should start from <a href="lib/skill/SKILL.md">SKILL.md</a>; <a href="llms.txt">llms.txt</a> and the package <a href="lib/README.md">README</a> summarize the contract. Install the exact version with <code>npm install --save-exact @tty.link/font-kku@0.1.8</code>.</p>
+              <p class="k-note">The documentation is in Korean. AI agents should start from <a href="lib/skill/SKILL.md">SKILL.md</a>; <a href="llms.txt">llms.txt</a> and the package <a href="lib/README.md">README</a> summarize the contract. Install the exact version with <code>npm install --save-exact @tty.link/font-kku@0.1.9</code>.</p>
             </div>
           </div>
         </div>
@@ -566,8 +595,9 @@
       </div>
     </footer>
 
+    <script src="./letter-input.js?v=20261228-1"></script>
     <script src="./demo.js?v=20261228-1"></script>
-    <script src="./kk.js?v=20261228-1"></script>
+    <script src="./kk.js?v=20261228-2"></script>
     <script>
       (function () {
         "use strict";
@@ -579,13 +609,13 @@
         }
       })();
     </script>
-    <script src="./worlds/registry.js"></script>
-    <script src="./worlds/preview.js"></script>
+    <script src="./worlds/registry.js?v=20261220-1"></script>
+    <script src="./worlds/preview.js?v=20261220-1"></script>
     <script src="./worlds/catalog.js"></script>
-    <script src="./font-files.js"></script>
+    <script src="./font-files.js?v=20261227-1"></script>
     <script src="./handwriting-principles.js"></script>
-    <script src="./landing-maker.js?v=20261228-5"></script>
-    <script src="./landing-sections.js"></script>
+    <script src="./landing-maker.js?v=20261228-6"></script>
+    <script src="./landing-sections.js?v=20261228-1"></script>
     <script src="./about.js"></script>
   </body>
 </html>

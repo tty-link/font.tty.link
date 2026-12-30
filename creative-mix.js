@@ -51,9 +51,10 @@
     check(mix.unit === "jamo", "글꼴 파일에는 자모별 규칙을 담을 수 있어요.");
     const sources = Object.fromEntries(keys.map(key => [key, { kind:"svg", assetSet:key + "-box" }]));
     const selected = mix.method === "shuffle" ? jamo : Object.keys(mix.pins.jamo);
+    const profile = "sebul-cases-v1";
     return {
       version:"1.2",
-      layout:{ profile:"sebul-cases-v1", revision:"1" },
+      layout:{ profile, revision:FontKku.layoutProfiles[profile].revision },
       mode:"svg", sources, defaults:{ source:mix.roles.initial },
       roleSources:{ ...mix.roles },
       composition:"whole",

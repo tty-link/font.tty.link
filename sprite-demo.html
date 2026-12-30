@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <link rel="stylesheet" href="lib/profiles/sprite-example.css" />
     <link rel="stylesheet" href="lib/profiles/sprite-system.css" />
-    <link rel="stylesheet" href="./demo.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
     <style>
       .sprite-sheet-preview {
         display: block;
@@ -53,6 +53,7 @@
     </style>
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -65,9 +66,10 @@
         <nav class="demo-nav" aria-label="데모 페이지" data-demo-nav></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
 	      <section class="demo-hero">
 	        <span class="demo-kicker">그림 자소 보기</span>
-	        <h1 class="demo-title">자모 40칸만 그리면 한글 11,172자</h1>
+	        <h1 class="demo-title" id="demo-title" tabindex="-1">자모 40칸만 그리면 한글 11,172자</h1>
 	        <p class="demo-copy">
 	          font-kku의 <strong>기본 경로는 자모를 원소 획(CSS)으로 긋는 것</strong>이고(글꼴을 비운 세벌식과 <code>sebul</code>·<code>gothic</code> — 글꼴 파일도 기기 한글 글꼴도 필요 없다),
 	          이 페이지가 다루는 그림 자소(<code>sprite</code>)는 손으로 그린 그림을 쓰는 <strong>확장 경로</strong>다. 자음 19 + 모음 21, 40칸만 그리면
@@ -308,6 +310,7 @@
           자세한 계약: <a href="lib/docs/ARCHITECTURE/image-sprite-fonts.md">docs/ARCHITECTURE/image-sprite-fonts.md</a>
         </p>
       </section>
+      </main>
     </div>
 
     <!-- 런타임보다 먼저 실린 벡터 자소 모듈은 FontKkuJamo 대기열이 받아 둔다 -->

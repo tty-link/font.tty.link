@@ -8,10 +8,11 @@
     <!-- 글꼴을 비운 글(기본 세벌식)도 sebul 글꼴 CSS 위에 짓는다(setup.md) -->
     <link rel="stylesheet" href="lib/profiles/sebul.css" />
     <link rel="stylesheet" href="lib/font-kku-motion.css" />
-    <link rel="stylesheet" href="./demo.css" />
-    <link rel="stylesheet" href="./animation-catalog.css" />
+    <link rel="stylesheet" href="./demo.css?v=20261228" />
+    <link rel="stylesheet" href="./animation-catalog.css?v=20261228" />
   </head>
   <body>
+    <a class="demo-skip" href="#demo-title">본문으로 건너뛰기</a>
     <div class="demo-shell">
       <header class="demo-topbar">
         <a class="demo-brand" href="./index.html">
@@ -24,9 +25,10 @@
         <nav class="demo-nav" data-demo-nav aria-label="데모 페이지"></nav>
       </header>
 
+      <main aria-labelledby="demo-title">
       <section class="demo-hero">
         <span class="demo-kicker">움직임 훅</span>
-        <h1 class="demo-title">글자 단위와 자소 단위 움직임</h1>
+        <h1 class="demo-title" id="demo-title" tabindex="-1">글자 단위와 자소 단위 움직임</h1>
         <p class="demo-copy">
           <code>animate</code> 옵션이 켜질 때 런타임이 바탕 요소에 남기는 <code>data-fy-animate</code> 값으로 <code>font-kku.css</code>가 적용하는 훅들을 한 페이지에서 비교한다.
           상단은 글자 단위 내장 훅, 가운데는 자모 움직임 확장(<code>font-kku-motion.css</code>, ADR-017)이고, 아래쪽은 같은 <code>animate</code> 속성으로 페이지가 직접 만드는 자소 단위 훅 예제다.
@@ -212,6 +214,7 @@ FontKku.applyJamoSeeds(fixedHost);
 FontKku.refresh(randomHost, { seed: "auto" });
 FontKku.applyJamoSeeds(randomHost, { salt: Date.now() });</pre>
       </section>
+      </main>
     </div>
 
     <script src="lib/font-kku.js"></script>

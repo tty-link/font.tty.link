@@ -134,6 +134,8 @@ declare namespace FontStudioModel {
   function lineDiffCount(before: string, after: string): number;
   function declarationDiff(before: string, after: string): DeclarationChange[];
   function contentRev(text: string): string;
+  /** 자소판에 쓰는 단일 `url(...)` 값의 주소. 따옴표·이스케이프를 풀며 다른 값이나 여러 주소는 null이다. */
+  function readUrlValue(value: string): string | null;
   function rewriteUrls(text: string, base: string): string;
   /** 미리보기에 넣을 글 — `rewriteUrls`에 더해, 해석기가 읽지 않은 깊은 안쪽 규칙(`nesting-depth`)을 뺀다. `doc`은 이미 해석한 문서. */
   function previewCss(text: string, base: string, doc?: ReturnType<typeof parse>): string;

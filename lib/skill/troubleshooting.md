@@ -20,6 +20,7 @@
 | 세벌식·직결식인데 같은 짜임의 같은 자모가 글자마다 다르게 놓인다 | 페이지 CSS가 이웃 자모나 짜임을 보고 자모를 옮겼다. `FontKku.layoutStability(host)`의 `drifted`가 어긋난 자모를 알려 준다 |
 | 제목이 자모가 흩어진 채(ㄱㅏ ㅇ…)로 보인다 | CSS가 붙지 않았다. 콘솔에 `this page has no CSS for …`가 있으면 번들이나 속성 없는 `<script>`에서 그 글꼴 CSS를 빠뜨렸다 — 적힌 `profiles/….css`를 import하거나 `<link>`로 붙인다(기본 글꼴도 `profiles/sebul.css`가 있어야 한다). `a shadow tree has no CSS for …`이면 문서의 CSS가 닿지 않는 웹 컴포넌트 안이다 — `FontKku.loadFont("…/profiles/….css", { root: shadowRoot })`로 그 안에 싣는다. 아니면 글꼴 이름이 맞는지(콘솔에 "was not found" 경고), 스크립트 주소가 맞는지, `data-fonts`·`data-addons`·`data-jamo-sets` 가운데 하나가 있는 한 줄 설치로 불렀는지 본다 — [setup.md](https://font.tty.link/lib/skill/setup.md) |
 | iframe 안에서만 원문과 자모가 겹친 작은 글(`한글한글`처럼)로 보인다 | iframe은 다른 문서라 부모 페이지의 CSS·런타임이 꾸미지 않는다(콘솔 "another document" 경고, `fontInfo(요소).loaded`가 false). iframe 문서에 한 줄 설치를 따로 넣는다. 웹 컴포넌트(shadow root) 안은 런타임이 기본 CSS를 넣으므로 그대로 된다 |
+| 웹 컴포넌트에서만 `pixel.svg`를 찾지 못하거나 획이 어긋난다 | 코어 CSS를 그림자 트리에만 넣었는지 확인한다. 공개판 0.1.7에서는 문서에도 `font-kku.css`를 넣는다. [수정 예제](setup.md#웹-컴포넌트-안에서-쓰기)에서 두 곳의 차이를 본다. |
 | 콘솔에 `this page has no font-kku.css` | 기본 CSS가 페이지에 없다. 스크립트 태그에 `data-fonts`를 더하거나 `font-kku.css`를 `<link>`로 싣는다 |
 | 모양·재료·디자인을 골랐는데 적용되지 않고 `data-fy-*-status`도 없다 | `FontKku.fontInfo(host)`가 `null`이면 먼저 그렸는지 본다. `loaded`가 `false`이면 요청한 `font`와 실제 `id`를 대조하고 `font-kku:loaderror`의 주소를 본다. 둘이 일치해도 같은 문서나 그림자 트리에 기본 `font-kku.css`가 빠지면 `false`가 될 수 있다. 재료에 달린 진단은 글꼴 CSS가 닿은 뒤에만 붙는다(0.1.5부터 — 0.1.4는 받는 동안에도 `…_UNSUPPORTED_FONT`를 잠깐 붙였다) |
 | 바탕 요소에 `data-fy-jamo-set-status="JAMO_SET_FRAME_MISMATCH"` | 세트의 칸 계약이 글꼴 재료와 맞지 않아 쓰지 않았다. 그림 자소 글꼴(`sprite-system` 등)에는 자소판 칸 세트(`registerJamo(이름, 칸, { frame: "sprite" })` — 기본, 칸 키 `r<행>-<자모>`), 세벌·고딕 계열에는 칸 계약 세트(`{ frame: "box" }`, 칸 키 `ㄱ`·`ㄱ@bar`)를 건다 |
@@ -37,13 +38,15 @@
 | 네온·분필·글리치가 거의 안 보인다 | 바탕이 밝다. 어두운 바탕(또는 어두운 띠) 위에 둔다 — [fonts.md](https://font.tty.link/lib/skill/fonts.md) |
 | 그림 자소 글꼴에서 일부 자모가 빈칸이다 | 그 칸을 그리지 않았다 — [draw-jamo.md](https://font.tty.link/lib/skill/draw-jamo.md)의 확인 문장으로 본다 |
 | 작업실에서 고른 `bareun`·`madang`·`munjang`이 내 페이지에는 안 보인다 | 0.1.7은 이 글꼴을 포함하지 않는다. [글꼴 표](fonts.md)와 대조해 `profiles/`에 CSS와 SVG가 모두 있는지, 페이지와 작업실이 같은 판의 파일을 쓰는지 확인한다. `data-fonts`는 지정한 판에서 미리 받을 글꼴을 고르는 속성이다 |
+| CSS를 직접 줄였더니 픽셀·분필 그림이 안 보인다 | 0.1.7의 코어 CSS를 `clean-css` 5.3.3으로 축소하면 `@property --fy-sprite-url`이 빠진다. `profiles/pixel.svg` 대신 `pixel.svg`를 요청하는지 확인한다. 같은 판의 `font-kku.css` 원본을 쓰고 글꼴 CSS와 SVG를 `profiles/` 안에 둔다. |
 | 그림을 다른 출처에서 받으면 `crayon`·`pilgi`·`dunggeun`·`butgeul`과 0.1.8의 새 글꼴 21종이 안 보인다(`jasu`는 마스크 칠을 걸었을 때) | 자소판 서버가 `Access-Control-Allow-Origin` 헤더로 페이지의 출처를 허용하는지 확인한다. [setup.md](setup.md)의 ‘인터넷이 막힌 곳’을 본다 |
 | 내 컴퓨터에서 파일로 연 페이지(`file://`)에서 `crayon`·`pilgi`·`dunggeun`·`butgeul`과 0.1.8의 새 글꼴 21종만 안 보인다(Chrome·Safari — `jasu`는 페이지가 마스크 칠을 걸었을 때) | 마스크 그림은 출처가 있어야 쓰는데 `file://`에는 출처가 없다. 정적 서버로 연다(`npx serve`, `python3 -m http.server`). 파일로 꼭 열어야 하면 바탕 요소에 `style="--fy-sprite-paint: image"`(자소판 그림 그대로 칠한다 — 글자 색은 바뀌지 않는다). Firefox는 그린다 |
 | Mac의 Firefox에서 인쇄하거나 PDF로 저장하니 글자 색이 거의 검은색으로 바뀌거나 `crayon`·`chalk`·`dojang` 글자가 빈칸이다 | Mac의 Firefox는 CSS 마스크와 필터를 종이에 그리지 못한다. 마스크로 칠하는 글꼴(`pilgi`·`dunggeun`·`butgeul`과 0.1.8의 새 글꼴 21종)은 인쇄할 때만 자소판의 색으로 찍히고, 그림 안에 필터가 있는 세 글꼴은 빈칸이다. 색이 중요하면 Chrome이나 Safari에서 인쇄한다 |
 | 0.1.7까지의 판에서, Mac의 Safari·Firefox로 인쇄하니 `crayon`·`pilgi`·`dunggeun`·`butgeul` 글자가 색칠된 네모나 빈칸이다 | 그 뒤의 판에서 고쳤다. 판을 올리거나, Chrome에서 인쇄하거나, 인쇄할 페이지의 바탕 요소에 `style="--fy-sprite-paint: image"`를 준다(글자 색 대신 자소판의 색으로 나온다) |
 | Firefox에서 인쇄하니 네온·글리치·외곽선 꾸밈(`kku-look-*`와 같은 이름의 글꼴)의 한글이 빛과 테두리 없이 짙은 색으로 꽉 차 있다. 기기 글꼴로 그린 네온·도면 글자도 속이 차 있다 | 정상. Mac의 Firefox는 빛과 테두리를 그리는 CSS 필터를 종이에 찍지 못하고 옅은 외곽선은 흰 종이에서 보이지 않아, 이 브라우저의 인쇄에서만 읽히는 어두운 글자로 바꾼다. 기기 글꼴로 그린 외곽선·글리치 글자는 화면의 선과 색 어긋남이 남고, 획으로 그린 도면 글자는 파랗게 찍힌다. 다른 색으로 찍으려면 페이지 CSS에 `@media print { .kku-look-neon { color: #b0007a } }`처럼 적는다. 화면처럼 찍으려면 Chrome에서 인쇄한다 |
 | 일부만 잘라도 앞뒤 글이 사라지거나 붙여넣은 내용이 다르다 | 0.1.7에서 `Intl.Segmenter`가 없으면 분해한 글을 잘라낼 때 범위가 어긋날 수 있다. 그림자 루트의 두 요소에 걸친 서식 복사는 분절 기능이 있어도 주의한다. [원문 입력 칸과 미리보기](setup.md#읽기복사-접근성)를 나누고 원문에서 복사한다. |
-| 잘라내기 뒤에도 글이 남는다 | 0.1.8은 지울 경계가 분명하지 않거나 `text` 속성과 실제 원문이 다를 때 삭제를 멈춘다. 선택 제외 요소가 섞였는지도 본다. 원문 입력 칸에서 고친다. |
+| 두 제목을 복사했더니 한쪽만 붙는다 | 본문과 안쪽 창이 각각 제목을 그렸는지 본다. 새 요소에 원문을 넣어 한 창에서 모두 그린다. 서로 다른 그림자 트리에 걸친 부분 선택은 실제로 선택된 범위를 확인하고 [원문에서 편집](setup.md#입력으로-제목-바꾸기)한다. |
+| 잘라내기 뒤에도 글이 남는다 | 0.1.9는 지울 경계가 분명하지 않거나 `text` 속성과 실제 원문이 다를 때 삭제를 멈춘다. 선택 제외 요소가 섞였는지도 본다. 원문 입력 칸에서 고친다. |
 | 그린 글자를 끌어도 골라지지 않는다 | 런타임이 그 페이지에서 돌지 않았다 — 스크립트 없이 저장한 정적 HTML이면 정상이다(골라 복사하면 원문만 나온다). 아니면 페이지 CSS가 바탕 요소나 그 조상에 `user-select: none`을 주지 않았는지 본다 |
 | 복사하면 자모 조각(`ᄒ`·`ᅡ`·`ᆫ`)이 줄바꿈과 섞여 나온다 | 페이지의 다른 복사 처리기가 먼저 `getSelection().toString()`으로 클립보드를 채웠다. 그 처리기를 지우거나, 원문은 `FontKku.sourceRange(요소, 범위)`로 읽는다 — [styling.md](https://font.tty.link/lib/skill/styling.md)의 "고르기와 복사" |
 | 첫 화면 제목이 보통 글씨로 보이거나 잠깐 비었다가 바뀐다 | 정상. 기본 CSS가 오기 전에는 원문이 제자리에 보이고, 온 뒤에는 `data-fonts`의 글꼴을 받는 동안(최대 3초) 가려 둔다. 보통 글씨로 계속 남으면 `font-kku.css`를 받지 못한 것이다. 콘솔을 본다 |

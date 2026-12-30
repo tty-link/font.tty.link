@@ -131,9 +131,9 @@
   inline-size: min(476px, calc(100vw - 32px));
   max-inline-size: none;
   max-block-size: max(200px, min(calc(100dvh - 152px), 660px));
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(96px, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
+  overflow: auto;
   padding: 10px;
 }
 
@@ -533,15 +533,31 @@
   }
 }
 
-/* 가로로 든 휴대폰에서도 선택할 공간을 남긴다. */
-@media (max-height: 480px) {
+/* 작은 창과 확대 화면에서는 도구 링크도 한 줄에 놓아 글꼴 하나가 온전히 보이게 한다. */
+@media (max-width: 319px) {
+  .studio-font-menu .studio-mix-link { flex-basis: 48%; font-size: 13px; }
+  .studio-font-tools { gap: 4px; }
+  .studio-toolbar .studio-font-tools button { padding-inline: 3px; }
+  .studio-font-tools input { padding-inline: 4px; }
+  .studio-font-tools input::placeholder { font-size: 13px; }
+  .studio-font-sample { padding-inline: 8px; }
+}
+
+/* 검수 사이트 안의 작은 창에서는 바탕 글꼴의 이름과 견본이 겹치지 않게 위아래로 놓는다. */
+@media (max-width: 263px) {
+  .studio-font-menu { grid-template-rows: auto auto auto minmax(136px, 1fr) auto; }
+  .studio-font-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .studio-font-tools input { grid-column: 1 / -1; inline-size: 100%; }
+  .studio-toolbar .studio-font-menu .studio-font-option { grid-template-columns: minmax(0, 1fr); padding-inline: 8px; }
+  .studio-font-menu .studio-font-id { column-gap: 5px; }
+}
+
+@media (max-height: 480px), (max-width: 319px) and (max-height: 600px) {
   .studio-font-menu {
     position: fixed;
     inset-block: 8px auto;
     inset-inline: 8px;
     inline-size: auto;
     max-block-size: calc(100dvh - 16px);
-    overflow: auto;
-    grid-template-rows: auto auto auto minmax(64px, 1fr) auto;
   }
 }

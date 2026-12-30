@@ -48,37 +48,21 @@
     color: #3fd8ff;
     -webkit-text-stroke-color: #6ff4ff;
   }
+  :where(.kku-look-neon[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-neon[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-neon:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #ffc2f1;
   }
-  :where(.kku-look-neon[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ffc2f1;
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #ffc2f1;
-  }
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-neon:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     color: #ff6fdf;
   }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ff6fdf;
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #ff6fdf;
-  }
-  :where(.kku-look-neon:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
-    color: #6ff4ff;
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #6ff4ff;
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #6ff4ff;
-  }
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-neon:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"],
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-neon:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
-    color: #6ff4ff;
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
     color: #6ff4ff;
   }
   :where(.kku-look-neon:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
@@ -88,31 +72,19 @@
   :where(.kku-look-neon[data-fy-face="mixed"]) [data-fy-node-face="sprite"] {
     --fy-font-glow: drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) #ff4fd8) drop-shadow(0 0 max(1.5px, calc(0.2em - 3.5px)) #ff2fb0);
   }
+  :where(.kku-look-neon[data-fy-face="mixed"]),
   :where(.kku-look-neon:is([data-fy-face="element"], [data-fy-face="svg"])) {
     --fy-font-element-outline: 0px;
     --fy-element-width: max(calc(var(--fy-font-element-width, 0.1em) - 2 * 0.016em), var(--kku-look-hair, 1.1px));
   }
-  :where(.kku-look-neon[data-fy-face="mixed"]) {
-    --fy-font-element-outline: 0px;
-    --fy-element-width: max(calc(var(--fy-font-element-width, 0.1em) - 2 * 0.016em), var(--kku-look-hair, 1.1px));
-  }
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-neon:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
     --fy-font-glow: drop-shadow(calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor) drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) currentColor) drop-shadow(0 0 max(1.5px, calc(0.2em - 3.5px)) color-mix(in srgb, currentColor 70%, transparent));
   }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
-    --fy-font-glow: drop-shadow(calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor) drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) currentColor) drop-shadow(0 0 max(1.5px, calc(0.2em - 3.5px)) color-mix(in srgb, currentColor 70%, transparent));
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
-    --fy-font-glow: drop-shadow(calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor) drop-shadow(0 0 max(0px, calc(0.065em - 1.5px)) currentColor) drop-shadow(0 0 max(1.5px, calc(0.2em - 3.5px)) color-mix(in srgb, currentColor 70%, transparent));
-  }
+  :where(.kku-look-neon[data-fy-face="mixed"]) [part="content"][data-fy-standalone]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]),
   :where(.kku-look-neon:is([data-fy-face="element"], [data-fy-face="svg"])) [part="content"][data-fy-standalone] {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
-    --fy-font-glow: drop-shadow(calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1)) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1))) 0 0 currentColor) drop-shadow(0 calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1)) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1))) 0 currentColor);
-  }
-  :where(.kku-look-neon[data-fy-face="mixed"]) [part="content"][data-fy-standalone]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) {
     --fy-font-element-fill: color-mix(in srgb, currentColor 25%, #fff);
     --fy-font-glow: drop-shadow(calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1)) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1))) 0 0 currentColor) drop-shadow(0 calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1)) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.016em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1))) 0 currentColor);
   }
@@ -171,79 +143,43 @@
   :where(.kku-look-sticker:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])[data-fy-jamo-seeds="true"]) [part~="jongseong"] {
     color: hsl(calc(160deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 78% 39%);
   }
+  :where(.kku-look-sticker[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #ff4f81;
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ff4f81;
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #ff4f81;
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-role="choseong"], [data-fy-role="head"]) {
     color: #ff4f81;
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ff4f81;
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #ff4f81;
-  }
-  :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
-    color: #2f80ed;
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #2f80ed;
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #2f80ed;
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"],
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-sticker:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
     color: #2f80ed;
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
-    color: #2f80ed;
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
     color: #16b37e;
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #16b37e;
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #16b37e;
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) :is([data-fy-role="choseong"], [data-fy-role="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) :is([data-fy-role="choseong"], [data-fy-role="head"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])[data-fy-jamo-seeds="true"]) :is([data-fy-role="choseong"], [data-fy-role="head"]) {
     color: hsl(calc(343deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 100% 65%);
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) :is([data-fy-role="choseong"], [data-fy-role="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: hsl(calc(343deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 100% 65%);
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) :is([data-fy-role="choseong"], [data-fy-role="head"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: hsl(calc(343deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 100% 65%);
-  }
-  :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])[data-fy-jamo-seeds="true"]) [part~="jungseong"] {
-    color: hsl(calc(215deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 84% 56%);
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: hsl(calc(215deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 84% 56%);
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: hsl(calc(215deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 84% 56%);
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])[data-fy-jamo-seeds="true"]) [part~="jungseong"],
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-sticker:is([data-fy-face="element"], [data-fy-face="svg"])[data-fy-jamo-seeds="true"]) [part~="head"] [data-fy-head-part="medial"] {
     color: hsl(calc(215deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 84% 56%);
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
-    color: hsl(calc(215deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 84% 56%);
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])[data-fy-jamo-seeds="true"]) [part~="jongseong"] {
-    color: hsl(calc(160deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 78% 39%);
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: hsl(calc(160deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 78% 39%);
-  }
-  :where(.kku-look-sticker[data-fy-face="mixed"][data-fy-jamo-seeds="true"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"] {
     color: hsl(calc(160deg + (var(--fy-jamo-seed, 0.5) - 0.5) * 60deg) 78% 39%);
   }
   :where(.kku-look-sticker:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
@@ -256,9 +192,7 @@
   :where(.kku-look-sticker:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     --fy-font-glow: drop-shadow(max(0.045em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 #fff) drop-shadow(min(-0.045em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 #fff) drop-shadow(0 max(0.045em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #fff) drop-shadow(0 min(-0.045em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #fff);
   }
-  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-glow: drop-shadow(max(0.045em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 #fff) drop-shadow(min(-0.045em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 #fff) drop-shadow(0 max(0.045em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #fff) drop-shadow(0 min(-0.045em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #fff) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.05em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0.02em rgb(60 20 40 / 35%));
-  }
+  :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
   :where(.kku-look-sticker[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
     --fy-font-glow: drop-shadow(max(0.045em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 #fff) drop-shadow(min(-0.045em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 #fff) drop-shadow(0 max(0.045em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #fff) drop-shadow(0 min(-0.045em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #fff) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.05em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0.02em rgb(60 20 40 / 35%));
   }
@@ -305,55 +239,33 @@
   :where(.kku-look-geumbak:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
     color: #eba45c;
   }
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-geumbak:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #f0c75e;
   }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f0c75e;
-  }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #f0c75e;
-  }
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-geumbak:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([part~="choseong"], [part~="head"]) {
     color: #f7d77e;
   }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f7d77e;
-  }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #f7d77e;
-  }
-  :where(.kku-look-geumbak:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
-    color: #e3ad3a;
-  }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #e3ad3a;
-  }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #e3ad3a;
-  }
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-geumbak:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"],
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-geumbak:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
     color: #e3ad3a;
   }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
-    color: #e3ad3a;
-  }
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-geumbak:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
-    color: #eba45c;
-  }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #eba45c;
-  }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"] {
     color: #eba45c;
   }
   :where(.kku-look-geumbak:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
     --kku-look-glyph: drop-shadow(0 calc(-1 * max(0.012em, var(--kku-look-hair, 1.1px))) 0 #fff6cf) drop-shadow(0 max(0.03em, var(--kku-look-hair, 1.1px)) 0 #6b4510) drop-shadow(0 max(0.05em, var(--kku-look-hair, 1.1px)) 0.04em rgb(15 8 0 / 50%));
     filter: var(--kku-look-on-cell, var(--kku-look-glyph));
   }
-  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    --fy-font-glow: drop-shadow(0 min(-0.012em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #fff6cf) drop-shadow(0 max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #6b4510) drop-shadow(0 max(0.05em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0.04em rgb(15 8 0 / 50%));
-  }
+  :where(.kku-look-geumbak[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
   :where(.kku-look-geumbak[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     --fy-font-glow: drop-shadow(0 min(-0.012em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #fff6cf) drop-shadow(0 max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #6b4510) drop-shadow(0 max(0.05em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0.04em rgb(15 8 0 / 50%));
   }
@@ -393,13 +305,9 @@
   :where(.kku-look-glitch:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-pos="bw"], [data-fy-pos="brw"], [data-fy-pos="bbw"]) {
     text-shadow: max(0px, calc(0.04em - 0.51px + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em)) calc(-1 * max(0px, calc(0.031em - 0.42px))) 0 rgb(0 236 255 / 0.9), calc(-1 * max(0px, calc(0.036em - 0.51px + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em))) max(0px, calc(0.031em - 0.42px)) 0 rgb(255 0 170 / 0.9), max(0.37px, calc(0.04em - 0.51px + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em)) calc(-1 * max(0px, calc(0.031em - 0.42px))) 0 rgb(0 184 214), calc(-1 * max(0.37px, calc(0.036em - 0.51px + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em))) max(0px, calc(0.031em - 0.42px)) 0 rgb(240 0 158);
   }
+  :where(.kku-look-glitch[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-glitch[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-glitch:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
-    color: #f4f4f6;
-  }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f4f4f6;
-  }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     color: #f4f4f6;
   }
   :where(.kku-look-glitch:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
@@ -409,31 +317,19 @@
   :where(.kku-look-glitch[data-fy-face="mixed"]) [data-fy-node-face="sprite"] {
     --fy-font-glow: drop-shadow(min(-0.03em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 rgb(0 236 255 / 85%)) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 rgb(255 0 170 / 85%));
   }
+  :where(.kku-look-glitch[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-glitch[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-glitch:is([data-fy-face="element"], [data-fy-face="svg"])) :is([part~="choseong"], [part~="head"]) {
     --fy-font-glow: drop-shadow(min(calc(-0.04em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 rgb(0 236 255 / 0.9)) drop-shadow(max(calc(0.03em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 rgb(255 0 170 / 0.9));
   }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-glow: drop-shadow(min(calc(-0.04em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 rgb(0 236 255 / 0.9)) drop-shadow(max(calc(0.03em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 rgb(255 0 170 / 0.9));
-  }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    --fy-font-glow: drop-shadow(min(calc(-0.04em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 rgb(0 236 255 / 0.9)) drop-shadow(max(calc(0.03em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 rgb(255 0 170 / 0.9));
-  }
+  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-glitch:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
     --fy-font-glow: drop-shadow(0 min(calc(-0.035em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 236 255 / 0.9)) drop-shadow(0 max(calc(0.03em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 0 170 / 0.9));
   }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-glow: drop-shadow(0 min(calc(-0.035em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 236 255 / 0.9)) drop-shadow(0 max(calc(0.03em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 0 170 / 0.9));
-  }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    --fy-font-glow: drop-shadow(0 min(calc(-0.035em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 236 255 / 0.9)) drop-shadow(0 max(calc(0.03em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 0 170 / 0.9));
-  }
+  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-glitch:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
-    --fy-font-glow: drop-shadow(max(calc(0.035em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.025em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 236 255 / 0.9)) drop-shadow(min(calc(-0.03em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) max(0.025em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 0 170 / 0.9));
-  }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-glow: drop-shadow(max(calc(0.035em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.025em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 236 255 / 0.9)) drop-shadow(min(calc(-0.03em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) max(0.025em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 0 170 / 0.9));
-  }
-  :where(.kku-look-glitch[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"] {
     --fy-font-glow: drop-shadow(max(calc(0.035em + (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.025em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 236 255 / 0.9)) drop-shadow(min(calc(-0.03em - (var(--fy-jamo-seed, 0.5) - 0.5) * 0.04em), calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) max(0.025em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 0 170 / 0.9));
   }
   :where(.kku-look-glitch:is([data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"][data-hangul="true"] {
@@ -477,22 +373,16 @@
   :where(.kku-look-retro:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-pos="bbl"], [data-fy-pos="bbrd"]) {
     text-shadow: max(0.36px, calc(0.0545em - 0.34px)) max(0.2px, calc(0.0297em - 0.19px)) 0 #ef476f, max(0.71px, calc(0.109em - 0.69px)) max(0.39px, calc(0.0595em - 0.37px)) 0 #ef476f, max(1.07px, calc(0.1634em - 1.03px)) max(0.58px, calc(0.0892em - 0.56px)) 0 #ef476f, max(1.43px, calc(0.2179em - 1.37px)) max(0.78px, calc(0.119em - 0.75px)) 0 #073b4c, max(1.79px, calc(0.2724em - 1.71px)) max(0.98px, calc(0.1487em - 0.94px)) 0 #073b4c;
   }
+  :where(.kku-look-retro[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-retro[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-retro:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
-    color: #ffd166;
-  }
-  :where(.kku-look-retro[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ffd166;
-  }
-  :where(.kku-look-retro[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     color: #ffd166;
   }
   :where(.kku-look-retro:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
     --kku-look-glyph: drop-shadow(max(0.014em, var(--kku-look-hair, 1.1px)) 0 0 #073b4c) drop-shadow(calc(-1 * max(0.014em, var(--kku-look-hair, 1.1px))) 0 0 #073b4c) drop-shadow(0 max(0.014em, var(--kku-look-hair, 1.1px)) 0 #073b4c) drop-shadow(0 calc(-1 * max(0.014em, var(--kku-look-hair, 1.1px))) 0 #073b4c) drop-shadow(max(0.03em, var(--kku-look-hair, 1.1px)) max(0.03em, var(--kku-look-hair, 1.1px)) 0 #ef476f) drop-shadow(max(0.03em, var(--kku-look-hair, 1.1px)) max(0.03em, var(--kku-look-hair, 1.1px)) 0 #073b4c);
     filter: var(--kku-look-on-cell, var(--kku-look-glyph));
   }
-  :where(.kku-look-retro[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    --fy-font-glow: drop-shadow(max(0.014em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 #073b4c) drop-shadow(min(-0.014em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 #073b4c) drop-shadow(0 max(0.014em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #073b4c) drop-shadow(0 min(-0.014em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #073b4c) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #ef476f) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #073b4c);
-  }
+  :where(.kku-look-retro[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
   :where(.kku-look-retro[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     --fy-font-glow: drop-shadow(max(0.014em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 #073b4c) drop-shadow(min(-0.014em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) 0 0 #073b4c) drop-shadow(0 max(0.014em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #073b4c) drop-shadow(0 min(-0.014em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 #073b4c) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #ef476f) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #073b4c);
   }
@@ -533,64 +423,36 @@
   :where(.kku-look-saekdong:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [data-fy-role="jong-right"] {
     color: #e0569b;
   }
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #26232b;
   }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #26232b;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #26232b;
-  }
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-role="choseong"], [data-fy-role="head"]) {
     color: #d62839;
   }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #d62839;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="choseong"], [data-fy-role="head"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #d62839;
-  }
-  :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-role="jung-main"], [data-fy-role="jung-base"]) {
-    color: #1f4fd1;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jung-main"], [data-fy-role="jung-base"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #1f4fd1;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jung-main"], [data-fy-role="jung-base"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #1f4fd1;
-  }
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jung-main"], [data-fy-role="jung-base"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jung-main"], [data-fy-role="jung-base"])[data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-role="jung-main"], [data-fy-role="jung-base"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-saekdong:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
     color: #1f4fd1;
   }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
-    color: #1f4fd1;
-  }
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jung-tail"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jung-tail"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [data-fy-role="jung-tail"] {
     color: #f2a007;
   }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jung-tail"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f2a007;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jung-tail"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #f2a007;
-  }
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jong-main"], [data-fy-role="jong-left"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jong-main"], [data-fy-role="jong-left"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([data-fy-role="jong-main"], [data-fy-role="jong-left"]) {
     color: #12965f;
   }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jong-main"], [data-fy-role="jong-left"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #12965f;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) :is([data-fy-role="jong-main"], [data-fy-role="jong-left"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #12965f;
-  }
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jong-right"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jong-right"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-saekdong:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [data-fy-role="jong-right"] {
-    color: #e0569b;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jong-right"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #e0569b;
-  }
-  :where(.kku-look-saekdong[data-fy-face="mixed"]) [data-fy-role="jong-right"][data-fy-node-face="mixed"] > [part="hoek"] {
     color: #e0569b;
   }
 
@@ -623,37 +485,21 @@
     color: rgb(0 120 191 / 0.86);
     text-shadow: -0.024em 0.018em 0 rgb(255 72 176 / 0.48);
   }
+  :where(.kku-look-riso[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-riso[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-riso:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #ff48b0;
   }
-  :where(.kku-look-riso[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ff48b0;
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #ff48b0;
-  }
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-riso:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     color: rgb(255 72 176 / 0.88);
   }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: rgb(255 72 176 / 0.88);
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: rgb(255 72 176 / 0.88);
-  }
-  :where(.kku-look-riso:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
-    color: rgb(0 120 191 / 0.86);
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: rgb(0 120 191 / 0.86);
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: rgb(0 120 191 / 0.86);
-  }
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-riso:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"],
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-riso:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
-    color: rgb(0 120 191 / 0.86);
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
     color: rgb(0 120 191 / 0.86);
   }
   :where(.kku-look-riso:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
@@ -663,40 +509,22 @@
   :where(.kku-look-riso[data-fy-face="mixed"]) [data-fy-node-face="sprite"] {
     --fy-font-glow: drop-shadow(max(0.024em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.018em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 120 191 / 42%));
   }
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-riso:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     color: rgb(255 72 176);
     opacity: 0.88;
     --fy-font-glow: drop-shadow(max(0.024em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.018em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 120 191 / 0.42));
   }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    color: rgb(255 72 176);
-    opacity: 0.88;
-    --fy-font-glow: drop-shadow(max(0.024em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.018em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 120 191 / 0.42));
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: rgb(255 72 176);
-    opacity: 0.88;
-    --fy-font-glow: drop-shadow(max(0.024em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) min(-0.018em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))))) 0 rgb(0 120 191 / 0.42));
-  }
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-riso:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
     color: rgb(0 120 191);
     opacity: 0.86;
     --fy-font-glow: drop-shadow(min(-0.024em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) max(0.018em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 72 176 / 0.48));
   }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    color: rgb(0 120 191);
-    opacity: 0.86;
-    --fy-font-glow: drop-shadow(min(-0.024em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) max(0.018em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 72 176 / 0.48));
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: rgb(0 120 191);
-    opacity: 0.86;
-    --fy-font-glow: drop-shadow(min(-0.024em, calc(-1 * calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))))) max(0.018em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(255 72 176 / 0.48));
-  }
+  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-riso:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
-    color: rgb(0 120 191);
-  }
-  :where(.kku-look-riso[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
     color: rgb(0 120 191);
   }
   :where(.kku-look-riso:is([data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"][data-hangul="true"] {
@@ -744,77 +572,63 @@
     -webkit-text-fill-color: rgb(242 248 255 / 0.3);
   }
   @supports not (-webkit-nbsp-mode: space) {
-    :where(.kku-look-blueprint) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"], :where(.kku-look-blueprint) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) > [part="content"] {
-      -webkit-text-fill-color: currentColor;
+    /* clean-css ignore:start */
+    @supports ((filter: revert-rule) and (filter: if(style(--kku-look-selected: root): none; else: revert-rule))) {
+      :where(.kku-look-blueprint) [part="root"][data-fy-selected="all"] :where([data-hangul])[part="glyph"]:not([data-glyph-kind="symbol"]), :where(.kku-look-blueprint) [part="root"][data-fy-selected="all"] :where([data-glyph-kind])[part="glyph"]:not([data-glyph-kind="symbol"]) {
+        --kku-look-selected: root;
+      }
+      .kku-look-blueprint [part="root"] [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"] {
+        -webkit-text-fill-color: if(style(--kku-look-selected: root): currentColor; else: revert-rule);
+      }
+      :where(.kku-look-blueprint) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) {
+        --kku-look-selected: glyph;
+      }
+      .kku-look-blueprint [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"] {
+        -webkit-text-fill-color: if(style(--kku-look-selected: glyph): currentColor; else: revert-rule);
+      }
     }
+    @supports not ((filter: revert-rule) and (filter: if(style(--kku-look-selected: root): none; else: revert-rule))) {
+      :where(.kku-look-blueprint) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"], :where(.kku-look-blueprint) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) > [part="content"] {
+        -webkit-text-fill-color: currentColor;
+      }
+    }
+    /* clean-css ignore:end */
   }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-blueprint:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #f2f8ff;
   }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f2f8ff;
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #f2f8ff;
-  }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-blueprint:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     color: #f2f8ff;
   }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f2f8ff;
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #f2f8ff;
-  }
-  :where(.kku-look-blueprint:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
-    color: #7dd3fc;
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #7dd3fc;
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #7dd3fc;
-  }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-blueprint:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"],
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-blueprint:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
     color: #7dd3fc;
   }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
-    color: #7dd3fc;
-  }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-blueprint:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
     color: #ffd666;
   }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #ffd666;
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #ffd666;
-  }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]),
   :where(.kku-look-blueprint:is([data-fy-face="element"], [data-fy-face="svg"])) {
     --fy-font-element-outline: 0px;
     --fy-element-width: max(calc(var(--fy-font-element-width, 0.1em) - 2 * 0.014em), var(--kku-look-hair, 1.1px));
   }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) {
-    --fy-font-element-outline: 0px;
-    --fy-element-width: max(calc(var(--fy-font-element-width, 0.1em) - 2 * 0.014em), var(--kku-look-hair, 1.1px));
-  }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-blueprint:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
     --fy-font-glow: drop-shadow(calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
   }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
-    --fy-font-glow: drop-shadow(calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
-    --fy-font-glow: drop-shadow(calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
-  }
+  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part="content"][data-fy-standalone]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]),
   :where(.kku-look-blueprint:is([data-fy-face="element"], [data-fy-face="svg"])) [part="content"][data-fy-standalone] {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
-    --fy-font-glow: drop-shadow(calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1)) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1))) 0 0 currentColor) drop-shadow(0 calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1)) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1))) 0 currentColor);
-  }
-  :where(.kku-look-blueprint[data-fy-face="mixed"]) [part="content"][data-fy-standalone]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) {
     --fy-font-element-fill: color-mix(in srgb, currentColor 30%, #0f3d7a);
     --fy-font-glow: drop-shadow(calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1)) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1))) 0 0 currentColor) drop-shadow(0 calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1)) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.014em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1))) 0 currentColor);
   }
@@ -858,17 +672,31 @@
     -webkit-text-fill-color: rgb(29 27 38 / 7%);
   }
   @supports not (-webkit-nbsp-mode: space) {
-    :where(.kku-look-outline) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"], :where(.kku-look-outline) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) > [part="content"] {
-      -webkit-text-fill-color: currentColor;
+    /* clean-css ignore:start */
+    @supports ((filter: revert-rule) and (filter: if(style(--kku-look-selected: root): none; else: revert-rule))) {
+      :where(.kku-look-outline) [part="root"][data-fy-selected="all"] :where([data-hangul])[part="glyph"]:not([data-glyph-kind="symbol"]), :where(.kku-look-outline) [part="root"][data-fy-selected="all"] :where([data-glyph-kind])[part="glyph"]:not([data-glyph-kind="symbol"]) {
+        --kku-look-selected: root;
+      }
+      .kku-look-outline [part="root"] [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"] {
+        -webkit-text-fill-color: if(style(--kku-look-selected: root): currentColor; else: revert-rule);
+      }
+      :where(.kku-look-outline) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) {
+        --kku-look-selected: glyph;
+      }
+      .kku-look-outline [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"] {
+        -webkit-text-fill-color: if(style(--kku-look-selected: glyph): currentColor; else: revert-rule);
+      }
     }
+    @supports not ((filter: revert-rule) and (filter: if(style(--kku-look-selected: root): none; else: revert-rule))) {
+      :where(.kku-look-outline) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]) > [part="content"], :where(.kku-look-outline) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) > [part="content"] {
+        -webkit-text-fill-color: currentColor;
+      }
+    }
+    /* clean-css ignore:end */
   }
+  :where(.kku-look-outline[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-outline[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-outline:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
-    color: #1d1b26;
-  }
-  :where(.kku-look-outline[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #1d1b26;
-  }
-  :where(.kku-look-outline[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     color: #1d1b26;
   }
   :where(.kku-look-outline[data-fy-material]) :is([part~="jamo"], [part="content"][data-sprite-jamo-kind]) {
@@ -882,31 +710,19 @@
     color: color-mix(in srgb, currentColor 7%, #fff);
     --fy-font-glow: drop-shadow(0 0 0 color-mix(in srgb, currentColor 7%, #fff)) drop-shadow(0 0 0 color-mix(in srgb, currentColor 7%, #fff)) drop-shadow(calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
   }
+  :where(.kku-look-outline[data-fy-face="mixed"]),
   :where(.kku-look-outline:is([data-fy-face="element"], [data-fy-face="svg"])) {
     --fy-font-element-outline: 0px;
     --fy-element-width: max(calc(var(--fy-font-element-width, 0.1em) - 2 * 0.02em), var(--kku-look-hair, 1.1px));
   }
-  :where(.kku-look-outline[data-fy-face="mixed"]) {
-    --fy-font-element-outline: 0px;
-    --fy-element-width: max(calc(var(--fy-font-element-width, 0.1em) - 2 * 0.02em), var(--kku-look-hair, 1.1px));
-  }
+  :where(.kku-look-outline[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]),
+  :where(.kku-look-outline[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-outline:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="jamo"] {
     --fy-font-element-fill: color-mix(in srgb, currentColor 7%, #fff);
     --fy-font-glow: drop-shadow(calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
   }
-  :where(.kku-look-outline[data-fy-face="mixed"]) [part~="jamo"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"]) {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 7%, #fff);
-    --fy-font-glow: drop-shadow(calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
-  }
-  :where(.kku-look-outline[data-fy-face="mixed"]) [part~="jamo"][data-fy-node-face="mixed"] > [part="hoek"] {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 7%, #fff);
-    --fy-font-glow: drop-shadow(calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1))) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) 0 0 currentColor) drop-shadow(0 calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1))) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 currentColor);
-  }
+  :where(.kku-look-outline[data-fy-face="mixed"]) [part="content"][data-fy-standalone]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]),
   :where(.kku-look-outline:is([data-fy-face="element"], [data-fy-face="svg"])) [part="content"][data-fy-standalone] {
-    --fy-font-element-fill: color-mix(in srgb, currentColor 7%, #fff);
-    --fy-font-glow: drop-shadow(calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1)) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1))) 0 0 currentColor) drop-shadow(0 calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1)) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1))) 0 currentColor);
-  }
-  :where(.kku-look-outline[data-fy-face="mixed"]) [part="content"][data-fy-standalone]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) {
     --fy-font-element-fill: color-mix(in srgb, currentColor 7%, #fff);
     --fy-font-glow: drop-shadow(calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1)) 0 0 currentColor) drop-shadow(calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-x, 1))) 0 0 currentColor) drop-shadow(0 calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1)) 0 currentColor) drop-shadow(0 calc(-1 * calc(max(0.02em, var(--kku-look-hair, 1.1px)) / var(--fy-content-scale-y, 1))) 0 currentColor);
   }
@@ -950,55 +766,33 @@
   :where(.kku-look-pastel:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
     color: #62c48b;
   }
+  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-pastel[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-pastel:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #8a7fd8;
   }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #8a7fd8;
-  }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #8a7fd8;
-  }
+  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"])[data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-pastel:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) :is([part~="choseong"], [part~="head"]) {
     color: #f37ea1;
   }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"]):is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #f37ea1;
-  }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([part~="choseong"], [part~="head"])[data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #f37ea1;
-  }
-  :where(.kku-look-pastel:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"] {
-    color: #5fb2ec;
-  }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #5fb2ec;
-  }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"] {
-    color: #5fb2ec;
-  }
+  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jungseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jungseong"][data-fy-node-face="mixed"] > [part="hoek"],
+  :where(.kku-look-pastel:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jungseong"],
+  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"],
   :where(.kku-look-pastel:is([data-fy-face="element"], [data-fy-face="svg"])) [part~="head"] [data-fy-head-part="medial"] {
     color: #5fb2ec;
   }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="head"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="mixed"]) [data-fy-head-part="medial"] {
-    color: #5fb2ec;
-  }
+  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-pastel:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part~="jongseong"] {
-    color: #62c48b;
-  }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jongseong"]:is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #62c48b;
-  }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) [part~="jongseong"][data-fy-node-face="mixed"] > [part="hoek"] {
     color: #62c48b;
   }
   :where(.kku-look-pastel:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
     --kku-look-glyph: drop-shadow(max(0.035em, var(--kku-look-hair, 1.1px)) max(0.035em, var(--kku-look-hair, 1.1px)) 0 rgb(80 60 120 / 14%));
     filter: var(--kku-look-on-cell, var(--kku-look-glyph));
   }
-  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    --fy-font-glow: drop-shadow(max(0.035em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.035em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(80 60 120 / 14%));
-  }
+  :where(.kku-look-pastel[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
   :where(.kku-look-pastel[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     --fy-font-glow: drop-shadow(max(0.035em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.035em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 rgb(80 60 120 / 14%));
   }
@@ -1025,22 +819,16 @@
     color: #2b2540;
     text-shadow: 0.03em 0.03em 0 #b9b2cf, 0.06em 0.06em 0 #8f87ab;
   }
+  :where(.kku-look-shadow[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-shadow[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-shadow:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
-    color: #2b2540;
-  }
-  :where(.kku-look-shadow[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #2b2540;
-  }
-  :where(.kku-look-shadow[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     color: #2b2540;
   }
   :where(.kku-look-shadow:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) [part="glyph"] {
     --kku-look-glyph: drop-shadow(max(0.03em, var(--kku-look-hair, 1.1px)) max(0.03em, var(--kku-look-hair, 1.1px)) 0 #b9b2cf) drop-shadow(max(0.03em, var(--kku-look-hair, 1.1px)) max(0.03em, var(--kku-look-hair, 1.1px)) 0 #8f87ab);
     filter: var(--kku-look-on-cell, var(--kku-look-glyph));
   }
-  :where(.kku-look-shadow[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    --fy-font-glow: drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #b9b2cf) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #8f87ab);
-  }
+  :where(.kku-look-shadow[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
   :where(.kku-look-shadow[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     --fy-font-glow: drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #b9b2cf) drop-shadow(max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-x, var(--fy-role-scale-x, 1)) * var(--fy-jamo-scale-x, 1) * var(--fy-case-scale-x, 1) * var(--fy-ctx-scale-x, 1) * var(--fy-syl-scale-x, 1) * var(--fy-scale-x, 1)))) max(0.03em, calc(var(--kku-look-hair, 1.1px) / (var(--fy-slot-scale-y, var(--fy-role-scale-y, 1)) * var(--fy-jamo-scale-y, 1) * var(--fy-case-scale-y, 1) * var(--fy-ctx-scale-y, 1) * var(--fy-syl-scale-y, 1) * var(--fy-scale-y, 1)))) 0 #8f87ab);
   }
@@ -1066,13 +854,9 @@
   :where(.kku-look-inju:not([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
     color: #c41e28;
   }
+  :where(.kku-look-inju[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]),
+  :where(.kku-look-inju[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"],
   :where(.kku-look-inju:is([data-fy-material], [data-fy-face="element"], [data-fy-face="svg"])) {
-    color: #c41e28;
-  }
-  :where(.kku-look-inju[data-fy-face="mixed"]) :is([data-fy-node-face="element"], [data-fy-node-face="svg"], [data-fy-node-face="sprite"]) {
-    color: #c41e28;
-  }
-  :where(.kku-look-inju[data-fy-face="mixed"]) [data-fy-node-face="mixed"] > [part="hoek"] {
     color: #c41e28;
   }
 
@@ -1103,12 +887,32 @@
   }
 
   /* 고른 글자 — 띠 둘레가 아니라 글자에 꾸밈을 남긴다 */
-  :where([data-fy-look]) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]), :where([data-fy-look]) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) {
-    --kku-look-on-cell: none;
+  /* clean-css ignore:start */
+  @supports ((filter: revert-rule) and (filter: if(style(--kku-look-selected: root): none; else: revert-rule))) {
+    :where([data-fy-look]) [part="root"][data-fy-selected="all"] :where([data-hangul])[part="glyph"]:not([data-glyph-kind="symbol"]), :where([data-fy-look]) [part="root"][data-fy-selected="all"] :where([data-glyph-kind])[part="glyph"]:not([data-glyph-kind="symbol"]) {
+      --kku-look-selected: root;
+      --kku-look-on-cell: none;
+    }
+    [data-fy-look] [part="root"] [part="glyph"]:not([data-glyph-kind="symbol"]) > * {
+      filter: if(style(--kku-look-selected: root): var(--kku-look-glyph, none); else: revert-rule);
+    }
+    :where([data-fy-look]) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) {
+      --kku-look-selected: glyph;
+      --kku-look-on-cell: none;
+    }
+    [data-fy-look] [part="glyph"]:not([data-glyph-kind="symbol"]) > * {
+      filter: if(style(--kku-look-selected: glyph): var(--kku-look-glyph, none); else: revert-rule);
+    }
   }
-  :where([data-fy-look]) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]) > *, :where([data-fy-look]) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) > * {
-    filter: var(--kku-look-glyph, none);
+  @supports not ((filter: revert-rule) and (filter: if(style(--kku-look-selected: root): none; else: revert-rule))) {
+    :where([data-fy-look]) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]), :where([data-fy-look]) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) {
+      --kku-look-on-cell: none;
+    }
+    :where([data-fy-look]) [part="root"][data-fy-selected="all"] [part="glyph"]:not([data-glyph-kind="symbol"]) > *, :where([data-fy-look]) [part="glyph"][data-fy-selected="all"]:not([data-glyph-kind="symbol"]) > * {
+      filter: var(--kku-look-glyph, none);
+    }
   }
+  /* clean-css ignore:end */
 
   /* Firefox 인쇄 — 필터가 빠지거나 외곽선 색이 옅어 흰 종이에서 보이지 않는 글자를 어둡게 찍는다. 원본: spec/themes.json의 print와, 속 빈 꾸밈이 제 색으로 적은 외곽선. */
   @supports (-moz-appearance: none) or (-moz-orient: inline) {

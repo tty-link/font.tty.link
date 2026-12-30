@@ -1,6 +1,6 @@
 {
   "name": "@tty.link/font-kku",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Browser library for decomposing Korean Hangul syllables into jamo and rendering them as stylable, repositionable glyph parts",
   "license": "MIT",
   "homepage": "https://font.tty.link/",

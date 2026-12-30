@@ -339,6 +339,7 @@
       body { background: #fff; padding: 0; }
       .layout { display: block; }
       .diary { box-shadow: none; max-width: 157mm; margin-inline: auto; padding: 3mm; }
+      .title-row h1 { font-size: 32px; }
       .teacher { margin-top: 8px; padding-top: 8px; break-inside: avoid; }
       .manuscript { margin-top: 7px; break-after: avoid; }
       .cell { break-inside: avoid; }
@@ -383,7 +384,7 @@
 
       <div class="title-row">
         <b>제목</b>
-        <h1 class="font-kku" id="title-view" data-font="crayon" data-size="clamp(30px, 6.4vw, 46px)">한글박물관에 간 날</h1>
+        <h1 class="font-kku" id="title-view" data-font="crayon" data-size="clamp(30px, 6.4vw, 46px)" data-wrap-unit="glyph">한글박물관에 간 날</h1>
       </div>
 
       <div class="picture" id="picture" data-drawing="false">
@@ -521,6 +522,8 @@
       var cols = 0;
       var cells = [];
       var CAPACITY = 108;
+      var PAPER_COLS = 12;
+      var printing = false;
       var rainbow = false;
 
       // 원고지 칸은 제목과 같은 글꼴로 그린다 — 제목의 글꼴 속성(data-font, data-jamo-set …)과
@@ -538,13 +541,13 @@
 
       // 원고지 쓰는 법: 문단 첫 칸은 비우고, 줄 첫 칸에는 띄어쓰기를 하지 않는다.
       // 마침표와 쉼표 다음에는 칸을 비우지 않는다(물음표·느낌표 다음은 한 칸 띈다)
-      function layout(text) {
+      function layout(text, width) {
         var out = [];
         text.normalize("NFC").split("\n").forEach(function (paragraph) {
-          while (out.length % cols) out.push("");
+          while (out.length % width) out.push("");
           out.push("");
           for (const ch of KkuLetters.letters(paragraph)) {
-            if (ch === " " && (out.length % cols === 0 || /[.,]/.test(out[out.length - 1]))) continue;
+            if (ch === " " && (out.length % width === 0 || /[.,]/.test(out[out.length - 1]))) continue;
             out.push(ch === " " ? "" : ch);
           }
         });
@@ -552,7 +555,8 @@
       }
 
       function build() {
-        var next = sheet.clientWidth < 420 ? 10 : 12;
+        // beforeprint 때는 아직 휴대폰 폭일 수 있다. 종이는 항상 12칸을 한 줄로 삼는다.
+        var next = printing || sheet.clientWidth >= 420 ? PAPER_COLS : 10;
         if (next === cols) return;
         cols = next;
         sheet.style.setProperty("--cols", cols);
@@ -578,7 +582,7 @@
       }
 
       function write() {
-        var chars = layout(textInput.value);
+        var chars = layout(textInput.value, cols);
         fitPaper(chars.length);
         var fresh = false;
         cells.forEach(function (item, i) {
@@ -594,10 +598,11 @@
           }
         });
         if (fresh) FontKku.upgradeAll(sheet);
-        const extra = chars.length > Math.ceil(CAPACITY / cols) * cols;
+        const paper = cols === PAPER_COLS ? chars : layout(textInput.value, PAPER_COLS);
+        const extra = paper.length > CAPACITY;
         count.toggleAttribute("data-full", extra);
         count.textContent = Array.from(KkuLetters.letters(textInput.value)).length + " / 96자" +
-          (extra ? " · 원고지를 늘렸어요. 인쇄할 때 장수를 확인하세요." : "");
+          (extra ? " · 종이 원고지가 아홉 줄을 넘어요. 인쇄할 때 장수를 확인하세요." : "");
         srText.textContent = textInput.value;
       }
 
@@ -694,12 +699,15 @@
       });
 
       KkuLetters.bind(textInput, write);
-      window.addEventListener("beforeprint", build);
-      window.addEventListener("afterprint", build);
+      window.addEventListener("beforeprint", function () { printing = true; build(); });
+      window.addEventListener("afterprint", function () { printing = false; build(); requestAnimationFrame(build); });
       applyColors();
       build();
       if ("ResizeObserver" in window) {
-        new ResizeObserver(build).observe(sheet);
+        // 열 수를 바꾸면 원고지의 높이도 바뀐다. 너비를 읽는 동안 같은 상자의 크기를 다시 바꾸지 않는다.
+        new ResizeObserver(function () {
+          requestAnimationFrame(build);
+        }).observe(sheet);
       }
     })();
   </script>

@@ -130,19 +130,37 @@
 
     // 긴 목록을 펼칠 때 뒤쪽 글꼴의 CSS부터 함께 요청한다. 네 칸을 그릴 때마다
     // 늦게 도착한 스타일로 이전 견본까지 다시 해석하는 일을 줄인다.
+    const listStyles = new Map();
     function requestListStyles(items) {
       const known = new Set(Array.from(document.head.querySelectorAll('link[rel~="stylesheet"]'), link => link.href));
       const links = document.createDocumentFragment();
       for (const sheet of items) {
         if (sheet.id === "auto") continue;
-        const href = profileUrl(sheet.id);
+        const id = sheet.id;
+        const href = profileUrl(id);
         if (known.has(href)) continue;
         known.add(href);
         const link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = href;
-        // 준비에 실패한 링크는 제거해 해당 칸을 그릴 때 loadFont가 다시 시도하게 한다.
-        link.addEventListener("error", () => link.remove(), { once:true });
+        const pending = { link };
+        listStyles.set(href, pending);
+        function settled(event) {
+          link.removeEventListener("load", settled);
+          link.removeEventListener("error", settled);
+          if (event.type === "error") link.remove();
+          if (listStyles.get(href) !== pending) return;
+          listStyles.delete(href);
+          // 코어가 도착한 스타일을 함께 반영한 뒤에도 글꼴이 빠진 칸만 다시 시도한다.
+          // 그동안 검색이나 선택이 바뀌었으면 지금 목록에서 이미 그린 칸만 찾는다.
+          if (pending.needed) requestAnimationFrame(function () {
+            sheets.forEach(function (item) {
+              if (item.id === id && !item.host.classList.contains("fp-wait")) ensureFont(item);
+            });
+          });
+        }
+        link.addEventListener("load", settled);
+        link.addEventListener("error", settled);
         links.append(link);
       }
       document.head.append(links);
@@ -152,7 +170,14 @@
     function ensureFont(sheet) {
       if (sheet.id !== "auto" && !window.FontKku.fontInfo(sheet.host)?.loaded) {
         var host = sheet.host;
-        window.FontKku.loadFont(profileUrl(sheet.id)).catch(function () {
+        const href = profileUrl(sheet.id);
+        const pending = listStyles.get(href);
+        // 미리 요청한 링크에 loadFont까지 연결하면 CSS마다 문서 전체를 다시 맞춘다.
+        if (pending?.link.isConnected) {
+          pending.needed = true;
+          return;
+        }
+        window.FontKku.loadFont(href).catch(function () {
           if (host.isConnected && sheet.host === host && !window.FontKku.fontInfo(host)?.loaded) {
             sheet.node.querySelector(".fp-use").textContent = "글꼴을 불러오지 못했습니다.";
           }
@@ -181,10 +206,13 @@
       find("studio").textContent = making ? "자소판에서 열기 ↗" : "작업실에서 열기 ↗";
       find("about").href = "#" + (sheet.font.id || "sebeolsik");
       find("name").textContent = sheet.font.displayName;
+      find("format").textContent = names.localOnly(sheet.id) ?
+        "복사 코드에는 개발판 lib 폴더가 필요해요. 한 파일로 받으면 그대로 열려요." :
+        "복사 코드는 공개판을 불러와요. 한 파일로 받으면 이 판을 담아요.";
       find("create").hidden = !pageFonts.has(sheet.id);
       find("scope").textContent = find("create").hidden
         ? "이 글꼴은 새 페이지 만들기에서 지원하지 않아요. 코드 복사로 가져가세요."
-        : names.localOnly(sheet.id) ? "새 페이지에서는 AI 요청 글에만 넣을 수 있어요. 복사한 코드에는 같은 개발판의 lib 폴더가 필요해요."
+        : names.localOnly(sheet.id) ? "새 페이지에서는 이 개발판 글꼴을 AI 요청 글에만 넣을 수 있어요."
         : "새 페이지에는 글꼴과 제목 문구만 옮겨요. 비교한 색과 크기는 코드 복사로 가져가세요.";
     }
 
@@ -596,8 +624,17 @@
       describePair();
     });
     size.addEventListener("change", rememberChoice);
+    function sampleCode(embedded) {
+      return snippet(selected.font, phrase, selected.ink, selected.host.dataset.size,
+        selected.tone, selected.mono, selected.look, embedded);
+    }
     find("copy").addEventListener("click", function () {
-      window.FontKkuSite.copyText(snippet(selected.font, phrase, selected.ink, selected.host.dataset.size, selected.tone, selected.mono, selected.look), this);
+      window.FontKkuSite.copyText(sampleCode(false), this);
+    });
+    window.FontKkuSheet.bind(find("save"), find("progress"), function () {
+      if (!selected || root.hasAttribute("data-blind")) return null;
+      return { id: selected.font.id || "sebul", name: selected.font.displayName,
+        color: getComputedStyle(selected.host.parentElement).color, look: selected.look, content: sampleCode(true) };
     });
     if (window.matchMedia("(max-width: 720px)").matches) size.value = "32";
     updateSize();
@@ -658,13 +695,20 @@
     letters.options(base);
     for (const [value, [name]] of Object.entries(letters.layouts)) layout.add(new Option(name, value));
     let active = false;
-    let long = field.value.length > title.maxLength;
-    if (field.value && field.value !== field.defaultValue && !long) title.value = field.value;
+    let separate = Boolean(letters.titleIssue(field.value));
+    if (field.value && field.value !== field.defaultValue && !separate) title.value = field.value;
     function item() {
       return { ...letters.create(title.value), family:base.value, layout:layout.value };
     }
     function show() {
       active = true;
+      const issue = letters.titleIssue(title.value);
+      title.setCustomValidity(issue);
+      title.setAttribute("aria-invalid", String(Boolean(issue)));
+      if (issue) {
+        status.textContent = issue + " 고치면 다시 비교하고 제목을 넘길 수 있어요.";
+        return;
+      }
       const model = item();
       model.text = FontKkuDemo.previewText(model.text, 12);
       root.style.setProperty("--df-length", Math.max(5.2, Array.from(model.text).length * 1.2));
@@ -672,23 +716,28 @@
       normal.textContent = model.text;
       normal.style.fontFamily = letters.stack(model.family);
       letters.paint(fitted, model);
-      const note = long ? "위 문장이 길어 비교용 제목을 따로 쓰세요. " :
+      const note = separate ? "위 문장을 다 넘길 수 없어요. 비교할 제목을 따로 쓰세요. " :
         model.text !== title.value ? "앞 12자만 보여요. " : "";
       status.textContent = note + "기기에서 첫 서체를 쓸 수 없으면 다른 글꼴로 보일 수 있어요. 이름이 달라도 같은 모양일 수 있어요.";
     }
-    field.addEventListener("input", event => {
+    function trackField(event) {
       if (event.isComposing) return;
-      long = field.value.length > title.maxLength;
-      if (!long) title.value = field.value;
+      separate = Boolean(letters.titleIssue(field.value));
+      if (!separate) title.value = field.value;
       if (active) show();
-    });
-    title.addEventListener("input", event => {
-      if (!event.isComposing) { long = false; show(); }
-    });
-    title.addEventListener("compositionend", () => { long = false; show(); });
+    }
+    function trackTitle(event) {
+      if (!event.isComposing) { separate = false; show(); }
+    }
+    for (const type of ["input", "compositionend"]) {
+      field.addEventListener(type, trackField);
+      title.addEventListener(type, trackTitle);
+    }
     for (const select of [base, layout]) select.addEventListener("change", show);
     get("transfer").onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !title.value.trim()) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (!title.reportValidity()) return event.preventDefault();
+      if (!title.value.trim()) return;
       event.preventDefault();
       try { KkuTools.send("device-font.html", item()); }
       catch (_) {

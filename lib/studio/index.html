@@ -69,6 +69,7 @@
                 data-studio-menu-panel="font" data-studio-font-menu hidden>
                 <div class="studio-font-tools">
                   <input type="search" data-studio-font-search aria-label="전체 글꼴 검색" aria-controls="studio-font-list"
+                    title="이름·옛 이름·ID·쓰임으로 찾습니다. ↑↓로 살펴보고, 한 개만 나오면 Enter로 바로 엽니다."
                     placeholder="이름·옛 이름·ID" aria-keyshortcuts="/" autocomplete="off" spellcheck="false" />
                   <button type="button" data-studio-open-item data-studio-easy
                     title="CSS · 글꼴 묶음 · 프로젝트 · 디자인 · 자소판 PNG">파일 열기…</button>
@@ -1193,16 +1194,18 @@
     <dialog class="font-compare" data-compare-dialog aria-labelledby="font-compare-title" aria-describedby="font-compare-note">
       <header>
         <h2 id="font-compare-title">두 글꼴 비교</h2>
+        <button type="button" data-compare-jump aria-controls="font-compare-stage" hidden>견본 보기</button>
         <button type="button" autofocus data-compare-close>닫기</button>
       </header>
       <p id="font-compare-note">기본 제공 글꼴을 비교합니다. 작품은 그대로예요.</p>
       <div class="font-compare-row">
         <label class="font-compare-words">비교 문구
-          <input type="text" autocomplete="off" spellcheck="false" data-compare-text aria-describedby="font-compare-limit" />
+          <textarea rows="1" autocomplete="off" spellcheck="false" id="font-compare-text" data-compare-text aria-describedby="font-compare-limit font-compare-coverage"></textarea>
         </label>
         <label>다른 문구
           <select data-compare-phrase>
             <option value="">직접 입력</option>
+            <option value="example" hidden>비교 예문</option>
             <option value="original">작업실 원문</option>
             <option value="sample">목록 견본</option>
             <option value="파도 모임">파도 모임 · ㅍ ㅁ ㅇ</option>
@@ -1211,34 +1214,50 @@
             <option value="고 오 곡 옥 곽 왁">고 오 곡 옥 곽 왁 · 받침</option>
             <option>늦봄 활짝 핀 꽃</option>
             <option>입장 A-08 12:30</option>
+            <option value="새벽에 첫 버스가 와요. 입구 옆 표지판을 읽고 짐을 챙기세요. 다음 정류장은 꽃시장입니다.">버스 안내문 · 줄바꿈</option>
             <option>봄밤달빛책방</option>
           </select>
         </label>
       </div>
       <p id="font-compare-limit" data-compare-limit role="status"></p>
+      <div class="font-compare-row" data-compare-context hidden>
+        <p id="font-compare-coverage" data-compare-coverage role="status"></p>
+        <label><input type="checkbox" data-compare-hangul aria-controls="font-compare-stage" />‘밝은 봄’을 견본에 더하기</label>
+      </div>
       <div class="font-compare-picks" data-compare-picks>
         <label>A<select data-compare-font="a" aria-label="A 글꼴" aria-describedby="compare-a-use"></select><small id="compare-a-use" data-compare-use></small></label>
         <label>B<select data-compare-font="b" aria-label="B 글꼴" aria-describedby="compare-b-use"></select><small id="compare-b-use" data-compare-use></small></label>
       </div>
-      <div class="font-compare-row">
-        <label>크기(px)
-          <input type="number" data-compare-size min="8" max="192" step="any" inputmode="decimal" />
-        </label>
-        <button type="button" data-compare-current>목록 크기</button>
-        <button type="button" data-compare-recommend>권장 크기</button>
+      <div class="font-compare-row font-compare-guide" data-compare-guide hidden>
+        <button type="button" data-compare-probe aria-describedby="font-compare-tip"></button>
+        <button type="button" data-compare-suggest></button>
+        <span id="font-compare-tip" data-compare-tip></span>
       </div>
-      <div class="font-compare-row">
-        <button type="button" data-compare-swap>A↔B 바꾸기</button>
-        <label><input type="checkbox" data-compare-mono />한 색으로</label>
-        <label><input type="checkbox" data-compare-blind />이름 가리고 섞기</label>
+      <div class="font-compare-settings">
+        <div class="font-compare-row font-compare-size">
+          <label>크기(px)
+            <input type="number" data-compare-size min="8" max="192" step="any" inputmode="decimal" />
+          </label>
+          <button type="button" data-compare-current>목록 크기</button>
+          <button type="button" data-compare-recommend>권장 크기</button>
+        </div>
+        <div class="font-compare-row">
+          <button type="button" data-compare-swap>A↔B 바꾸기</button>
+          <label><input type="checkbox" data-compare-mono />한 색으로</label>
+          <label><input type="checkbox" data-compare-blind />이름 가리고 섞기</label>
+        </div>
       </div>
       <div class="font-compare-row">
         <label>쓰기
           <select data-compare-writing>
             <option value="horizontal-tb">가로</option>
+            <option value="wrap">가로 · 같은 폭</option>
             <option value="vertical-rl">세로 · 오른쪽부터</option>
             <option value="vertical-lr">세로 · 왼쪽부터</option>
           </select>
+        </label>
+        <label hidden>폭(px)
+          <input type="number" data-compare-width min="80" max="1920" step="1" inputmode="numeric" value="320" />
         </label>
         <button type="button" data-compare-sign>세로 간판 예시</button>
       </div>
@@ -1247,14 +1266,19 @@
         <label>B 자간<select data-compare-gap="b"></select></label>
         <label><input type="checkbox" data-compare-upright />숫자·영문 세우기</label>
       </div>
-      <p data-compare-status role="status"></p>
-      <div class="font-compare-viewport" data-compare-stage role="region" tabindex="0" aria-label="두 견본 함께 스크롤">
+      <p id="font-compare-status" data-compare-status role="status"></p>
+      <div id="font-compare-stage" class="font-compare-viewport" data-compare-stage role="region" tabindex="0" aria-label="두 견본 함께 스크롤" aria-describedby="font-compare-status">
         <div class="font-compare-lanes">
           <div class="font-compare-lane"><b data-compare-label>A</b><div data-compare-lane="a"></div></div>
           <div class="font-compare-lane"><b data-compare-label>B</b><div data-compare-lane="b"></div></div>
         </div>
       </div>
       <button type="button" data-compare-retry hidden>견본 다시 받기</button>
+      <div class="font-compare-row" data-compare-lookup hidden>
+        <span>글꼴 목록에서</span>
+        <button type="button" data-compare-locate="a">A 찾기</button>
+        <button type="button" data-compare-locate="b">B 찾기</button>
+      </div>
     </dialog>
 
     <script src="../font-kku.js"></script>

@@ -241,8 +241,8 @@
       "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
-        "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
-        "depth": "caller longhand > caller shorthand > layout/font default; depth arguments are applied",
+        "appliesTo": "calls that name no font (omitted, empty or auto after trimming and ASCII case folding) and pass no FontDefinition. A whitespace-only name, sebul or default selects the context layout. A FontDefinition can select a fixed layout in its CSS.",
+        "depth": "caller longhand > composition > caller shorthand > layout/font default. See htmlOptions.composition.squareSplitFit for named fonts.",
         "face": "element strokes for calls that name no font, as the runtime default: the generated element table (spec/element-layer.json, ADR-027) adds data-fy-face=\"element\", --fy-face-width and [part=\"hoek\"] > [part=\"element\"] to the shaped jamo nodes (initial, medial and final nodes, placed by the bundled core CSS shape rules, ADR-030) and standalone compatibility jamo; the device option keeps device glyph text at the same shape values; named fonts and FontDefinition always draw device glyph text and reject element",
         "faceOption": "face=None|\"\"|\"element\"|\"device\""
       },
@@ -259,6 +259,7 @@
         ],
         "depthArgumentsApplied": true,
         "quality": "font-and-size-dependent",
+        "modes": ["static", "fragment", "handoff"],
         "depthPrecedence": [
           "longhand",
           "composition",
@@ -331,8 +332,8 @@
       "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
-        "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
-        "depth": "caller longhand > caller shorthand > layout/font default; depth arguments are applied",
+        "appliesTo": "calls that name no font (omitted, empty or auto after trimming and ASCII case folding) and pass no FontDefinition. A whitespace-only name, sebul or default selects the context layout. A FontDefinition can select a fixed layout in its CSS.",
+        "depth": "caller longhand > composition > caller shorthand > layout/font default. See htmlOptions.composition.squareSplitFit for named fonts.",
         "face": "element strokes for calls that name no font, as the runtime default: the generated element table (spec/element-layer.json, ADR-027) adds data-fy-face=\"element\", --fy-face-width and [part=\"hoek\"] > [part=\"element\"] to the shaped jamo nodes (initial, medial and final nodes, placed by the bundled core CSS shape rules, ADR-030) and standalone compatibility jamo; the device option keeps device glyph text at the same shape values; named fonts and FontDefinition always draw device glyph text and reject element",
         "faceOption": "WithFace(\"\"|\"element\"|\"device\")"
       },
@@ -349,6 +350,7 @@
         ],
         "depthArgumentsApplied": true,
         "quality": "font-and-size-dependent",
+        "modes": ["static", "fragment", "handoff"],
         "depthPrecedence": [
           "longhand",
           "composition",
@@ -421,8 +423,8 @@
       "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
-        "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
-        "depth": "caller longhand > caller shorthand > layout/font default; depth arguments are applied",
+        "appliesTo": "calls that name no font (omitted, empty or auto after trimming and ASCII case folding) and pass no FontDefinition. A whitespace-only name, sebul or default selects the context layout. A FontDefinition can select a fixed layout in its CSS.",
+        "depth": "caller longhand > composition > caller shorthand > layout/font default. See htmlOptions.composition.squareSplitFit for named fonts.",
         "face": "element strokes for calls that name no font, as the runtime default: the generated element table (spec/element-layer.json, ADR-027) adds data-fy-face=\"element\", --fy-face-width and [part=\"hoek\"] > [part=\"element\"] to the shaped jamo nodes (initial, medial and final nodes, placed by the bundled core CSS shape rules, ADR-030) and standalone compatibility jamo; the device option keeps device glyph text at the same shape values; named fonts and FontDefinition always draw device glyph text and reject element",
         "faceOption": "HtmlOptions.face \"\"|\"element\"|\"device\""
       },
@@ -439,6 +441,7 @@
         ],
         "depthArgumentsApplied": true,
         "quality": "font-and-size-dependent",
+        "modes": ["static", "fragment", "handoff"],
         "depthPrecedence": [
           "longhand",
           "composition",
@@ -511,8 +514,8 @@
       "customFonts": "per-call FontDefinition with trusted CSS; omitted metadata follows the CSS",
       "layouts": {
         "default": "sebul-cases-v1",
-        "appliesTo": "calls that name no font (missing or empty) and pass no FontDefinition; any named font, including sebul, default and whitespace-only names, keeps its context layout",
-        "depth": "caller longhand > caller shorthand > layout/font default; depth arguments are applied",
+        "appliesTo": "calls that name no font (omitted, empty or auto after trimming and ASCII case folding) and pass no FontDefinition. A whitespace-only name, sebul or default selects the context layout. A FontDefinition can select a fixed layout in its CSS.",
+        "depth": "caller longhand > composition > caller shorthand > layout/font default. See htmlOptions.composition.squareSplitFit for named fonts.",
         "face": "element strokes for calls that name no font, as the runtime default: the generated element table (spec/element-layer.json, ADR-027) adds data-fy-face=\"element\", --fy-face-width and [part=\"hoek\"] > [part=\"element\"] to the shaped jamo nodes (initial, medial and final nodes, placed by the bundled core CSS shape rules, ADR-030) and standalone compatibility jamo; the device option keeps device glyph text at the same shape values; named fonts and FontDefinition always draw device glyph text and reject element",
         "faceOption": "face: nil|\"\"|\"element\"|\"device\""
       },
@@ -529,6 +532,7 @@
         ],
         "depthArgumentsApplied": true,
         "quality": "font-and-size-dependent",
+        "modes": ["static", "fragment", "handoff"],
         "depthPrecedence": [
           "longhand",
           "composition",

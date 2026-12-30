@@ -31,7 +31,9 @@
   background: var(--studio-surface);
   border-block-end: 1px solid var(--studio-border);
 }
-.font-compare h2 { margin: 0; font-size: 20px; }
+.font-compare h2 { margin: 0; margin-inline-end: auto; font-size: 20px; }
+.font-compare header button { min-inline-size: 44px; }
+.font-compare [data-compare-jump] { color: var(--studio-accent); }
 .font-compare p { margin: 8px 0; color: var(--studio-ink-soft); }
 .font-compare p:empty { margin: 0; }
 .font-compare [data-compare-limit]:not(:empty) { color: var(--studio-accent); }
@@ -40,6 +42,7 @@
 .font-compare label { min-inline-size: 0; gap: 4px 8px; font-weight: 600; }
 .font-compare button,
 .font-compare select,
+.font-compare textarea,
 .font-compare input:not([type=checkbox]) {
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -80,13 +83,37 @@
 .font-compare input[type=checkbox] { margin: 0; inline-size: 18px; block-size: 18px; accent-color: var(--studio-accent); }
 .font-compare label:has(input[type=checkbox]) { cursor: pointer; min-block-size: 44px; }
 .font-compare-words,
-.font-compare-words input { flex: 1 1 12rem; }
+.font-compare-words textarea { flex: 1 1 12rem; }
+.font-compare-words textarea {
+  padding-block: 9px;
+  max-block-size: 8em;
+  white-space: pre;
+  resize: vertical;
+}
 .font-compare-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .font-compare-picks select { flex: 1 1 0; }
 .font-compare-picks small { flex-basis: 100%; font-size: 13px; font-weight: 400; color: var(--studio-muted); }
+@media (min-width: 800px) {
+  .font-compare-settings {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-block: 8px;
+  }
+  .font-compare-settings .font-compare-row { margin: 0; }
+}
+.font-compare [data-compare-lookup] { margin-block: 12px 0; color: var(--studio-ink-soft); }
+.font-compare-guide {
+  padding-block: 6px;
+  border-block: 1px solid var(--studio-border);
+  color: var(--studio-ink-soft);
+}
+.font-compare-guide span { flex: 1 1 12rem; }
+.font-compare-guide [data-compare-probe] { color: var(--studio-accent); background: var(--studio-accent-soft); }
 .font-compare-viewport {
   overflow: auto;
-  max-block-size: max(260px, 56dvh);
+  max-block-size: clamp(8rem, 100dvh - 116px, max(260px, 56dvh));
   border: 1px solid var(--studio-border-strong);
   border-radius: var(--studio-radius-sm);
 }
@@ -111,7 +138,18 @@
 .font-compare-sample[data-mono] { background: white !important; }
 .font-compare-viewport[aria-busy=true] .font-compare-sample { visibility: hidden; }
 
-/* 가로는 두 줄, 세로는 두 열을 한 화면에서 함께 민다. 어느 방향에서도 글을 줄이거나 접지 않는다. */
+/* 입력한 폭은 안쪽 글줄의 폭이다. 여백은 칸 바깥에 두고 좁은 화면에서는 두 견본을 함께 민다. */
+.font-compare-viewport[data-writing=wrap] .font-compare-sample {
+  box-sizing: content-box;
+  inline-size: var(--studio-line-width);
+  margin-inline: auto;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.font-compare-viewport[data-writing=wrap] [data-compare-lane] { background: var(--studio-surface-muted); }
+
+/* 기본 가로는 두 줄, 세로는 두 열로 두고 글을 줄이거나 접지 않는다. */
 .font-compare-viewport[data-writing^=vertical] .font-compare-lanes { grid-template-columns: repeat(2, 1fr); }
 .font-compare-viewport[data-writing=vertical-rl] .font-compare-lane:first-child { grid-area: 1 / 2; }
 .font-compare-viewport[data-writing^=vertical] .font-compare-lane b { inset-block-start: 0; align-self: stretch; }
@@ -127,17 +165,30 @@
   }
   .font-compare header { padding-block: 8px; }
   .font-compare-sample { padding-inline: max(8px, calc(var(--studio-sample-size) * 0.12)); }
-  .font-compare input:not([type=checkbox]), .font-compare select { font-size: 16px; }
+  .font-compare textarea, .font-compare input:not([type=checkbox]), .font-compare select { font-size: 16px; }
   .font-compare-words { flex-basis: 100%; }
   .font-compare-picks { align-items: start; }
   .font-compare-picks small { font-size: 12px; }
   .font-compare-row { gap: 6px; }
+  .font-compare-guide { font-size: 13px; }
+  .font-compare-guide span { flex-basis: 9rem; }
   .font-compare button { padding-inline: 6px; }
   .font-compare input[type=number] { inline-size: 5.1em; padding-inline: 4px; }
   .font-compare label { column-gap: 4px; }
+  .font-compare [data-compare-context] label { column-gap: 8px; }
+  .font-compare-size input[type=number] { inline-size: 4.6em; }
   .font-compare button[data-compare-swap] { padding-inline: 4px; }
   .font-compare-row label { flex: 1 1 auto; }
   .font-compare-row button { flex: 1 1 auto; }
   .font-compare-row select { flex: 1 1 auto; }
   .font-compare-viewport [data-compare-label] { font-size: 12px; }
+}
+@media (max-width: 374px) {
+  .font-compare header { column-gap: 6px; }
+  .font-compare h2 { font-size: 18px; }
+  .font-compare-picks { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+@media (max-width: 235px) {
+  .font-compare h2 { flex-basis: 100%; }
+  .font-compare header button { flex-grow: 1; }
 }

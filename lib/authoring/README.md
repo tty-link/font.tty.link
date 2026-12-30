@@ -5,7 +5,11 @@
 ```js
 const Authoring = require("@tty.link/font-kku/authoring");
 // import * as Authoring from "@tty.link/font-kku/authoring";
-const findings = Authoring.Lint.lint(css); // 글꼴 CSS 검사 — 사람이 읽을 글은 Authoring.Lint.format(findings)
+const css = require("node:fs").readFileSync(
+  require.resolve("@tty.link/font-kku/profiles/pixel.css"), "utf8"
+);
+const findings = Authoring.Lint.lint(css);
+console.log(Authoring.Lint.format(findings, "pixel.css"));
 ```
 
 `index.js`(CommonJS)와 `index.mjs`(ESM)가 같은 19개 모델을 내보낸다. **Node에서 두 사본을 비교할 때는 각 사본에서 가져온 객체를 쓴다.** 0.1.8은 `import`에서도 해당 파일의 `module.exports`를 읽는다. `require`는 먼저 있던 전역을 덮지 않는다. 그래서 0.1.7을 먼저 `require`한 뒤 이 판을 불러도, 0.1.7을 처음 `import`할 때 그 판의 모델이 남는다. 판 번호가 같아도 사본별로 글꼴 표가 다를 수 있다.
@@ -30,6 +34,18 @@ const findings = Authoring.Lint.lint(css); // 글꼴 CSS 검사 — 사람이 �
 | `Transactions`·`Refusals` | `font-studio-transactions.js`·`font-studio-refusals.js` | 하나의 편집 기록·거절 사유 |
 | `Derive` | `font-derive.js` | 파생 글꼴 |
 | `Themes` | `themes-data.js` | 테마 표 |
+
+## CSS에서 자소판 경로 읽기
+
+0.1.9의 `Model.readUrlValue`는 공백을 제외하고 `url(…)` 하나만 담은 값에서 따옴표와 이스케이프를 푼 주소를 읽는다. 빈 주소는 `""`, 해석할 수 없는 값이나 여러 주소가 있으면 `null`을 돌려준다. 상대 주소를 절대 주소로 바꾸거나 그림을 읽지는 않는다. 미리보기의 기준 경로는 [작업실의 CSS 모델](../docs/ARCHITECTURE/font-studio.md)을 따른다.
+
+```js
+const { Model, Sheet } = require("@tty.link/font-kku/authoring");
+const path = "./가을 (2)/그림.svg";
+const value = Sheet.urlValue(path);
+console.log(Model.readUrlValue(value)); // ./가을 (2)/그림.svg
+console.log(Model.readUrlValue(value + ", none")); // null
+```
 
 ## 별도로 읽는 파일
 

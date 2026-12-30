@@ -4,18 +4,27 @@
 
 ## 자소 고르기 — `part`
 
-페이지 CSS가 글꼴보다 항상 이긴다. 런타임이 만든 자소 노드는 `part` 속성으로 고른다.
+색을 덮어쓸 때는 글꼴의 레이어보다 우선하는 페이지 규칙을 쓴다. 아래 CSS는 레이어 밖에 둔다. 런타임이 만든 자소 노드는 `part` 속성으로 고른다.
 
 | 선택자 | 고르는 것 |
 |---|---|
 | `[part~="jamo"]` | 모든 자소 |
 | `[part~="choseong"]` | 초성 |
-| `[part~="head"]` | 초성과 모음 앞쪽을 한 덩어리로 그린 머리(`font="sebul"`·`malang`이 '과'를 '고'+ㅏ로 그릴 때, 세벌식·직결식에는 없다) — 초성 색을 바꿀 때 함께 고른다 |
+| `[part~="head"]` | ‘과’를 ‘고’와 ㅏ로 나눌 때의 머리 ‘고’. `sebul`·`malang`에서는 이 방식이 기본이다. 세벌식·직결식도 `--fy-vowel-depth: syllable`이면 생긴다 |
 | `[data-fy-head-part="medial"]` | 머리 안의 모음 획 묶음(원소 획·그림 세트) — 중성 색을 바꿀 때 함께 고르면 과의 ㅗ가 고의 ㅗ와 같은 색이다(기기 글꼴 재료의 머리는 완성형 글자 하나라 초성 색) |
 | `[part="glyph"]` | 글자 하나(자모를 모두 담는다) — 그림자·테두리를 `filter: drop-shadow()`로 줄 때 |
 | `[part~="jungseong"]` | 중성(모음) |
 | `[part~="jongseong"]` | 받침 |
 
+예를 들어 같은 ‘화’도 나누기에 따라 ‘ㅎ’과 ‘ㅗ’가 별도 자소이거나 ‘호’ 안의 두 획 묶음이다. 아래에서 `.title`에 준 규칙은 두 경우 모두 ㅎ을 빨강, ㅗ와 ㅏ를 파랑으로 칠한다. 기기 글꼴로 그린 ‘호’는 한 글자이므로 통째로 빨강이다.
+
+<!-- example: styling-title -->
+```html
+<font-kku class="title" size="48">광화문</font-kku>
+<font-kku class="title" size="48" style="--fy-vowel-depth: syllable">광화문</font-kku>
+```
+
+<!-- example: styling-paint -->
 ```css
 /* 초성·중성·받침 색 바꾸기 */
 .title :is([part~="choseong"], [part~="head"]) { color: #e63946; }
@@ -23,15 +32,15 @@
 .title [part~="jongseong"] { color: #f59e0b; }
 
 /* 네온 색 바꾸기 — 관은 color(기기 글꼴 neon은 외곽선 색도), 빛은 글자의 drop-shadow */
-.title [part~="jamo"] { color: #3dffc0; -webkit-text-stroke-color: #7cf7d4; }
-.title [part="glyph"] { filter: drop-shadow(0 0 0.05em #3dffc0) drop-shadow(0 0 0.16em #3dffc0); }
+.neon-title [part~="jamo"] { color: #3dffc0; -webkit-text-stroke-color: #7cf7d4; }
+.neon-title [part="glyph"] { filter: drop-shadow(0 0 0.05em #3dffc0) drop-shadow(0 0 0.16em #3dffc0); }
 
 /* 크레용 색 바꾸기 — 크레용은 자소판을 마스크로 써서 color가 그대로 크레용 색이 된다 */
-.title [part~="jungseong"] { color: #8e44ad; }
+.crayon-title [part~="jungseong"] { color: #8e44ad; }
 
 /* 자모마다 그라데이션 칠하기 — 기기 글꼴 재료에서. 획 색도 투명하게 둔다(아래 설명) */
-.title { --fy-face: device; }
-.title [part~="jamo"] {
+.gradient-title { --fy-face: device; }
+.gradient-title [part~="jamo"] {
   background-image: linear-gradient(180deg, #ff8a00, #e52e71);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; -webkit-text-stroke-color: transparent;
@@ -42,6 +51,7 @@
 .pen-title { --fy-sprite-fill: linear-gradient(180deg, #ff8a00, #e52e71); }
 ```
 
+- 예시마다 다른 클래스를 쓴다. 네온은 `class="neon-title" font="neon"`, 크레용은 `class="crayon-title" font="crayon"`, 기기 글꼴 그라데이션은 `class="gradient-title"`, 그림 자소는 `class="pen-title" font="pilgi"`를 바탕 요소에 준다.
 - 선택자는 바탕 요소의 클래스(`.title`)에서 시작한다. `span { … }`처럼 요소 이름만 쓰지 않는다.
 - 자모 위치(`--fy-top`, `--fy-left`)와 크기는 바꾸지 않는다 — 조립이 무너진다.
 - 네온 빛번짐은 둘이다. 꾸러미 `font="neon"`(기기 글꼴)은 자모를 자른 뒤에 그리는 빛 칠 `--fy-glow`(drop-shadow 목록, 빛 색은 자모 `color`)이고, 원소 획에 건 `kku-look-neon`(글꼴을 비우거나 `sebul`·`gothic`)은 `[part="glyph"]`의 `filter`다. 위 예처럼 둘 다 적으면 어느 쪽이든 바뀐다. 빛을 끄려면 바탕 요소에 `--fy-glow: none`과 `[part="glyph"] { filter: none; }`.

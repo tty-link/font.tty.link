@@ -138,10 +138,14 @@
 
 ### 기기 글꼴 보정 결과 읽기
 
-기본 맞춤은 코어가 한다. 여기에 선택 모듈 `font-kku-device.js`(npm `@tty.link/font-kku/device`)를 더하면 **각 음절에 어떤 보정이 적용됐는지** 확인할 수 있다. [ADR-039](../ADR/ADR-039-device-font-fit.md)의 실험 단계 제작 기능이다. 빈 페이지에서 아래 예를 열면 현재 기기의 글꼴로 굵기를 대조하고 버튼으로 원래 맞춤으로 돌아간다. 같은 판의 파일을 사용한다.
+기본 맞춤은 코어가 한다. 선택 모듈 `font-kku-device.js`(npm `@tty.link/font-kku/device`)를 더하면 **각 음절에 어떤 보정이 적용됐는지** 확인할 수 있다. [ADR-039](../ADR/ADR-039-device-font-fit.md)의 실험 단계 제작 기능이다. 보정판을 등록하지 않고 지금 그리는 문장에서 굵기를 대조하려면 아래 예를 쓴다.
 
+네 파일을 같은 판에서 가져온다. HTML, 두 JS와 `font-kku.css`는 같은 폴더에 둔다. 그 아래 `profiles/` 폴더에 `sebul.css`를 넣는다. 예를 열면 바로 비교할 수 있다. **보정 끄기**를 누르면 원래 맞춤으로 돌아간다.
+
+<!-- example: device-check -->
 ```html
 <!doctype html>
+<html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>기기 글꼴 보정 비교</title>
@@ -149,14 +153,28 @@
 <link rel="stylesheet" href="profiles/sebul.css">
 <script src="font-kku.js"></script>
 <script src="font-kku-device.js"></script>
+<h1>기기 글꼴 보정 비교</h1>
 <font-kku id="trial" style="--fy-face: device">봄밤 값</font-kku>
-<button id="restore" type="button">보정 끄기</button>
-<pre id="result"></pre>
+<button id="restore" type="button" disabled>보정 끄기</button>
+<pre id="result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere">보정 결과를 기다립니다.</pre>
+<noscript>결과를 확인하려면 자바스크립트를 켜세요.</noscript>
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("load", () => {
     const host = document.querySelector("#trial");
     const report = document.querySelector("#result");
-    const device = FontKkuDevice;
+    const restore = document.querySelector("#restore");
+    const device = window.FontKkuDevice;
+    const loaded = window.FontKku?.fontInfo(host)?.loaded;
+    if (!loaded || !device) {
+      const plain = document.createElement("span");
+      plain.id = host.id;
+      plain.textContent = host.dataset.source ?? host.textContent;
+      host.replaceWith(plain);
+      report.textContent = !window.FontKku || !device
+        ? "font-kku.js와 font-kku-device.js를 확인하세요."
+        : "font-kku.css와 profiles/sebul.css를 확인하세요.";
+      return;
+    }
     function show({ status, reason, glyphs }) {
       report.textContent = [status + " / " + reason,
         ...glyphs.map(g => [g.source, g.status, g.reason].join(" "))
@@ -164,14 +182,18 @@
     }
     const unsubscribe = device.subscribe(host, show);
     show(device.preview(host, { mode: "weight" }));
-    document.querySelector("#restore").addEventListener("click", () => {
+    restore.disabled = false;
+    restore.addEventListener("click", () => {
       unsubscribe();
       show(device.detach(host));
+      restore.disabled = true;
     }, { once: true });
   });
 </script>
+</html>
 ```
 
+- 위 페이지는 두 CSS와 두 JS가 모두 있어야 보정을 켠다. 파일 확인 안내가 뜨면 먼저 경로를 살핀다. `unavailable / unmeasured`는 화면에서 치수를 얻지 못한 경우다. 측정 조건을 바꾼 뒤 다시 시도한다. `off / off`는 선택한 보정이 없는 상태다.
 - `subscribe`는 바뀐 결과를 알려 준다. 첫 화면에는 `preview`·`attach`가 돌려준 보고서나 `inspect(host)`를 쓴다. 전체가 `partial / mixed`라면 `glyphs`에서 음절마다 `status`와 `reason`을 함께 본다. ‘봄’과 ‘밤’에는 시험값이 적용되고 ‘값’은 지원하지 않아 `common / unsupported`로 남을 수 있다. 원소 획에 시도하면 `common / material`이다.
 - `preview`는 이 요소에 이미 붙인 선택을 교체한다. 비교용 요소를 따로 둔다. 시험값은 저장·등록되지 않는다. 구독을 그만두는 함수와 보정을 푸는 `detach`는 따로 부른다. 다시 측정해야 하면 `refresh(host, { retry: true })`가 그 문서의 확인 결과를 비우고 다시 시도한다.
 - 보정판은 처음부터 들어 있지 않다. `reference(profile)`로 기준을 읽고 검수한 [보정판 형식](../../font-kku-device.d.ts)을 `validate`로 검사한 뒤 `register`가 준 `{ id, revision }`을 사용한다. `attach(host, refs)`는 서로 다른 이름으로 최대 네 개를 순서대로 받는다. 빈 배열은 기본 맞춤이다. 등록하지 않은 판을 가리키면 해당 음절에 `missing-table`이 나올 수 있다. 형식이 잘못된 목록은 기존 연결을 풀고 오류를 낸다.
@@ -276,6 +298,7 @@ family      slot          slotJamo           jamo               case            
 | 글꼴 목록 · 기본 나누기 | `spec/fonts.json` |
 
 ## Change Log
+- 2026-12-28 선택 모듈 예제에서 필요한 파일의 위치와 측정 실패·지원 범위·보정 해제를 구분했다.
 - 2026-12-26 디자인 형식과 배치 판, 원천과 그린 재료, 사용처와 편집 범위, 굵기 변수의 실제 적용 조건을 구분했다.
 - 2026-12-15: [ADR-040](../ADR/ADR-040-jamo-sources-and-mixed-composition.md)(D47–D53) 채택에 따라 실험 opt-in 혼합 디자인(`draft-mixed`), 호스트 `data-fy-face="mixed"`와 내부 `data-fy-node-face`, 동적 생성기, 자소판 칸 가져오기와 D52 보류 범위를 반영했다.
 - 2026-10-31: 새로 씀 — ADR-024·025·030·034·035에 흩어진 지금의 개념 모델(모양 + 재료 + 디자인 + 짓는 방식, 레이어 차례, 범위 사다리)을 한 문서로 묶음(PLAN-DOCS-001)

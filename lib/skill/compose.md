@@ -9,7 +9,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>네온과 색동, 칠판 손글씨</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul gothic chalk" data-addons="looks motion fx"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul gothic chalk" data-addons="looks motion fx"></script>
 
 <!-- 고장 난 네온: 세벌 + 네온 꾸밈 + 깜빡임 (어두운 바탕) -->
 <div style="background: #16172e; padding: 1.5rem">
@@ -32,7 +32,7 @@
 | 꾸밈 `kku-look-` | `neon` 네온 · `sticker` 스티커 · `geumbak` 금박 · `glitch` 글리치 · `retro` 레트로 · `saekdong` 색동 · `riso` 리소 · `blueprint` 도면 · `outline` 외곽선 · `pastel` 파스텔 · `shadow` 입체 · `inju` 인주 (그림 자소 글꼴에서 `outline`은 옅은 속에 글자 테두리를 두르고, 속 빈 `neon`·`blueprint`는 관 색으로 채운다) | `looks` |
 | 변주 `kku-vary-` | `tilt` 기울기 · `bob` 들썩임 · `weight` 굵기(그림 자소 글꼴을 뺀 글꼴) · `width` 너비 · `hue` 색조 · `ink` 농담 · `hoek` 벡터 자소의 획마다 흔들기 | `looks` |
 | 움직임 `animate` | 글자: `rise` `fade` `stagger` `bounce` `wiggle` `drift` · 자모: `assemble` 자모 조립 · `drop` 받침 톡 · `wave` 물결 · `flicker` 깜빡임 · `cycle` 색 순환 · `shine` 반짝 · `scroll-assemble` 스크롤 조립 · `draw` 획순 그리기 | 자모 움직임만 `motion` |
-| 상호작용 `data-kku-fx` | `type` 두벌식 타자(`data-kku-phrases="첫 문장\|둘째 문장"`) · `scatter` 흩어졌다 모이기 · `magnet` 커서 자석 · `shuffle` 씨앗 섞기 | `fx` |
+| 상호작용 `data-kku-fx` | `type` 자모 단위 타자(`data-kku-phrases="첫 문장\|둘째 문장"`) · `scatter` 흩어졌다 모이기 · `magnet` 커서 자석 · `shuffle` 씨앗 섞기 | `fx` |
 
 ## 조합 요령
 
@@ -53,8 +53,10 @@
 
 ## 상호작용을 JS로 걸 때
 
+`type`·`scatter`·`magnet`·`shuffle`을 직접 불렀으면 돌려받은 조종기의 `stop()`으로 멈춘다. 선언형으로 붙인 효과는 `FontKkuFx.unbind(영역)`로 뗀다. `replay`·`bind`·`unbind`는 요소 배열을 돌려준다. 문장을 자모 순서로 보여 주는 `typingFrames`와 [실제 키를 조합하는 입력기](no-hangul-device.md#입력과-타자-효과가-달라지는-순간)는 중간 글자가 다를 수 있다.
+
 - 선언형 `data-kku-fx`는 저절로 붙는다. 0.1.8부터는 떼었다가 다시 붙인 요소에도 돌아온다. `type`은 `data-kku-phrases`로 문장을 지정했을 때만 돌아온다.
-- 0.1.8의 전용 태그에 `text` 속성을 두면 `FontKkuFx.replay(host)`가 그 원문을 다시 읽는다. 타자 효과가 남긴 글을 유지하려면 자식 글로 시작하거나 타자를 멈춘 뒤 `text`도 바꾼다.
+- 0.1.9 전용 태그에 `text` 속성을 두면 `FontKkuFx.replay(host)`가 그 원문을 다시 읽는다. 타자 효과가 남긴 글을 유지하려면 자식 글로 시작하거나 타자를 멈춘 뒤 `text`도 바꾼다.
 - 타자(`type`)로 칠 문장이 줄을 넘기면 바탕 요소에 가장 긴 문장이 들어갈 `min-height`를 준다. 없으면 지우고 칠 때마다 아래 내용이 오르내린다.
 - 문장을 되풀이해 치는 제목·단추·링크에는 고정된 `aria-label`을 준다. 타자는 낭독기가 읽는 글도 함께 바꾸므로, 없으면 이름이 `ㅊ`, `첫 무`처럼 조각으로 바뀐다.
 - JS로 걸 때는 `data-addons`로 붙인 `font-kku-fx.js`가 늦게 실행되므로 `load` 뒤에 부른다.
@@ -67,8 +69,80 @@ window.addEventListener("load", () => {
 
 - scatter와 magnet을 함께 쓰면 활성 magnet이 우선한다. magnet을 멈추면 남아 있는 scatter 상태가 다시 적용되고, 마지막 효과를 멈추면 원래 inline 스타일과 `!important`가 복원된다. 두 효과의 이동량을 더하는 방식은 아니다.
 
+### 같은 글씨로 도장 두 판 비교하기
+
+**봄날** 도장을 누르면 자모가 흩어지고 다시 누르면 모인다. **다음 판**은 글자를 바꾸지 않고 색과 기울기, 들썩임을 바꾼다. **처음 판**을 누르면 처음 정한 7번 판으로 돌아온다. ㅂ과 ㄴ의 색이 같은지 확인한다.
+
+<!-- example: seal -->
+```html
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>봄날 도장</title>
+<style>
+  body { margin:1rem auto; padding:0 .75rem; text-align:center; line-height:1.6;
+         word-break:keep-all; overflow-wrap:anywhere; background:#fffaf1; color:#382e2d }
+  p { max-width:19em; margin:1em auto }
+  .still { display:none }
+  @media (prefers-reduced-motion:reduce) {
+    .still { display:block }
+    .move { display:none }
+  }
+  button { min-height:44px; padding:.5em .95em; font:inherit; cursor:pointer;
+           color:#fff; background:#502b25; border:1px solid; border-radius:.5em }
+  button:disabled { opacity:.65; cursor:default }
+  button:focus-visible { outline:3px solid #237076; outline-offset:3px }
+  #seal { color:#a23224; border:.06em solid; border-radius:.25em; background:#fff;
+          padding:.75em; font-size:clamp(32px,14vw,64px) }
+</style>
+<link id="looks" rel="stylesheet" onload="this.dataset.ready = 'yes'"
+      href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku-looks.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js"
+        data-fonts="sebul" data-addons="fx"></script>
+<p class="move">도장을 누르면 자모가 흩어지고 다시 누르면 모입니다.</p>
+<p class="still">동작 줄이기가 켜져 있습니다. 판을 바꿔 색을 비교하세요.</p>
+<button type="button" id="seal" class="font-kku kku-vary-hue kku-vary-tilt kku-vary-bob"
+        data-font="sebul" data-seed="7" data-jamo-seeds disabled>봄날</button>
+<p>
+  <button type="button" id="next" disabled>다음 판</button>
+  <button type="button" id="first" disabled>처음 판</button>
+</p>
+<p role="status">글꼴과 효과를 불러오면 도장을 누를 수 있습니다.</p>
+<script>
+window.addEventListener("load", () => {
+  const seal = document.querySelector("#seal");
+  const next = document.querySelector("#next");
+  const first = document.querySelector("#first");
+  const note = document.querySelector('[role="status"]');
+  const looks = document.querySelector("#looks").dataset.ready;
+  if (!looks || !window.FontKkuFx || !window.FontKku?.fontInfo(seal)?.loaded) {
+    seal.replaceWith(document.createTextNode("봄날"));
+    note.textContent = "글꼴과 효과 파일을 확인하세요.";
+    return;
+  }
+  seal.disabled = next.disabled = first.disabled = false;
+  const parts = FontKkuFx.scatter(seal, { on: "click" });
+  const ink = FontKkuFx.shuffle(seal, { on: null });
+  function show() { note.textContent = "봄날 · " + ink.seed + "번 판"; }
+  next.onclick = () => {
+    parts.set(false);
+    ink.reseed(String(Number(ink.seed) + 1));
+    show();
+  };
+  first.onclick = () => { parts.set(false); ink.reset(); show(); };
+  show();
+});
+</script>
+</html>
+```
+
+- `scatter`는 도장 자체를 눌렀을 때만 열고 닫는다. 키보드로 도장에 초점을 두고 Enter나 스페이스를 누른다. 초점을 옮기면 다시 모인다. 동작 줄이기를 켜면 흩어지는 움직임은 생략한다.
+- `shuffle`을 `on: null`로 연결해 도장을 누르는 일과 판을 바꾸는 일을 나눴다. `reseed("8")`은 같은 문구에 8번 판을 다시 그린다. `reset()`은 이 예제의 `data-seed="7"`을 되살린다.
+- 두 효과를 모두 떼려면 `parts.stop()`과 `ink.stop()`을 부르고 페이지에서 연결한 두 단추의 `onclick`도 지운다. 0.1.7에서는 효과가 있는 단추에 양식 제출이나 페이지 이동을 함께 맡기지 않는다.
+
 ## 이름 있는 조합(테마)
 
 `neon-sign` 고장 난 네온, `sticker-pack` 스티커 한 장, `glitch-shuffle` 글리치 섞기, `gold-invite` 붓 금박 초대장, `saekdong-wave` 색동 물결, `saekdong-magnet` 색동 자석, `blueprint-assemble` 도면 조립, `riso-zine` 리소 진, `outline-wiggle` 선 글자 흔들, `pastel-drop` 파스텔 받침 톡, `shadow-type` 입체 타자, `pixel-retro` 도트 오락실, `chalk-hand` 칠판 손글씨, `crayon-diary` 크레용 일기, `stamp-ink` 도장 농담, `stitch-saekdong` 색동 자수, `neon-dots` 도트 네온, `brush-stamp` 붓 인주, `hoek-note` 획순 공책, `pilgi-note` 필기 메모, `round-sticker` 둥근 스티커 …
 
-테마 목록(글꼴·꾸밈·변주·움직임·상호작용·바탕)은 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/spec/themes.json`의 `themes`에 있다. 테마의 각 값을 위 속성과 클래스로 옮긴다. 획순 공책은 `fonts["sprite-system"].jamoSet`도 읽어 위의 획 흔들림 예에 `animate="draw"`를 더하고 `data-addons="looks motion"`으로 두 확장을 읽는다. 테마와 같이 매번 다르게 그리려면 `seed="auto"`로 바꾼다.
+테마 목록(글꼴·꾸밈·변주·움직임·상호작용·바탕)은 `https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/spec/themes.json`의 `themes`에 있다. 테마의 각 값을 위 속성과 클래스로 옮긴다. 획순 공책은 `fonts["sprite-system"].jamoSet`도 읽어 위의 획 흔들림 예에 `animate="draw"`를 더하고 `data-addons="looks motion"`으로 두 확장을 읽는다. 테마와 같이 매번 다르게 그리려면 `seed="auto"`로 바꾼다.

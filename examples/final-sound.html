@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>고양이의 한글 수사 노트 · 받침 탐정</title>
+  <script>
+/* 입력 칸과 저장본의 길이는 같은 글자 단위로 센다. 원문을 정규화해서 덮어쓰지 않는다. */
+(function () {
+  "use strict";
+  const segmenter = typeof Intl.Segmenter === "function" && new Intl.Segmenter("ko", { granularity: "grapheme" });
+
+  function* letters(text) {
+    if (segmenter) {
+      for (const item of segmenter.segment(text)) yield item.segment;
+    } else {
+      // 분절기를 쓸 수 없어도 조합형 한글은 합칠 수 있는 범위까지 한 음절로 둔다.
+      let group = "";
+      for (const part of text) {
+        if (group && Array.from((group + part).normalize("NFC")).length > 1) {
+          yield group;
+          group = "";
+        }
+        group += part;
+      }
+      if (group) yield group;
+    }
+  }
+
+  function prefix(text, limit) {
+    if (text.length <= limit) return text;
+    let end = 0;
+    for (const letter of letters(text)) {
+      if (limit-- <= 0) return text.slice(0, end);
+      end += letter.length;
+    }
+    return text;
+  }
+
+  // 부분 선택을 넓히지 않는다. 한글 조합이나 이모지 한가운데를 가리키면 다시 선택할 때까지 보내지 않는다.
+  function selected(text, field) {
+    const { selectionStart: a, selectionEnd: b } = field;
+    if (a === b || (a === 0 && b === text.length)) return text;
+    let cursor = 0;
+    for (const letter of letters(text)) {
+      const end = cursor + letter.length;
+      if ((cursor < a && a < end) || (cursor < b && b < end)) return null;
+      if (end === b) return text.slice(a, b);
+      cursor = end;
+    }
+    return null;
+  }
+
+  function bind(field, draw) {
+    const limit = Number(field.dataset.maxLetters);
+    let composing = false;
+    let notice;
+    function update(event) {
+      if (composing || event.isComposing) return;
+      const value = field.value;
+      if (prefix(value, limit) !== value) {
+        // 가운데 붙여넣을 때 삽입 지점 뒤에 있던 글은 남긴다.
+        const cursor = field.selectionEnd ?? value.length;
+        const rest = prefix(value.slice(cursor), limit);
+        const head = prefix(value.slice(0, cursor), limit - Array.from(letters(rest)).length);
+        field.value = head + rest;
+        field.setSelectionRange(head.length, head.length);
+        if (!notice) {
+          notice = document.createElement("small");
+          notice.setAttribute("role", "status");
+          field.after(notice);
+        }
+        notice.textContent = limit + "자까지 입력할 수 있어요. 넘친 글은 들어가지 않았어요.";
+      } else if (notice) notice.textContent = "";
+      draw();
+    }
+    field.addEventListener("compositionstart", () => { composing = true; });
+    field.addEventListener("compositionend", event => { composing = false; update(event); });
+    field.addEventListener("input", update);
+  }
+
+  window.KkuLetters = { letters, prefix, selected, bind };
+})();
+</script>
+  <script src="../lib/font-kku.js" data-fonts="nyang gothic"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --ink: #153c35; --orange: #ae3818; --sun: #ffdb66; --page: #fffced;
+      font: 16px/1.5 system-ui, sans-serif; color: var(--ink);
+      background: #194c41; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    body, h1, h2, p { margin: 0; }
+    body { padding: clamp(10px, 4vw, 52px); }
+    main { width: min(900px, 100%); margin: auto; padding: clamp(18px, 4.5vw, 52px);
+      background: var(--page); border-radius: 8px; box-shadow: 0 6px 0 #0b332c; }
+    header { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+    header p { color: var(--orange); font-weight: 750; font-size: .88rem; }
+    header svg { width: clamp(88px, 20vw, 162px); flex-shrink: 0; }
+    h1 { font-weight: 500; }
+    h1 .font-kku { --fy-sprite-paint: mask; color: var(--ink); }
+    h2 { font-size: 1.12rem; margin-bottom: .3rem; }
+    .setup { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: .75rem;
+      align-items: end; padding: 1.2rem 0; border-block: 1px solid #99a698; margin-block: 1rem; }
+    label { display: grid; gap: .25rem; font-size: .87rem; min-width: 0; font-weight: 650; }
+    button, input, select {
+      max-width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem;
+      color: inherit; border: 1.5px solid currentColor; border-radius: 6px; padding: .45rem .8rem; background: white;
+    }
+    button, select { cursor: pointer; }
+    select {
+      appearance: none; padding-right: 2rem;
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+      background-repeat: no-repeat; background-size: 6px 6px; background-position: right 19px center, right 13px center;
+    }
+    button { font-weight: 700; background: var(--page); }
+    button:hover:not(:disabled) { background: #fff0b5; }
+    :focus-visible { outline: 3px solid #a9320a; outline-offset: 4px; }
+    button:disabled { cursor: default; opacity: .55; }
+    .lead, .help { font-size: .92rem; color: #395952; }
+    .lead strong { color: var(--orange); }
+    .phrase { font-size: clamp(18px, 2.7vw, 24px); font-weight: 700; margin-block: .8rem; white-space: pre-wrap; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px; margin: 1rem 0 1.25rem; }
+    .tile {
+      display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; align-content: center; position: relative;
+      padding: .38rem .1rem .58rem; background: white; font-weight: 500; box-shadow: 0 3px 0 var(--ink);
+    }
+    .tile .index { justify-self: start; padding-left: .4rem; font: 700 12px/1.25 ui-monospace, monospace; }
+    .tile .letter { --fy-sprite-paint: mask; color: inherit; line-height: 1.45; margin-top: 6px; }
+    .tile::after {
+      content: ""; position: absolute; top: .38rem; right: .4rem;
+      width: .95rem; height: .95rem; border: 1px solid currentColor; border-radius: 50%;
+    }
+    .actions { display: flex; gap: .65rem; flex-wrap: wrap; margin-block: 1rem; }
+    .actions button { flex: 0 1 auto; }
+    #print { margin-inline-start: auto; }
+    #check { background: var(--ink); border-color: var(--ink); color: #fff; }
+    #check:not(:disabled):hover { background: #286859; }
+    #report { font-weight: 700; min-height: 1.55em; color: var(--orange); }
+    .answers { margin-top: 1.2rem; border-top: 1px dashed currentColor; padding-top: 1rem; }
+    #matches { margin-bottom: .9rem; }
+    #key { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: .4rem .8rem;
+      margin: 0; padding: 0; list-style: none; }
+    #key li { display: flex; gap: .6rem; align-items: center; border-top: 1px solid #bdc9bc; padding-top: .4em; }
+    #key b { font-size: 1.05rem; }
+    #key span { font-size: .88rem; }
+    #key .target { color: var(--orange); }
+    .paper { display: none; }
+    @media screen {
+      .tile[aria-pressed="true"], .tile[aria-pressed="true"]:hover, #solve[aria-expanded="true"] { background: var(--sun); }
+      .tile[aria-pressed="true"]::after {
+        content: "✓"; font: 800 .8rem/1.1 system-ui; color: white; background: var(--ink); border-color: var(--ink);
+      }
+      .answers[hidden] { display: none; }
+      main[data-show] .letter [part~="jongseong"] { color: var(--orange); }
+    }
+    @media screen and (max-width: 720px) {
+      .setup { grid-template-columns: minmax(0,1fr) auto; }
+      .setup label:first-child { grid-column: 1/-1; }
+      .actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      #print { margin-inline-start: 0; }
+    }
+    @media screen and (max-width: 420px) {
+      .setup { padding: .8rem 0; gap: .55rem; }
+      .setup button, .actions button { padding-inline: .3rem; font-size: .86rem; }
+      .tiles { gap: 8px; grid-template-columns: repeat(auto-fit,minmax(56px,1fr)); }
+      .lead, .help, header p { font-size: .82rem; }
+      #key { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (forced-colors: active) {
+      select { appearance: auto; }
+      .tile[aria-pressed="true"] { outline: 2px solid Highlight; }
+    }
+    @page { size: A4 portrait; margin: 16mm; }
+    @media print {
+      :root, body, main { color: black; background: white; margin: 0; padding: 0; box-shadow: none; }
+      .setup, .actions, .lead, .help, #report, header svg { display: none; }
+      header { margin-bottom: 7mm; }
+      header p, #key .target { color: inherit; }
+      .paper { display: block; }
+      .tiles { grid-template-columns: repeat(8,minmax(0,1fr)); gap: 3mm; }
+      .tile { box-shadow: none; padding: 1mm; }
+      .answers[hidden], .answers { display: block; break-inside: avoid; margin-top: 14mm; padding-top: 8mm; }
+      #key { grid-template-columns: repeat(4,minmax(0,1fr)); font-size: 10pt; }
+      #key li { gap: 2mm; }
+      #key span { font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p>고양이의 한글 수사 노트</p>
+        <h1><span class="font-kku" data-font="nyang" data-size="clamp(27px, 8vw, 64px)" data-wrap-unit="glyph">받침 탐정</span></h1>
+      </div>
+      <svg viewBox="0 0 168 124" fill="none" stroke="#153c35" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path fill="#f9c340" d="M20 62Q12 22 19 15q7-2 32 16 23-7 45 2 22-18 29-13 6 7-5 43 20 45-49 46-74-2-51-47Z"/>
+        <path d="M27 45V29l14 10m67 2 10-10-4 19" fill="#ef885c" stroke="none"/>
+        <path d="M35 51q4-37 34-32 33 1 28 33Z" fill="#226857"/>
+        <path d="M65 19q-11-14 3-14t3 14M52 49q0-21 15-29m2 0q15 8 15 29"/>
+        <path d="M22 51q42-9 83 1c-1 15-65 12-83-1Z" fill="#8fbea1"/>
+        <path d="M44 71q5-8 12 0m9 8 7 1-4 5Zm3 7q-6 9-13 1m13-1q4 9 12 2M28 78 6 74m22 12-21 3"/>
+        <g transform="rotate(-14 110 76)">
+          <path d="m124 94 20 30" stroke-width="14"/><path d="m124 94 20 30" stroke="#e87849" stroke-width="7"/>
+          <circle cx="108" cy="72" r="28" fill="#fffae1"/><circle cx="108" cy="72" r="21" fill="#b5e1ce" stroke-width="2"/>
+          <ellipse cx="106" cy="72" rx="7" ry="12" fill="#153c35"/><circle cx="110" cy="66" r="3.5" fill="white" stroke="none"/>
+          <path d="M118 57q5 2 6 8" stroke="white"/>
+        </g>
+        <path d="M142 47l11-8m-8 19 16-2"/>
+      </svg>
+    </header>
+    <section class="setup" aria-label="문제 만들기">
+      <label>문장 · 18자까지<input id="sentence" value="닭이 앉아 책을 읽어요" data-max-letters="18"></label>
+      <label>찾을 글자
+        <select id="mission">
+          <option value="any">받침 있는 글자</option>
+          <option value="pair" selected>겹받침 글자</option>
+          <option value="none">받침 없는 글자</option>
+        </select>
+      </label>
+      <button type="button" id="sample">다른 예문</button>
+    </section>
+    <section aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p class="lead" id="hint"></p>
+      <p class="paper">찾은 글자의 동그라미 칸에 표시하세요. 아래 풀이는 점선을 따라 잘라 두세요.</p>
+      <p class="phrase" id="phrase"></p>
+      <div class="tiles" role="group" aria-label="글자 고르기" id="board"></div>
+      <template id="tile">
+        <button class="tile" type="button" aria-pressed="false">
+          <span class="index" aria-hidden="true"></span>
+          <span class="font-kku letter" data-font="gothic" data-size="34" aria-hidden="true"></span>
+        </button>
+      </template>
+      <p class="help">한글 음절만 차례로 놓았어요. 답이 없으면 아무것도 고르지 않고 확인하세요.</p>
+      <div class="actions">
+        <button type="button" id="check">정답 확인</button>
+        <button type="button" id="solve" aria-controls="answers" aria-expanded="false">풀이 보기</button>
+        <button type="button" id="reset">다시 풀기</button>
+        <button type="button" id="print">문제와 풀이 인쇄</button>
+      </div>
+      <p id="report" role="status"></p>
+    </section>
+    <section class="answers" id="answers" hidden aria-label="문제 풀이">
+      <h2>정답과 받침 풀이</h2>
+      <p id="matches"></p>
+      <ol id="key"></ol>
+    </section>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const sentence = get("sentence");
+    const mission = get("mission");
+    const board = get("board");
+    const examples = ["닭이 앉아 책을 읽어요", "밖에 쌓인 눈이 녹아요", "값진 보물을 찾았어요", "맑은 바다 위에 나비"];
+    const endings = "ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+    const ending = ch => endings[ch.codePointAt(0) - 0x11a8];
+    let letters = [];
+
+    function reveal(open) {
+      get("answers").hidden = !open;
+      get("solve").setAttribute("aria-expanded", String(open));
+      get("solve").textContent = open ? "풀이 접기" : "풀이 보기";
+      document.querySelector("main").toggleAttribute("data-show", open);
+    }
+    function build() {
+      reveal(false);
+      const mode = mission.value;
+      get("phrase").textContent = sentence.value;
+      get("question").textContent = mission.selectedOptions[0].text + "를 모두 골라요.";
+      get("hint").textContent = mode === "pair" ?
+        "서로 다른 자음 둘로 된 받침을 찾아요. ‘밖’의 ㄲ과 ‘있’의 ㅆ은 같은 자음이 겹친 쌍받침이에요." :
+        "‘곰’에는 ㅁ 받침이 있어요. ‘고’에는 받침이 없어요.";
+      board.replaceChildren();
+      get("key").replaceChildren();
+      if (!window.FontKku) {
+        for (const button of document.querySelectorAll(".actions button")) button.disabled = true;
+        get("report").textContent = "폰꾸를 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요.";
+        return;
+      }
+      // 원문은 그대로 둔다. 조합형 한글도 한 음절씩 풀고 ㄲ과 ㅆ은 한 받침으로 센다.
+      const syllables = Array.from(KkuLetters.letters(sentence.value.normalize("NFC")))
+        .filter(ch => ch.length === 1 && FontKku.isHangulSyllable(ch));
+      letters = syllables.map((ch, i) => {
+        const glyph = FontKku.decomposeGlyph(ch);
+        const parts = glyph.jamo.jongseong.map(ending);
+        const target = mode === "pair" ? parts.length > 1 : mode === "any" ? parts.length > 0 : !parts.length;
+        const label = (i + 1) + "번 " + ch;
+        const tile = get("tile").content.firstElementChild.cloneNode(true);
+        tile.setAttribute("aria-label", label);
+        tile.querySelector(".index").textContent = String(i + 1);
+        tile.querySelector(".letter").textContent = ch;
+        board.append(tile);
+        const row = document.createElement("li");
+        const head = document.createElement("b");
+        head.textContent = (i + 1) + ". " + ch;
+        if (target) row.className = "target";
+        const tail = document.createElement("span");
+        const whole = parts.length ? ending(glyph.sourceJamo.jongseong) : "없음";
+        tail.textContent = parts.length > 1 ? whole + " (" + parts.join("+") + ")" : whole;
+        row.append(head, tail);
+        get("key").append(row);
+        return {tile, label, target};
+      });
+      FontKku.upgradeAll(board);
+      for (const button of document.querySelectorAll(".actions button")) button.disabled = !letters.length;
+      const answers = letters.filter(item => item.target);
+      get("matches").textContent = answers.length ? answers.map(item => item.label).join(" · ") : "해당하는 글자가 없어요.";
+      report();
+    }
+
+    function picked({tile}) { return tile.getAttribute("aria-pressed") === "true"; }
+    function report() {
+      get("report").textContent = letters.length ? letters.filter(picked).length + "개를 골랐어요." :
+        "한글 음절을 넣어 주세요. 예를 들어 ‘읽다’처럼요.";
+    }
+    board.addEventListener("click", event => {
+      const tile = event.target.closest("button");
+      if (!tile) return;
+      tile.setAttribute("aria-pressed", String(tile.getAttribute("aria-pressed") !== "true"));
+      report();
+    });
+    board.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const here = letters.findIndex(item => item.tile === event.target);
+      if (here < 0) return;
+      const index = {ArrowLeft: here - 1, ArrowRight: here + 1, Home: 0, End: letters.length - 1}[event.key];
+      if (typeof index !== "number") return;
+      event.preventDefault();
+      letters[index]?.tile.focus();
+    });
+    get("check").onclick = () => {
+      const missed = letters.filter(item => item.target && !picked(item));
+      const extra = letters.filter(item => !item.target && picked(item));
+      if (missed.length || extra.length) {
+        get("report").textContent = [
+          missed.length && "더 찾을 글자 " + missed.length + "개",
+          extra.length && "다시 볼 글자 " + extra.map(item => item.label).join(", ")
+        ].filter(Boolean).join(" · ");
+      } else {
+        get("report").textContent = letters.some(picked) ? "모두 찾았어요!" : "맞아요. 해당하는 글자가 없어요.";
+        reveal(true);
+      }
+    };
+    get("solve").onclick = () => reveal(get("answers").hidden);
+    get("reset").onclick = () => {
+      for (const {tile} of letters) tile.setAttribute("aria-pressed", "false");
+      reveal(false);
+      report();
+      letters[0]?.tile.focus();
+    };
+    get("sample").onclick = () => {
+      sentence.value = examples[(examples.indexOf(sentence.value) + 1) % examples.length];
+      sentence.dispatchEvent(new Event("input", {bubbles: true}));
+    };
+    get("print").onclick = () => window.print();
+    mission.addEventListener("input", build);
+    KkuLetters.bind(sentence, build);
+    build();
+  </script>
+</body>
+</html>

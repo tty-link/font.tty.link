@@ -112,7 +112,7 @@ declare namespace FontKkuFx {
   }
 
   interface API {
-    /** 빈 화면에서 text를 두벌식으로 치는 동안의 화면들. Intl.Segmenter를 지원하면 복합 문자는 한 단계다. */
+    /** 완성된 text를 자모 순서로 펼친 화면들. 실제 키 입력 중의 조합과 다를 수 있다. Intl.Segmenter를 지원하면 복합 문자는 한 단계다. */
     typingFrames(text: string): string[];
     /** from에서 to로 자모 단위로 지웠다 다시 치는 화면들 */
     transitionFrames(from: string, to: string): Transition;

@@ -4,7 +4,7 @@
 
 **사이트** [font.tty.link](https://font.tty.link/) · **npm** [`@tty.link/font-kku`](https://www.npmjs.com/package/@tty.link/font-kku) · **AI 설명서** [SKILL.md](https://font.tty.link/lib/skill/SKILL.md)
 
-이 안내의 예제는 **0.1.8**을 씁니다. 0.1.7에서 옮길 때는 [두 판의 차이](#설치판과-저장소)를 먼저 확인하세요. 기존 모양을 유지하려면 스크립트와 글꼴을 모두 0.1.7에 고정하세요.
+이 안내의 예제는 **0.1.9**를 씁니다. [설치한 판과 달라진 점](#설치판과-저장소)을 확인하세요. 기존 모양을 유지하려면 스크립트·확장·CSS·자소판을 기존 판에 함께 고정하세요.
 
 ## 무엇을 찾으세요?
 
@@ -30,7 +30,7 @@
 <!-- example: title-minimal -->
 ```html
 <meta charset="utf-8">
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <h1 class="font-kku" data-size="56">봄날</h1>
 ```
 
@@ -43,7 +43,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>을지로 네온</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="gothic" data-addons="looks motion"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="gothic" data-addons="looks motion"></script>
 <div style="background: #16172e; padding: 1.5rem">
   <font-kku font="gothic" class="kku-look-neon" animate="flicker" size="clamp(32px, 10vw, 64px)">을지로 네온</font-kku>
 </div>
@@ -121,7 +121,7 @@
   h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
   input { font: inherit; padding: .5em; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <h1 class="font-kku" data-size="56" data-wrap-unit="glyph">봄날</h1>
 <label>제목 입력 <input placeholder="예) 마음과 값"></label>
 <script>
@@ -155,7 +155,7 @@ Node.js 18 이상과 npm을 씁니다. 빈 폴더에서 사용할 판을 고정�
 <!-- example: title-install -->
 ```sh
 npm init -y
-npm install --save-exact @tty.link/font-kku@0.1.8
+npm install --save-exact @tty.link/font-kku@0.1.9
 npm install --save-dev --save-exact esbuild@0.25.12
 mkdir public
 ```
@@ -232,7 +232,7 @@ FontKku.upgrade(note);
 <!-- example: studio-install -->
 ```sh
 npm init -y
-npm install --save-exact @tty.link/font-kku@0.1.8
+npm install --save-exact @tty.link/font-kku@0.1.9
 npm install --save-dev --save-exact esbuild@0.25.12
 mkdir -p public/editor
 ```
@@ -321,7 +321,7 @@ npx esbuild --servedir=public --serve=127.0.0.1:8000
 
 ### 한 줄 설치
 
-`data-fonts` 속성을 단 classic `<script>`로 런타임을 불러오면, 스크립트 주소를 기준으로 `font-kku.css`와 나열한 글꼴의 `profiles/<이름>.css`를 처음부터 붙입니다(미리 받기). 나열하지 않은 글꼴은 **필요할 때 받습니다** — 그 글꼴을 쓰는 요소가 화면 가까이 오면 런타임이 CSS 한 장(그림 자소면 자소판도)을 그때 받습니다([ADR-019](docs/ADR/ADR-019-load-on-demand.md)). 그래서 `data-fonts`에는 첫 화면에 보이는 글꼴만 적으면 됩니다. 이름은 공백이나 쉼표로 나누고, 비워 두면 base CSS만 붙입니다. CSS가 도착할 때까지(최대 3초) 조립 전 자소가 보이지 않게 가려 둡니다. 필요할 때 받기를 끄려면 `data-autoload="false"`, 번들러·ESM에서는 `globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/" }`로 자리를 알려 줍니다.
+`data-fonts` 속성을 단 classic `<script>`로 런타임을 불러오면, 스크립트 주소를 기준으로 `font-kku.css`와 나열한 글꼴의 `profiles/<이름>.css`를 처음부터 붙입니다(미리 받기). 나열하지 않은 글꼴은 **필요할 때 받습니다** — 그 글꼴을 쓰는 요소가 화면 가까이 오면 런타임이 CSS 한 장(그림 자소면 자소판도)을 그때 받습니다([ADR-019](docs/ADR/ADR-019-load-on-demand.md)). 그래서 `data-fonts`에는 첫 화면에 보이는 글꼴만 적으면 됩니다. 이름은 공백이나 쉼표로 나누고, 비워 두면 base CSS만 붙입니다. CSS가 도착할 때까지(최대 3초) 조립 전 자소가 보이지 않게 가려 둡니다. 필요할 때 받기를 끄려면 `data-autoload="false"`, 번들러·ESM에서는 `globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/" }`로 자리를 알려 줍니다.
 
 공개 페이지에는 jsDelivr의 `font-kku.min.js`를 씁니다. jsDelivr는 `.min`을 붙인 주소에 원본에서 즉석으로 만든 압축본(소스 맵 포함)을 보내고, 런타임은 그 이름을 보고 CSS·글꼴·확장·자소 모듈도 `.min` 압축본으로 받습니다([ADR-019](docs/ADR/ADR-019-load-on-demand.md) §2). 소스를 읽거나 오류를 따라갈 때는 `.min`을 뺀 `font-kku.js`를 씁니다(CSS·확장도 원본으로 받습니다). unpkg는 압축본을 만들지 않으므로 unpkg에서는 `font-kku.js`를 씁니다. 즉석 압축본에는 SRI(`integrity`)를 걸지 않습니다.
 
@@ -330,18 +330,20 @@ npx esbuild --servedir=public --serve=127.0.0.1:8000
 <script src="./font-kku.js" data-fonts="sebul neon"></script>
 
 <!-- jsDelivr의 npm 패키지 주소 — .min이면 CSS·글꼴·확장도 .min으로 (unpkg는 .min 없이 font-kku.js) -->
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul neon"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul neon"></script>
 ```
 
 **첫 화면을 더 빨리 보이려면** CSS를 `<link>`로 먼저 겁니다. 한 줄 설치는 런타임을 받은 뒤에야 CSS를 청합니다. 아래처럼 쓰면 셋을 함께 청하므로 느린 휴대전화 망에서 제목이 0.1~0.6초 먼저 나옵니다.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/profiles/sebul.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/sebul.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul" defer></script>
 ```
 
 `data-fonts`에도 같은 이름을 적습니다. CSS를 두 번 받지 않고, 다른 글꼴은 전처럼 필요할 때 받습니다. 판 번호는 세 줄에 똑같이 적어야 합니다. `defer`를 쓰면 바로 뒤의 인라인 코드는 `FontKku`를 아직 부를 수 없으므로 `load` 사건 뒤에 부르세요.
+
+직접 CSS를 축소할 때는 [그림 경로](docs/ARCHITECTURE/image-sprite-fonts.md#그림을-받지-못했을-때)도 확인하세요. 0.1.7의 `font-kku.css`를 `clean-css` 5.3.3으로 줄이면 자소판 주소를 해석하는 규칙이 사라질 수 있습니다. 이 경우 코어 CSS는 원본을 쓰고 `profiles/` 폴더 구조를 유지하세요.
 
 `data-addons`를 더하면 같은 자리의 확장도 함께 붙습니다([조합](#조합--여섯-축과-테마)). `data-fonts` 없이 `data-addons`만 써도 됩니다.
 
@@ -399,7 +401,7 @@ CSS 항목에도 선언이 있습니다. CSS를 값으로 받으면 형식은 `a
 0.1.4도 기존 페이지의 출력이 바뀌는 패치입니다. 전체 변경은 저장소 전용 `CHANGELOG.md#014`에 있습니다.
 
 - **기본 배치:** 글꼴을 밝히지 않은 `<font-kku>`·`class="font-kku"`가 세벌식으로 그립니다([ADR-028](docs/ADR/ADR-028-sebeol-cases-and-jikgyeol.md)). 짜임(모음 모양·받침)마다 다듬은 자리라, 가로 모음 글자의 초성이 막대 가운데에 서고 받침 없는 글자는 아래를 비웁니다. 0.1.3까지의 모양(같은 자모가 어느 글자에서나 같은 자리)은 새 글꼴 `font="jikgyeol"`(직결식)입니다. 저장한 디자인의 `layout.profile: "sebul-fixed-v1"`은 그대로 직결식으로 그립니다.
-- **정적 렌더러:** 글꼴을 밝히지 않은 `render_html(text)`도 세벌식입니다. 직결식은 정적 렌더러에 없으니 그 출력이 꼭 필요하면 0.1.3 렌더러를 씁니다.
+- **정적 렌더러**도 글꼴을 밝히지 않은 `render_html(text)`의 기본 배치를 세벌식으로 바꿨습니다. 0.1.3 당시의 획까지 맞추려면 당시 렌더러와 CSS를 함께 씁니다. 0.1.9에서 직결식의 자리를 쓰려면 [`FontDefinition`에 `jikgyeol.css`를 건네세요](docs/ARCHITECTURE/renderer-contracts.md#호출별-사용자-글꼴). 이때는 기기 글꼴로 그립니다.
 
 ### 0.1.4에서 올릴 때
 
@@ -411,9 +413,13 @@ CSS 항목에도 선언이 있습니다. CSS를 값으로 받으면 형식은 `a
 
 ### 0.1.6에서 올릴 때
 
-0.1.8은 작은 글씨의 획, 숫자와 영문의 굵기, 긴 낱말의 줄바꿈과 글꼴 파일의 간격이 달라집니다. 등록 글꼴은 22종에서 43종으로 늘었습니다. 세벌식은 배치 2판, 직결식은 4판입니다. 0.1.7로 보낼 때는 [이전 작업실용 사본](studio/README.md#기기-글꼴-원본을-이전-작업실로-보낼-때)을 쓰세요. 이미 만든 문서의 조판을 지키려면 그 문서에 쓴 글꼴 파일도 보관하세요. 저장소 전용 `CHANGELOG.md#018`
-
 0.1.7은 기존 웹 글꼴과 배치 판, 일반 페이지의 기본 출력을 유지합니다. 작업실에 자모 조합실 27종과 가독성 검수실(선택형 크기별 보정·3판 사본)이 추가됐습니다. 자동 갱신 때 다른 자모의 씨앗을 보존하고, TTF·WOFF 기본 PostScript 이름에는 실제 적용한 그림 세트만 붙이며 `report.jamoSet`으로 적용 결과를 보고합니다. TypeScript에서 `Design`을 확장하던 코드는 교차 타입으로 바꿉니다. 이전 출력이나 타입이 필요하면 0.1.6에 고정하세요. [호환성 결정](docs/ADR/ADR-042-resolved-materials.md#호환과-비용) · 저장소 전용 `CHANGELOG.md#017`
+
+### 0.1.7에서 올릴 때
+
+0.1.9는 문장 편집과 작업실의 자모 이동, 글꼴 파일 생성을 가볍게 했습니다. 등록 글꼴 43종과 기본 배치는 유지합니다. 같은 이름으로 교체한 [기기 글꼴을 다시 맞출 때](#기기-글꼴을-바꾸거나-제목을-다른-창으로-옮길-때)와 [소개에서 그린 글을 이어받을 때](studio/README.md#소개에서-그린-글-이어서-만들기) 결과가 달라질 수 있습니다. 이전 결과가 필요하면 0.1.8과 당시에 쓴 글꼴 파일, 펜 설정을 보관하세요.
+
+0.1.8은 작은 글씨의 획, 숫자와 영문의 굵기, 긴 낱말의 줄바꿈과 글꼴 파일의 간격이 달라집니다. 등록 글꼴은 22종에서 43종으로 늘었습니다. 세벌식은 배치 2판, 직결식은 4판입니다. 0.1.7로 보낼 때는 [이전 작업실용 사본](studio/README.md#기기-글꼴-원본을-이전-작업실로-보낼-때)을 쓰세요. 이미 만든 문서의 조판을 지키려면 그 문서에 쓴 글꼴 파일도 보관하세요. 저장소 전용 `CHANGELOG.md#018`
 
 ### 빌드 없는 정적 사용
 
@@ -421,8 +427,8 @@ CDN 없이 파일을 직접 제공하려면 npm 패키지의 파일을 프로젝
 `node_modules/@tty.link/font-kku/`에, 설치하지 않았다면 받은 묶음의 `package/` 폴더에 그대로 들어 있습니다.
 
 ```bash
-npm pack @tty.link/font-kku@0.1.8
-tar -xzf tty.link-font-kku-0.1.8.tgz   # package/ 아래 font-kku.js, font-kku.css, profiles/ …
+npm pack @tty.link/font-kku@0.1.9
+tar -xzf tty.link-font-kku-0.1.9.tgz   # package/ 아래 font-kku.js, font-kku.css, profiles/ …
 ```
 
 한 줄 설치 대신 CSS를 직접 연결하려면 `font-kku.js`, base CSS, 사용할 글꼴 CSS를 같은 폴더 구조로 둡니다.
@@ -487,6 +493,35 @@ ES module로 쓰려면 classic script 대신 `font-kku.mjs`를 import합니다. 
 **좁은 칸**에서는 기본 `word`가 낱말을 다음 줄로 넘깁니다. 0.1.7에서는 한 줄보다 긴 낱말이 넘치며, 0.1.8에서는 낱말 안에서도 나뉩니다. 기본 폭 상한이 `4em`보다 작아지지 않거나 표·flex 항목이 낱말 폭 아래로 줄지 않으면 `glyph`를 써 보세요. 0.1.8에서 두 방식 모두 `white-space: nowrap`을 물려받으면 줄이 나뉘지 않습니다. `line`은 원문 줄을 유지합니다.
 
 attribute와 `data-*`는 지속 옵션입니다. `FontKku.render()`나 `refresh()`에 넘긴 옵션은 그 호출에만 적용되므로 계속 유지할 값은 바탕 요소의 attribute로 기록합니다. `profile`/`data-profile`은 하위 호환 별칭이며 새 코드는 `font`를 씁니다.
+
+**긴 문장을 자주 고칠 때**는 `.font-kku` 문단의 글자 크기를 `data-size="32"`처럼 속성으로 지정하거나 CSS 규칙에 적어 보세요. Chromium에서 크레용 180자의 마지막 글자를 바꾸는 [반복 편집 실험](TESTING.md#분리해서-비교하는-실험)에서는 `element.style.fontSize`로 같은 크기를 지정했을 때 스타일 계산이 더 오래 걸렸습니다.
+
+### 웹 컴포넌트 안에서 쓰기
+
+도착 안내판의 그림 자소판을 미리 받고, 문서가 준비되면 원래 제목을 그림자 트리로 옮깁니다. 원문을 복사하면 접근성 검사에서 제목이 두 번 잡힐 수 있습니다. 이 예제는 런타임을 못 받아도 원문 제목이 남습니다.
+
+<!-- example: title-shadow -->
+```html
+<!doctype html>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/pixel.svg">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="pixel" defer></script>
+<h2 id="platform">부산행 첫차</h2>
+<script>
+  window.addEventListener("load", () => {
+    const heading = document.getElementById("platform");
+    if (globalThis.FontKku && heading.attachShadow) {
+      const sign = document.createElement("font-kku");
+      sign.setAttribute("font", "pixel");
+      const root = heading.attachShadow({ mode: "open" });
+      sign.append(...heading.childNodes);
+      root.append(sign);
+    }
+  }, { once: true });
+</script>
+```
+
+문서의 글꼴 선택자는 그림자 트리(Shadow DOM) 안에 닿지 않습니다. 위 한 줄 설치는 런타임이 그 트리에도 필요한 CSS를 붙입니다. 직접 연결할 때는 **문서와 그림자 트리에 `font-kku.css`**를 넣고, 그림자 트리에 `profiles/pixel.css`도 넣습니다. 공개판 0.1.7에서 코어를 트리에만 넣으면 그림 주소와 획 굵기를 잘못 계산할 수 있습니다. [0.1.9의 처리](docs/ARCHITECTURE/browser-runtime-design.md#그림자-트리와-css-속성-등록)도 확인하세요.
 
 ## 조합 — 여섯 축과 테마
 
@@ -561,6 +596,8 @@ attribute와 `data-*`는 지속 옵션입니다. `FontKku.render()`나 `refresh(
 [작업실의 글꼴 메뉴](studio/README.md#내-문장과-비교-문구)에서 ‘꽃길 산책’과 ‘엄마 마음’을 번갈아 보면 ㅇ과 ㅁ이 있을 때만 달라지는 모양을 찾기 쉽습니다. ‘내 문장’으로 돌아오면 편집하던 글이 보입니다. ‘말랑’으로 검색하면 ‘기우뚱’을 찾을 수 있습니다. 예전 코드의 `font="malang"`도 그대로 쓸 수 있습니다.
 
 0.1.8에서는 **글꼴 고르기 → 두 글꼴 비교**를 엽니다. 단말기와 냥이 꼬리를 같은 크기로 맞추고 ‘바다 축제’와 ‘우유 마을’을 번갈아 보세요. **이름 가리고 섞기**로 먼저 고른 다음 이름과 원래 칠을 확인해도 됩니다. 견본의 글과 크기는 작업 중인 문서에 저장되지 않습니다.
+
+안내문을 만들 때는 **다른 문구 → 버스 안내문 · 줄바꿈**을 고르고 **쓰기 → 가로 · 같은 폭**에서 실제 들어갈 폭을 적어 보세요. 줄 수와 처음으로 줄 끝이 달라지는 곳을 볼 수 있습니다. **A 찾기**나 **B 찾기**를 누르면 [글꼴 목록](studio/README.md#내-문장과-비교-문구)에서 그 글꼴로 이동합니다. 목록의 글꼴을 누르기 전까지 작업은 그대로입니다.
 
 **파생 글꼴**은 기반 글꼴의 자모 배치에서 출발해 글꼴마다 모양·재료·간격을 달리합니다. `jikgyeol`은 고정 배치를 쓰고 `golmok`은 글자 폭과 간격을 바꿉니다. 그중 꾸밈을 글꼴 이름으로도 고를 수 있는 여덟(`neon`·`sticker`·`geumbak`·`glitch`·`retro`·`saekdong`·`riso`·`blueprint`)은 **꾸러미 글꼴**입니다. `font="neon"`은 `font="sebul" class="kku-look-neon"`과 같은 꾸밈을 쓰고(꾸밈이 그 글꼴의 꾸밈 구간에서 생성됩니다), 확장 없이 CSS 한 장으로 끝납니다. 다만 꾸러미 글꼴은 기기 한글 글꼴로 그리고, `sebul`에 건 꾸밈은 원소 획에 칠합니다(한글 글꼴이 없는 기기에서도 보입니다). `malang`과 `pilgi`·`dunggeun`·`butgeul`, 그림 자소로 만든 제목용 글꼴 등은 글꼴 축에서 고릅니다. `spec/fonts.json`의 `derivedFrom`이 기반 글꼴을 가리키고, `node scripts/build_derived_fonts.js --write`가 기반 글꼴의 배치를 각 파일의 GENERATED 구간에 복사합니다. 꾸밈은 그 아래에 손으로 씁니다. 기반 글꼴이 다시 교정되면 같은 명령으로 따라가며, `npm run verify:fast`가 어긋난 파생 글꼴을 거부합니다.
 
@@ -657,6 +694,15 @@ FontKku.refresh(host, { text: "새 문장" });
 
 갱신 조건은 [브라우저 동작](docs/ARCHITECTURE/browser-runtime-design.md)에 있습니다. 부분 벡터 세트는 등록된 칸만 SVG로 바꾸고 나머지는 기반 자소판으로 표시합니다. CSS로 `--fy-sprite-row`를 바꾼 뒤에는 `refreshAll(host)`으로 칸을 다시 선택합니다. 상세 결정은 [ADR-020](docs/ADR/ADR-020-rendering-boundaries-and-recovery.md)을 참고하세요.
 
+#### 기기 글꼴을 바꾸거나 제목을 다른 창으로 옮길 때
+
+- **0.1.9**에서 페이지가 같은 이름으로 다른 웹 글꼴을 등록했다면 새 `FontFace`를 읽고 등록을 마친 뒤 `FontKku.refreshAll(제목)`을 부르세요. 본문을 보이거나 제목을 다른 문서로 옮긴 뒤에도 쓸 수 있습니다. 여러 제목이 같은 글꼴을 쓰면 해당 구역을 넘기세요. [치수만 다시 맞춘 경우](docs/ARCHITECTURE/browser-runtime-design.md#기기-글꼴을-다시-재는-조건)에는 빈 배열이 돌아올 수 있습니다.
+- 자모나 조각에만 적용한 CSS를 바꿨다면 0.1.9에서는 같은 호출로 그 자모를 다시 맞출 수 있습니다. 페이지가 속성 변화를 직접 관찰한다면 [직접 쓴 설정만 관찰](docs/ARCHITECTURE/browser-runtime-design.md#문자-후보의-진단과-페이지의-관찰자)하세요. 진단 표시가 바뀔 때마다 갱신하면 반복될 수 있습니다.
+- **공개판 0.1.7**에서 이전 글자 위치가 남으면 새 글꼴에 다른 이름을 쓰세요. 해당 문서에서 본문을 보인 다음, 새 이름으로 `--fy-font-family`를 바꾸고 `FontKku.refreshAll(제목)`을 부르세요.
+- **서로 다른 판을 읽은 창**으로는 앱이 가진 원문을 보내세요. 받는 문서에서 `document.createElement("span")`으로 새 요소를 만들고 `class="font-kku"`와 글꼴 속성을 지정합니다. 새 요소의 `textContent`에 원문을 넣고 붙인 다음 받는 쪽의 `FontKku.render(요소)`를 부르세요. 이미 그린 요소의 `textContent`에는 낱자와 낭독용 원문이 함께 들어갑니다. 원문을 따로 두지 않았다면 그리기를 마친 뒤 `getAttribute("data-source")`로 읽을 수 있습니다.
+
+#### 자동 시작을 직접 정할 때
+
 모듈을 모델/평문 API 용도로만 가져오거나 초기 DOM 변경 시점을 직접 제어하려면
 런타임을 불러오기 전에 자동 시작을 끕니다. 한 구역만 그릴 때는 `upgradeAll`에 그 구역을 넘깁니다. 아래 예에서는 글꼴 CSS를 미리 연결해 둡니다.
 
@@ -680,7 +726,7 @@ if (poster) FontKku.upgradeAll(poster);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>두 가지 그림 세트 섞기</title>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul" data-jamo-sets="pilgi-box dunggeun-box"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul" data-jamo-sets="pilgi-box dunggeun-box"></script>
 <script>
   FontKku.registerDesign("mix", {
     version: "1.2",
@@ -728,7 +774,7 @@ printf "한글\n테스트\n" | npx font-kku-text
 npx font-kku-text --version
 ```
 
-터미널 명령은 argv, piped stdin, 명시적 stdin 표시 `-`를 지원합니다. 받는 파일의 글자 부호화와 긴 줄을 나누는 법은 [봇·터미널 안내](skill/terminal.md#요령), 상세 출력 규칙과 `--` 옵션 경계는 [Text Mode Design](docs/ARCHITECTURE/text-mode-design.md)을 참고하세요.
+[행사 시간표 예제](skill/terminal.md#두-줄에-맞춘-행사-시간표)처럼 앞에 시각을 붙일 때는 아랫줄의 빈칸도 그대로 두세요. 명령은 인자와 표준 입력(파이프 또는 `-`)을 받습니다. 받는 파일의 글자 부호화와 긴 줄을 나누는 법은 [봇·터미널 안내](skill/terminal.md#요령), 상세 출력 규칙과 `--` 옵션 경계는 [Text Mode Design](docs/ARCHITECTURE/text-mode-design.md)을 참고하세요.
 
 ## 한글 글꼴·입력기 없는 기기
 
@@ -776,6 +822,10 @@ npx font-kku-text --version
 
 한 섀도 DOM 안의 두 제목에 걸쳐 일부씩 고르면 0.1.8은 같은 원문 범위로 평문과 서식을 함께 복사합니다. 0.1.7에서는 서식이 있는 칸에 선택하지 않은 글자가 들어갈 수 있어 원문에서 복사하세요. [선택과 복사](docs/ARCHITECTURE/text-segmentation-model.md#선택과-복사)에 예와 제한을 정리했습니다.
 
+**여러 창에서 편집할 때**는 편집 칸 하나를 한 창에서 관리하세요. 같은 출처의 두 창이 한 편집 칸에 제목을 따로 그렸다면, 양쪽이 모두 0.1.9면 같은 트리 안에서 선택한 두 제목과 사이의 글을 함께 복사합니다. 잘라내기를 눌러도 원문은 모두 남깁니다. 한쪽이 0.1.7이나 0.1.8이면 한쪽만 지워질 수 있습니다. 판을 섞을 때는 받는 창에서 새 요소에 원문을 넣고, [선택 범위를 확인할 수 없는 경우](docs/ARCHITECTURE/text-segmentation-model.md#편집-영역에서-주의할-경우)에는 입력 칸을 사용하세요.
+
+편집 프레임을 닫기 전에 그 안에서 그린 제목을 확인하세요. 본문 쪽 그림자 트리에 남길 제목은 본문 창에서 **같은 요소**를 모두 다시 그립니다. 닫은 뒤 안쪽 제목만 새 요소로 바꾸면 그 영역을 가로지르는 복사와 잘라내기가 계속 멈출 수 있습니다.
+
 서버에서 정적 HTML만 필요하면 아래 보조 렌더러의 `render_html`과 CSS를 씁니다. 브라우저 런타임도 함께 실으면 정적 바탕 요소의 원문과 설정을 넘겨받아 관리 DOM을 새로 그립니다. 서버가 만든 자식 노드나 그 노드에 붙인 사건 처리기를 유지하는 하이드레이션 API는 없습니다.
 
 ## 보조 렌더러
@@ -805,12 +855,23 @@ Unicode 정책·지원 범위는 [capabilities.json](spec/capabilities.json), AP
 
 ## 설치판과 저장소
 
-설치한 폴더의 [package.json](package.json)에서 `version`을 확인하세요. 개발 사본에는 공개한 꾸러미와 같은 판 번호가 남아 있을 수 있습니다.
+설치한 폴더의 [package.json](package.json)에서 `version`을 확인하세요. 개발 사본이 같은 번호로 뒤의 변경을 담기도 합니다. 아래 표에는 이전 두 판에서 옮길 때 확인할 점을 모았습니다.
+
+| 0.1.9에서 확인할 것 | 0.1.8에서 옮길 때 |
+|---|---|
+| 글자 모양 | 새 웹 글꼴이 같은 이름을 쓴다면 등록 뒤 [해당 구역을 다시 맞추세요](#기기-글꼴을-바꾸거나-제목을-다른-창으로-옮길-때). |
+| 편집 | 두 창이 그린 제목을 같은 영역에서 함께 잘라내면 원문을 남깁니다. 두 창에 같은 판을 사용하고 창을 옮길 때는 원문을 보내세요. |
+| 글꼴 제작 | [자소판 주소를 읽는 함수](authoring/README.md#css에서-자소판-경로-읽기)를 제공합니다. 빈 작업실에서만 소개 화면의 펜 설정을 이어받습니다. |
+| 그리기와 성능 | 기본 글꼴과 간격은 유지합니다. `FontKkuConfig.reuseGlyphs`는 계속 기본으로 꺼져 있습니다. |
+
+**0.1.7에서 0.1.8로 옮길 때** 아래 변경도 확인하세요.
 
 | 확인할 것 | 0.1.7 | 0.1.8 |
 |---|---|---|
 | 글꼴 | 등록 글꼴 22종 | [제목용 열여덟 종과 작은 글씨·가로 간판 세 종](skill/fonts.md)을 더한 43종 |
 | 바뀌는 문장 | 자식 글이나 `refresh`의 `text` 옵션 | 전용 태그의 `text` 속성도 지원 |
+| 기기 글꼴을 다시 받을 때 | 이름을 그대로 두면 앞서 잰 치수가 남을 수 있음 | [새 면을 등록하고 해당 범위를 갱신](#기기-글꼴을-바꾸거나-제목을-다른-창으로-옮길-때) |
+| 글꼴을 고를 때 | 글꼴별 견본과 비교 문구 | [두 글꼴을 같은 폭에 놓고 줄 끝과 칠을 비교](studio/README.md#내-문장과-비교-문구)하고 기기 글자에 한글도 곁들일 수 있음 |
 | TypeScript | 런타임·선택 모듈·작업실 선언 | 제작 모듈과 CSS 가져오기, 선택 실험 `FontKkuConfig.reuseGlyphs`(기본 꺼짐)에도 선언 제공 |
 | 시험 자료 | `spec/element-layer.json`과 `spec/resolver-cases.json`을 npm에서 가져올 수 있음 | 두 경로는 소스 저장소에서만 제공. 해당 자료에 의존하면 0.1.7을 고정하거나 같은 판의 소스에서 읽기 |
 | 글꼴 작업실 | 저장 공간이 부족하면 초안에서 자소판이 빠질 수 있음 | [자소판 복원과 경고별 조치](studio/README.md#작업을-닫기-전에), 잘린 문장 잇기, 비교 문구와 16px부터의 미리보기 지원 |
@@ -863,6 +924,7 @@ Unicode 정책·지원 범위는 [capabilities.json](spec/capabilities.json), AP
 | 용어 | [용어집](docs/GLOSSARY.md) |
 | 전체 구조와 의사결정 | 저장소 전용 `ARCHITECTURE.md`, 저장소 전용 `ADR.md` |
 | 개발·릴리스 검증 | [TESTING.md](TESTING.md) |
+| 2026-12-28에 확인한 문제와 0.1.9에서 바뀐 점 | 저장소 전용 `CHANGELOG.md#2026-12-28-개발판` · 저장소 전용 `TODO_LIST.md#결정-대기` |
 | 다음 일과 사람의 판단 | 저장소 전용 `TODO_LIST.md#now`, 저장소 전용 `TODO_LIST.md#결정-대기` |
 | 바뀐 것 | 저장소 전용 `CHANGELOG.md` |
 | AI 에이전트의 font-kku 작업 | [사용과 제작](skill/SKILL.md) · 저장소 전용 `skills/font-kku/SKILL.md` |

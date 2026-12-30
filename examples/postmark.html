@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>별빛을 보내요 · 우체국 기념도장</title>
+  <script>
+/* 입력 칸과 저장본의 길이는 같은 글자 단위로 센다. 원문을 정규화해서 덮어쓰지 않는다. */
+(function () {
+  "use strict";
+  const segmenter = typeof Intl.Segmenter === "function" && new Intl.Segmenter("ko", { granularity: "grapheme" });
+
+  function* letters(text) {
+    if (segmenter) {
+      for (const item of segmenter.segment(text)) yield item.segment;
+    } else {
+      // 분절기를 쓸 수 없어도 조합형 한글은 합칠 수 있는 범위까지 한 음절로 둔다.
+      let group = "";
+      for (const part of text) {
+        if (group && Array.from((group + part).normalize("NFC")).length > 1) {
+          yield group;
+          group = "";
+        }
+        group += part;
+      }
+      if (group) yield group;
+    }
+  }
+
+  function prefix(text, limit) {
+    if (text.length <= limit) return text;
+    let end = 0;
+    for (const letter of letters(text)) {
+      if (limit-- <= 0) return text.slice(0, end);
+      end += letter.length;
+    }
+    return text;
+  }
+
+  // 부분 선택을 넓히지 않는다. 한글 조합이나 이모지 한가운데를 가리키면 다시 선택할 때까지 보내지 않는다.
+  function selected(text, field) {
+    const { selectionStart: a, selectionEnd: b } = field;
+    if (a === b || (a === 0 && b === text.length)) return text;
+    let cursor = 0;
+    for (const letter of letters(text)) {
+      const end = cursor + letter.length;
+      if ((cursor < a && a < end) || (cursor < b && b < end)) return null;
+      if (end === b) return text.slice(a, b);
+      cursor = end;
+    }
+    return null;
+  }
+
+  function bind(field, draw) {
+    const limit = Number(field.dataset.maxLetters);
+    let composing = false;
+    let notice;
+    function update(event) {
+      if (composing || event.isComposing) return;
+      const value = field.value;
+      if (prefix(value, limit) !== value) {
+        // 가운데 붙여넣을 때 삽입 지점 뒤에 있던 글은 남긴다.
+        const cursor = field.selectionEnd ?? value.length;
+        const rest = prefix(value.slice(cursor), limit);
+        const head = prefix(value.slice(0, cursor), limit - Array.from(letters(rest)).length);
+        field.value = head + rest;
+        field.setSelectionRange(head.length, head.length);
+        if (!notice) {
+          notice = document.createElement("small");
+          notice.setAttribute("role", "status");
+          field.after(notice);
+        }
+        notice.textContent = limit + "자까지 입력할 수 있어요. 넘친 글은 들어가지 않았어요.";
+      } else if (notice) notice.textContent = "";
+      draw();
+    }
+    field.addEventListener("compositionstart", () => { composing = true; });
+    field.addEventListener("compositionend", event => { composing = false; update(event); });
+    field.addEventListener("input", update);
+  }
+
+  window.KkuLetters = { letters, prefix, selected, bind };
+})();
+</script>
+  <script src="../lib/font-kku.js" data-fonts="saesun neoul"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --night: #112e49;
+      --red: #ae3028;
+      --paper: #fff9e9;
+      --water: #226478;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: var(--night);
+      background: #d2e4e2;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    body, p, h1 { margin: 0; }
+    body {
+      background: radial-gradient(ellipse at 12% 100%, #96bdba66, transparent 65%);
+      min-height: 100vh;
+    }
+    main { width: min(1080px, 100%); margin: auto; padding: clamp(14px, 4vw, 46px); }
+    header {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px;
+      margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #537e83;
+    }
+    .band { text-transform: uppercase; letter-spacing: .19em; font: 700 12px/1.6 ui-monospace, monospace; }
+    .mail {
+      grid-column: 2; grid-row: 1 / 4; width: clamp(58px, 11vw, 108px);
+      transform: rotate(7deg); overflow: visible;
+    }
+    h1 { font-weight: 500; }
+    h1 .font-kku { --fy-sprite-paint: mask; color: var(--night); }
+    header p:last-child { max-width: 42em; }
+    .work { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(270px,1fr); align-items: start; gap: 2.3rem; }
+    .proof { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(10px, 2vw, 20px); }
+    .slip {
+      min-width: 0; background: var(--paper); box-shadow: 0 7px 10px #13373719, 0 2px 2px #13373724;
+      container-type: inline-size;
+    }
+    .paper { padding: 6cqi; text-align: center; }
+    .ribbon {
+      height: 3cqi; border: 1px solid transparent;
+      background: repeating-linear-gradient(-60deg, var(--red) 0 5cqi, transparent 5cqi 10cqi,
+        var(--water) 10cqi 15cqi, transparent 15cqi 20cqi);
+    }
+    .stamp {
+      position: relative; display: grid; place-items: center; color: var(--red);
+      margin-block: 6cqi; aspect-ratio: 1;
+    }
+    .stamp svg { width: 100%; height: 100%; position: absolute; inset: 0; }
+    .mark {
+      display: block; position: relative; top: 2.5cqi; min-width: 0;
+      --fy-sprite-paint: mask;
+      color: inherit;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    /* 판 번호가 씨앗이다. 같은 위치의 자모를 같은 각도로 기울인다. */
+    .stamp .mark[data-fy-jamo-seeds="true"] [part~="jamo"] {
+      --fy-rotate: calc((var(--fy-jamo-seed, 0.5) - 0.5) * 18deg);
+    }
+    .number {
+      position: absolute; top: 72%; transform: translateY(-50%); margin: 0;
+      font: 700 clamp(10px, 5.2cqi, 19px)/1.2 ui-monospace, monospace; letter-spacing: .1em;
+    }
+    .message {
+      min-height: 3.2em; font-size: clamp(12px, 6cqi, 19px); font-weight: 650;
+      white-space: pre-wrap; text-wrap: balance; overflow-wrap: anywhere;
+    }
+    .slip footer {
+      display: flex; align-items: center; justify-content: center; gap: 2cqi; margin-block: 5cqi 2cqi;
+      padding-top: 4cqi; border-top: 1px dashed; color: var(--water); font-size: clamp(10px, 5cqi, 15px);
+    }
+    .slip footer::before, .slip footer::after { content: ""; width: .45em; height: .45em; background: currentColor; transform: rotate(45deg); }
+    .settings { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .wide { grid-column: 1/-1; }
+    label { display: grid; align-content: start; gap: 4px; font-weight: 700; font-size: .9rem; }
+    input, select, button {
+      width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; border-radius: 5px;
+      background: #fffcf4; color: inherit; border: 1px solid #66848b; font: inherit; font-size: 1rem;
+    }
+    select, button { cursor: pointer; }
+    select {
+      appearance: none; padding-right: 2rem;
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+      background-repeat: no-repeat; background-size: 6px 6px; background-position: right 19px center, right 13px center;
+    }
+    @media (forced-colors: active) { select { appearance: auto; } }
+    button { font-weight: 700; font-size: .91rem; border-color: var(--night); background: transparent; }
+    button:hover { background: #e1f4f1; }
+    button.primary { background: var(--night); color: white; }
+    button.primary:hover { background: #214e69; }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+    .note { color: #2b505a; font-size: .86rem; }
+    .state { margin-top: 1.1rem; font-size: .93rem; }
+    .state strong { display: block; }
+    .scale { display: none; }
+    @media (max-width: 830px) {
+      .work { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+      main { max-width: 620px; }
+      header { margin-bottom: 1rem; }
+      .mail { grid-row: 1/3; }
+      header p:last-child { grid-column: 1/-1; font-size: .91rem; }
+      .state { margin-top: 1rem; font-size: .86rem; }
+    }
+    @media (max-width: 420px) {
+      .band { font-size: 10px; letter-spacing: .14em; }
+      .slip footer { letter-spacing: -.04em; }
+      .settings { gap: 9px; }
+      .settings button { padding-inline: .35rem; font-size: .84rem; }
+    }
+    @page { size: A4 portrait; margin: 16mm; }
+    @media print {
+      :root, body { background: white; }
+      header, .settings, .state { display: none; }
+      main { width: 164mm; margin: auto; padding: 0; }
+      .work { display: block; }
+      .proof { grid-template-columns: 76mm 76mm; gap: 12mm; }
+      .slip { box-shadow: none; outline: .2mm dashed #888; break-inside: avoid; print-color-adjust: exact; }
+      .scale { display: block; width: 50mm; margin: 12mm auto; border-top: .25mm solid; text-align: center; font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <!-- 섬, 등대와 항로가 있는 가상의 기념도장 -->
+      <symbol id="seal" viewBox="0 0 280 280">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="140" cy="140" r="135" stroke-width="4"/>
+          <circle cx="140" cy="140" r="124" stroke-width="2" stroke-dasharray="1 7.1"/>
+          <path d="M43 95A107 107 0 0 1 237 95M43 185A107 107 0 0 0 237 185" stroke-width="2.8"/>
+          <path d="M43 98H237M43 182H237" stroke-width="4"/>
+          <g stroke-width="3">
+            <path d="m121 97 4-31h22l5 31M121 65h31m-25 0V52h17v13m-20-12 12-9 11 9z"/>
+            <path d="m125 77 23-6m-24 17 25-7M92 97q9-14 29-8m30 2 9-5 24 11"/>
+            <path d="m104 64 12-5m38 1 15 4m1-17-15 8"/>
+            <path d="M75 214q11-8 22 0t22 0 22 0 22 0 22 0 22 0M94 225q10-6 20 0t20 0 20 0 20 0 16-1"/>
+          </g>
+          <path d="m85 79 2-7 3 7 7 3-7 2-3 7-2-7-7-2zm104-10 3-9 3 9 8 2-8 3-3 9-3-9-8-3z" fill="currentColor"/>
+          <path d="M167 72a9 9 0 0 0 12 11 9 9 0 1 1-12-11" fill="currentColor"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <main>
+    <header>
+      <p class="band">Island post · 기념도장</p>
+      <svg class="mail" viewBox="0 0 118 88" fill="none" aria-hidden="true">
+        <g stroke="#112e49" stroke-width="2.4" stroke-linejoin="round">
+          <path d="M20 37V6h74v31" fill="#fff9e9"/>
+          <path d="M29 15h16m-16 7h25m-25 7h25"/>
+          <path d="M14 37 39 19l15 8 13-8 35 18v43H14z" fill="#f5bc58"/>
+          <path d="m14 37 44 24 44-24M14 80l32-25m56 25L70 55"/>
+          <path d="m59 5 6 11 14-2-9 10 6 13-14-5-10 10 1-14-13-6 14-4z" fill="#ed8469"/>
+        </g>
+      </svg>
+      <h1><span class="font-kku" data-font="saesun" data-size="clamp(25px, 7vw, 58px)" data-wrap-unit="glyph">별빛 우체국</span></h1>
+      <p>어떤 도장을 보낼까요? 같은 글에 판 번호만 바꿔 자모가 기우는 방향을 비교해 보세요.</p>
+    </header>
+    <div class="work">
+      <div>
+        <section class="proof" aria-label="기념도장 한 쌍">
+          <article class="slip" aria-label="왼쪽 도장">
+            <div class="paper">
+              <div class="ribbon"></div>
+              <div class="stamp">
+                <svg viewBox="0 0 280 280" aria-hidden="true"><use href="#seal"/></svg>
+                <span class="font-kku mark" data-font="neoul" data-seed="post-03" data-jamo-seeds data-size="14.8cqi">파도편지</span>
+                <span class="number">제03판</span>
+              </div>
+              <p class="message">먼 바다에서 별을 보냅니다.</p>
+              <footer>별빛 우체국</footer>
+            </div>
+          </article>
+          <article class="slip" aria-label="오른쪽 도장">
+            <div class="paper">
+              <div class="ribbon"></div>
+              <div class="stamp">
+                <svg viewBox="0 0 280 280" aria-hidden="true"><use href="#seal"/></svg>
+                <span class="font-kku mark" data-font="neoul" data-seed="post-04" data-jamo-seeds data-size="14.8cqi">파도편지</span>
+                <span class="number">제04판</span>
+              </div>
+              <p class="message">먼 바다에서 별을 보냅니다.</p>
+              <footer>별빛 우체국</footer>
+            </div>
+          </article>
+        </section>
+        <div class="state" role="status">
+          <strong id="comparison"></strong>
+          <span id="angle"></span>
+        </div>
+        <p class="scale">50 mm</p>
+      </div>
+      <section class="settings" aria-label="기념도장 만들기">
+        <label class="wide">도장 글씨 · 4자까지<input id="stamp-word" value="파도편지" data-max-letters="4"></label>
+        <label class="wide">보낼 한마디 · 18자까지<input id="message" value="먼 바다에서 별을 보냅니다." data-max-letters="18"></label>
+        <label>왼쪽 판 번호<select id="left"></select></label>
+        <label>오른쪽 판 번호<select id="right"></select></label>
+        <button type="button" id="match">오른쪽도 같은 판</button>
+        <button type="button" id="advance">오른쪽만 다음 판</button>
+        <p class="note wide">판 번호는 폰꾸의 씨앗이에요. 같은 글꼴과 문장에 같은 번호를 고르면 자모의 각도가 다시 같아집니다.</p>
+        <button type="button" class="primary wide" id="print">기념도장 두 장 인쇄</button>
+        <p class="note wide">A4 용지에 100%로 인쇄하고 점선을 따라 잘라 쓰세요. 기념용이라 우표 대신 쓸 수 없어요.</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const sides = [get("left"), get("right")];
+    const marks = [...document.querySelectorAll(".mark")];
+    const word = get("stamp-word");
+    const message = get("message");
+    const count = 12;
+    sides.forEach((select, side) => {
+      for (let number = 1; number <= count; number++) {
+        const id = String(number).padStart(2, "0");
+        select.add(new Option("제" + id + "판", id));
+      }
+      select.value = side === 0 ? "03" : "04";
+      select.addEventListener("input", draw);
+    });
+
+    function draw() {
+      sides.forEach((select, i) => {
+        const mark = marks[i];
+        mark.dataset.seed = "post-" + select.value;
+        if (window.FontKku) FontKku.refresh(mark, {text: word.value, seed: mark.dataset.seed, jamoSeeds: true});
+        else mark.textContent = word.value;
+        mark.nextElementSibling.textContent = select.selectedOptions[0].text;
+      });
+      const same = sides[0].value === sides[1].value;
+      const angles = marks.map(mark => {
+        const first = mark.querySelector('[part~="jamo"]');
+        if (!first) return "";
+        const seed = getComputedStyle(first).getPropertyValue("--fy-jamo-seed").trim();
+        if (!seed) return "";
+        const degree = (Number(seed) - .5) * 18;
+        return (degree > 0 ? "+" : "") + degree.toFixed(1) + "°";
+      });
+      get("comparison").textContent = same ? "같은 판을 두 번 찍었어요." : "서로 다른 두 판이에요.";
+      get("angle").textContent = !window.FontKku ? "폰꾸를 불러오지 못했어요. 연결을 확인하고 다시 열어 주세요." :
+        angles.every(Boolean) ? "첫 자모의 기울기　왼쪽 " + angles[0] + " · 오른쪽 " + angles[1] :
+        "한글을 넣으면 첫 자모의 기울기를 볼 수 있어요.";
+    }
+    function write() {
+      document.querySelectorAll(".message").forEach(line => { line.textContent = message.value; });
+    }
+    KkuLetters.bind(word, draw);
+    KkuLetters.bind(message, write);
+    function turn(value) {
+      sides[1].value = value;
+      sides[1].dispatchEvent(new Event("input", {bubbles: true}));
+    }
+    get("match").onclick = () => turn(sides[0].value);
+    get("advance").onclick = () => turn(String(Number(sides[1].value) % count + 1).padStart(2, "0"));
+    get("print").onclick = () => window.print();
+    draw();
+    write();
+  </script>
+</body>
+</html>

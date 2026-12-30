@@ -4,6 +4,7 @@
   "generatedTargets": [
     { "path": "font-kku.css", "block": "cluster" },
     { "path": "font-kku.css", "block": "dispatch" },
+    { "path": "font-kku.js", "block": "shadow-properties" },
     { "path": "authoring/font-studio-model.js", "block": "studio-slot-contract" },
     { "path": "authoring/font-kku-lint.js", "block": "lint-registry" }
   ],

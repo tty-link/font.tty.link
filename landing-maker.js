@@ -241,8 +241,6 @@
     var hasCells = state.mode !== "draw" || Object.keys(currentCells()).length > 0;
     followers().forEach(function (node) {
       var attr = setAttrOf(node);
-      /* 모양 × 재료 표의 '그린 8칸' 칸은 그린 칸이 하나도 없으면 앞 세트를 그대로 둔다 — 비우면 원소 획 칸과 같아진다 */
-      if (!hasCells && node.closest(".k-shape")) return;
       node.style.setProperty("--fy-element-width", widthFor(node));
       if (hasCells) {
         if (node.getAttribute(attr) !== setName) node.setAttribute(attr, setName);
@@ -294,6 +292,10 @@
     var set = S.byId(state.source);
     keepRow.hidden = state.mode !== "draw";
     if (state.mode === "draw") {
+      if (!drawnCount()) {
+        metaOut.textContent = "그린 칸이 없어 기본 획을 보여 드려요. 한 칸 이상 그리면 코드와 HTML을 받거나 작업실로 가져갈 수 있어요.";
+        return;
+      }
       metaOut.innerHTML = "직접 그리기 — " + escapeHtml(tabLabel(state.source)) + "에서 시작했습니다" +
         (state.edited.length ? ". 고친 칸: " + escapeHtml(state.edited.join(" ")) : ". 칸을 누르고 그어 보세요") +
         ". 아래 <a href=\"#web\">내 페이지에 쓰기</a> 코드에도 그대로 들어갑니다.";
@@ -373,7 +375,7 @@
   function showDraftStatus(draft) {
     forget.hidden = !draft;
     draftStatus.toggleAttribute("data-unsaved", !!pendingDraft);
-    var message = pendingDraft ? "이 화면에서만 유지돼요. 떠나기 전에 내 글꼴 HTML을 받아 두세요." :
+    var message = pendingDraft ? "이 화면에서만 유지돼요." + (drawnCount() ? " 떠나기 전에 내 글꼴 HTML을 받아 두세요." : "") :
       draft ? "이 브라우저에 저장했어요. 다음에는 ‘이어 그리기’로 여세요." :
         "브라우저가 저장을 허용하면 그린 칸을 여기에 남겨 둬요.";
     if (draftStatus.textContent !== message) draftStatus.textContent = message;
@@ -403,8 +405,12 @@
   }
 
   function validDraft(draft) {
-    return draft && draft.v === 1 && draft.cells && typeof draft.cells === "object" && answers[draft.from] &&
-      ORDER.some(function (key) { return draft.cells[key] && Array.isArray(draft.cells[key].shapes); });
+    if (!draft || draft.v !== 1 || !draft.cells || typeof draft.cells !== "object" || !S.byId(draft.from)) return false;
+    if (ORDER.some(function (key) { return draft.cells[key] && Array.isArray(draft.cells[key].shapes); })) return true;
+    // 사용자가 여덟 칸을 하나씩 모두 비우면 그림은 없어도 고친 칸의 기록이 남는다.
+    return !Object.keys(draft.cells).length && Array.isArray(draft.edited) && ORDER.every(function (key) {
+      return draft.edited.includes(key);
+    });
   }
 
   function enterDraw(key) {
@@ -417,6 +423,7 @@
         state.source = draft.from;
         /* 굵기 막대의 끝(0.15em — 풍선 둘째 답의 굵기, 그보다 굵으면 짧은 획이 묻힌다. 예전에는 0.2em까지)을 넘는 값은 끝으로 */
         state.width = /^0?\.\d+em$/.test(draft.width) ? Math.min(parseFloat(draft.width), Number(widthInput.max)) + "em" : state.width;
+        if (draft.cap === "round" || draft.cap === "butt") selectCap(draft.cap);
         state.edited = Array.isArray(draft.edited) ? draft.edited.filter(function (k) { return ORDER.indexOf(k) >= 0; }) : [];
         ORDER.forEach(function (k) {
           var cell = draft.cells[k];
@@ -446,7 +453,7 @@
 
   function saveDraft() {
     if (state.mode !== "draw") return;
-    var draft = { v: 1, from: state.source, width: state.width, edited: state.edited.slice(), cells: currentCells(), at: Date.now() };
+    var draft = { v: 1, from: state.source, width: state.width, cap: state.cap, edited: state.edited.slice(), cells: currentCells(), at: Date.now() };
     pendingDraft = writeDraft(draft) ? null : draft;
     showDraftStatus(draft);
   }
@@ -603,7 +610,7 @@
     var ok = registerDraw();
     if (!ok || host.getAttribute("jamo-set") !== DRAW_SET) applyToHosts();
     else followers().forEach(function (node) { if (node !== host) FK.refresh(node); });
-    lastEdit = { key: key, total: affected(DRAW_SET, key) };
+    lastEdit = ok ? { key: key, total: affected(DRAW_SET, key) } : null;
     showDerive(key);
     saveDraft();
     renderCells();
@@ -720,13 +727,13 @@
   }
 
   function runtimeUrl() {
-    return site && site.RUNTIME ? site.RUNTIME : "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js";
+    return site && site.RUNTIME ? site.RUNTIME : "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js";
   }
 
   /* 등록 코드 — 스크립트 두 줄(런타임 · registerJamo). 끝 모양은 히어로에서 고른 것 */
-  function registerCode(info) {
+  function registerCode(info, vary = state.vary) {
     var options = registerOptions();
-    return '<script src="' + runtimeUrl() + '" data-fonts="sebul"' + (state.vary ? ' data-addons="looks"' : "") + '></' + "script>\n" +
+    return '<script src="' + runtimeUrl() + '" data-fonts="sebul"' + (vary ? ' data-addons="looks"' : "") + '></' + "script>\n" +
       "<script>\n" +
       '  FontKku.registerJamo("my-font", {\n' + cellsCode(info.cells) + "\n" +
       '  }, { frame: "box", cap: "' + options.cap + '", join: "' + options.join + '" });\n' +
@@ -759,6 +766,7 @@
   }
 
   function pageCode(info, text) {
+    if (!Object.keys(info.cells).length) return "";
     return '<meta charset="utf-8">\n' + registerCode(info) + "\n" + headingCode(info, text, 48);
   }
 
@@ -771,7 +779,7 @@
   }
 
   function sendDrawing(cells, width, text) {
-    return site.sendDrawing(cells, width, text);
+    return Object.keys(cells).length > 0 && site.sendDrawing(cells, width, text, undefined, state.cap);
   }
 
   // 손글씨로 옮길 때만 같은 판의 그림 검사기와 전달 도구를 읽는다. 작업실과 초안은 열지 않는다.
@@ -841,6 +849,10 @@
   savePen.addEventListener("click", carryPen);
 
   function handoffToStudio(event) {
+    if (!drawnCount()) {
+      event.preventDefault();
+      return;
+    }
     if (!sendDrawing(currentCells(), state.width, heroText())) {
       event.preventDefault();
       var message = event.currentTarget.hasAttribute("data-about-studio") ? $("[data-about-error]") : metaOut;
@@ -848,11 +860,13 @@
       message.textContent = "브라우저 저장 공간이 막혀 작업실에 옮기지 못했어요. 페이지 코드를 복사해 두세요.";
     }
   }
-  $$("[data-maker-studio], [data-about-studio]", maker).forEach(function (link) {
+  var studioLinks = $$("[data-maker-studio], [data-about-studio]", maker);
+  var studioHref = studioLinks[0].getAttribute("href");
+  studioLinks.forEach(function (link) {
     link.addEventListener("click", handoffToStudio);
   });
   $("[data-maker-cta]", maker).addEventListener("click", function (event) {
-    if (state.mode === "draw" && state.edited.length) handoffToStudio(event);
+    if (state.mode === "draw" && state.edited.length && drawnCount()) handoffToStudio(event);
   });
 
   /* HTML 한 장 — AI 답과 같은 모양이라 브라우저로 열면 내 글꼴로 그린 문장이 보이고, 코드를 그대로 옮겨 쓴다 */
@@ -898,12 +912,16 @@
     });
   }
 
+  function selectCap(cap) {
+    state.cap = cap;
+    pressGroup("[data-maker-cap]", "data-maker-cap", cap);
+    applyHeroOptions();
+  }
   $("[data-maker-caps]", maker).addEventListener("click", function (event) {
     var button = event.target.closest("[data-maker-cap]");
-    if (!button) return;
-    state.cap = button.getAttribute("data-maker-cap");
-    pressGroup("[data-maker-cap]", "data-maker-cap", state.cap);
-    applyHeroOptions();
+    if (!button || button.dataset.makerCap === state.cap) return;
+    selectCap(button.dataset.makerCap);
+    saveDraft();
     emit();
   });
 
@@ -984,6 +1002,119 @@
     cellsOf: cellsOf,
     ORDER: ORDER
   };
+
+  // 빈 세트는 등록할 수 없다. 첫 획이 들어오면 내보내기를 다시 켠다.
+  window.FontKkuLanding.on(function (current) {
+    var empty = !Object.keys(current.cells).length;
+    $$('[data-maker-download], [data-maker-copy], [data-copy="#web-code"]', maker).forEach(function (button) {
+      button.disabled = empty;
+    });
+    studioLinks.forEach(function (link) {
+      if (empty) {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+      } else {
+        link.setAttribute("href", studioHref);
+        link.removeAttribute("aria-disabled");
+      }
+    });
+    var message = $("[data-about-error]");
+    message.hidden = !empty;
+    if (empty) message.textContent = "작업실로 가져가려면 위에서 한 칸 이상 그려 주세요.";
+  });
+
+  // ‘ㅗ’는 음절로 지은 머리의 일부도, 통째로 지은 ㅘ의 일부도, 그 자체로도 칠할 수 있다.
+  // 가로획이 붙는 굵은 펜에서도 차이가 보이도록 이 비교표에서만 최대 0.075em로 맞춘다.
+  function initHwa(panel) {
+    var modes = [
+      { id:"syllable", label:"음절로", groups:["호", "ㅏ"], parts:["head", "jungseong-tail"], pick:[0, 0, 1] },
+      { id:"whole", label:"겹모음 통째로", groups:["ㅎ", "ㅘ"], parts:["choseong", "jungseong"], pick:[0, 1, 1] },
+      { id:"jamo", label:"자모로", groups:["ㅎ", "ㅗ", "ㅏ"], parts:["choseong", "jungseong-base", "jungseong-tail"], pick:[0, 1, 2] }
+    ];
+    var messages = [
+      "ㅎ만 칠하려면 겹모음을 통째로 묶거나 자모로 지으세요. 음절로 지으면 ‘호’가 함께 칠해져요.",
+      "ㅗ만 칠하려면 자모로 지으세요. 다른 두 방식에서는 ‘호’나 ‘ㅘ’가 함께 칠해져요.",
+      "ㅏ만 칠하려면 음절이나 자모로 지으세요. 겹모음을 통째로 묶으면 ‘ㅘ’가 함께 칠해져요."
+    ];
+    // 이 함수는 받은 HTML에서도 쓴다. 색을 옮길 때는 세 글자를 다시 그리지 않는다.
+    function colorHwa(root, modes, messages) {
+      var choice = root.querySelector('input[name="hwa"]:checked').value;
+      var pick = ["ㅎ", "ㅗ", "ㅏ"].indexOf(choice);
+      var figures = root.querySelectorAll("[data-hwa-grid] figure");
+      if (!figures.length) return;
+      figures.forEach(function (figure, i) {
+        var mode = modes[i];
+        var index = mode.pick[pick];
+        figure.dataset.ink = mode.parts[index];
+        var line = figure.querySelector("figcaption > span");
+        line.replaceChildren();
+        mode.groups.forEach(function (group, j) {
+          if (j) line.append(" + ");
+          if (j === index) {
+            var marked = document.createElement("b");
+            marked.textContent = group;
+            line.append(marked);
+          } else line.append(group);
+        });
+      });
+      root.querySelector("[data-hwa-reading]").textContent = messages[pick];
+    }
+    var grid = $("[data-hwa-grid]", panel);
+    var reading = $("[data-hwa-reading]", panel);
+    var controls = $("[data-hwa-controls]", panel);
+    function draw(current, save) {
+      if (!panel.open) return;
+      var missing = ["ㅇ", "ㆍ", "ㅡ", "ㅣ"].filter(function (letter) { return !current.cells[letter]; });
+      controls.hidden = $("fieldset", panel).disabled = missing.length > 0;
+      if (missing.length) {
+        grid.replaceChildren();
+        reading.textContent = "‘화’를 지을 " + missing.join(" · ") + " 칸이 비어 있어요. 먼저 칸을 채우거나 다른 글씨를 골라 주세요.";
+        return;
+      }
+      var width = Math.min(0.075, parseFloat(current.width)) + "em";
+      var label = current.mode === "draw" ? "직접 그린 글씨" : tabLabel(current.set);
+      var rows = modes.map(function (mode) {
+        return '<figure>\n' +
+          '  <font-kku class="' + mode.id + '" jamo-set="' + (save ? "my-font" : current.set) + '" size="84"' +
+          ' style="--fy-composition: ' + mode.id + '; --fy-element-width: ' + width + '">화</font-kku>\n' +
+          '  <figcaption><span>' + mode.groups.join(" + ") + '</span><span>' + mode.label + '</span><code>' + mode.id + '</code></figcaption>\n</figure>';
+      }).join("\n");
+      if (!save) {
+        grid.innerHTML = rows;
+        colorHwa(panel, modes, messages);
+        $("[data-hwa-label]", panel).textContent = label;
+        $("[data-hwa-width]", panel).textContent = width;
+        return;
+      }
+      var rules = Array.from(new Set(modes.flatMap(function (mode) { return mode.parts; }))).map(function (part) {
+        return '[data-ink="' + part + '"] [part~="' + part + '"] { color: #b42332; }';
+      });
+      var selected = $("input:checked", panel).value;
+      var choices = ["ㅎ", "ㅗ", "ㅏ"].map(function (letter) {
+        return '<label><input type="radio" name="hwa" value="' + letter + '"' + (letter === selected ? ' checked' : '') + '> ' + letter + '</label>';
+      }).join("\n");
+      var html = '<!doctype html>\n<html lang="ko">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+        '<title>화 한 글자, 세 가지 짓는 방식</title>\n' + registerCode(current, false) +
+        '\n<style>\nbody { margin: 2rem 1rem; text-align:center; font: 1rem/1.65 system-ui,sans-serif; background:#fff; color:#24221f; }\n' +
+        'h1 { font-size: 1.5rem; }\nfieldset { border:0; margin:1.5rem auto 0; padding:0; }\n' +
+        'label { display:inline-flex; align-items:center; min-height:44px; padding:0 .75rem; border:1px solid #ccc; border-radius:8px; cursor:pointer; }\n' +
+        'label:has(:checked) { border-color:#b42332; color:#b42332; }\ninput { accent-color:#b42332; }\n' +
+        'figure { display:inline-grid; margin:1rem; justify-items:center; gap:1rem; }\n' +
+        'figcaption { display:grid; }\nb { color:#b42332; text-decoration:underline; text-underline-offset:.2em; }\n' +
+        rules.join("\n") + '\n</style>\n<body>\n<main>\n<h1>화 한 글자, 세 가지 짓는 방식</h1>\n' +
+        '<fieldset>\n<legend>칠할 자모</legend>\n' + choices + '\n</fieldset>\n<p role="status" data-hwa-reading></p>\n' +
+        '<div data-hwa-grid>\n' + rows + '\n</div>\n<p>' + escapeHtml(label) + ' · ' + width + '</p>\n</main>\n' +
+        '<script>\n' + colorHwa.toString() + '\nfunction paint() { colorHwa(document, ' + JSON.stringify(modes) + ', ' + JSON.stringify(messages) + '); }\n' +
+        'document.querySelector("fieldset").addEventListener("change", paint);\npaint();\n</' + 'script>\n</body>\n</html>\n';
+      site.download("hwa.html", html, $("[data-hwa-save]", panel));
+    }
+    function refresh() { draw(info(), false); }
+    panel.addEventListener("toggle", refresh);
+    panel.addEventListener("change", function () { colorHwa(panel, modes, messages); });
+    $("[data-hwa-save]", panel).addEventListener("click", function () { draw(info(), true); });
+    window.FontKkuLanding.on(function (current) { draw(current, false); });
+  }
+  if ($("#drawn-composition")) initHwa($("#drawn-composition"));
 
   // ── 다른 페이지에서 그리러 온 길: about.html#maker-draw ───────────────────
   /* 사례·글꼴 페이지의 '8칸 그리러 가기'가 여기로 온다. 데모로 옮기고 '✎ 직접 그리기'(남겨 둔 그림이 있으면 '이어 그리기')를
@@ -1089,7 +1220,26 @@
   var fullButton = $("[data-fullcheck]");
   var fullOut = $("[data-fullcheck-out]");
   var fullSample = $("[data-fullcheck-sample]");
+  var fullSignature;
+  var stopCheck;
   if (fullButton) {
+    var checkLabel = fullButton.textContent;
+    window.FontKkuLanding.on(function (current) {
+      var signature = JSON.stringify([current.set, current.cells, current.width, current.cap]);
+      if (fullSignature === signature) return;
+      fullSignature = signature;
+      // 세트 이름이 같아도 다시 등록하면 측정 중인 그림이 달라진다.
+      if (stopCheck) stopCheck();
+      var empty = !Object.keys(current.cells).length;
+      fullButton.disabled = empty;
+      fullButton.textContent = checkLabel;
+      fullSample.hidden = true;
+      fullSample.replaceChildren();
+      if (fullOut.textContent) fullOut.textContent = empty ? "" : "그림이나 펜 설정이 달라졌어요. 다시 세어 보세요.";
+      $("[data-proof-empty]").hidden = !empty;
+      $("[data-jamomap]").hidden = empty;
+      $("[data-make-proof]").hidden = empty;
+    });
     fullButton.addEventListener("click", function () {
       var current = window.FontKkuLanding.state();
       fullButton.disabled = true;
@@ -1103,6 +1253,12 @@
       probe.setAttribute("wrap-unit", "glyph");
       probe.style.setProperty("--fy-element-width", current.width);
       fullSample.parentNode.insertBefore(probe, fullSample);
+      var frame;
+      stopCheck = function () {
+        cancelAnimationFrame(frame);
+        probe.remove();
+        stopCheck = null;
+      };
       var started = performance.now();
       var start = 0xac00;
       var tally = { glyphs: 0, nodes: 0, fromSet: 0, other: 0 };
@@ -1110,7 +1266,7 @@
         var text = "";
         for (var c = start; c < Math.min(start + 588, 0xd7a4); c += 1) text += String.fromCharCode(c);
         FK.refresh(probe, { text: text });
-        requestAnimationFrame(function () { measure(); });
+        frame = requestAnimationFrame(measure);
       }
       function measure() {
         tally.glyphs += probe.querySelectorAll('[part~="glyph"]').length;
@@ -1123,14 +1279,14 @@
         start += 588;
         fullOut.textContent = "그리는 중… " + num(Math.min(start - 0xac00, 11172)) + " / 11,172";
         if (start <= 0xd7a3) {
-          requestAnimationFrame(step);
+          frame = requestAnimationFrame(step);
           return;
         }
         var seconds = ((performance.now() - started) / 1000).toFixed(1);
         fullOut.textContent = "11,172자 중 " + num(tally.glyphs) + "자를 그렸습니다. 자모 노드 " + num(tally.nodes) + "개 가운데 " + num(tally.fromSet) +
           "개가 그린 " + Object.keys(current.cells).length + "칸에서 나왔고, 다른 데서 온 것은 " + num(tally.other) + "개입니다 (이 브라우저, " + seconds +
           "초 — 자모마다 출처를 추적한 시간이라 그리는 속도와 다릅니다).";
-        probe.remove();
+        stopCheck();
         /* 고르게 뽑은 48자 — 칸마다 하나씩, 겹치지 않게 */
         var cells = [];
         for (var k = 0; k < 48; k += 1) cells.push(String.fromCharCode(0xac00 + Math.floor(k * 11172 / 48) + (k * 37) % 200));
@@ -1141,17 +1297,23 @@
         fullButton.disabled = false;
         fullButton.textContent = "다시 세기";
       }
-      requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     });
   }
 
   // ── 다섯: 내 페이지에 쓰는 코드 ─────────────────────────────────
   var webCode = $("[data-web-code]");
   var webSize = $("[data-web-size]");
+  // 아래 단추를 입력 직후 눌러도 공통 복사기가 확정한 최신 문장을 받도록 한다.
+  $('[data-copy="#web-code"]')?.addEventListener("click", function () { renderWeb(info()); });
   function renderWeb(current) {
     if (!webCode) return;
     webCode.textContent = pageCode(current, heroText());
     if (webSize) {
+      if (!webCode.textContent) {
+        webSize.textContent = "한 칸 이상 그리면 여기에 웹 코드가 나와요.";
+        return;
+      }
       var bytes = new Blob([JSON.stringify(current.cells)]).size;
       webSize.textContent = "그린 칸 " + Object.keys(current.cells).length + "개, 칸 자료 " + num(bytes) + "바이트 — 이것이 글꼴 전부입니다. 나머지는 런타임이 조립합니다.";
     }
@@ -1206,7 +1368,7 @@
       });
       // ㅅ이 쓰이지 않는 문장이라면 ㅅ 변화가 보이는 원래 예문을 유지한다.
       var fix = $("[data-fix-host]");
-      var useText = textAffected(currentSet(), "ㅅ", text);
+      var useText = drawnCount() && textAffected(currentSet(), "ㅅ", text);
       var sample = useText ? text : "소소한 저녁, 찻집에서 쉬자";
       if (fix && fix.dataset.source !== sample) FK.refresh(fix, { text: sample });
       $("[data-fix-example]").hidden = !!useText;
@@ -1220,11 +1382,16 @@
 
   var followTimer = 0;
   window.FontKkuLanding.on(function (current) {
+    renderWeb(current);
     clearTimeout(followTimer);
+    if (!Object.keys(current.cells).length) {
+      Object.values(mapGrids).forEach(function (grid) { grid.replaceChildren(); });
+      countList?.replaceChildren();
+      return;
+    }
     followTimer = setTimeout(function () {
       renderMap(current);
       renderCellCounts(current);
-      renderWeb(current);
     }, current.mode === "draw" ? 250 : 0);
   });
 })();

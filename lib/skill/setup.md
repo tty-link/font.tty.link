@@ -9,7 +9,7 @@
 <!-- example: title-minimal -->
 ```html
 <meta charset="utf-8">
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <h1 class="font-kku" data-size="56">봄날</h1>
 ```
 
@@ -29,7 +29,7 @@
   h1, label, input { min-width: 0; max-width: 100%; box-sizing: border-box; }
   input { font: inherit; padding: .5em; }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul"></script>
 <h1 class="font-kku" data-size="56" data-wrap-unit="glyph">봄날</h1>
 <label>제목 입력 <input placeholder="예) 마음과 값"></label>
 <script>
@@ -63,7 +63,7 @@ Node.js 18 이상과 npm을 쓴다. 빈 폴더에서 사용할 판을 고정해 
 <!-- example: title-install -->
 ```sh
 npm init -y
-npm install --save-exact @tty.link/font-kku@0.1.8
+npm install --save-exact @tty.link/font-kku@0.1.9
 npm install --save-dev --save-exact esbuild@0.25.12
 mkdir public
 ```
@@ -238,7 +238,7 @@ export default defineConfig({
 <!-- example: studio-install -->
 ```sh
 npm init -y
-npm install --save-exact @tty.link/font-kku@0.1.8
+npm install --save-exact @tty.link/font-kku@0.1.9
 npm install --save-dev --save-exact esbuild@0.25.12
 mkdir -p public/editor
 ```
@@ -340,16 +340,48 @@ npx esbuild --servedir=public --serve=127.0.0.1:8000
 - 첫 화면을 더 빨리 보이려면 CSS를 `<link>`로 먼저 건다. 한 줄 설치는 런타임을 받은 뒤에야 CSS를 청한다. 아래처럼 쓰면 셋을 함께 청한다. `data-fonts`에도 같은 이름을 적으면 두 번 받지 않고, 다른 글꼴은 전처럼 필요할 때 받는다. 판 번호는 세 줄에 똑같이 적는다. `defer`라서 바로 뒤의 인라인 코드는 `FontKku`를 아직 부를 수 없다 — `load` 사건 뒤에 부른다.
 
   ```html
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/profiles/sebul.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js" data-fonts="sebul" defer></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/sebul.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="sebul" defer></script>
   ```
 
 - 글·위젯마다 한 줄 설치를 붙여 한 페이지에 태그가 여럿이어도 런타임은 하나다. 뒤 태그의 `data-fonts`·`data-addons`·`data-jamo-sets`도 먼저 실린 런타임이 받는다(이미 받은 것은 다시 받지 않는다).
-- 웹 컴포넌트(shadow root) 안의 바탕 요소는 문서 CSS가 닿지 않는다 — 런타임이 그 shadow root에 기본 CSS를 한 번 넣는다. iframe은 다른 문서라 iframe 문서마다 한 줄 설치를 따로 넣는다.
+- [웹 컴포넌트](#웹-컴포넌트-안에서-쓰기)와 달리 iframe은 문서마다 한 줄 설치를 따로 넣는다.
 - 꾸러미 글꼴(`neon` 등) 여러 개 대신 `font="sebul" class="kku-look-neon"`처럼 꾸밈 클래스를 쓰면 CSS를 덜 받는다([compose.md](https://font.tty.link/lib/skill/compose.md)).
 - 런타임은 스크립트 주소를 기준으로 CSS와 글꼴 파일을 받는다. 스크립트 주소를 고치거나 런타임 내용을 페이지에 복사해 넣지 않는다.
 - 주소의 `font-kku.min.js`는 jsDelivr가 즉석으로 만든 압축본이다 — 런타임이 CSS·글꼴·확장도 `.min` 압축본으로 받는다. 소스를 읽거나 오류를 따라갈 때만 `.min`을 뺀 `font-kku.js`를 쓴다.
+
+## 웹 컴포넌트 안에서 쓰기
+
+도착 안내판의 제목을 한 줄 설치로 그릴 때는 런타임이 그림자 트리(Shadow DOM)에도 코어와 글꼴 CSS를 붙인다. 런타임을 못 받으면 원문 제목이 남는다.
+
+<!-- example: title-shadow -->
+```html
+<!doctype html>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/profiles/pixel.svg">
+<script src="https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js" data-fonts="pixel" defer></script>
+<h2 id="platform">부산행 첫차</h2>
+<script>
+  window.addEventListener("load", () => {
+    const heading = document.getElementById("platform");
+    if (globalThis.FontKku && heading.attachShadow) {
+      const sign = document.createElement("font-kku");
+      sign.setAttribute("font", "pixel");
+      const root = heading.attachShadow({ mode: "open" });
+      sign.append(...heading.childNodes);
+      root.append(sign);
+    }
+  }, { once: true });
+</script>
+```
+
+여기서 `preload`는 안내판에서 바로 쓸 자소판 한 장만 미리 받는다. `heading`에는 글만 둔다. 원래 글을 복사하면 접근성 검사에서 제목이 두 번 잡힐 수 있으므로 본래 노드를 옮긴다.
+
+이미 그림자 트리가 있는 컴포넌트에서는 `attachShadow`를 다시 부르지 않고 그 안에 `sign`을 넣는다. 문서에 쓴 CSS 선택자는 그 안의 글자에 닿지 않는다.
+
+- **직접 연결할 때**는 문서와 그림자 트리에 `font-kku.css`를 넣고, 그림자 트리에 `profiles/pixel.css`를 넣는다. 글꼴 CSS와 자소판 SVG는 함께 둔다.
+- **공개판 0.1.7**에서 그림자 트리에만 코어가 있으면 자소판을 엉뚱한 경로에서 찾거나 획이 어긋날 수 있다. 0.1.9는 문서에 빠진 CSS 속성 등록을 지원하는 브라우저에서 보완한다. 글꼴 CSS와 시각 규칙은 여전히 그 트리에 필요하다.
 
 ## 두 가지 쓰는 법
 
@@ -382,6 +414,8 @@ npx esbuild --servedir=public --serve=127.0.0.1:8000
 **편집 가능한 곳에서는 원문과 미리보기를 분리한다.** 0.1.7에서 `Intl.Segmenter`가 없으면 일부만 선택해도 `contenteditable` 안에서 잘라내기가 원문을 더 지울 수 있다. 예를 들어 `가\u1102\u1161다`에서 가운데 ‘나’만 잘라도 ‘가다’가 남지 않는다. 분해한 한글과 결합 부호가 선택 밖에 있어도 생긴다. 이때는 `sourceRange`로 원문 삭제 범위를 정하지 않는다. [입력 칸](#입력으로-제목-바꾸기)을 편집하고 별도 바탕 요소에 결과를 그린다.
 
 0.1.7은 한 섀도 DOM의 두 제목에 걸친 서식 복사에 선택 밖 글이 들어갈 수 있어 원문에서 복사한다. 0.1.8은 같은 원문 경계로 두 형식을 만든다. 삭제할 원문 위치가 모호하면 잘라내기에서 복사만 되고 글이 남을 수 있다.
+
+**편집 영역마다 한 창이 모든 제목을 그리게 한다.** 두 창이 같은 문서에서 서로 다른 제목을 그리면 0.1.7과 0.1.8은 한쪽만 복사하거나 지울 수 있다. 두 창이 모두 0.1.9면 같은 트리의 두 제목과 중간 글을 함께 복사하지만 원문은 지우지 않는다. 다른 판의 화면을 이어받을 때는 새 요소에 앱이 저장한 원문을 넣는다.
 
 두 판 모두 그린 제목 일부를 직접 잘라내면 실행 취소로 되살릴 수 없는 부분이 있다. `input`이나 `textarea`의 `input` 이벤트에서 `value`를 읽어 제목만 바꾼다. 조합 중인 입력 칸에 표시용으로 정리한 문장을 덮어쓰지 않는다.
 
@@ -420,6 +454,7 @@ npx esbuild --servedir=public --serve=127.0.0.1:8000
 - 계속 유지할 값은 속성으로 적는다. `render`/`refresh`에 넘긴 옵션은 그 호출 한 번에만 적용된다.
 - 자동 글꼴·자모 모듈 로딩에 실패하면 `FontKku.retryFont(host)`로 재시도한다. 실패는 `font-kku:loaderror` 이벤트의 `detail: { kind, name, url, error }`로 확인한다. `retryFont`는 성공을 기다리는 Promise가 아니다. 직접 CSS URL의 완료를 기다리려면 `await FontKku.loadFont(url)`을 쓴다.
 - `<style>` 내용·CSS 행 선택처럼 load 이벤트가 없는 변경 뒤에는 `FontKku.refreshAll(host)`로 스타일을 다시 해석한다.
+- 0.1.9에서 글꼴 소스에 `var(--w)`·`inherit`·`bolder` 등을 쓰고 자모나 조각의 CSS를 바꿨다면 `FontKku.refreshAll(host)`를 부른다. 글꼴을 새로 등록한 뒤에도 이 호출로 치수를 다시 맞춘다. 공개판 0.1.7에서는 웹 글꼴에 새 이름을 준다. 다른 판을 쓰는 창에는 원문을 보내서 새 바탕을 만든다. [판과 조건에 따른 절차](../README.md#기기-글꼴을-바꾸거나-제목을-다른-창으로-옮길-때)를 참고한다.
 - `font-kku:render`는 기존 DOM을 유지한 갱신에서도 발생한다. 이벤트에서 하는 후처리는 같은 노드에 반복해도 안전하게 작성한다.
 - 바탕 요소가 지금 어떻게 그려졌는지는 `FontKku.fontInfo(host)`로 본다 — 주요 값은 `{ font, face, layout, design, designStatus, loaded }`. `face`는 재료(`"element"` 원소 획 · `"device"` 기기 글꼴 · `"svg"` 그림 세트, 그림 자소 글꼴은 `null`), `layout`은 세벌식이면 `{ profile: "sebul-cases-v1", … }`, 직결식이면 `{ profile: "sebul-fixed-v1", … }`이고 네모꼴이면 `null`이다.
 
@@ -440,12 +475,12 @@ import FontKkuFx from "@tty.link/font-kku/fx";     // 상호작용을 쓸 때
 import하지 않은 글꼴을 필요할 때 받게 하려면 런타임에 글꼴 파일의 자리를 알려 준다.
 
 ```js
-globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/" };
+globalThis.FontKkuConfig = { fontBase: "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/" };
 ```
 
 ## 인터넷이 막힌 곳
 
-런타임 주소 대신 파일(`font-kku.js`, `font-kku.css`, `profiles/`, 쓰는 확장 파일)을 같은 폴더 구조로 복사해 `src="./font-kku.js"`로 쓴다. 파일은 npm 패키지에 그대로 들어 있다 — `npm pack @tty.link/font-kku@0.1.8`로 받은 묶음의 `package/` 폴더나 `node_modules/@tty.link/font-kku/`에서 복사한다.
+런타임 주소 대신 파일(`font-kku.js`, `font-kku.css`, `profiles/`, 쓰는 확장 파일)을 같은 폴더 구조로 복사해 `src="./font-kku.js"`로 쓴다. 파일은 npm 패키지에 그대로 들어 있다 — `npm pack @tty.link/font-kku@0.1.9`로 받은 묶음의 `package/` 폴더나 `node_modules/@tty.link/font-kku/`에서 복사한다.
 
 0.1.8에서 추가한 [새 글꼴 21종](fonts.md)은 0.1.7에 없다. 이 글꼴을 쓰려면 0.1.8에서 위 파일과 `profiles/`를 함께 복사한다. 글꼴 CSS는 같은 폴더의 자소판 SVG를 읽는다.
 

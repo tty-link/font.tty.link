@@ -2,6 +2,85 @@
  * 자소판 표시, "내 글꼴 만들기" 카드. site.css의 토큰(--k-*)과 부품(.k-stage, .k-chips, .k-btn)을 쓴다.
  * 견본(<font-kku>)을 품은 자리의 규칙은 자식 결합자(>)로만 쓴다 — 자손 선택자는 런타임 안쪽 span까지 잡는다. */
 
+/* 한 줄을 고칠 때 주변 줄까지 다시 배치하는 비용을 줄인다.
+ * 화면에만 적용해 인쇄할 때는 긴 줄이 쪽 경계를 넘나들 수 있게 한다. */
+@media screen {
+  .k-fontrow { contain: layout style; }
+}
+
+/* 뒤쪽 글씨를 그리는 동안에만 낭독할 새 원문. 복사 범위에는 들어가지 않는다. */
+.fl-pending-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.fl-print {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.fl-print > .k-note { flex: 1 1 22rem; margin: 0; }
+.fl-print > [aria-disabled="true"] { cursor: progress; }
+.fl-print-note { display: none; }
+/* 인쇄 매체에서 쓸 배경·마스크와 같은 주소를 화면에 있을 때부터 유지한다. */
+.fl-print-sheets,
+.fl-print-sheets > img {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+@media print {
+  .fl-print > button, .fl-print > .k-note,
+  [data-fontgroups] .k-fontrow-actions { display: none; }
+  [data-fontgroups] .k-fontrow { padding-block: 1rem; }
+  /* 큰 견본까지 한 쪽에 묶으면 빈 쪽이 생긴다. 이름과 설명, 쓰임새를 한데 묶는다. */
+  [data-fontgroups] .k-fontrow-meta { break-inside: avoid; }
+  /* 종이에서는 낱말이 한 쪽보다 길어도 글자 사이로 나눠야 첫 글자와 끝 글자가 남는다. */
+  .k-fontrow-stage > font-kku {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .k-fontrow-stage > font-kku [part="word"] {
+    display: inline;
+    white-space: normal;
+  }
+  .k-fontrow-stage > font-kku [part="line"] { text-wrap: balance; }
+  /* 다음 쪽 자소판의 마스크가 앞쪽 맨 아래에 남지 않도록 세로 칠을 글자 칸에 맞춘다. */
+  .k-fontrow-stage > font-kku[data-fy-sprite-paint="mask"] [part="glyph"] { overflow-y: clip; }
+  /* 배경 그래픽을 꺼도 밝은 분필 등이 흰 종이에 묻히지 않게 어두운 견본 칸만 보존한다. */
+  .k-fontrow:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) > .k-fontrow-stage:not([data-print-missing]),
+  .fp-stage:is([data-tone="board"], [data-tone="dark"], [data-tone="blueprint"]) {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .fl-print-note:not(:empty) {
+    display: block;
+    margin-block: 0.8rem;
+    padding-inline-start: 0.8rem;
+    border-inline-start: 4px solid;
+    font-weight: 700;
+  }
+  .k-fontrow-stage[data-print-missing] > font-kku { display: none; }
+  .k-fontrow-stage[data-print-missing]::after {
+    content: "글꼴 준비 전 · " attr(data-print-missing);
+    color: #222;
+    background: white;
+    font: 1rem/1.6 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ── 시험대 변주 ── */
 /* 변주 묶음과 글꼴 뽑기가 더해진 시험대 줄 — 넓은 화면에서 한 줄에 들도록 조금 좁힌다 */
 .k-tester-inner {

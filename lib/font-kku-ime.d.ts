@@ -84,9 +84,11 @@ declare namespace FontKkuIme {
     toggleMode(): Mode;
     getLayout(): LayoutId;
     setLayout(layout: LayoutInput): LayoutId;
-    /** 화면 키보드: QWERTY 글자 하나, `" "`, `"\n"`을 누른 것처럼 넣는다 */
+    /** 화면 키보드로 QWERTY 글자 하나, `" "`, `"\n"`을 넣는다.
+     * 단독 줄바꿈 키는 한 줄 입력 칸에서 조합만 확정한다. 선택한 글을 지우거나 폼을 제출하지 않는다. */
     feed(key: string): void;
     /** 조합 중이면 자모 하나를 지운다. 확정된 글에서는 선택 영역 또는 캐럿 앞 글자 하나를 지운다.
+     * 캐럿이 확정한 글자 한가운데 있으면 그 글자 전체를 지운다.
      * Intl.Segmenter를 지원하면 결합 문자와 복합 이모지를 한 글자로 본다. 미지원 환경에서는 코드 포인트 단위다. */
     backspace(): void;
     /** 조합 중인 음절을 확정한다(글은 이미 필드에 있다) */
