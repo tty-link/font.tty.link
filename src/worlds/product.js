@@ -85,7 +85,7 @@
 
     function snippetFor(phrase) {
       const escaped = escapeHtml(phrase);
-      const runtime = window.FontKkuSite?.RUNTIME || "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.8/font-kku.min.js";
+      const runtime = window.FontKkuSite?.RUNTIME || "https://cdn.jsdelivr.net/npm/@tty.link/font-kku@0.1.9/font-kku.min.js";
       return '<meta charset="utf-8">\n<script src="' + runtime + '" data-fonts="sebul"></script>\n' +
         '<font-kku class="demo" size="64" wrap-unit="glyph">' + escaped + "</font-kku>\n" +
         "<style>" + ruleCSS(".demo", "beat") + "</style>";
