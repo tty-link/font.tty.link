@@ -4,6 +4,8 @@
 
   const maxChars = 60000;
   const isBlock = /^(?:h[1-6]|p|div|section|main|article|nav|address|aside|footer|header|details|summary|blockquote|ul|ol|li|pre|hr|table|figure|figcaption|dt|dd|dl|hgroup|form|fieldset)$/;
+  // 문단이나 목록을 품은 요소. 구조를 읽기 전에 한 번만 표시한다.
+  const broken = new WeakSet();
   const ignored = "script,style,template,noscript,iframe,svg,canvas,button,object,video,audio,link,meta,base,title,head,[hidden],[aria-hidden='true' i]";
 
   function detect(text) {
@@ -11,10 +13,38 @@
       ? "html" : "md";
   }
 
+  // 처음 나오는 글자. 빈 내용이면 빈 글이다.
+  function start(token) {
+    if (typeof token === "string") return token.trim();
+    for (const part of Array.isArray(token) ? token : token.content) {
+      const text = start(part);
+      if (text) return text;
+    }
+    return "";
+  }
+
+  // 인라인으로 읽는 곳에서도 문단과 목록의 경계는 <br>처럼 줄을 바꾼다. 표의 칸이나 링크가 여러 문단을 품을 때 쓴다.
+  function line() {
+    const parts = [];
+    let edge = false;
+    return {parts, add(node, value) {
+      const block = broken.has(node);
+      edge ||= block;
+      if (edge && !start(value)) return;
+      if (edge && parts.some(start)) parts.push("\n");
+      parts.push(value);
+      edge = block;
+    }};
+  }
+
   function inline(node) {
     if (node.nodeType === Node.TEXT_NODE) return node.data.replace(/[\t\r\n ]+/g, " ");
     if (node.nodeType !== Node.ELEMENT_NODE) return "";
-    const children = () => Array.from(node.childNodes, inline);
+    const children = () => {
+      const out = line();
+      for (const child of node.childNodes) out.add(child, inline(child));
+      return out.parts;
+    };
     switch (node.localName) {
       case "br": return "\n";
       case "b": case "strong": case "mark": return {op: "bold", content: children()};
@@ -28,11 +58,18 @@
       case "code": return {op: "code", content: [node.textContent]};
       case "input":
         return node.type === "checkbox" ? (node.hasAttribute("checked") ? "☑ " : "☐ ") : "";
+      case "ul": case "ol": {
+        const items = list(node, 0, item => [inline(item)]).content.filter(item => start(item.blocks));
+        return items.map((item, i) => {
+          const mark = items.length < 2 || /^[☑☐]/.test(start(item.blocks)) ? "" : item.number == null ? "• " : item.number + ". ";
+          return [i ? "\n" : "", mark, item.blocks];
+        });
+      }
       default: return children();
     }
   }
 
-  function list(node, depth) {
+  function list(node, depth, read = item => blocks(item, depth + 1)) {
     const ordered = node.localName === "ol";
     const items = Array.from(node.children).filter(n => n.localName === "li");
     const reverse = node.hasAttribute("reversed");
@@ -41,7 +78,7 @@
       if (item.hasAttribute("value")) index = item.value;
       const number = ordered ? index : null;
       index += reverse ? -1 : 1;
-      return {number, blocks: blocks(item, depth + 1)};
+      return {number, blocks: read(item)};
     });
     return {kind: "list", content};
   }
@@ -88,17 +125,17 @@
   function blocks(parent, depth = 0) {
     if (depth > 55) throw new Error("문서의 중첩이 너무 깊어요. 한 부분씩 변환해 주세요.");
     const out = [];
-    let paragraph = [];
+    let paragraph = line();
     function flush() {
-      if (paragraph.some(value => typeof value !== "string" || value.trim())) {
-        out.push({kind: "p", content: paragraph});
+      if (paragraph.parts.some(value => typeof value !== "string" || value.trim())) {
+        out.push({kind: "p", content: paragraph.parts});
       }
-      paragraph = [];
+      paragraph = line();
     }
     for (const node of parent.childNodes) {
       const tag = node.localName || "";
       if (!isBlock.test(tag)) {
-        paragraph.push(inline(node));
+        paragraph.add(node, inline(node));
         continue;
       }
       flush();
@@ -130,6 +167,9 @@
     tree.querySelectorAll(ignored).forEach(node => node.remove());
     for (const node of tree.querySelectorAll("[style]")) {
       if (node.style?.display === "none" || node.style?.visibility === "hidden") node.remove();
+    }
+    for (let node of tree.querySelectorAll("*")) {
+      if (isBlock.test(node.localName)) for (; node && !broken.has(node); node = node.parentNode) broken.add(node);
     }
     return blocks(tree);
   }
