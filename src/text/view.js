@@ -26,7 +26,73 @@ html:`<article>
   <p><a href="https://example.org/live">공연 안내</a></p>
 </article>`};
 
+  // 입력 칸의 글을 다른 문서로 바꾼 뒤 실행 취소하면 브라우저가 앞 문서의 글을 새 문서에 끼워 넣을 때가 있다.
+  // 지금 문서에서 나온 적 없는 글로 바뀌면 그 실행 취소를 물린다. 글은 남기지 않고 길이와 요약 값만 기억한다.
+  function createUndoBoundary(field) {
+    const seen = new Set();
+    let waiting = false, late = false, mending = false, before;
+
+    function summary(text) {
+      let value = 0;
+      for (let i = 0; i < text.length; i++) value = Math.imul(value, 31) + text.charCodeAt(i) | 0;
+      return text.length + ":" + value;
+    }
+    function remember() { seen.add(summary(field.value)); }
+
+    // 여러 줄을 붙이면 input이 수천 번 오는 브라우저가 있다. 한 번에 몰려온 입력은 처음과 끝만 본다.
+    function note() {
+      if (waiting) {
+        late = true;
+        return;
+      }
+      waiting = true;
+      remember();
+      setTimeout(() => {
+        waiting = false;
+        if (late) remember();
+        late = false;
+      });
+    }
+
+    const moves = event => event.inputType === "historyUndo" || event.inputType === "historyRedo";
+
+    function mend(back) {
+      const [text, start, end, direction] = before;
+      mending = true;
+      // 브라우저의 기록도 제자리로 돌려놓아야 이 문서에서 고친 내용을 다시 실행할 수 있다.
+      try { document.execCommand?.(back ? "redo" : "undo"); }
+      finally { mending = false; }
+      if (field.value !== text) field.value = text;
+      field.setSelectionRange(start, end, direction);
+    }
+
+    // 다른 입력 처리보다 먼저 본다. 물린 글은 변환과 저장 표시에 닿지 않는다.
+    field.addEventListener("beforeinput", event => {
+      if (mending) return event.stopImmediatePropagation();
+      if (!moves(event)) return note();
+      remember();
+      before = [field.value, field.selectionStart, field.selectionEnd, field.selectionDirection];
+    }, true);
+    field.addEventListener("input", event => {
+      if (mending) return event.stopImmediatePropagation();
+      if (!moves(event)) return note();
+      // 글이 그대로인 실행 취소는 고친 것으로 치지 않는다.
+      if (before && field.value === before[0]) return event.stopImmediatePropagation();
+      if (!before || seen.has(summary(field.value))) return;
+      event.stopImmediatePropagation();
+      mend(event.inputType === "historyUndo");
+    }, true);
+
+    return function reset() {
+      seen.clear();
+      before = undefined;
+      late = false;
+      remember();
+    };
+  }
+
   const source = $("src");
+  const startHistory = createUndoBoundary(source);
   const output = $("result");
   const dialog = $("dialog");
   const confirmation = $("confirm");
@@ -38,6 +104,7 @@ html:`<article>
   let reading = false;
   let changed = false;
   let example = false;
+  let kept;
   let editing = false;
   let lastHash = "";
   let revision = 0;
@@ -112,6 +179,8 @@ html:`<article>
   function setSource(text, type, dirty, isExample = false) {
     example = isExample;
     source.value = text;
+    kept = source.value;
+    startHistory();
     source.scrollTop = output.scrollTop = 0;
     source.setSelectionRange(0, 0);
     selectFormat(type);
@@ -147,6 +216,10 @@ html:`<article>
   source.addEventListener("compositionend", () => { editing = false; refresh(); });
   source.addEventListener("paste", event => {
     prepareInput();
+    // 통째로 붙인 글은 복사한 곳에 그대로 있다. 고치기 전에는 닫을 때 묻지 않는다.
+    if (event.clipboardData && source.selectionEnd - source.selectionStart === source.value.length) {
+      kept = event.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n");
+    }
     if (chosen || !event.clipboardData || (source.value && source.selectionEnd - source.selectionStart !== source.value.length)) return;
     selectFormat(TextReader.detect(event.clipboardData.getData("text/plain")));
   });
@@ -262,6 +335,7 @@ html:`<article>
       document.querySelector("h1").textContent = "공유받은 글";
       $("intro").textContent = "변환된 텍스트만 받았어요. 그대로 복사하거나 파일로 보관하세요.";
       source.value = "";
+      startHistory();
       parsed = null;
       example = false;
       changed = false;
@@ -295,5 +369,12 @@ html:`<article>
   }
 
   window.addEventListener("hashchange", navigate);
+  // 브라우저가 정한 문구로 묻는다. 글을 어디에도 남기지 않으므로 닫은 뒤에는 되살릴 수 없다.
+  window.addEventListener("beforeunload", event => {
+    if (!changed || reading || !source.value || source.value === kept) return;
+    event.preventDefault();
+    // 이 값이 있어야 묻는 브라우저가 남아 있다.
+    event.returnValue = true;
+  });
   navigate();
 })(window);

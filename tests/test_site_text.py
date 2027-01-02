@@ -318,3 +318,120 @@ def test_text_merged_table_keeps_values_under_the_right_heading(page, server_url
     page.locator("#src").fill(html)
     expect(page.locator("#result")).to_contain_text("광장")
     expect(page.locator("#error")).to_be_hidden()
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_text_keeps_paragraphs_and_lists_apart_inside_cells_and_links(request, engine, server_url):
+    """태그 사이에 공백이 없어도 12와 34가 1234로 읽히면 안 된다."""
+    browser = request.getfixturevalue(engine)
+
+    def cell(content):
+        return "<table><tr><th>항목</th><th>내용</th></tr><tr><td>값</td><td>" + content + "</td></tr></table>"
+
+    with browser.new_page() as page:
+        open_tool(page, server_url)
+
+        def convert(html):
+            return page.evaluate("html => TextTool.convert(html, {type:'html',width:68,style:1,big:0,links:true})", html)
+
+        for content, expected in (
+            ("<p>12</p><p>34</p>", "12 34"),
+            ("12<br>34", "12 34"),
+            ("<div>12</div><div></div><p> </p>34", "12 34"),
+            ("<b><p>12</p></b>34", "【12】 34"),
+            ("앞<ul><li>물 한 병</li><li>얇은 겉옷</li></ul>뒤", "앞 • 물 한 병 • 얇은 겉옷 뒤"),
+            ("<ol start='3'><li>접수</li><li>발표</li></ol>", "3. 접수 4. 발표"),
+            ("<ul><li><input type='checkbox' checked> 예약</li><li><input type='checkbox'> 결제</li></ul>", "☑ 예약 ☐ 결제"),
+            ("<p>서울</p>", "서울"),
+            ("서<b>울</b>역", "서【울】역"),
+        ):
+            assert convert(cell(content)).splitlines()[-1] == "값   │ " + expected, content
+        refs = "\n\n관련 링크\n[1] https://example.org/a"
+        assert convert('<a href="https://example.org/a"><div>제목</div><div>설명 글</div></a>') == "제목\n설명 글 [1]" + refs
+        assert convert("<b><p>첫 문단</p><p>둘째 문단</p></b>") == "【첫 문단\n둘째 문단】"
+        assert convert("<p>가까운 <b>글자</b>는 <i>그대로</i>.</p>") == "가까운 【글자】는 「그대로」."
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_text_undo_never_brings_back_the_previous_document(request, engine, server_url):
+    browser = request.getfixturevalue(engine)
+    undo, redo = "ControlOrMeta+z", "ControlOrMeta+Shift+z"
+    with browser.new_page() as page:
+        open_tool(page, server_url)
+        source, result = page.locator("#src"), page.locator("#result")
+
+        def choose(name, text):
+            page.locator("#open").set_input_files({"name": name, "mimeType": "text/plain", "buffer": text.encode()})
+            page.wait_for_function(
+                "text => document.getElementById('confirm').open || document.getElementById('src').value === text", arg=text)
+            if page.locator("#confirm").is_visible():
+                page.locator("#confirm [value=ok]").click()
+            expect(source).to_have_value(text)
+
+        for way in ("clear", "delete", "typed"):
+            choose("봄.md", "봄 소풍")
+            if way == "typed":
+                source.focus()
+                page.keyboard.type("비밀 메모 ")
+            if way == "clear":
+                page.locator("#clear").click()
+            else:
+                source.press("ControlOrMeta+a")
+                source.press("Delete")
+            expect(source).to_have_value("")
+            choose("가을.md", "가을 축제")
+            source.focus()
+            for keys in (undo, redo):
+                for _ in range(4):
+                    page.keyboard.press(keys)
+                expect(source).to_have_value("가을 축제")
+                expect(result).to_have_text("가을 축제")
+        # 한 문서 안에서는 실행 취소와 다시 실행이 그대로다. 지운 글도 되살린다.
+        page.locator("#clear").click()
+        expect(source).to_have_value("")
+        source.focus()
+        page.keyboard.press(undo)
+        expect(source).to_have_value("가을 축제")
+        if engine != "webkit":
+            # 창 없는 WebKit은 한 번에 그때까지의 편집을 모두 되돌린다.
+            page.keyboard.press(redo)
+            expect(source).to_have_value("")
+
+
+@pytest.mark.parametrize("engine", ["browser", "firefox", "webkit"])
+def test_text_asks_before_closing_only_while_written_text_exists_nowhere_else(request, engine, server_url):
+    browser = request.getfixturevalue(engine)
+    asks = "!dispatchEvent(new Event('beforeunload', {cancelable: true}))"
+    # browser.new_page()는 확인 없이 모두 닫는다. 창만 따로 닫을 수 있게 연다.
+    with browser.new_context() as context:
+        page = context.new_page()
+        open_tool(page, server_url)
+        source = page.locator("#src")
+        assert not page.evaluate(asks)
+        page.locator("#open").set_input_files({"name": "모임.md", "mimeType": "text/plain", "buffer": "모임 안내".encode()})
+        expect(source).to_have_value("모임 안내")
+        assert not page.evaluate(asks)
+        source.focus()
+        page.keyboard.type("새로 쓴 글 ")
+        assert page.evaluate(asks)
+        questions = []
+
+        def stay(dialog):
+            questions.append(dialog.type)
+            dialog.dismiss()
+
+        page.on("dialog", stay)
+        page.close(run_before_unload=True)
+        for _ in range(50):
+            if questions:
+                break
+            page.wait_for_timeout(100)
+        assert questions == ["beforeunload"]
+        expect(source).to_have_value("새로 쓴 글 모임 안내")
+        page.locator("#clear").click()
+        assert not page.evaluate(asks)
+        address = page.evaluate("async () => TextTransfer.make({mode: 'plain', text: '완성한 글'})")
+        with context.new_page() as reader:
+            reader.goto(address)
+            expect(reader.locator("#result")).to_have_text("완성한 글")
+            assert not reader.evaluate(asks)
